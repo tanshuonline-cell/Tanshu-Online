@@ -24,6 +24,7 @@ import { VideoLearningCenter } from './components/video/VideoLearningCenter';
 import { CompleteVideoCatalog } from './components/video/CompleteVideoCatalog';
 import { VideoDetailPage } from './components/video/VideoDetailPage';
 import { BusinessServicesShowcase } from './features/business-services/BusinessServicesShowcase';
+import { IndustryWebsiteDemoPage } from './features/business-services/IndustryWebsiteDemoPage';
 import DigitalSevaPage from './features/digital-seva/DigitalSevaPage';
 import DigitalSevaAdminPage from './features/digital-seva/DigitalSevaAdminPage';
 import { AdminLogin } from './components/admin/AdminLogin';
@@ -412,6 +413,11 @@ export default function App() {
   // ISOLATED DIGITAL SEVA PREVIEW — does not alter existing homepage or legacy routes.
   if (window.location.pathname === '/digital-seva') {
     return <DigitalSevaPage />;
+  }
+
+  // Full-page, industry-specific business website demos.
+  if (window.location.pathname === '/website-demo') {
+    return <IndustryWebsiteDemoPage />;
   }
 
   // Dedicated bilingual SEO landing pages for the seven active CSC & Cyber Cafe tools.
