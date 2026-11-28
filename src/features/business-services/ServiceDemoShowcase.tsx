@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, ExternalLink, Menu, Play, Search, ShoppingCart, Smartphone, X } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, Menu, Play, Search, ShoppingCart, X } from 'lucide-react';
 
 export type DemoKind = 'landing' | 'business' | 'professional' | 'ecommerce' | 'mobile' | 'webapp' | 'software' | 'creative';
 type Props = { kind: DemoKind; onClose: () => void; hindi?: boolean };
@@ -29,7 +29,6 @@ const copy: Record<string, {heading:string; body:string; bullets:string[]; actio
   'Services Overview': {heading:'Solutions for growing teams',body:'A premium overview that links to detailed pages for each service.',bullets:['Service categories','Process and deliverables','Dedicated detail pages'],action:'Explore solutions'},
   'Service Detail': {heading:'A dedicated service page',body:'A complete page for one service, including process, benefits, FAQs and enquiry CTA.',bullets:['Detailed scope','Process and timeline','Frequently asked questions'],action:'Discuss this service'},
   'Portfolio': {heading:'Work that speaks for itself',body:'Case studies and project examples with room for real client screenshots.',bullets:['Case study cards','Project goals and results','Gallery'],action:'View case studies'},
-  'Testimonials': {heading:'Trusted by our clients',body:'Detailed testimonials and customer stories.',bullets:['Customer quotes','Project highlights','Ratings'],action:'Read stories'},
   'Blog / Updates': {heading:'Ideas, news and updates',body:'An editorial page for articles, announcements and search-friendly content.',bullets:['Article listing','Categories','Individual article pages'],action:'Read updates'},
   'Shop': {heading:'Shop the collection',body:'A product listing page with categories, filters and product cards.',bullets:['Product grid','Category filters','Search and sorting'],action:'Browse products'},
   'Product Detail': {heading:'Every product, clearly presented',body:'A product page with gallery, price, variants and add-to-cart interaction.',bullets:['Product images','Options and quantity','Add to cart'],action:'Add to cart'},
