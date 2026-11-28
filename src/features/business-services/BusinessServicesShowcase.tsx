@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, Code2, Palette, Smartphone, MonitorSmartphone, Layers3, X, MessageCircle, Sparkles, ExternalLink } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
-import { ServiceDemoShowcase, type DemoKind } from './ServiceDemoShowcase';
+import type { DemoKind } from './ServiceDemoShowcase';
 
 type ServiceId = 'website' | 'mobile' | 'webapp' | 'software' | 'design';
 type Service = {
@@ -31,7 +31,6 @@ const whatsappUrl = (title: string) => 'https://wa.me/919360714846?text=' + enco
 export const BusinessServicesShowcase: React.FC = () => {
   const { isHindi } = useLanguage();
   const [selectedId, setSelectedId] = useState<ServiceId | null>(null);
-  const [demoKind, setDemoKind] = useState<DemoKind | null>(null);
   const selected = useMemo(() => services.find((service) => service.id === selectedId) || null, [selectedId]);
   const hi = isHindi;
 
@@ -86,7 +85,7 @@ export const BusinessServicesShowcase: React.FC = () => {
                 <span className="text-[10px] font-extrabold tracking-[.18em] text-amber-800">{hi ? 'शुरुआती बजट' : 'STARTING BUDGET'}</span>
                 <p className="mt-2 text-2xl font-black text-slate-950">{hi ? selected.hiStarting : selected.starting}</p>
                 <p className="mt-3 text-xs leading-6 text-slate-500">{hi ? 'यह शुरुआती अनुमान है। वास्तविक कीमत फीचर, डिजाइन, कंटेंट, इंटीग्रेशन और काम की जटिलता देखकर लिखित कोटेशन में तय होगी।' : 'Indicative starting range only. Final pricing depends on features, design, content, integrations and project complexity; we confirm it in a written quotation.'}</p>
-                {selected.id !== 'website' && <button type="button" onClick={() => setDemoKind(selected.id === 'mobile' ? 'mobile' : selected.id === 'webapp' ? 'webapp' : selected.id === 'software' ? 'software' : 'creative')} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-extrabold text-slate-900 transition hover:border-amber-400 hover:bg-amber-50"><ExternalLink size={16}/> {hi ? 'इंटरैक्टिव डेमो देखें' : 'View Interactive Demo'}</button>}
+                {selected.id !== 'website' && <button type="button" onClick={() => { const kind = selected.id === 'mobile' ? 'mobile' : selected.id === 'webapp' ? 'webapp' : selected.id === 'software' ? 'software' : 'creative'; window.location.assign('/service-demo/' + kind); }} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-extrabold text-slate-900 transition hover:border-amber-400 hover:bg-amber-50"><ExternalLink size={16}/> {hi ? 'इंटरैक्टिव डेमो देखें' : 'View Interactive Demo'}</button>}
                 <a href={whatsappUrl(hi ? selected.hiTitle : selected.title)} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-extrabold text-white transition hover:bg-emerald-800"><MessageCircle size={17}/> {hi ? 'WhatsApp पर पूछताछ करें' : 'Enquire on WhatsApp'} <ArrowRight size={15}/></a>
                 <p className="mt-3 text-[10px] leading-5 text-slate-500">{hi ? 'यह केवल पूछताछ है — भुगतान या पक्की बुकिंग नहीं।' : 'Enquiry only — no payment or confirmed booking is created here.'}</p>
               </aside>
@@ -94,7 +93,6 @@ export const BusinessServicesShowcase: React.FC = () => {
           </article>
         </div>
       )}
-      {demoKind && <ServiceDemoShowcase kind={demoKind} hindi={hi} onClose={() => setDemoKind(null)} />}
     </section>
   );
 };
