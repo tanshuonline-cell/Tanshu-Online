@@ -25,6 +25,7 @@ import { CompleteVideoCatalog } from './components/video/CompleteVideoCatalog';
 import { VideoDetailPage } from './components/video/VideoDetailPage';
 import { BusinessServicesShowcase } from './features/business-services/BusinessServicesShowcase';
 import { IndustryWebsiteDemoPage } from './features/business-services/IndustryWebsiteDemoPage';
+import { ServiceDemoShowcase, type DemoKind } from './features/business-services/ServiceDemoShowcase';
 import DigitalSevaPage from './features/digital-seva/DigitalSevaPage';
 import DigitalSevaAdminPage from './features/digital-seva/DigitalSevaAdminPage';
 import { AdminLogin } from './components/admin/AdminLogin';
@@ -418,6 +419,12 @@ export default function App() {
   // Full-page, industry-specific business website demos.
   if (window.location.pathname === '/website-demo') {
     return <IndustryWebsiteDemoPage />;
+  }
+
+  // Full-page app, web-app, software and creative service demo routes.
+  const serviceDemoMatch = window.location.pathname.match(/^\/service-demo\/(mobile|webapp|software|creative)$/);
+  if (serviceDemoMatch) {
+    return <ServiceDemoShowcase kind={serviceDemoMatch[1] as DemoKind} onClose={() => { window.location.assign('/#business-services'); }} />;
   }
 
   // Dedicated bilingual SEO landing pages for the seven active CSC & Cyber Cafe tools.
