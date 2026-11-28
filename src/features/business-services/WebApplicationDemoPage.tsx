@@ -5,7 +5,7 @@ type ModuleKey = 'Overview' | 'Customers' | 'Projects' | 'Invoices' | 'Reports' 
 type AppCategory = {
   id: string; name: string; brand: string; tagline: string; description: string;
   accent: string; soft: string; price: string; range: string; modules: ModuleKey[];
-  metrics: [string, string, string, string]; rows: { name: string; detail: string; status: string; amount: string }[];
+  metrics: string[]; rows: { name: string; detail: string; status: string; amount: string }[];
 };
 const categories: AppCategory[] = [
   { id:'crm', name:'CRM & Sales Portal', brand:'NORTHSTAR CRM', tagline:'Every relationship, one clear view.', description:'A customer relationship workspace for leads, follow-ups, sales pipelines and team activity.', accent:'#2563eb', soft:'#eff6ff', price:'₹35,000–₹70,000', range:'Lead capture · Pipeline · Follow-ups', modules:['Overview','Customers','Projects','Reports','Settings'], metrics:['1,284','New leads','68.4%','Conversion','₹8.6L','Pipeline','42','Follow-ups'], rows:[{name:'Aarav Enterprises',detail:'Website enquiry · Today',status:'New lead',amount:'₹48,000'},{name:'Mitra Wellness',detail:'Demo completed · 2h ago',status:'Proposal',amount:'₹72,000'},{name:'Urban Nest',detail:'Follow-up due · Yesterday',status:'Negotiation',amount:'₹1.2L'},{name:'PixelCraft Studio',detail:'Contract signed · 18 Nov',status:'Won',amount:'₹95,000'}] },
