@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, CheckCircle2, Code2, Palette, Smartphone, MonitorSmartphone, Layers3, X, MessageCircle, Sparkles, ExternalLink } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Code2, Palette, Smartphone, MonitorSmartphone, Layers3, X, MessageCircle, Sparkles, ExternalLink, Video } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import type { DemoKind } from './ServiceDemoShowcase';
+import { VideoEditingServices } from './GraphicDesignStudioPage';
 
 type ServiceId = 'website' | 'mobile' | 'webapp' | 'software' | 'design';
 type Service = {
@@ -45,7 +46,7 @@ export const BusinessServicesShowcase: React.FC = () => {
         <div className="shrink-0 text-xs font-semibold text-slate-500">{hi ? '5 प्रमुख सेवाएँ • कोटेशन आधारित' : '5 CORE SERVICES • QUOTE-LED'}</div>
       </div>
 
-      <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-5 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-5 lg:overflow-visible">
+      <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-5 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-6 lg:overflow-visible">
         {services.map((service) => (
           <button key={service.id} type="button" onClick={() => setSelectedId(service.id)} className="group w-[82vw] max-w-[300px] shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:border-amber-300 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 lg:w-auto lg:max-w-none">
             <div className="relative h-36 overflow-hidden bg-slate-100">
@@ -63,7 +64,12 @@ export const BusinessServicesShowcase: React.FC = () => {
             </div>
           </button>
         ))}
+        <button type="button" onClick={() => document.getElementById('video-editing-services')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="group w-[82vw] max-w-[300px] shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:border-amber-300 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 lg:w-auto lg:max-w-none">
+          <div className="relative h-36 overflow-hidden bg-slate-900"><img src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=1200&q=85" alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105"/><span className="absolute left-3 top-3 grid h-10 w-10 place-items-center rounded-xl border border-white/50 bg-white/90 text-slate-900 shadow"><Video size={22}/></span><span className="absolute bottom-3 left-3 rounded-full bg-slate-950/75 px-2.5 py-1 text-[9px] font-bold tracking-wider text-white">{hi ? 'वीडियो को क्रिएटिव टच' : 'VIDEO • EDIT • CREATE'}</span></div>
+          <div className="p-4"><h3 className="min-h-[48px] text-base font-extrabold leading-6 text-slate-900">{hi ? 'Video Editing Services' : 'Video Editing Services'}</h3><p className="mt-2 min-h-[60px] text-xs leading-5 text-slate-600">{hi ? 'YouTube, Reels, बिज़नेस वीडियो और ट्यूटोरियल एडिटिंग — WhatsApp पर अपनी जरूरत बताएं।' : 'Editing for YouTube, Reels, business promos and tutorials. Tell us what you need on WhatsApp.'}</p><div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3"><span className="text-[11px] font-extrabold text-amber-800">{hi ? 'कोटेशन के लिए संपर्क करें' : 'Quote on request'}</span><span className="inline-flex items-center gap-1 text-xs font-bold text-slate-900">{hi ? 'विवरण' : 'Explore'} <ArrowRight size={14}/></span></div></div>
+        </button>
       </div>
+      <VideoEditingServices />
 
       {selected && (
         <div className="fixed inset-0 z-[10030] flex items-start justify-center overflow-y-auto bg-slate-950/75 p-3 backdrop-blur-sm sm:items-center sm:p-6" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedId(null); }}>
