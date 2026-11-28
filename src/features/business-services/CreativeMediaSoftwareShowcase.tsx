@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { AudioLines, Check, ChevronRight, Film, Image, Mic, Music, Palette, Play, Radio, Sparkles, Wand2, Users } from 'lucide-react';
+import { CustomSoftwareDemoPage } from './CustomSoftwareDemoPage';
+import { Check, ChevronRight, Film, Image, Mic, Music, Palette, Play, Radio, Sparkles, Wand2, Users } from 'lucide-react';
 const items = [
  {id:'music',name:'Music Maker & DAW',brand:'SOUNDCRAFT',icon:Music,color:'#7c3aed',price:'₹1.5L–₹5L+',who:'Independent musicians, bands, producers and music schools',desc:'Build your own BandLab-style music creation workspace.',features:['Multi-track recording and audio editing','MIDI instruments, loops and sample library','Mixer, EQ, reverb and effects rack','Song projects, collaboration and version history','Mixdown, mastering and audio export'],steps:['Record vocals and instruments','Arrange tracks and MIDI clips','Mix levels and apply effects','Export the finished track']},
  {id:'audio',name:'Audio & Podcast Studio',brand:'VOICEHIVE',icon:Mic,color:'#0f766e',price:'₹1L–₹3.5L+',who:'Podcasters, voice artists, radio teams and educators',desc:'Create a complete online recording and audio post-production studio.',features:['Multi-mic and multi-track recording','Waveform trimming and noise cleanup','Guest booking and remote session workflow','Intro, outro and sound-effects library','Transcripts, episode notes and publishing checklist'],steps:['Schedule a guest session','Record separate audio tracks','Clean and edit the episode','Prepare transcript and publish']},
