@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, Code2, Palette, Smartphone, MonitorSmartphone, Layers3, X, MessageCircle, Sparkles } from 'lucide-react';
-import { useLanguage } from '../context/LanguageContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 type ServiceId = 'website' | 'mobile' | 'webapp' | 'software' | 'design';
 type Service = {
