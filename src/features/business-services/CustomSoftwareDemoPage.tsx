@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Activity, ArrowDownRight, ArrowRight, Bell, Boxes, BriefcaseBusiness, Check, ChevronRight, ClipboardList, CreditCard, Download, FileText, Filter, LayoutDashboard, LockKeyhole, Menu, Package, Plus, Search, Settings, ShieldCheck, Sparkles, Users, Wallet, X } from 'lucide-react';
+import { Activity, ArrowDownRight, ArrowRight, Bell, Boxes, BriefcaseBusiness, Check, ChevronRight, ClipboardList, CreditCard, Download, FileText, Filter, LayoutDashboard, LockKeyhole, Menu, Plus, Search, Settings, ShieldCheck, Sparkles, Users, X } from 'lucide-react';
 
 type ModuleKey = 'Overview' | 'Customers' | 'Operations' | 'Inventory' | 'Billing' | 'Reports' | 'Settings';
 type SoftwareType = {
@@ -25,10 +25,10 @@ const packages = [
 export const CustomSoftwareDemoPage: React.FC = () => {
  const [typeId,setTypeId]=useState('retail'); const [active,setActive]=useState<ModuleKey>('Overview');
  const [query,setQuery]=useState(''); const [filter,setFilter]=useState('All'); const [notice,setNotice]=useState('');
- const [menu,setMenu]=useState(false); const [showPackages,setShowPackages]=useState(false); const [added,setAdded]=useState(0);
+ const [menu,setMenu]=useState(false); const [showPackages,setShowPackages]=useState(false);
  const current=softwareTypes.find(x=>x.id===typeId)||softwareTypes[0];
  const rows=useMemo(()=>current.rows.filter(r=>(filter==='All'||r.status.toLowerCase().includes(filter.toLowerCase()))&&(r.name+' '+r.detail+' '+r.status).toLowerCase().includes(query.toLowerCase())),[current,filter,query]);
- const choose=(id:string)=>{setTypeId(id);setActive('Overview');setQuery('');setFilter('All');setNotice('');setAdded(0);};
+ const choose=(id:string)=>{setTypeId(id);setActive('Overview');setQuery('');setFilter('All');setNotice('');};
  const act=(label:string)=>setNotice(label+' — sample mode only; no real business data is saved.');
  const enquire=()=>window.open('https://wa.me/919360714846?text='+encodeURIComponent('Hello TANSHU ONLINE, I explored the Custom Software Development showcase and would like a requirement discussion and quotation.'),'_blank','noopener,noreferrer');
  return <div className="min-h-screen bg-[#f4f6fa] text-slate-900">
