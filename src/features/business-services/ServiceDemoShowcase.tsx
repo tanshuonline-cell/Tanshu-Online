@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, ChevronRight, ExternalLink, Menu, Play, Search, ShoppingCart, Smartphone, X } from 'lucide-react';
 
-type DemoKind = 'landing' | 'business' | 'professional' | 'ecommerce' | 'mobile' | 'webapp' | 'software' | 'creative';
+export type DemoKind = 'landing' | 'business' | 'professional' | 'ecommerce' | 'mobile' | 'webapp' | 'software' | 'creative';
 type Props = { kind: DemoKind; onClose: () => void; hindi?: boolean };
 
 const configs: Record<DemoKind, { title: string; subtitle: string; price: string; pages: string[]; brand: string; description: string }> = {
