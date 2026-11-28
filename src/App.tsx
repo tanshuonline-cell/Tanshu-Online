@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { AdvancedPhotoStudioShell } from './components/tools/AdvancedPhotoStudioShell';
 import { Header, TANSHU_PROFILE_PHOTO } from './components/Header';
 import { CscToolkitSeoPage } from './components/CscToolkitSeoPage';
-import { Hero } from './components/Hero';
 import { ServiceFirstHero } from './components/ServiceFirstHero';
 import QuickAadhaarPanServices from './components/QuickAadhaarPanServices';
 import { QuickCategoryStrip } from './components/QuickCategoryStrip';
