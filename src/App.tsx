@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { AdvancedPhotoStudioShell } from './components/tools/AdvancedPhotoStudioShell';
 import { Header, TANSHU_PROFILE_PHOTO } from './components/Header';
 import { CscToolkitSeoPage } from './components/CscToolkitSeoPage';
-import { Hero } from './components/Hero';
+import { ServiceFirstHero } from './components/ServiceFirstHero';
 import QuickAadhaarPanServices from './components/QuickAadhaarPanServices';
 import { QuickCategoryStrip } from './components/QuickCategoryStrip';
 import { SocialStrip } from './components/SocialStrip';
@@ -23,6 +23,13 @@ import { InstantMultiCustomerPhotoMaker } from './components/tools/InstantMultiC
 import { VideoLearningCenter } from './components/video/VideoLearningCenter';
 import { CompleteVideoCatalog } from './components/video/CompleteVideoCatalog';
 import { VideoDetailPage } from './components/video/VideoDetailPage';
+import { BusinessServicesShowcase } from './features/business-services/BusinessServicesShowcase';
+import { IndustryWebsiteDemoPage } from './features/business-services/IndustryWebsiteDemoPage';
+import { ServiceDemoShowcase, type DemoKind } from './features/business-services/ServiceDemoShowcase';
+import { MobileApplicationDemoPage } from './features/business-services/MobileApplicationDemoPage';
+import { WebApplicationDemoPage } from './features/business-services/WebApplicationDemoPage';
+import { CustomSoftwareStudioPage } from './features/business-services/CreativeMediaSoftwareShowcase';
+import { GraphicDesignStudioPage } from './features/business-services/GraphicDesignStudioPage';
 import DigitalSevaPage from './features/digital-seva/DigitalSevaPage';
 import DigitalSevaAdminPage from './features/digital-seva/DigitalSevaAdminPage';
 import { AdminLogin } from './components/admin/AdminLogin';
@@ -242,7 +249,6 @@ export default function App() {
         } catch {
           // The secure HttpOnly cookie remains available if local storage is disabled.
         }
-
         setPaymentReturnNotice({
           type: 'success',
           message: 'Payment verified successfully. Your video is unlocked. Select “Watch Masterclass” to start.',
@@ -413,6 +419,37 @@ export default function App() {
     return <DigitalSevaPage />;
   }
 
+  // Full-page, industry-specific business website demos.
+  if (window.location.pathname === '/website-demo') {
+    return <IndustryWebsiteDemoPage />;
+  }
+
+  // Full-page interactive mobile application category studio.
+  if (window.location.pathname === '/mobile-app-demo') {
+    return <MobileApplicationDemoPage />;
+  }
+
+  // Full-page, category-based interactive web application demo studio.
+  if (window.location.pathname === '/web-app-demo') {
+    return <WebApplicationDemoPage />;
+  }
+
+  // Full-page, category-based custom software showcase studio.
+  if (window.location.pathname === '/custom-software-demo') {
+    return <CustomSoftwareStudioPage />;
+  }
+
+  // Full-page interactive graphic and creative design studio.
+  if (window.location.pathname === '/graphic-design-demo') {
+    return <GraphicDesignStudioPage />;
+  }
+
+  // Full-page app, web-app, software and creative service demo routes.
+  const serviceDemoMatch = window.location.pathname.match(/^\/service-demo\/(mobile|webapp|software|creative)$/);
+  if (serviceDemoMatch) {
+    return <ServiceDemoShowcase kind={serviceDemoMatch[1] as DemoKind} onClose={() => { window.location.assign('/#business-services'); }} />;
+  }
+
   // Dedicated bilingual SEO landing pages for the seven active CSC & Cyber Cafe tools.
   const cscToolkitSlug = window.location.pathname.startsWith('/')
     ? window.location.pathname.slice(1)
@@ -465,7 +502,6 @@ export default function App() {
       />
     );
   }
-
   // ROUTE 2: DEDICATED COMPLETE VIDEO CATALOG
   if (currentPage === 'videos') {
     return (
@@ -531,15 +567,7 @@ export default function App() {
 
       <main className="flex-1">
         {/* 4, 5, 6: Large Hero Banner with Digital India Panorama, Central Bilingual Branding, Search & Action Buttons */}
-        <Hero
-          onSearch={handleHeroSearch}
-          onExploreTools={() => scrollToSection('all-tools')}
-          onExploreSchemes={() => scrollToSection('schemes')}
-          onSelectTool={handleOpenTool}
-          onSelectService={handleSelectServiceFromSearch}
-          onSelectScheme={handleSelectSchemeFromSearch}
-          onSelectVideo={handleSelectVideoFromSearch}
-        />
+        <ServiceFirstHero />
 
         {/* Compact Aadhaar and PAN quick-service search; existing Hero search remains unchanged. */}
         <QuickAadhaarPanServices />
@@ -610,7 +638,10 @@ export default function App() {
           </a>
         </section>
 
-        {/* Ready-to-use studios and active tools appear immediately after the hero. */}
+        {/* Premium business services: placed between Digital Seva Center and the CSC/Cyber Cafe toolkit. */}
+        <BusinessServicesShowcase />
+
+        {/* Existing CSC and Cyber Cafe toolkit remains intact. */}
         <ReadyToUseTools onOpenTool={handleOpenTool} />
 
         {/* Membership follows the complete dynamic CSC & Cyber Cafe Toolkit. */}
@@ -618,15 +649,7 @@ export default function App() {
 
 
 
-        {/* 1. Browse by Government Category: 5 Premium Coordinated Category Cards */}
-        <CategoryNavigationSection
-          onOpenAllTools={() => {
-            setDirectoryCategory('all');
-            setSearchQuery('');
-            scrollToSection('all-tools');
-          }}
-          onScrollToTop={() => scrollToSection('home')}
-        />
+        {/* This informational directory is intentionally hidden from the homepage; its source and tools remain in the repository. */}
 
 
 
@@ -637,24 +660,13 @@ export default function App() {
           onSelectVideo={navigateToVideoDetail}
         />
 
-        {/* 3. Future Tools (Featured Tools: Exactly 6 tools in one desktop row) */}
-        <FeaturedTools onOpenTool={handleOpenTool} />
+        {/* This informational directory is intentionally hidden from the homepage; its source and tools remain in the repository. */}
 
-        {/* All Tools Directory: Searchable, Filterable 18 confirmed tools */}
-        <AllToolsDirectory
-          onOpenTool={handleOpenTool}
-          initialSearchQuery={searchQuery}
-          initialCategory={directoryCategory}
-        />
+        {/* This informational directory is intentionally hidden from the homepage; its source and tools remain in the repository. */}
 
-        {/* Government Services Directory */}
-        <GovernmentServices selectedServiceId={selectedServiceId} />
+        {/* This informational directory is intentionally hidden from the homepage; its source and tools remain in the repository. */}
 
-        {/* Government Schemes Directory */}
-        <GovernmentSchemes
-          selectedSchemeModal={selectedScheme}
-          onCloseModal={() => setSelectedScheme(null)}
-        />
+        {/* This informational directory is intentionally hidden from the homepage; its source and tools remain in the repository. */}
 
         {/* Latest Videos & Tutorials Hub */}
         <LatestVideos
