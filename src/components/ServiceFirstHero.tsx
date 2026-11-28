@@ -35,7 +35,7 @@ export const ServiceFirstHero: React.FC = () => (
             <div className="rounded-xl border border-white/10 bg-[#080f1b] p-3">
               <div className="mb-3 flex items-center justify-between text-[10px] font-bold text-slate-400"><span>VIDEO EDITOR</span><span>00:18 / 01:24</span></div>
               <div className="relative aspect-video overflow-hidden rounded-lg bg-gradient-to-br from-indigo-950 via-slate-800 to-cyan-950">
-                <img src="https://images.unsplash.com/photo-149何?w=900&q=80" alt="" className="h-full w-full object-cover opacity-60" onError={(e)=>{e.currentTarget.style.display='none'}}/>
+                <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=900&q=80" alt="" className="h-full w-full object-cover opacity-60" onError={(e)=>{e.currentTarget.style.display='none'}}/>
                 <div className="absolute inset-0 grid place-items-center"><div className="grid h-12 w-12 place-items-center rounded-full border border-white/50 bg-black/30 text-lg">▶</div></div>
                 <div className="absolute bottom-2 left-2 rounded bg-black/50 px-2 py-1 text-[9px] font-bold text-cyan-100">COLOR · CUT · CAPTIONS</div>
               </div>
