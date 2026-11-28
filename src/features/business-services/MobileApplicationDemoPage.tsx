@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Bell, Bookmark, CalendarDays, Check, ChevronRight, CirclePlay, Dumbbell, GraduationCap, Home, LayoutGrid, Menu, MessageCircle, Minus, Play, Plus, Search, ShoppingBag, ShoppingCart, Sparkles, Utensils, Video, Wallet, UserRound, X, Zap, BriefcaseBusiness, Clock3, MapPin, Star, Heart, SlidersHorizontal } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Bell, Bookmark, CalendarDays, Check, ChevronRight, CirclePlay, Dumbbell, GraduationCap, Home, LayoutGrid, Menu, MessageCircle, Minus, Play, Plus, Search, ShoppingBag, ShoppingCart, Sparkles, Utensils, Video, Wallet, UserRound, X, Zap, BriefcaseBusiness, Clock3, MapPin, Star, Heart, SlidersHorizontal } from 'lucide-react';
 
 type AppKind = 'shop'|'food'|'fitness'|'learn'|'video'|'booking'|'business';
 type AppSpec = {id:AppKind;name:string;brand:string;tagline:string;desc:string;price:string;from:string;colors:{bg:string;primary:string;soft:string;ink:string};icon:React.ReactNode;features:string[];tabs:string[];items:{title:string;subtitle:string;price:string;symbol:string;tag:string}[];metric:string;metricLabel:string};
