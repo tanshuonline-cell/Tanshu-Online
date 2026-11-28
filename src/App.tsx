@@ -3,6 +3,7 @@ import { AdvancedPhotoStudioShell } from './components/tools/AdvancedPhotoStudio
 import { Header, TANSHU_PROFILE_PHOTO } from './components/Header';
 import { CscToolkitSeoPage } from './components/CscToolkitSeoPage';
 import { Hero } from './components/Hero';
+import { ServiceFirstHero } from './components/ServiceFirstHero';
 import QuickAadhaarPanServices from './components/QuickAadhaarPanServices';
 import { QuickCategoryStrip } from './components/QuickCategoryStrip';
 import { SocialStrip } from './components/SocialStrip';
@@ -567,15 +568,7 @@ export default function App() {
 
       <main className="flex-1">
         {/* 4, 5, 6: Large Hero Banner with Digital India Panorama, Central Bilingual Branding, Search & Action Buttons */}
-        <Hero
-          onSearch={handleHeroSearch}
-          onExploreTools={() => scrollToSection('all-tools')}
-          onExploreSchemes={() => scrollToSection('schemes')}
-          onSelectTool={handleOpenTool}
-          onSelectService={handleSelectServiceFromSearch}
-          onSelectScheme={handleSelectSchemeFromSearch}
-          onSelectVideo={handleSelectVideoFromSearch}
-        />
+        <ServiceFirstHero />
 
         {/* Compact Aadhaar and PAN quick-service search; existing Hero search remains unchanged. */}
         <QuickAadhaarPanServices />
