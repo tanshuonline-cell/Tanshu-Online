@@ -36,7 +36,6 @@ const StudioWorkspace: React.FC<{item:typeof items[number]}> = ({item}) => {
  const [notice,setNotice]=useState('');
  const [zoom,setZoom]=useState(100);
  const photo=media[item.id as keyof typeof media]?.[0]||media.photo[0];
- const isImage=item.id==='photo'||item.id==='design'||item.id==='ai'||item.id==='animation';
  const isTimeline=['music','audio','video','animation'].includes(item.id);
  return <div className="overflow-hidden rounded-2xl border border-slate-700 bg-[#111827] text-white shadow-2xl">
   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#0b1220] px-4 py-3"><div className="flex items-center gap-3"><span className="grid h-8 w-8 place-items-center rounded-lg" style={{background:item.color}}><item.icon size={16}/></span><div><p className="text-[10px] font-black tracking-widest">{item.brand}</p><p className="text-[9px] text-slate-400">{item.name} • Sample Project</p></div></div><div className="flex items-center gap-2"><span className="rounded-md bg-emerald-400/10 px-2 py-1 text-[8px] font-bold text-emerald-300">● SAVED LOCALLY (DEMO)</span><button onClick={()=>setNotice('Project settings preview opened. Real project saving is not connected.')} className="rounded-md border border-white/15 px-2.5 py-1.5 text-[9px]">Settings ⚙</button></div></div>
