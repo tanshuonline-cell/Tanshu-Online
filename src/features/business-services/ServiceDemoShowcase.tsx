@@ -67,8 +67,8 @@ export const ServiceDemoShowcase: React.FC<Props> = ({kind,onClose,hindi=false})
   const isCreative = kind === 'creative';
   const title = hindi ? config.title : config.title;
   const whatsapp = 'https://wa.me/919360714846?text=' + encodeURIComponent('Hello TANSHU ONLINE, I viewed the '+config.title+' demo and would like details.');
-  return <div className="fixed inset-0 z-[10060] overflow-y-auto bg-slate-950/80 p-2 backdrop-blur-sm sm:p-5" role="dialog" aria-modal="true" aria-label={title}>
-    <div className="mx-auto my-2 max-w-6xl overflow-hidden rounded-3xl bg-slate-100 shadow-2xl sm:my-5">
+  return <div className="min-h-screen bg-slate-100" aria-label={title}>
+    <div className="mx-auto min-h-screen max-w-7xl overflow-hidden bg-slate-100 shadow-none">
       <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
         <div className="min-w-0"><div className="text-[10px] font-black tracking-[.18em] text-amber-700">TANSHU ONLINE • SAMPLE PREVIEW</div><h2 className="truncate text-base font-black text-slate-950 sm:text-lg">{config.title}</h2><p className="text-[11px] text-slate-500">{config.subtitle}</p></div>
         <button onClick={onClose} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-800 hover:bg-slate-200" aria-label="Close demo"><X size={19}/></button>
