@@ -83,7 +83,7 @@ export const GraphicDesignStudioPage: React.FC = () => {
    {notice&&<div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-xs font-semibold text-violet-900"><span>{notice}</span><button onClick={()=>setNotice('')} className="text-violet-500">Dismiss</button></div>}
    <p className="mt-5 text-center text-[9px] leading-5 text-slate-400">Interactive concept preview. Text, colours, layer visibility, uploaded image preview and SVG export work in this browser. Full pixel editing, font library, background removal, print colour management and cloud project storage are separate production features.</p>
   </div>
- </div><VideoEditingServices />
+ </div>
  </>;
 };
 
@@ -99,7 +99,7 @@ const videoServices:VideoService[] = [
  {id:'mobile',title:'Mobile Video & Status Edits',subtitle:'WhatsApp and mobile-first videos',icon:Smartphone,duration:'Short-form',description:'Compact edits for announcements, event highlights, greetings, product updates and mobile sharing.',deliverables:['Vertical / square crop','Text, date, location and contact overlays','Photo-to-video montage','Music and transitions','Compressed sharing-ready export'],ideal:'Local businesses, events, shops and personal brands',accent:'#0891b2',image:'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=900&auto=format&fit=crop&q=80'}
 ];
 const VIDEO_WA='919360714846';
-const VideoEditingServices:React.FC=()=>{
+export const VideoEditingServices:React.FC=()=>{
  const [expanded,setExpanded]=useState<string|null>('yt-shorts');
  const [custom,setCustom]=useState('');
  const wa=(s:VideoService)=>'https://wa.me/'+VIDEO_WA+'?text='+encodeURIComponent('Hello TANSHU ONLINE! I want to get a video edited.\nService: '+s.title+'\nPlease share the process, pricing and delivery time.\nVideo duration: \nPlatform: \nReference / requirements: ');
