@@ -23,6 +23,7 @@ import { InstantMultiCustomerPhotoMaker } from './components/tools/InstantMultiC
 import { VideoLearningCenter } from './components/video/VideoLearningCenter';
 import { CompleteVideoCatalog } from './components/video/CompleteVideoCatalog';
 import { VideoDetailPage } from './components/video/VideoDetailPage';
+import { BusinessServicesShowcase } from './features/business-services/BusinessServicesShowcase';
 import DigitalSevaPage from './features/digital-seva/DigitalSevaPage';
 import DigitalSevaAdminPage from './features/digital-seva/DigitalSevaAdminPage';
 import { AdminLogin } from './components/admin/AdminLogin';
@@ -610,7 +611,10 @@ export default function App() {
           </a>
         </section>
 
-        {/* Ready-to-use studios and active tools appear immediately after the hero. */}
+        {/* Premium business services: placed between Digital Seva Center and the CSC/Cyber Cafe toolkit. */}
+        <BusinessServicesShowcase />
+
+        {/* Existing CSC and Cyber Cafe toolkit remains intact. */}
         <ReadyToUseTools onOpenTool={handleOpenTool} />
 
         {/* Membership follows the complete dynamic CSC & Cyber Cafe Toolkit. */}
@@ -618,15 +622,7 @@ export default function App() {
 
 
 
-        {/* 1. Browse by Government Category: 5 Premium Coordinated Category Cards */}
-        <CategoryNavigationSection
-          onOpenAllTools={() => {
-            setDirectoryCategory('all');
-            setSearchQuery('');
-            scrollToSection('all-tools');
-          }}
-          onScrollToTop={() => scrollToSection('home')}
-        />
+        {/* This informational directory is intentionally hidden from the homepage; its source and tools remain in the repository. */}
 
 
 
@@ -637,24 +633,13 @@ export default function App() {
           onSelectVideo={navigateToVideoDetail}
         />
 
-        {/* 3. Future Tools (Featured Tools: Exactly 6 tools in one desktop row) */}
-        <FeaturedTools onOpenTool={handleOpenTool} />
+        {/* This informational directory is intentionally hidden from the homepage; its source and tools remain in the repository. */}
 
-        {/* All Tools Directory: Searchable, Filterable 18 confirmed tools */}
-        <AllToolsDirectory
-          onOpenTool={handleOpenTool}
-          initialSearchQuery={searchQuery}
-          initialCategory={directoryCategory}
-        />
+        {/* This informational directory is intentionally hidden from the homepage; its source and tools remain in the repository. */}
 
-        {/* Government Services Directory */}
-        <GovernmentServices selectedServiceId={selectedServiceId} />
+        {/* This informational directory is intentionally hidden from the homepage; its source and tools remain in the repository. */}
 
-        {/* Government Schemes Directory */}
-        <GovernmentSchemes
-          selectedSchemeModal={selectedScheme}
-          onCloseModal={() => setSelectedScheme(null)}
-        />
+        {/* This informational directory is intentionally hidden from the homepage; its source and tools remain in the repository. */}
 
         {/* Latest Videos & Tutorials Hub */}
         <LatestVideos
