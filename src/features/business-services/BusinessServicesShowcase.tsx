@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, Code2, Palette, Smartphone, MonitorSmartphone, Layers3, X, MessageCircle, Sparkles } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { ServiceDemoShowcase, type DemoKind } from './ServiceDemoShowcase';
 
 type ServiceId = 'website' | 'mobile' | 'webapp' | 'software' | 'design';
 type Service = {
@@ -18,22 +19,19 @@ const services: Service[] = [
   { id:'design',title:'Graphic & Creative Design',hiTitle:'ग्राफिक और क्रिएटिव डिजाइन',eyebrow:'MAKE YOUR BRAND MEMORABLE',hiEyebrow:'अपने ब्रांड को खास पहचान दें',description:'Cohesive visual identity and marketing creatives for digital campaigns, print and everyday business use.',hiDescription:'डिजिटल कैंपेन, प्रिंट और रोज़मर्रा के बिज़नेस उपयोग के लिए एक जैसी ब्रांड पहचान और क्रिएटिव डिजाइन।',image:'https://images.unsplash.com/photo-1545235617-9465d2a55698?w=1200&q=85',icon:<Palette size={22}/>,summary:'Create a consistent visual language across your logo, social posts, brochures and promotional materials.',hiSummary:'लोगो, सोशल पोस्ट, ब्रोशर और प्रमोशनल सामग्री में एक जैसी विज़ुअल पहचान तैयार करें।',features:['Logo and brand identity concepts','Social media posts and campaign sets','Posters, banners and brochures','Business cards and print-ready layouts','Consistent colours, typography and design system'],hiFeatures:['लोगो और ब्रांड पहचान के कॉन्सेप्ट','सोशल मीडिया पोस्ट और कैंपेन सेट','पोस्टर, बैनर और ब्रोशर','बिज़नेस कार्ड और प्रिंट-रेडी लेआउट','एक जैसे रंग, टाइपोग्राफी और डिजाइन सिस्टम'],starting:'Packages from ₹1,500',hiStarting:'पैकेज ₹1,500 से'}
 ];
 
-const websitePackages = [
-  ['Simple Landing Page','₹5,000–₹8,000'],
-  ['Business Website (5–10 pages)','₹10,000–₹25,000'],
-  ['Professional Business Website','₹20,000–₹50,000+'],
-  ['E-commerce Website','₹20,000–₹80,000+'],
-  ['Web Application','₹25,000–₹1,00,000+'],
-  ['Custom Software','₹30,000–₹1,00,000+'],
-  ['Android Application','₹20,000–₹1,50,000+'],
-  ['AI-based Application','₹30,000–₹2,00,000+']
-] as const;
+const websitePackages: { name: string; price: string; demo: DemoKind }[] = [
+  { name:'Simple Landing Page', price:'₹5,000–₹8,000', demo:'landing' },
+  { name:'Business Website (5–10 pages)', price:'₹10,000–₹25,000', demo:'business' },
+  { name:'Professional Business Website', price:'₹20,000–₹50,000+', demo:'professional' },
+  { name:'E-commerce Website', price:'₹20,000–₹80,000+', demo:'ecommerce' }
+];
 
 const whatsappUrl = (title: string) => 'https://wa.me/919360714846?text=' + encodeURIComponent('Hello TANSHU ONLINE, I would like to enquire about: ' + title + '. Please share the suitable package, features and quotation.');
 
 export const BusinessServicesShowcase: React.FC = () => {
   const { isHindi } = useLanguage();
   const [selectedId, setSelectedId] = useState<ServiceId | null>(null);
+  const [demoKind, setDemoKind] = useState<DemoKind | null>(null);
   const selected = useMemo(() => services.find((service) => service.id === selectedId) || null, [selectedId]);
   const hi = isHindi;
 
@@ -82,12 +80,13 @@ export const BusinessServicesShowcase: React.FC = () => {
                 <p className="text-sm leading-7 text-slate-600">{hi ? selected.hiSummary : selected.summary}</p>
                 <h4 className="mt-6 text-sm font-extrabold text-slate-900">{hi ? 'मुख्य सुविधाएँ' : 'What can be included'}</h4>
                 <ul className="mt-3 space-y-2.5">{(hi ? selected.hiFeatures : selected.features).map((feature) => <li key={feature} className="flex items-start gap-2 text-sm leading-6 text-slate-700"><CheckCircle2 size={17} className="mt-1 shrink-0 text-emerald-600"/>{feature}</li>)}</ul>
-                {selected.id === 'website' && <div className="mt-7"><h4 className="text-sm font-extrabold text-slate-900">{hi ? 'अनुमानित पैकेज और बजट' : 'Indicative packages & budgets'}</h4><div className="mt-3 overflow-hidden rounded-xl border border-slate-200">{websitePackages.map(([name,price]) => <div key={name} className="flex items-center justify-between gap-3 border-b border-slate-100 px-3 py-2.5 text-xs last:border-0"><span className="font-medium text-slate-700">{name}</span><strong className="shrink-0 text-slate-950">{price}</strong></div>)}</div></div>}
+                {selected.id === 'website' && <div className="mt-7"><h4 className="text-sm font-extrabold text-slate-900">{hi ? 'वेबसाइट पैकेज, कीमत और लाइव सैंपल' : 'Website packages, pricing & live samples'}</h4><p className="mt-1 text-xs leading-5 text-slate-500">{hi ? 'हर पैकेज का अलग डेमो खोलें। पेजों को एक-एक करके देखकर ग्राहक पूरा लेआउट समझ सकता है।' : 'Open a separate demo for each package and navigate through its individual pages.'}</p><div className="mt-3 space-y-2">{websitePackages.map((pkg) => <div key={pkg.demo} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-3"><div className="min-w-0"><div className="text-xs font-bold text-slate-800">{pkg.name}</div><strong className="mt-1 block text-sm text-slate-950">{pkg.price}</strong></div><button type="button" onClick={() => setDemoKind(pkg.demo)} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-950 px-3 py-2 text-[11px] font-extrabold text-white transition hover:bg-amber-600">{hi ? 'सैंपल देखें' : 'View Sample'} <ArrowRight size={13}/></button></div>)}</div></div>}
               </div>
               <aside className="rounded-2xl bg-slate-50 p-5">
                 <span className="text-[10px] font-extrabold tracking-[.18em] text-amber-800">{hi ? 'शुरुआती बजट' : 'STARTING BUDGET'}</span>
                 <p className="mt-2 text-2xl font-black text-slate-950">{hi ? selected.hiStarting : selected.starting}</p>
                 <p className="mt-3 text-xs leading-6 text-slate-500">{hi ? 'यह शुरुआती अनुमान है। वास्तविक कीमत फीचर, डिजाइन, कंटेंट, इंटीग्रेशन और काम की जटिलता देखकर लिखित कोटेशन में तय होगी।' : 'Indicative starting range only. Final pricing depends on features, design, content, integrations and project complexity; we confirm it in a written quotation.'}</p>
+                {selected.id !== 'website' && <button type="button" onClick={() => setDemoKind(selected.id === 'mobile' ? 'mobile' : selected.id === 'webapp' ? 'webapp' : selected.id === 'software' ? 'software' : 'creative')} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-extrabold text-slate-900 transition hover:border-amber-400 hover:bg-amber-50"><ExternalLink size={16}/> {hi ? 'इंटरैक्टिव डेमो देखें' : 'View Interactive Demo'}</button>}
                 <a href={whatsappUrl(hi ? selected.hiTitle : selected.title)} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-extrabold text-white transition hover:bg-emerald-800"><MessageCircle size={17}/> {hi ? 'WhatsApp पर पूछताछ करें' : 'Enquire on WhatsApp'} <ArrowRight size={15}/></a>
                 <p className="mt-3 text-[10px] leading-5 text-slate-500">{hi ? 'यह केवल पूछताछ है — भुगतान या पक्की बुकिंग नहीं।' : 'Enquiry only — no payment or confirmed booking is created here.'}</p>
               </aside>
@@ -95,6 +94,7 @@ export const BusinessServicesShowcase: React.FC = () => {
           </article>
         </div>
       )}
+      {demoKind && <ServiceDemoShowcase kind={demoKind} hindi={hi} onClose={() => setDemoKind(null)} />}
     </section>
   );
 };
