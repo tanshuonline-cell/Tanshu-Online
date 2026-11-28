@@ -4,7 +4,7 @@ import { Activity, ArrowDownRight, ArrowRight, Bell, Boxes, BriefcaseBusiness, C
 type ModuleKey = 'Overview' | 'Customers' | 'Operations' | 'Inventory' | 'Billing' | 'Reports' | 'Settings';
 type SoftwareType = {
   id: string; name: string; brand: string; tagline: string; description: string; accent: string; soft: string;
-  price: string; scope: string; modules: ModuleKey[]; metrics: [string,string,string,string];
+  price: string; scope: string; modules: ModuleKey[]; metrics: string[];
   rows: { name: string; detail: string; status: string; amount: string }[];
 };
 const softwareTypes: SoftwareType[] = [
