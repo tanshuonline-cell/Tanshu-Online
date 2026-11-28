@@ -28,7 +28,7 @@ import { IndustryWebsiteDemoPage } from './features/business-services/IndustryWe
 import { ServiceDemoShowcase, type DemoKind } from './features/business-services/ServiceDemoShowcase';
 import { MobileApplicationDemoPage } from './features/business-services/MobileApplicationDemoPage';
 import { WebApplicationDemoPage } from './features/business-services/WebApplicationDemoPage';
-import { CustomSoftwareDemoPage } from './features/business-services/CustomSoftwareDemoPage';
+import { CustomSoftwareStudioPage } from './features/business-services/CreativeMediaSoftwareShowcase';
 import DigitalSevaPage from './features/digital-seva/DigitalSevaPage';
 import DigitalSevaAdminPage from './features/digital-seva/DigitalSevaAdminPage';
 import { AdminLogin } from './components/admin/AdminLogin';
@@ -248,7 +248,6 @@ export default function App() {
         } catch {
           // The secure HttpOnly cookie remains available if local storage is disabled.
         }
-
         setPaymentReturnNotice({
           type: 'success',
           message: 'Payment verified successfully. Your video is unlocked. Select “Watch Masterclass” to start.',
@@ -436,7 +435,7 @@ export default function App() {
 
   // Full-page, category-based custom software showcase studio.
   if (window.location.pathname === '/custom-software-demo') {
-    return <CustomSoftwareDemoPage />;
+    return <CustomSoftwareStudioPage />;
   }
 
   // Full-page app, web-app, software and creative service demo routes.
@@ -497,7 +496,6 @@ export default function App() {
       />
     );
   }
-
   // ROUTE 2: DEDICATED COMPLETE VIDEO CATALOG
   if (currentPage === 'videos') {
     return (
