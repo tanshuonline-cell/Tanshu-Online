@@ -29,6 +29,7 @@ import { ServiceDemoShowcase, type DemoKind } from './features/business-services
 import { MobileApplicationDemoPage } from './features/business-services/MobileApplicationDemoPage';
 import { WebApplicationDemoPage } from './features/business-services/WebApplicationDemoPage';
 import { CustomSoftwareStudioPage } from './features/business-services/CreativeMediaSoftwareShowcase';
+import { GraphicDesignStudioPage } from './features/business-services/GraphicDesignStudioPage';
 import DigitalSevaPage from './features/digital-seva/DigitalSevaPage';
 import DigitalSevaAdminPage from './features/digital-seva/DigitalSevaAdminPage';
 import { AdminLogin } from './components/admin/AdminLogin';
@@ -436,6 +437,11 @@ export default function App() {
   // Full-page, category-based custom software showcase studio.
   if (window.location.pathname === '/custom-software-demo') {
     return <CustomSoftwareStudioPage />;
+  }
+
+  // Full-page interactive graphic and creative design studio.
+  if (window.location.pathname === '/graphic-design-demo') {
+    return <GraphicDesignStudioPage />;
   }
 
   // Full-page app, web-app, software and creative service demo routes.
