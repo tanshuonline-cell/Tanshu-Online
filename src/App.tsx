@@ -155,6 +155,29 @@ function AppContent() {
   const [selectedScheme, setSelectedScheme] = useState<GovernmentScheme | null>(null);
   const [selectedVideo, setSelectedVideo] = useState<VideoGuide | null>(null);
 
+  // Hide the floating live pill whenever the visitor leaves the idle homepage
+  // or opens any tool, video, service, scheme, or account workspace.
+  useEffect(() => {
+    const workspaceLabel = activeTool?.name
+      || (selectedVideo ? 'Video Player' : '')
+      || (selectedScheme ? 'Government Scheme' : '')
+      || (selectedServiceId ? 'Government Service' : '')
+      || (customerAuthOpen ? 'Customer Login' : '')
+      || (currentPage !== 'home' ? (currentPage === 'admin' ? 'Admin Dashboard' : currentPage === 'videos' ? 'Video Learning Center' : 'Video Masterclass') : '');
+
+    if (workspaceLabel) {
+      document.documentElement.dataset.tanshuActiveTool = workspaceLabel;
+    } else {
+      delete document.documentElement.dataset.tanshuActiveTool;
+    }
+
+    return () => {
+      if (document.documentElement.dataset.tanshuActiveTool === workspaceLabel) {
+        delete document.documentElement.dataset.tanshuActiveTool;
+      }
+    };
+  }, [activeTool, selectedVideo, selectedScheme, selectedServiceId, customerAuthOpen, currentPage]);
+
   // Load public dynamic catalog updates if available
   useEffect(() => {
     fetch('/api/video/catalog')
@@ -377,13 +400,6 @@ function AppContent() {
   const handleCloseTool = () => {
     setActiveTool(null);
   };
-
-  // Share the currently opened modal tool with the persistent activity widget.
-  useEffect(() => {
-    if (activeTool) document.documentElement.dataset.tanshuActiveTool = activeTool.name || activeTool.id;
-    else delete document.documentElement.dataset.tanshuActiveTool;
-    return () => { delete document.documentElement.dataset.tanshuActiveTool; };
-  }, [activeTool]);
 
   // Dedicated legal and transparency pages; homepage and tool routes remain unchanged.
   if (LEGAL_PAGE_PATHS.includes(window.location.pathname)) {
