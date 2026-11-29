@@ -3,6 +3,7 @@ import { AdvancedPhotoStudioShell } from './components/tools/AdvancedPhotoStudio
 import { Header, TANSHU_PROFILE_PHOTO } from './components/Header';
 import { CscToolkitSeoPage } from './components/CscToolkitSeoPage';
 import { Hero } from './components/Hero';
+import { HomepageCustomSections } from './components/HomepageCustomSections';
 import QuickAadhaarPanServices from './components/QuickAadhaarPanServices';
 import { QuickCategoryStrip } from './components/QuickCategoryStrip';
 import { SocialStrip } from './components/SocialStrip';
@@ -540,6 +541,8 @@ export default function App() {
           onSelectScheme={handleSelectSchemeFromSearch}
           onSelectVideo={handleSelectVideoFromSearch}
         />
+
+        <HomepageCustomSections />
 
         {/* Compact Aadhaar and PAN quick-service search; existing Hero search remains unchanged. */}
         <QuickAadhaarPanServices />
