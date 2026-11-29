@@ -5,9 +5,12 @@ import { Header, TANSHU_PROFILE_PHOTO } from './components/Header';
 import { CscToolkitSeoPage } from './components/CscToolkitSeoPage';
 import { Hero } from './components/Hero';
 import { HomepageCustomSections } from './components/HomepageCustomSections';
+import { BusinessServicesShowcase } from './features/business-services/BusinessServicesShowcase';
 import QuickAadhaarPanServices from './components/QuickAadhaarPanServices';
-import { QuickCategoryStrip } from './components/QuickCategoryStrip';
-import { SocialStrip } from './components/SocialStrip';
+import { HomepageServiceShortcuts } from './components/HomepageServiceShortcuts';
+import { HomepageOpeningExperience } from './components/HomepageOpeningExperience';
+import { LiveActivityWidget } from './components/LiveActivityWidget';
+import { TotalVisitorsCounter } from './components/TotalVisitorsCounter';
 import { FeaturedTools } from './components/FeaturedTools';
 import { ReadyToUseTools } from './components/ReadyToUseTools';
 import { MembershipPlansSection } from './components/MembershipPlansSection';
@@ -365,35 +368,7 @@ function AppContent() {
     navigateToVideoDetail(video);
   };
 
-  const handleCategoryShortcut = (action: string) => {
-    if (action === 'tool-photo') {
-      setDirectoryCategory('photo');
-      setSearchQuery('');
-      scrollToSection('all-tools');
-    } else if (action === 'tool-scanning') {
-      setDirectoryCategory('pdf');
-      setSearchQuery('');
-      scrollToSection('all-tools');
-    } else if (action === 'tool-pvc') {
-      setDirectoryCategory('pvc-id');
-      setSearchQuery('');
-      scrollToSection('all-tools');
-    } else if (action === 'tool-business') {
-      setDirectoryCategory('business');
-      setSearchQuery('');
-      scrollToSection('all-tools');
-    } else if (action === 'tool-whatsapp') {
-      setDirectoryCategory('whatsapp');
-      setSearchQuery('');
-      scrollToSection('all-tools');
-    } else if (action === 'section-services') {
-      scrollToSection('services');
-    } else if (action === 'section-schemes') {
-      scrollToSection('schemes');
-    } else if (action === 'section-videos') {
-      navigateTo('videos', '/videos');
-    }
-  };
+
 
   const handleOpenTool = (tool: ToolItem) => {
     setActiveTool(tool);
@@ -402,6 +377,13 @@ function AppContent() {
   const handleCloseTool = () => {
     setActiveTool(null);
   };
+
+  // Share the currently opened modal tool with the persistent activity widget.
+  useEffect(() => {
+    if (activeTool) document.documentElement.dataset.tanshuActiveTool = activeTool.name || activeTool.id;
+    else delete document.documentElement.dataset.tanshuActiveTool;
+    return () => { delete document.documentElement.dataset.tanshuActiveTool; };
+  }, [activeTool]);
 
   // Dedicated legal and transparency pages; homepage and tool routes remain unchanged.
   if (LEGAL_PAGE_PATHS.includes(window.location.pathname)) {
@@ -527,7 +509,9 @@ function AppContent() {
   // ROUTE 4: STANDARD HOMEPAGE
   return (
     <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
-      {/* 2 & 3: Announcement Bar + Sticky Header + Tricolor Strip */}
+      <HomepageOpeningExperience />
+      {/* Social links now live beside About in the main navigation. */}
+      {/* Existing profile photo, brand row, navigation actions and tricolor strip remain. */}
       <Header
         onNavigate={scrollToSection}
         activeSection={activeSection}
@@ -538,26 +522,19 @@ function AppContent() {
         {/* 4, 5, 6: Large Hero Banner with Digital India Panorama, Central Bilingual Branding, Search & Action Buttons */}
         <Hero
           onSearch={handleHeroSearch}
-          onExploreTools={() => scrollToSection('all-tools')}
-          onExploreSchemes={() => scrollToSection('schemes')}
           onSelectTool={handleOpenTool}
           onSelectService={handleSelectServiceFromSearch}
           onSelectScheme={handleSelectSchemeFromSearch}
           onSelectVideo={handleSelectVideoFromSearch}
         />
 
-        <HomepageCustomSections />
+        {/* Six main service shortcuts lead to existing demos and the video catalog. */}
+        <HomepageServiceShortcuts onOpenVideoLearning={() => navigateTo('videos', '/videos')} />
 
-        {/* Compact Aadhaar and PAN quick-service search; existing Hero search remains unchanged. */}
+        {/* Existing Aadhaar & PAN search, QR and Continue flow stays directly below services. */}
         <QuickAadhaarPanServices />
 
-        {/* 7: Quick Category Strip (8 Items with English & Hindi labels and colorful rounded icons) */}
-        <QuickCategoryStrip onSelectCategory={handleCategoryShortcut} />
-
-        {/* Extra breathing room after the category strip, then Connect With Us. */}
-        <div className="pt-8">
-          <SocialStrip />
-        </div>
+        <HomepageCustomSections />
 
         {/* Digital Seva entry card: immediately above Ready-to-Use Tools & Studios */}
         <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8" aria-label="Digital Seva Center">
@@ -616,6 +593,9 @@ function AppContent() {
             <span className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-rose-900 px-5 py-3 text-sm font-bold text-white transition-colors group-hover:bg-rose-800 sm:self-center">Explore Digital Seva <span aria-hidden="true">→</span></span>
           </a>
         </section>
+
+        {/* Restored business services showcase: exact historical position between Digital Seva and CSC Toolkit. */}
+        <BusinessServicesShowcase />
 
         {/* Ready-to-use studios and active tools appear immediately after the hero. */}
         <ReadyToUseTools onOpenTool={handleOpenTool} />
@@ -694,4 +674,4 @@ function AppContent() {
 }
 
 
-export default function App() { return <SiteMediaProvider><AppContent /></SiteMediaProvider>; }
+export default function App() { return <SiteMediaProvider><AppContent /><LiveActivityWidget /><TotalVisitorsCounter trackerOnly /></SiteMediaProvider>; }
