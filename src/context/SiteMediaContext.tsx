@@ -20,7 +20,23 @@ export const SiteMediaProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       .then(data => {
         if (!active) return;
         if (data?.success && data.assets && typeof data.assets === 'object') {
-          setMedia(data.assets as MediaMap);
+          const nextMedia: MediaMap = {};
+          for (const [key, rawAsset] of Object.entries(data.assets as Record<string, unknown>)) {
+            if (!rawAsset || typeof rawAsset !== 'object') continue;
+            const asset = rawAsset as Record<string, unknown>;
+            // Admin responses wrap each asset as { draft, published, ... }.
+            // Live pages must consume the published value; preview-token responses
+            // already contain the draft value directly.
+            if (!data.previewMode && Object.prototype.hasOwnProperty.call(asset, 'published')) {
+              const published = asset.published;
+              if (published && typeof published === 'object') {
+                nextMedia[key] = published as SiteMediaValue;
+              }
+            } else {
+              nextMedia[key] = asset as SiteMediaValue;
+            }
+          }
+          setMedia(nextMedia);
           setPreviewMode(Boolean(data.previewMode));
         } else if (wantsPreview) {
           console.error('Admin media preview could not be authorized or loaded.');
