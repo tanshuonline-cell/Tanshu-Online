@@ -4,6 +4,7 @@ import { GOVERNMENT_SERVICES } from '../data/servicesData';
 import { GovernmentService } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { BilingualText, BilingualHeading, BilingualList, BilingualSteps } from './common/BilingualContent';
+import { useSiteMedia } from '../context/SiteMediaContext';
 
 import aadhaarImg from '../assets/images/srv_aadhaar_card_1793213335581.jpg';
 import panImg from '../assets/images/srv_pan_card_1793213337829.jpg';
@@ -19,6 +20,7 @@ interface Props {
 export const GovernmentServices: React.FC<Props> = ({ selectedServiceId }) => {
   const [expandedId, setExpandedId] = useState<string | null>(GOVERNMENT_SERVICES[0].id);
   const { t, isHindi } = useLanguage();
+  const { media } = useSiteMedia();
 
   useEffect(() => {
     if (selectedServiceId) {
@@ -35,6 +37,7 @@ export const GovernmentServices: React.FC<Props> = ({ selectedServiceId }) => {
   };
 
   const getServiceImage = (id: string) => {
+    if (media['service:'+id]?.imageUrl) return media['service:'+id].imageUrl;
     switch (id) {
       case 'aadhaar-services':
         return aadhaarImg;
