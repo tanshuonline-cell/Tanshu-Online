@@ -47,7 +47,7 @@ export const BusinessServicesShowcase: React.FC = () => {
           <h2 id="business-services-title" className="mt-3 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">{hi ? 'अपने बिज़नेस को डिजिटल पहचान दें' : 'Build Your Business for the Digital World'}</h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{hi ? 'वेबसाइट, मोबाइल ऐप, वेब एप्लिकेशन, कस्टम सॉफ्टवेयर और ग्राफिक डिजाइन — अपने अगले प्रोजेक्ट के लिए सही समाधान चुनें।' : 'Websites, mobile apps, web applications, custom software and creative design — explore a solution for your next project.'}</p>
         </div>
-        <div className="shrink-0 text-xs font-semibold text-slate-500">{hi ? '5 प्रमुख सेवाएँ • कोटेशन आधारित' : '5 CORE SERVICES • QUOTE-LED'}</div>
+        <div className="shrink-0 text-xs font-semibold text-slate-500">{hi ? '6 प्रमुख सेवाएँ • कोटेशन आधारित' : '6 SERVICES • QUOTE-LED'}</div>
       </div>
 
       <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-5 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-6 lg:overflow-visible">
