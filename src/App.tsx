@@ -158,7 +158,7 @@ function AppContent() {
   // Hide the floating live pill whenever the visitor leaves the idle homepage
   // or opens any tool, video, service, scheme, or account workspace.
   useEffect(() => {
-    const workspaceLabel = activeTool?.title
+    const workspaceLabel = activeTool?.name
       || (selectedVideo ? 'Video Player' : '')
       || (selectedScheme ? 'Government Scheme' : '')
       || (selectedServiceId ? 'Government Service' : '')
