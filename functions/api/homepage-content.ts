@@ -14,7 +14,7 @@ async function isAdmin(request: Request, env: Env): Promise<boolean> {
   try { const data = JSON.parse(atob(payload)); return !data.exp || data.exp > Date.now(); } catch { return false; }
 }
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
-const defaults = { heroTitle: 'Your Digital World, All in One Place.', heroSubtitle: 'Discover smart digital tools, useful public services, and clear citizen guides—all in one simple workspace.', heroImage: 'https://i.ibb.co/GfvxN8Dm/Tanshu-Online-Digital-Studio-Hero.jpg', profilePhoto: '/assets/aistudio/WhatsApp_Image_2026-10-31_at_4.17.05_PM_d70d41a1.jpeg', logoText: 'TANSHU ONLINE', sections: [] as Array<{ id: string; title: string; body: string }> };
+const defaults = { heroTitle: 'Your Digital World, All in One Place.', heroSubtitle: 'Discover smart digital tools, useful public services, and clear citizen guides—all in one simple workspace.', heroImage: 'https://i.ibb.co/GfvxN8Dm/Tanshu-Online-Digital-Studio-Hero.jpg', profilePhoto: '/assets/aistudio/WhatsApp_Image_2026-10-31_at_4.17.05_PM_d70d41a1.jpeg', logoText: 'TANSHU ONLINE', sections: [] as Array<{ id: string; title: string; body: string; image?: string }> };
 export async function onRequestGet({ request, env }: { request: Request; env: Env }): Promise<Response> {
   if (!env.DB) return json({ success: false, error: 'Homepage content database is not configured.' }, 503);
   try {
@@ -31,7 +31,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   if (!body.content || !['draft', 'publish'].includes(String(body.action))) return json({ success: false, error: 'Invalid homepage content or action.' }, 400);
   const content = { ...defaults, ...body.content };
   for (const key of ['heroTitle', 'heroSubtitle', 'heroImage', 'profilePhoto', 'logoText']) if (typeof content[key] !== 'string' || (content[key] as string).length > 5000) return json({ success: false, error: 'Invalid homepage field: ' + key }, 400);
-  if (!Array.isArray(content.sections) || content.sections.length > 30 || content.sections.some((section: any) => !section || typeof section.id !== 'string' || typeof section.title !== 'string' || typeof section.body !== 'string' || section.id.length > 100 || section.title.length > 300 || section.body.length > 5000)) return json({ success: false, error: 'Invalid homepage sections.' }, 400);
+  if (!Array.isArray(content.sections) || content.sections.length > 30 || content.sections.some((section: any) => !section || typeof section.id !== 'string' || typeof section.title !== 'string' || typeof section.body !== 'string' || (section.image !== undefined && (typeof section.image !== 'string' || section.image.length > 700000)) || section.id.length > 100 || section.title.length > 300 || section.body.length > 5000)) return json({ success: false, error: 'Invalid homepage sections.' }, 400);
   const serialized = JSON.stringify(content);
   try {
     await env.DB.prepare(`INSERT INTO homepage_content (id, draft_json, published_json, updated_at, published_at)
