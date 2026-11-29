@@ -9,6 +9,7 @@ import { BusinessServicesShowcase } from './features/business-services/BusinessS
 import QuickAadhaarPanServices from './components/QuickAadhaarPanServices';
 import { HomepageServiceShortcuts } from './components/HomepageServiceShortcuts';
 import { HomepageOpeningExperience } from './components/HomepageOpeningExperience';
+import { LiveActivityWidget } from './components/LiveActivityWidget';
 import { FeaturedTools } from './components/FeaturedTools';
 import { ReadyToUseTools } from './components/ReadyToUseTools';
 import { MembershipPlansSection } from './components/MembershipPlansSection';
@@ -376,6 +377,13 @@ function AppContent() {
     setActiveTool(null);
   };
 
+  // Share the currently opened modal tool with the persistent activity widget.
+  useEffect(() => {
+    if (activeTool) document.documentElement.dataset.tanshuActiveTool = activeTool.name || activeTool.id;
+    else delete document.documentElement.dataset.tanshuActiveTool;
+    return () => { delete document.documentElement.dataset.tanshuActiveTool; };
+  }, [activeTool]);
+
   // Dedicated legal and transparency pages; homepage and tool routes remain unchanged.
   if (LEGAL_PAGE_PATHS.includes(window.location.pathname)) {
     return <LegalInformationPage />;
@@ -665,4 +673,4 @@ function AppContent() {
 }
 
 
-export default function App() { return <SiteMediaProvider><AppContent /></SiteMediaProvider>; }
+export default function App() { return <SiteMediaProvider><AppContent /><LiveActivityWidget /></SiteMediaProvider>; }
