@@ -74,8 +74,8 @@ export const Hero: React.FC<Props> = ({
 
         <div className="relative">
           <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-cyan-500/20 via-violet-500/20 to-transparent blur-2xl" />
-          <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-slate-900 shadow-2xl shadow-black/50">
-            <img src={HERO_IMAGE} alt="Tanshu Online Digital Studio team and workspace" className="block h-auto w-full" fetchPriority="high" />
+          <div className="relative aspect-video overflow-hidden rounded-2xl border border-white/15 bg-slate-900 shadow-2xl shadow-black/50">
+            <img src={HERO_IMAGE} alt="Tanshu Online Digital Studio team and workspace" className="block h-full w-full object-cover object-center" fetchPriority="high" />
           </div>
           <div className="mt-3 flex items-center justify-between px-1 text-xs text-slate-400">
             <span>{t('hero.brandSubtitle', 'Tanshu Online · Digital Work Studio')}</span>
