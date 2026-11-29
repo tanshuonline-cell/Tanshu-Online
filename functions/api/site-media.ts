@@ -8,8 +8,8 @@ async function isAdmin(request: Request, env: Env): Promise<boolean> {
   const secret = env.ADMIN_SECRET_TOKEN;
   if (!secret || secret.includes('YOUR_')) return false;
   const cookie = request.headers.get('Cookie') || '';
-  const match = cookie.match(/(?:^|;\\s*)tanshu_admin_session=([^;]+)/);
-  const bearer = (request.headers.get('Authorization') || '').replace(/^Bearer\\s+/i, '').trim();
+  const match = cookie.match(/(?:^|;\s*)tanshu_admin_session=([^;]+)/);
+  const bearer = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
   const token = bearer || (match ? decodeURIComponent(match[1]) : '');
   try {
     const [payload, sig] = token.split('.');
