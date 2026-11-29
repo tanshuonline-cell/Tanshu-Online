@@ -29,6 +29,25 @@ export const Hero: React.FC<Props> = ({
   const legacyTitle = content.heroTitle?.includes('Your Digital World') || content.heroTitle?.includes('आपकी डिजिटल दुनिया');
   const heroTitle = content.heroTitle && !legacyTitle ? content.heroTitle : (isHindi ? 'आपके बिज़नेस और डिजिटल काम के लिए|एक ही जगह!' : 'One Place for Your Digital|Business & Online Services');
   const [titleFirst, titleSecond] = heroTitle.split('|');
+  const fullTypedTitle = `${titleFirst || ''}|${titleSecond || ''}`;
+  const [typedCharacters, setTypedCharacters] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setTypedCharacters(fullTypedTitle.length);
+      return;
+    }
+    setTypedCharacters(0);
+    const typingTimer = window.setInterval(() => {
+      setTypedCharacters((current) => {
+        if (current >= fullTypedTitle.length) {
+          window.clearInterval(typingTimer);
+          return current;
+        }
+        return current + 1;
+      });
+    }, 36);
+    return () => window.clearInterval(typingTimer);
+  }, [fullTypedTitle]);
 
   return (
     <section id="home" className="relative isolate overflow-hidden border-b border-slate-800 bg-gradient-to-br from-[#030712] via-[#07152f] to-[#101a35] text-white">
@@ -39,11 +58,12 @@ export const Hero: React.FC<Props> = ({
             <Sparkles className="h-4 w-4 text-violet-300" />
             {isHindi ? 'डिजिटल बिज़नेस और ऑनलाइन सेवाएँ' : 'DIGITAL BUSINESS & ONLINE SERVICES'}
           </div>
-          <h1 className="max-w-2xl text-3xl font-black leading-[1.08] tracking-tight text-white sm:text-4xl xl:text-5xl">
-            {titleFirst}<br />
+          <h1 className="max-w-2xl text-3xl font-black leading-[1.08] tracking-tight text-white sm:text-4xl xl:text-5xl" aria-label={heroTitle.replace('|', ' ')}>
+            {fullTypedTitle.slice(0, typedCharacters).split('|')[0]}<br />
             <span className="bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent">
-              {titleSecond}
+              {fullTypedTitle.slice(0, typedCharacters).split('|')[1] || ''}
             </span>
+            <span className="ml-1 inline-block h-[.9em] w-[2px] translate-y-1 animate-pulse bg-amber-300" aria-hidden="true" />
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-6 text-yellow-300 sm:text-base">
             {(content.heroSubtitle && !content.heroSubtitle.includes('Discover smart digital tools') ? content.heroSubtitle : (isHindi ? 'वेबसाइट, मोबाइल ऐप, वेब एप्लीकेशन, वीडियो एडिटिंग और ऑनलाइन सरकारी सेवाओं के लिए हमसे संपर्क करें।' : 'Contact us for website design, mobile apps, web applications, video editing and convenient online services.'))}
