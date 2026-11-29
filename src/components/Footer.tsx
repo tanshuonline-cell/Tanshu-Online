@@ -2,6 +2,7 @@ import React from 'react';
 import { ExternalLink, Mail, Heart, ShieldCheck } from 'lucide-react';
 import { TANSHU_PROFILE_PHOTO } from './Header';
 import { useLanguage } from '../context/LanguageContext';
+import { useSiteMedia } from '../context/SiteMediaContext';
 
 interface Props {
   onNavigate: (sectionId: string) => void;
@@ -9,6 +10,7 @@ interface Props {
 
 export const Footer: React.FC<Props> = ({ onNavigate }) => {
   const { isHindi, t } = useLanguage();
+  const { media } = useSiteMedia();
   return (
     <footer className="bg-slate-950 text-slate-400 text-xs border-t border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
@@ -19,7 +21,7 @@ export const Footer: React.FC<Props> = ({ onNavigate }) => {
               {/* Slightly larger circular profile photo using exact original image */}
               <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-blue-500/60 shadow-md shrink-0 bg-slate-900">
                 <img
-                  src={TANSHU_PROFILE_PHOTO}
+                  src={media['brand.footer']?.imageUrl || TANSHU_PROFILE_PHOTO}
                   alt="Tanshu Online Founder & Trainer"
                   className="w-full h-full object-cover object-center"
                   style={{ borderRadius: '50%' }}
