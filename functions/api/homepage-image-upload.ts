@@ -87,7 +87,10 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (!matchesImageSignature(bytes, file.type)) return json({ success: false, error: 'The file content does not match its image type.' }, 400);
 
-  const objectPath = 'homepage/' + crypto.randomUUID() + '.' + extension;
+  const requestedKey = form.get('assetKey');
+  if (requestedKey !== null && (typeof requestedKey !== 'string' || !/^[a-z0-9][a-z0-9._:-]{1,180}$/i.test(requestedKey))) return json({ success: false, error: 'Invalid media item key.' }, 400);
+  const folder = typeof requestedKey === 'string' ? requestedKey.replace(/[^a-z0-9_-]/gi, '-') : 'homepage';
+  const objectPath = 'homepage/' + folder + '/' + crypto.randomUUID() + '.' + extension;
   const encodedPath = objectPath.split('/').map(encodeURIComponent).join('/');
   const uploadUrl = new URL('/storage/v1/object/' + BUCKET + '/' + encodedPath, base);
   const secret = env.SUPABASE_SECRET_KEY.trim();
