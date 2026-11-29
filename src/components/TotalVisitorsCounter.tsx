@@ -20,19 +20,22 @@ function getPersistentVisitorId(): string {
   }
 }
 
-export const TotalVisitorsCounter: React.FC = () => {
+interface TotalVisitorsCounterProps { trackerOnly?: boolean; }
+
+export const TotalVisitorsCounter: React.FC<TotalVisitorsCounterProps> = ({ trackerOnly = false }) => {
   const { isHindi } = useLanguage();
   const [total, setTotal] = useState<number | null>(null);
-  const [visible, setVisible] = useState(() => window.location.pathname === '/' && !document.documentElement.dataset.tanshuActiveTool);
+  const [visible, setVisible] = useState(() => !trackerOnly && window.location.pathname === '/' && !document.documentElement.dataset.tanshuActiveTool);
   const visitorId = getPersistentVisitorId();
 
   const updateVisibility = useCallback(() => {
-    setVisible(window.location.pathname === '/' && !document.documentElement.dataset.tanshuActiveTool);
-  }, []);
+    setVisible(!trackerOnly && window.location.pathname === '/' && !document.documentElement.dataset.tanshuActiveTool);
+  }, [trackerOnly]);
 
   const recordVisit = useCallback(async () => {
     if (document.visibilityState === 'hidden') return;
     const path = window.location.pathname;
+    if (trackerOnly ? path === '/' : path !== '/') return;
     if (path === '/admin' || path === '/digital-seva-admin') return;
     try {
       const response = await fetch('/api/visitors', {
@@ -47,7 +50,7 @@ export const TotalVisitorsCounter: React.FC = () => {
     } catch {
       // Visitor counting is best-effort and must never interrupt the site.
     }
-  }, [visitorId]);
+  }, [trackerOnly, visitorId]);
 
   const refreshTotal = useCallback(async () => {
     try {
@@ -77,17 +80,17 @@ export const TotalVisitorsCounter: React.FC = () => {
     };
   }, [recordVisit, refreshTotal, updateVisibility]);
 
-  if (!visible || total === null) return null;
+  if (trackerOnly || !visible || total === null) return null;
 
   return (
-    <aside className="pointer-events-none fixed right-3 top-[112px] z-[39] sm:right-5" aria-live="polite" aria-label={isHindi ? 'कुल वेबसाइट विजिटर' : 'Total website visitors'}>
-      <div className="flex items-center gap-2 rounded-full border border-white/80 bg-white/75 px-3 py-2 text-slate-800 shadow-[0_5px_20px_rgba(15,23,42,.12)] backdrop-blur-xl">
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600/10 text-emerald-700">
-          <Users className="h-4 w-4" />
+    <aside className="inline-flex shrink-0" aria-live="polite" aria-label={isHindi ? 'कुल वेबसाइट विजिटर' : 'Total website visitors'} title={isHindi ? 'कुल वेबसाइट विजिटर' : 'Total website visitors'}>
+      <div className="flex h-8 items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/90 px-2 text-emerald-900 shadow-sm sm:gap-2 sm:px-2.5">
+        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600/10 text-emerald-700">
+          <Users className="h-3.5 w-3.5" />
         </span>
-        <span className="flex flex-col leading-tight">
-          <span className="text-[9px] font-bold uppercase tracking-[.12em] text-slate-500">{isHindi ? 'कुल विजिटर' : 'TOTAL VISITORS'}</span>
-          <span className="text-sm font-black tabular-nums text-slate-900">{total.toLocaleString(isHindi ? 'hi-IN' : 'en-IN')}</span>
+        <span className="flex flex-col justify-center leading-[1.05]">
+          <span className="hidden text-[8px] font-bold uppercase tracking-[.08em] text-emerald-700 sm:block">{isHindi ? 'कुल विजिटर' : 'TOTAL VISITORS'}</span>
+          <span className="text-xs font-black tabular-nums text-slate-900">{total.toLocaleString(isHindi ? 'hi-IN' : 'en-IN')}</span>
         </span>
       </div>
     </aside>
