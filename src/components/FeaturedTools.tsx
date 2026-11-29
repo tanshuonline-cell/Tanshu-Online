@@ -5,6 +5,7 @@ import { CONFIRMED_TOOLS } from '../data/toolsData';
 import { TOOL_HINDI_TRANSLATIONS } from '../data/toolTranslations';
 import { useLanguage } from '../context/LanguageContext';
 import { getToolPreviewImage } from '../data/toolPreviewImages';
+import { useSiteMedia } from '../context/SiteMediaContext';
 
 // Realistic preview images for the featured tools
 import passportImg from '../assets/images/tool_passport_photos_1793211936275.jpg';
@@ -19,6 +20,7 @@ interface Props {
 }
 
 export const FeaturedTools: React.FC<Props> = ({ onOpenTool }) => {
+  const { media } = useSiteMedia();
   const { t, isHindi } = useLanguage();
   // Exactly the six featured tools from the confirmed tools list
   const featuredOrder = [
@@ -38,7 +40,7 @@ export const FeaturedTools: React.FC<Props> = ({ onOpenTool }) => {
   const getToolImage = (id: string) => {
     switch (id) {
       case 'photo-signature-resizer':
-        return getToolPreviewImage('photo-signature-resizer', 'Photo & Signature Resizer', 'Photo & Signature');
+        return media['tool:photo-signature-resizer']?.imageUrl || getToolPreviewImage('photo-signature-resizer', 'Photo & Signature Resizer', 'Photo & Signature');
       case 'advanced-passport-photo-studio':
         return passportImg;
       case 'auto-document-cropper':
