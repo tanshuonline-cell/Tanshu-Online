@@ -10,6 +10,7 @@ import { GraphicDesignStudioPage } from './GraphicDesignStudioPage';
 import { VideoEditingServices } from './GraphicDesignStudioPage';
 
 type ServiceId = 'website' | 'mobile' | 'webapp' | 'software' | 'design';
+type DemoKind = 'landing' | 'business' | 'professional' | 'ecommerce';
 type Service = {
   id: ServiceId; title: string; hiTitle: string; eyebrow: string; hiEyebrow: string;
   description: string; hiDescription: string; image: string; icon: React.ReactNode;
