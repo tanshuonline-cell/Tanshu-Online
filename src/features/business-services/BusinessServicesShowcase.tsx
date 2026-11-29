@@ -2,7 +2,11 @@ import React, { useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, Code2, Palette, Smartphone, MonitorSmartphone, Layers3, X, MessageCircle, Sparkles, ExternalLink, Video } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSiteMedia } from '../../context/SiteMediaContext';
-import { ServiceDemoShowcase, type DemoKind } from './ServiceDemoShowcase';
+import { IndustryWebsiteDemoPage } from './IndustryWebsiteDemoPage';
+import { MobileApplicationDemoPage } from './MobileApplicationDemoPage';
+import { WebApplicationDemoPage } from './WebApplicationDemoPage';
+import { CustomSoftwareStudioPage } from './CreativeMediaSoftwareShowcase';
+import { GraphicDesignStudioPage } from './GraphicDesignStudioPage';
 import { VideoEditingServices } from './GraphicDesignStudioPage';
 
 type ServiceId = 'website' | 'mobile' | 'webapp' | 'software' | 'design';
@@ -34,7 +38,7 @@ export const BusinessServicesShowcase: React.FC = () => {
   const { isHindi } = useLanguage();
   const { media } = useSiteMedia();
   const [selectedId, setSelectedId] = useState<ServiceId | null>(null);
-  const [demoKind, setDemoKind] = useState<DemoKind | null>(null);
+  const [activeDemo, setActiveDemo] = useState<ServiceId | null>(null);
   const [videoEditingDemoOpen, setVideoEditingDemoOpen] = useState(false);
   const selected = useMemo(() => services.find((service) => service.id === selectedId) || null, [selectedId]);
   const hi = isHindi;
@@ -89,13 +93,13 @@ export const BusinessServicesShowcase: React.FC = () => {
                 <p className="text-sm leading-7 text-slate-600">{hi ? selected.hiSummary : selected.summary}</p>
                 <h4 className="mt-6 text-sm font-extrabold text-slate-900">{hi ? 'मुख्य सुविधाएँ' : 'What can be included'}</h4>
                 <ul className="mt-3 space-y-2.5">{(hi ? selected.hiFeatures : selected.features).map((feature) => <li key={feature} className="flex items-start gap-2 text-sm leading-6 text-slate-700"><CheckCircle2 size={17} className="mt-1 shrink-0 text-emerald-600"/>{feature}</li>)}</ul>
-                {selected.id === 'website' && <div className="mt-7"><h4 className="text-sm font-extrabold text-slate-900">{hi ? 'वेबसाइट पैकेज, कीमत और लाइव सैंपल' : 'Website packages, pricing & live samples'}</h4><p className="mt-1 text-xs leading-5 text-slate-500">{hi ? 'हर पैकेज का अलग डेमो खोलें। पेजों को एक-एक करके देखकर ग्राहक पूरा लेआउट समझ सकता है।' : 'Open a separate demo for each package and navigate through its individual pages.'}</p><div className="mt-3 space-y-2">{websitePackages.map((pkg) => <div key={pkg.demo} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-3"><div className="min-w-0"><div className="text-xs font-bold text-slate-800">{pkg.name}</div><strong className="mt-1 block text-sm text-slate-950">{pkg.price}</strong></div><button type="button" onClick={() => { setDemoKind(pkg.demo); }} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-950 px-3 py-2 text-[11px] font-extrabold text-white transition hover:bg-amber-600">{hi ? 'सैंपल देखें' : 'View Sample'} <ArrowRight size={13}/></button></div>)}</div></div>}
+                {selected.id === 'website' && <div className="mt-7"><h4 className="text-sm font-extrabold text-slate-900">{hi ? 'वेबसाइट पैकेज, कीमत और लाइव सैंपल' : 'Website packages, pricing & live samples'}</h4><p className="mt-1 text-xs leading-5 text-slate-500">{hi ? 'हर पैकेज का अलग डेमो खोलें। पेजों को एक-एक करके देखकर ग्राहक पूरा लेआउट समझ सकता है।' : 'Open a separate demo for each package and navigate through its individual pages.'}</p><div className="mt-3 space-y-2">{websitePackages.map((pkg) => <div key={pkg.demo} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-3"><div className="min-w-0"><div className="text-xs font-bold text-slate-800">{pkg.name}</div><strong className="mt-1 block text-sm text-slate-950">{pkg.price}</strong></div><button type="button" onClick={() => { setActiveDemo(selected.id); }} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-950 px-3 py-2 text-[11px] font-extrabold text-white transition hover:bg-amber-600">{hi ? 'सैंपल देखें' : 'View Sample'} <ArrowRight size={13}/></button></div>)}</div></div>}
               </div>
               <aside className="rounded-2xl bg-slate-50 p-5">
                 <span className="text-[10px] font-extrabold tracking-[.18em] text-amber-800">{hi ? 'शुरुआती बजट' : 'STARTING BUDGET'}</span>
                 <p className="mt-2 text-2xl font-black text-slate-950">{hi ? selected.hiStarting : selected.starting}</p>
                 <p className="mt-3 text-xs leading-6 text-slate-500">{hi ? 'यह शुरुआती अनुमान है। वास्तविक कीमत फीचर, डिजाइन, कंटेंट, इंटीग्रेशन और काम की जटिलता देखकर लिखित कोटेशन में तय होगी।' : 'Indicative starting range only. Final pricing depends on features, design, content, integrations and project complexity; we confirm it in a written quotation.'}</p>
-                {selected.id !== 'website' && <button type="button" onClick={() => { if (selected.id === 'mobile') { setDemoKind('mobile'); return; } if (selected.id === 'webapp') { setDemoKind('webapp'); return; } if (selected.id === 'software') { setDemoKind('software'); return; } setDemoKind('creative'); }} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-extrabold text-slate-900 transition hover:border-amber-400 hover:bg-amber-50"><ExternalLink size={16}/> {hi ? 'इंटरैक्टिव डेमो देखें' : 'View Interactive Demo'}</button>}
+                {selected.id !== 'website' && <button type="button" onClick={() => { setActiveDemo(selected.id); }} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-extrabold text-slate-900 transition hover:border-amber-400 hover:bg-amber-50"><ExternalLink size={16}/> {hi ? 'इंटरैक्टिव डेमो देखें' : 'View Interactive Demo'}</button>}
                 <a href={whatsappUrl(hi ? selected.hiTitle : selected.title)} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-extrabold text-white transition hover:bg-emerald-800"><MessageCircle size={17}/> {hi ? 'WhatsApp पर पूछताछ करें' : 'Enquire on WhatsApp'} <ArrowRight size={15}/></a>
                 <p className="mt-3 text-[10px] leading-5 text-slate-500">{hi ? 'यह केवल पूछताछ है — भुगतान या पक्की बुकिंग नहीं।' : 'Enquiry only — no payment or confirmed booking is created here.'}</p>
               </aside>
@@ -103,7 +107,7 @@ export const BusinessServicesShowcase: React.FC = () => {
           </article>
         </div>
       )}
-      {demoKind && <ServiceDemoShowcase kind={demoKind} onClose={() => setDemoKind(null)} hindi={hi} />}
+      {activeDemo && <div className="fixed inset-0 z-[10050] overflow-y-auto bg-white" role="dialog" aria-modal="true" aria-label="Interactive service demo"><button type="button" onClick={() => setActiveDemo(null)} className="fixed right-4 top-4 z-[10060] inline-flex items-center gap-2 rounded-full bg-slate-950 px-4 py-3 text-xs font-black text-white shadow-2xl hover:bg-amber-600"><X size={16}/> {hi ? 'डेमो बंद करें' : 'Close Demo'}</button>{activeDemo === 'website' && <IndustryWebsiteDemoPage/>}{activeDemo === 'mobile' && <MobileApplicationDemoPage/>}{activeDemo === 'webapp' && <WebApplicationDemoPage/>}{activeDemo === 'software' && <CustomSoftwareStudioPage/>}{activeDemo === 'design' && <GraphicDesignStudioPage/>}</div>}
     </section>
   );
 };
