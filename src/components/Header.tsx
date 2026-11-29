@@ -14,7 +14,7 @@ interface Props {
 export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCustomerAuth }) => {
   const { media } = useSiteMedia();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [homepageBrand, setHomepageBrand] = useState<{ profilePhoto?: string; logoText?: string }>({});
+  const [homepageBrand, setHomepageBrand] = useState<{ profilePhoto?: string }>({});
   useEffect(() => { fetch('/api/homepage-content').then(r => r.ok ? r.json() : null).then(data => { if (data?.success) setHomepageBrand(data.content || {}); }).catch(() => {}); }, []);
   const { language, setLanguage, t } = useLanguage();
 
@@ -53,17 +53,17 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               />
             </div>
 
-            {/* Branding text: TANSHU in white, ONLINE in blue */}
+            {/* Brand symbol is an optional image; the official name is always kept as text. */}
             <div className="flex items-center gap-2 font-sans tracking-tight">
               {media['brand.header-logo']?.imageUrl && (
                 <img
                   src={media['brand.header-logo'].imageUrl}
-                  alt="TANSHU ONLINE brand mark"
-                  className="h-8 w-8 max-w-8 shrink-0 object-contain"
+                  alt="TANSHU ONLINE brand symbol"
+                  className="h-7 w-7 shrink-0 object-contain"
                 />
               )}
-              <span className="text-sm sm:text-base font-black text-white tracking-wide whitespace-nowrap">
-                {homepageBrand.logoText || 'TANSHU ONLINE'}
+              <span className="whitespace-nowrap text-sm font-black tracking-wide text-white sm:text-base">
+                TANSHU <span className="text-blue-400">ONLINE</span>
               </span>
             </div>
           </div>
