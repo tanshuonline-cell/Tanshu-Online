@@ -96,7 +96,6 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       method: 'POST',
       headers: {
         apikey: secret,
-        Authorization: 'Bearer ' + secret,
         'Content-Type': file.type,
         'Cache-Control': '31536000',
         'x-upsert': 'false',
