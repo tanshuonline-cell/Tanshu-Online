@@ -18,13 +18,25 @@ async function isAdmin(request: Request, env: Env): Promise<boolean> {
     return Boolean(data.exp) && data.exp > Date.now() && data.role === 'superadmin';
   } catch { return false; }
 }
+async function isValidPreviewToken(token: string, env: Env): Promise<boolean> {
+  const secret = env.ADMIN_SECRET_TOKEN;
+  if (!secret || !token) return false;
+  const [rawExpiry, suppliedSignature] = token.split('.');
+  const expiry = Number(rawExpiry);
+  if (!Number.isSafeInteger(expiry) || expiry <= Date.now() || expiry > Date.now() + 15 * 60 * 1000 || !suppliedSignature) return false;
+  try { return await hmac('media-preview:' + rawExpiry, secret) === suppliedSignature; }
+  catch { return false; }
+}
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 export async function onRequestGet({ request, env }: { request: Request; env: Env }): Promise<Response> {
   if (!env.DB) return json({ success: false, error: 'Media database is not configured. Apply migration 0016.' }, 503);
   try {
     const admin = await isAdmin(request, env);
-    const previewRequested = new URL(request.url).searchParams.get('preview') === '1';
-    const previewMode = admin && previewRequested;
+    const requestUrl = new URL(request.url);
+    const previewRequested = requestUrl.searchParams.get('preview') === '1';
+    const previewToken = requestUrl.searchParams.get('previewToken') || '';
+    const previewTokenValid = await isValidPreviewToken(previewToken, env);
+    const previewMode = previewRequested && (admin || previewTokenValid);
     const { results } = await env.DB.prepare('SELECT asset_key, draft_json, published_json, updated_at, published_at FROM site_media_assets').all();
     const assets: Record<string, unknown> = {};
     for (const row of results || []) {
@@ -39,6 +51,10 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   if (!await isAdmin(request, env)) return json({ success: false, error: 'Unauthorized admin access.' }, 401);
   if (!env.DB) return json({ success: false, error: 'Media database is not configured. Apply migration 0016.' }, 503);
   const body = await request.json().catch(() => ({})) as { key?: string; value?: unknown; action?: string };
+  if (body.action === 'preview-token') {
+    const expires = String(Date.now() + 10 * 60 * 1000);
+    return json({ success: true, previewToken: expires + '.' + await hmac('media-preview:' + expires, env.ADMIN_SECRET_TOKEN!) });
+  }
   if (!body.key || !/^[a-z0-9][a-z0-9._:-]{1,180}$/i.test(body.key) || !body.value || typeof body.value !== 'object' || !['draft','publish'].includes(String(body.action))) return json({ success: false, error: 'Invalid media update.' }, 400);
   const serialized = JSON.stringify(body.value);
   if (serialized.length > 12000) return json({ success: false, error: 'Media metadata is too large.' }, 413);
