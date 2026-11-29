@@ -68,11 +68,6 @@ export const Footer: React.FC<Props> = ({ onNavigate }) => {
                   </button>
                 </li>
               ))}
-              <li>
-                <a href="/digital-seva" className="hover:text-white transition-colors cursor-pointer text-left">
-                  Digital Seva Center
-                </a>
-              </li>
             </ul>
             <div className="space-y-3 border-t border-slate-800 pt-4">
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-200">Contact with us</h4>
@@ -83,6 +78,10 @@ export const Footer: React.FC<Props> = ({ onNavigate }) => {
                 <a href="https://wa.me/919360714846" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white"><MessageCircle className="h-4 w-4" /> WhatsApp</a>
               </div>
             </div>
+            <div className="pt-3">
+              <a href="/digital-seva" className="hover:text-white transition-colors cursor-pointer text-left">Digital Seva Center</a>
+            </div>
+
           </div>
 
           {/* Col 3: Key Tools */}
