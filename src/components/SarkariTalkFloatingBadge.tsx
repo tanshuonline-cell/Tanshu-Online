@@ -72,7 +72,7 @@ export const SarkariTalkFloatingBadge: React.FC = () => {
         rel="noopener noreferrer"
         aria-label="Explore New Sarkari Talk — opens in a new tab"
         title="Explore New Sarkari Talk"
-        className={`sarkari-talk-float pointer-events-auto group flex h-[38px] items-center overflow-hidden rounded-full border border-white/15 bg-slate-950/90 text-white shadow-[0_7px_24px_rgba(15,23,42,.22)] backdrop-blur-xl transition-[width,box-shadow,background-color,transform] duration-700 ease-[cubic-bezier(.22,1,.36,1)] hover:-translate-y-0.5 hover:bg-slate-900 hover:shadow-[0_10px_28px_rgba(15,23,42,.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 ${expanded ? 'w-[196px] sm:w-[204px]' : 'w-[38px]'}`}
+        className={`sarkari-talk-float pointer-events-auto group flex h-[38px] items-center overflow-hidden rounded-full border border-white/15 bg-slate-950/90 text-white shadow-[0_7px_24px_rgba(15,23,42,.22)] backdrop-blur-xl transition-[width,box-shadow,background-color,transform] duration-700 ease-[cubic-bezier(.22,1,.36,1)] hover:-translate-y-0.5 hover:bg-slate-900 hover:shadow-[0_10px_28px_rgba(15,23,42,.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 ${expanded ? 'w-[212px] sm:w-[220px]' : 'w-[38px]'}`}
       >
         <span className="relative ml-[3px] flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-teal-300 via-teal-500 to-emerald-700 text-white shadow-[0_0_13px_rgba(45,212,191,.28)]">
           <Landmark className="h-[15px] w-[15px]" strokeWidth={2.1} />
