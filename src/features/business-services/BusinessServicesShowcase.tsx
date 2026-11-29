@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, Code2, Palette, Smartphone, MonitorSmartphone, Layers3, X, MessageCircle, Sparkles, ExternalLink, Video } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSiteMedia } from '../../context/SiteMediaContext';
@@ -40,6 +40,7 @@ export const BusinessServicesShowcase: React.FC = () => {
   const [selectedId, setSelectedId] = useState<ServiceId | null>(null);
   const [activeDemo, setActiveDemo] = useState<ServiceId | null>(null);
   const [videoEditingDemoOpen, setVideoEditingDemoOpen] = useState(false);
+  useEffect(() => { const openShortcut = (event: Event) => { const id = (event as CustomEvent<{id?: ServiceId}>).detail?.id; if (id && ['website','mobile','webapp','software','design'].includes(id)) setSelectedId(id); }; window.addEventListener('tanshu:open-business-service', openShortcut); return () => window.removeEventListener('tanshu:open-business-service', openShortcut); }, []);
   const selected = useMemo(() => services.find((service) => service.id === selectedId) || null, [selectedId]);
   const hi = isHindi;
 
