@@ -89,7 +89,22 @@ export const MediaStudio: React.FC = () => {
     finally { setBusyKey(''); }
   };
   const update = (key:string, patch:Partial<Value>) => { setSavedActions(prev => ({ ...prev, [key]: '' })); setValues(prev=>({...prev,[key]:{...valueFor(key),...patch}})); };
-  const openWebsitePreview = () => window.open('/?mediaPreview=1', '_blank', 'noopener,noreferrer');
+  const openWebsitePreview = async () => {
+    const previewWindow = window.open('about:blank', '_blank');
+    if (!previewWindow) { setStatus('Preview tab browser ने block कर दिया। Pop-ups allow करके फिर कोशिश करें।'); return; }
+    previewWindow.opener = null;
+    setStatus('सुरक्षित Preview लिंक तैयार हो रहा है…');
+    try {
+      const response = await fetch('/api/site-media', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'preview-token' }) });
+      const data = await response.json();
+      if (!response.ok || !data.success || typeof data.previewToken !== 'string') throw new Error(data.error || 'Preview authorization failed.');
+      previewWindow.location.href = '/?mediaPreview=1&previewToken=' + encodeURIComponent(data.previewToken);
+      setStatus('Preview लिंक तैयार है। इसमें सेव किया हुआ Draft दिखेगा।');
+    } catch (error) {
+      previewWindow.close();
+      setStatus(error instanceof Error ? error.message : 'Preview link could not be created.');
+    }
+  };
   const videoValue = (video:any):Value => valueFor('video:'+video.id);
   const saveVideo = async (video:any, action:'draft'|'publish') => {
     await save('video:'+video.id,action);
