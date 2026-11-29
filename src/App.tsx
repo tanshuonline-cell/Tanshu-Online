@@ -72,6 +72,7 @@ function AppContent() {
     return () => document.removeEventListener('copy', handleCopy);
   }, [adminCopyAllowed]);
   const [catalogVideos, setCatalogVideos] = useState<VideoGuide[]>(LATEST_VIDEOS);
+  const displayVideos = catalogVideos.map(video => ({ ...video, title: media['video:'+video.id]?.title || video.title, hindiTitle: media['video:'+video.id]?.hindiTitle || video.hindiTitle, thumbnailUrl: media['video:'+video.id]?.imageUrl || video.thumbnailUrl }));
   const [customerAuthOpen, setCustomerAuthOpen] = useState(false);
   
   // Keep browser metadata aligned with the actual public route.
@@ -86,7 +87,7 @@ function AppContent() {
     const cscToolkitTitles: Record<string, string> = { '/csc-cyber-cafe-toolkits':'CSC & Cyber Cafe Toolkits | TANSHU ONLINE','/instant-passport-photo-studio':'Instant Passport Photo Studio Online | TANSHU ONLINE','/instant-pvc-card-maker':'Instant PVC Card Maker & Print Layout | TANSHU ONLINE','/whatsapp-selfie-to-passport-photo':'WhatsApp Selfie to Passport Photo Maker | TANSHU ONLINE','/instant-multi-customer-photo-maker':'Multi Customer Passport Photo Maker | TANSHU ONLINE','/photo-signature-resizer':'Photo & Signature Resizer in KB | TANSHU ONLINE','/auto-document-cropper':'Auto Document Cropper Online | TANSHU ONLINE','/photo-background-remover':'Photo Background Remover Online | TANSHU ONLINE' };
     const cscToolkitDescriptions: Record<string, string> = { '/csc-cyber-cafe-toolkits':'Explore seven useful CSC and cyber cafe tools for passport photos, PVC cards, photo resizing, document cropping and background removal. हिंदी और English में।','/instant-passport-photo-studio':'Create passport-size photos with smart crop, signature editing and 4x6 or A4 print sheets. पासपोर्ट फोटो ऑनलाइन तैयार करें।','/instant-pvc-card-maker':'Arrange front and back ID card sides and prepare PVC card print layouts. PVC कार्ड प्रिंट लेआउट तैयार करें।','/whatsapp-selfie-to-passport-photo':'Turn a selfie into a passport-style photo with guided crop, face alignment and print options. सेल्फी से पासपोर्ट फोटो बनाएं।','/instant-multi-customer-photo-maker':'Edit multiple customer photos in one workspace and prepare batch print layouts. कई ग्राहकों की फोटो एक साथ तैयार करें।','/photo-signature-resizer':'Resize application photos and signatures to required dimensions and KB limits with JPG or PNG downloads. फोटो और सिग्नेचर रिसाइज करें।','/auto-document-cropper':'Detect document edges, crop and straighten document photos, then download PNG or PDF. डॉक्यूमेंट ऑटो क्रॉप करें।','/photo-background-remover':'Remove photo backgrounds and export transparent PNG or custom-colour images. फोटो का बैकग्राउंड हटाएं।' };
     const video = isVideoDetail
-      ? (catalogVideos.find((item) => item.id === pathname.replace('/video/', '')) ||
+      ? (displayVideos.find((item) => item.id === pathname.replace('/video/', '')) ||
          LATEST_VIDEOS.find((item) => item.id === pathname.replace('/video/', '')))
       : null;
 
@@ -138,7 +139,7 @@ function AppContent() {
       document.head.appendChild(canonical);
     }
     canonical.href = canonicalUrl;
-  }, [catalogVideos]);
+  }, [displayVideos]);
 
 
   // Existing Homepage State
@@ -480,7 +481,7 @@ function AppContent() {
         />
         <main className="flex-1">
           <CompleteVideoCatalog
-            videos={catalogVideos}
+            videos={displayVideos}
             onSelectVideo={navigateToVideoDetail}
             onBackToHome={() => navigateTo('home', '/')}
           />
