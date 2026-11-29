@@ -1,6 +1,5 @@
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
-import { AnimatedHeroBackground } from './AnimatedHeroBackground';
+import { ArrowRight, Sparkles, Users, Headphones, Rocket } from 'lucide-react';
 import { UniversalSmartSearch } from './UniversalSmartSearch';
 import { ToolItem, GovernmentService, GovernmentScheme, VideoGuide } from '../types';
 import { useLanguage } from '../context/LanguageContext';
@@ -15,6 +14,8 @@ interface Props {
   onSelectVideo: (video: VideoGuide) => void;
 }
 
+const HERO_IMAGE = 'https://i.ibb.co/GfvxN8Dm/Tanshu-Online-Digital-Studio-Hero.jpg';
+
 export const Hero: React.FC<Props> = ({
   onSearch,
   onExploreTools,
@@ -27,84 +28,58 @@ export const Hero: React.FC<Props> = ({
   const { t, isHindi } = useLanguage();
 
   return (
-    <section id="home" className="relative w-full overflow-hidden bg-slate-100 border-b border-slate-200">
-      {/* Background Hero Image with Natural Light Breeze Wind Animation on Flag and Crop Tips */}
-      <div className="relative min-h-[580px] lg:min-h-[660px] w-full flex items-center justify-center">
-        {/* Pure 100% opacity background with natural colors, brightness, and contrast */}
-        <AnimatedHeroBackground />
-
-        {/* Central Content Container */}
-        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-12 lg:py-16 text-center flex flex-col items-center">
-          {/* Central Prominent Branding Wordmark */}
-          <div className="mb-2">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[#0A1938] drop-shadow-xs">
-              TANSHU <span className="text-blue-600">ONLINE</span>
-            </h1>
-            <div className="text-xl sm:text-2xl font-bold text-amber-600 mt-0.5 tracking-wide font-sans">
-              {t('hero.brandSubtitle', 'Digital Tools • Public Services • Citizen Guides')}
-            </div>
+    <section id="home" className="relative isolate overflow-hidden border-b border-slate-800 bg-[#050914] text-white">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_75%_30%,rgba(80,57,220,.22),transparent_52%),radial-gradient(ellipse_at_10%_90%,rgba(0,190,230,.12),transparent_45%)]" />
+      <div className="relative mx-auto grid max-w-[1440px] items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[0.82fr_1.18fr] lg:gap-10 lg:px-10 lg:py-14">
+        <div className="relative z-10">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-white/[0.04] px-4 py-2 text-xs font-bold uppercase tracking-[.16em] text-cyan-200">
+            <Sparkles className="h-4 w-4 text-violet-300" />
+            {t('hero.tools', 'All-in-one digital workspace')}
           </div>
-
-          {/* Small Navigation-style Tagline */}
-          <div className="inline-flex items-center gap-2 sm:gap-3 px-4 py-1.5 rounded-full bg-white/90 border border-slate-200/90 shadow-xs text-[11px] sm:text-xs font-bold text-slate-700 uppercase tracking-widest my-3 backdrop-blur-xs">
-            <span>{t('hero.tools', 'TOOLS')}</span>
-            <span className="text-slate-300">|</span>
-            <span>{t('hero.services', 'SERVICES')}</span>
-            <span className="text-slate-300">|</span>
-            <span>{t('hero.schemes', 'SCHEMES')}</span>
-            <span className="text-slate-300">|</span>
-            <span>{t('hero.videos', 'VIDEOS')}</span>
-          </div>
-
-          {/* Main Hindi Heading: "आपकी हर Digital ज़रूरत, एक ही जगह" */}
-          <div className="mt-2 mb-3">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-snug">
-              <span className="text-[#0A1938]">{t('hero.mainTitle', 'Digital Tools & Citizen Services, All in One Place')}</span>
-              {isHindi && <span className="text-[#138808]">{t('hero.mainTitleSuffix', 'अब एक ही जगह')}</span>}
-            </h2>
-
-            {/* Small Tricolor Underline Flourish */}
-            <div className="w-32 h-1 mx-auto mt-2 rounded-full flex overflow-hidden shadow-xs">
-              <div className="flex-1 bg-[#FF9933]" />
-              <div className="flex-1 bg-white" />
-              <div className="flex-1 bg-[#138808]" />
-            </div>
-          </div>
-
-          {/* Supporting Bilingual Text */}
-          <p className="text-sm sm:text-base text-slate-700 max-w-2xl mx-auto leading-relaxed font-medium mt-2 mb-6">
-            {t(
-              'hero.subtitle',
-              'PDF, फोटो, सिग्नेचर, ऑनलाइन टूल्स और सरकारी योजनाओं की जानकारी — आसान और व्यवस्थित तरीके से।'
-            )}
+          <h1 className="max-w-2xl text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl xl:text-6xl">
+            {isHindi ? 'आपकी डिजिटल दुनिया,' : 'Your Digital World,'}<br />
+            <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-violet-500 bg-clip-text text-transparent">
+              {isHindi ? 'एक ही जगह।' : 'All in One Place.'}
+            </span>
+          </h1>
+          <p className="mt-5 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">
+            {t('hero.subtitle', 'Discover smart digital tools, useful public services, and clear citizen guides—all in one simple workspace.')}
           </p>
 
-          {/* Premium Universal Smart Search Bar with live autocomplete popover */}
-          <UniversalSmartSearch
-            onSelectTool={onSelectTool}
-            onSelectService={onSelectService}
-            onSelectScheme={onSelectScheme}
-            onSelectVideo={onSelectVideo}
-            onDefaultSearch={onSearch}
-          />
+          <div className="mt-7">
+            <UniversalSmartSearch
+              onSelectTool={onSelectTool}
+              onSelectService={onSelectService}
+              onSelectScheme={onSelectScheme}
+              onSelectVideo={onSelectVideo}
+              onDefaultSearch={onSearch}
+            />
+          </div>
 
-          {/* Two Prominent Rounded Buttons: Explore Tools & View Schemes */}
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <button
-              onClick={onExploreTools}
-              className="px-7 py-3 bg-[#0B1A3D] hover:bg-[#162a5b] text-white rounded-full text-sm font-bold tracking-wide transition-all cursor-pointer shadow-md hover:shadow-lg flex items-center gap-2 hover:-translate-y-0.5"
-            >
-              <span>{t('btn.exploreTools', 'Explore Tools')}</span>
-              <ArrowRight className="w-4 h-4" />
+          <div className="mt-5 flex flex-wrap gap-3">
+            <button onClick={onExploreTools} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-violet-950/30 transition hover:-translate-y-0.5 hover:brightness-110">
+              {t('btn.exploreTools', 'Explore Tools')} <ArrowRight className="h-4 w-4" />
             </button>
+            <button onClick={onExploreSchemes} className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/[0.04] px-6 py-3.5 text-sm font-semibold text-white transition hover:border-cyan-300/50 hover:bg-white/[0.08]">
+              {t('hero.viewSchemes', 'View Schemes')} <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
 
-            <button
-              onClick={onExploreSchemes}
-              className="px-7 py-3 bg-[#138808] hover:bg-[#0f6f06] text-white rounded-full text-sm font-bold tracking-wide transition-all cursor-pointer shadow-md hover:shadow-lg flex items-center gap-2 hover:-translate-y-0.5"
-            >
-              <span>{t('hero.viewSchemes', 'View Schemes')}</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+          <div className="mt-8 grid max-w-lg grid-cols-3 gap-3 border-t border-white/10 pt-5">
+            <div><Rocket className="mb-2 h-5 w-5 text-violet-400" /><strong className="block text-xl">50+</strong><span className="text-xs text-slate-400">{isHindi ? 'प्रोजेक्ट' : 'Projects'}</span></div>
+            <div><Users className="mb-2 h-5 w-5 text-cyan-400" /><strong className="block text-xl">30+</strong><span className="text-xs text-slate-400">{isHindi ? 'संतुष्ट ग्राहक' : 'Happy Clients'}</span></div>
+            <div><Headphones className="mb-2 h-5 w-5 text-violet-400" /><strong className="block text-xl">24/7</strong><span className="text-xs text-slate-400">{isHindi ? 'सहायता' : 'Support'}</span></div>
+          </div>
+        </div>
+
+        <div className="relative">
+          <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-cyan-500/20 via-violet-500/20 to-transparent blur-2xl" />
+          <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-slate-900 shadow-2xl shadow-black/50">
+            <img src={HERO_IMAGE} alt="Tanshu Online Digital Studio team and workspace" className="block h-auto w-full" fetchPriority="high" />
+          </div>
+          <div className="mt-3 flex items-center justify-between px-1 text-xs text-slate-400">
+            <span>{t('hero.brandSubtitle', 'Tanshu Online · Digital Work Studio')}</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-400" /> {isHindi ? 'ऑनलाइन' : 'Online'}</span>
           </div>
         </div>
       </div>
