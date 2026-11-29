@@ -9,11 +9,24 @@ export const SiteMediaProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [previewMode, setPreviewMode] = useState(false);
   useEffect(() => {
     let active = true;
-    const wantsPreview = new URLSearchParams(window.location.search).get('mediaPreview') === '1';
-    fetch(wantsPreview ? '/api/site-media?preview=1' : '/api/site-media', { credentials: 'include', cache: 'no-store' })
+    const params = new URLSearchParams(window.location.search);
+    const wantsPreview = params.get('mediaPreview') === '1';
+    const previewToken = params.get('previewToken') || '';
+    const endpoint = wantsPreview
+      ? '/api/site-media?preview=1' + (previewToken ? '&previewToken=' + encodeURIComponent(previewToken) : '')
+      : '/api/site-media';
+    fetch(endpoint, { credentials: 'include', cache: 'no-store' })
       .then(response => response.ok ? response.json() : null)
-      .then(data => { if (active && data?.success && data.assets && typeof data.assets === 'object') { setMedia(data.assets as MediaMap); setPreviewMode(Boolean(data.previewMode)); } })
-      .catch(() => {})
+      .then(data => {
+        if (!active) return;
+        if (data?.success && data.assets && typeof data.assets === 'object') {
+          setMedia(data.assets as MediaMap);
+          setPreviewMode(Boolean(data.previewMode));
+        } else if (wantsPreview) {
+          console.error('Admin media preview could not be authorized or loaded.');
+        }
+      })
+      .catch(error => { if (wantsPreview) console.error('Admin media preview failed:', error); })
       .finally(() => { if (active) setReady(true); });
     return () => { active = false; };
   }, []);
