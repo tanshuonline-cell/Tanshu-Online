@@ -674,4 +674,4 @@ function AppContent() {
 }
 
 
-export default function App() { return <SiteMediaProvider><AppContent /><LiveActivityWidget /><TotalVisitorsCounter /></SiteMediaProvider>; }
+export default function App() { return <SiteMediaProvider><AppContent /><LiveActivityWidget /><TotalVisitorsCounter trackerOnly /></SiteMediaProvider>; }
