@@ -1,7 +1,8 @@
 import React from 'react';
-import { ExternalLink, Mail, Heart, ShieldCheck } from 'lucide-react';
+import { ExternalLink, Mail, Heart, Instagram, Facebook, Youtube, MessageCircle } from 'lucide-react';
 import { TANSHU_PROFILE_PHOTO } from './Header';
 import { useLanguage } from '../context/LanguageContext';
+import { useSiteMedia } from '../context/SiteMediaContext';
 
 interface Props {
   onNavigate: (sectionId: string) => void;
@@ -9,6 +10,7 @@ interface Props {
 
 export const Footer: React.FC<Props> = ({ onNavigate }) => {
   const { isHindi, t } = useLanguage();
+  const { media } = useSiteMedia();
   return (
     <footer className="bg-slate-950 text-slate-400 text-xs border-t border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
@@ -19,7 +21,7 @@ export const Footer: React.FC<Props> = ({ onNavigate }) => {
               {/* Slightly larger circular profile photo using exact original image */}
               <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-blue-500/60 shadow-md shrink-0 bg-slate-900">
                 <img
-                  src={TANSHU_PROFILE_PHOTO}
+                  src={media['brand.footer']?.imageUrl || TANSHU_PROFILE_PHOTO}
                   alt="Tanshu Online Founder & Trainer"
                   className="w-full h-full object-cover object-center"
                   style={{ borderRadius: '50%' }}
@@ -28,14 +30,7 @@ export const Footer: React.FC<Props> = ({ onNavigate }) => {
               </div>
 
               <div>
-                <div className="flex items-center gap-1">
-                  <span className="text-base font-black tracking-tight text-white">
-                    TANSHU
-                  </span>
-                  <span className="text-base font-black tracking-tight text-blue-500">
-                    ONLINE
-                  </span>
-                </div>
+                <div className="flex items-center gap-2">{media['brand.footer-logo']?.imageUrl && <img src={media['brand.footer-logo'].imageUrl} alt="TANSHU ONLINE brand symbol" className="h-7 w-7 shrink-0 object-contain" />}<span className="text-base font-black tracking-tight text-white">TANSHU</span><span className="-ml-2 text-base font-black tracking-tight text-blue-500">ONLINE</span></div>
                 <p className="text-[11px] text-slate-400 font-medium mt-0.5">
                   {isHindi ? 'डिजिटल सार्वजनिक सेवाएँ और प्रशिक्षण' : 'Digital Public Services & Training'}
                 </p>
@@ -73,7 +68,21 @@ export const Footer: React.FC<Props> = ({ onNavigate }) => {
                   </button>
                 </li>
               ))}
+              <li>
+                <a href="/digital-seva" className="hover:text-white transition-colors cursor-pointer text-left">
+                  Digital Seva Center
+                </a>
+              </li>
             </ul>
+            <div className="space-y-3 border-t border-slate-800 pt-4">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-200">Contact with us</h4>
+              <div className="grid grid-cols-2 gap-2">
+                <a href="https://youtube.com/@tanshuonline?si=MSwlXsajZRAZUl0-" target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white"><Youtube className="h-4 w-4" /> YouTube</a>
+                <a href="https://www.instagram.com/tanshuonline?obrf=MTY3dmhkNTV2cHk1Mw==" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white"><Instagram className="h-4 w-4" /> Instagram</a>
+                <a href="https://www.facebook.com/share/19bDrHwUdD/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white"><Facebook className="h-4 w-4" /> Facebook</a>
+                <a href="https://wa.me/919360714846" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white"><MessageCircle className="h-4 w-4" /> WhatsApp</a>
+              </div>
+            </div>
           </div>
 
           {/* Col 3: Key Tools */}

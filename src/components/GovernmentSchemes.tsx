@@ -4,6 +4,7 @@ import { GOVERNMENT_SCHEMES } from '../data/schemesData';
 import { GovernmentScheme } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { BilingualText, BilingualHeading, BilingualList, BilingualSteps } from './common/BilingualContent';
+import { useSiteMedia } from '../context/SiteMediaContext';
 
 import kisanImg from '../assets/images/scheme_pm_kisan_1793213628614.jpg';
 import ayushmanImg from '../assets/images/scheme_ayushman_bharat_1793213629585.jpg';
@@ -20,6 +21,7 @@ interface Props {
 export const GovernmentSchemes: React.FC<Props> = ({ selectedSchemeModal, onCloseModal }) => {
   const [selectedScheme, setSelectedScheme] = useState<GovernmentScheme | null>(null);
   const { t, isHindi } = useLanguage();
+  const { media } = useSiteMedia();
 
   useEffect(() => {
     if (selectedSchemeModal) {
@@ -37,6 +39,7 @@ export const GovernmentSchemes: React.FC<Props> = ({ selectedSchemeModal, onClos
   };
 
   const getSchemeImage = (id: string) => {
+    if (media['scheme:'+id]?.imageUrl) return media['scheme:'+id].imageUrl;
     switch (id) {
       case 'pm-kisan':
         return kisanImg;

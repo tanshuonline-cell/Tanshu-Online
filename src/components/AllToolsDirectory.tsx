@@ -33,6 +33,7 @@ const DISABLED_TOOL_IDS = new Set(['document-scanner-image-rectifier']);
 import { TOOL_HINDI_TRANSLATIONS } from '../data/toolTranslations';
 import { getToolPreviewImage } from '../data/toolPreviewImages';
 import { useLanguage } from '../context/LanguageContext';
+import { useSiteMedia } from '../context/SiteMediaContext';
 
 interface Props {
   onOpenTool: (tool: ToolItem) => void;
@@ -46,6 +47,7 @@ export const AllToolsDirectory: React.FC<Props> = ({
   initialCategory = 'all'
 }) => {
   const { isHindi, t } = useLanguage();
+  const { media } = useSiteMedia();
   const [searchTerm, setSearchTerm] = useState(initialSearchQuery);
   const [selectedCategory, setSelectedCategory] = useState<ToolCategory>(initialCategory);
   const [poppingCategory, setPoppingCategory] = useState<ToolCategory | null>(null);
@@ -193,7 +195,7 @@ export const AllToolsDirectory: React.FC<Props> = ({
 
   // Helper renderer for standard tool card
   const renderToolCard = (tool: ToolItem) => {
-    const previewImg = getToolPreviewImage(tool.id, tool.name, tool.categoryLabel);
+    const previewImg = media['tool:'+tool.id]?.imageUrl || getToolPreviewImage(tool.id, tool.name, tool.categoryLabel);
     const hindiCopy = isHindi ? TOOL_HINDI_TRANSLATIONS[tool.id] : undefined;
     const displayName = hindiCopy?.name || tool.name;
     const displayDescription = hindiCopy?.description || tool.description;

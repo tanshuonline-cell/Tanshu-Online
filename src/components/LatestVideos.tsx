@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSiteMedia } from '../context/SiteMediaContext';
 import { Play, Clock, Video, BookOpen, X, Check, Lock, Shield, Sparkles, CheckCircle, Smartphone } from 'lucide-react';
 import { LATEST_VIDEOS } from '../data/videosData';
 import { VideoGuide } from '../types';
@@ -22,6 +23,7 @@ export const LatestVideos: React.FC<Props> = ({ selectedVideoModal, onCloseModal
 
   // Video playback & modal states
   const [activeFreeVideo, setActiveFreeVideo] = useState<VideoGuide | null>(null);
+  const { media } = useSiteMedia();
   const [activePremiumVideo, setActivePremiumVideo] = useState<VideoGuide | null>(null);
   const [checkoutVideo, setCheckoutVideo] = useState<VideoGuide | null>(null);
 
@@ -59,7 +61,9 @@ export const LatestVideos: React.FC<Props> = ({ selectedVideoModal, onCloseModal
   }, [selectedVideoModal]);
 
   // Handle video card click
-  const handleVideoClick = (video: VideoGuide) => {
+  const withMedia = (video: VideoGuide): VideoGuide => ({ ...video, title: media['video:'+video.id]?.title || video.title, hindiTitle: media['video:'+video.id]?.hindiTitle || video.hindiTitle, thumbnailUrl: media['video:'+video.id]?.imageUrl || video.thumbnailUrl });
+  const handleVideoClick = (originalVideo: VideoGuide) => {
+    const video = withMedia(originalVideo);
     if (video.isPremium || video.accessType === 'premium') {
       // Check if this particular video has been purchased
       const existingPurchase = purchasedVideos[video.id];
@@ -91,7 +95,7 @@ export const LatestVideos: React.FC<Props> = ({ selectedVideoModal, onCloseModal
     setCheckoutVideo(null);
 
     // Automatically open the verified player for this video
-    const video = LATEST_VIDEOS.find((v) => v.id === videoId);
+    const video = LATEST_VIDEOS.map(withMedia).find((v) => v.id === videoId);
     if (video) {
       setActivePremiumVideo(video);
     }
@@ -109,7 +113,7 @@ export const LatestVideos: React.FC<Props> = ({ selectedVideoModal, onCloseModal
 
   // Public Latest Videos section currently features only the approved ₹49 Aadhaar Father Name Update video.
   // Other video records remain stored and are not deleted.
-  const displayedVideos = LATEST_VIDEOS.filter(
+  const displayedVideos = LATEST_VIDEOS.map(withMedia).filter(
     (video) => video.id === 'video_1793562264012' && video.price === 49 && video.isActive !== false
   );
 
@@ -186,6 +190,8 @@ export const LatestVideos: React.FC<Props> = ({ selectedVideoModal, onCloseModal
                           : 'bg-gradient-to-br from-blue-950/70 via-slate-900 to-slate-950'
                       }`}
                     />
+
+                    {video.thumbnailUrl && <img src={video.thumbnailUrl} alt={displayTitle} className="absolute inset-0 h-full w-full object-cover opacity-90" loading="lazy" />}
 
                     {/* Center Icon */}
                     <div
