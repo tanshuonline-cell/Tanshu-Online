@@ -29,7 +29,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   if (!env.DB) return json({ success: false, error: 'Homepage content database is not configured.' }, 503);
   const body = await request.json().catch(() => ({})) as { content?: Record<string, unknown>; action?: string };
   if (!body.content || !['draft', 'publish'].includes(String(body.action))) return json({ success: false, error: 'Invalid homepage content or action.' }, 400);
-  const content = { ...defaults, ...body.content };
+  const content: Record<string, any> = { ...defaults, ...body.content };
   for (const key of ['heroTitle', 'heroSubtitle', 'heroImage', 'profilePhoto', 'logoText']) if (typeof content[key] !== 'string' || (content[key] as string).length > 5000) return json({ success: false, error: 'Invalid homepage field: ' + key }, 400);
   if (!Array.isArray(content.sections) || content.sections.length > 30 || content.sections.some((section: any) => !section || typeof section.id !== 'string' || typeof section.title !== 'string' || typeof section.body !== 'string' || (section.image !== undefined && (typeof section.image !== 'string' || section.image.length > 700000)) || section.id.length > 100 || section.title.length > 300 || section.body.length > 5000)) return json({ success: false, error: 'Invalid homepage sections.' }, 400);
   const serialized = JSON.stringify(content);
