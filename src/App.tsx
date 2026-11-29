@@ -72,7 +72,8 @@ function AppContent() {
     return () => document.removeEventListener('copy', handleCopy);
   }, [adminCopyAllowed]);
   const [catalogVideos, setCatalogVideos] = useState<VideoGuide[]>(LATEST_VIDEOS);
-  const displayVideos = catalogVideos.map(video => ({ ...video, title: media['video:'+video.id]?.title || video.title, hindiTitle: media['video:'+video.id]?.hindiTitle || video.hindiTitle, thumbnailUrl: media['video:'+video.id]?.imageUrl || video.thumbnailUrl || (video as any).thumbnail_url }));
+  const applyVideoMedia = (video: VideoGuide): VideoGuide => ({ ...video, title: media['video:'+video.id]?.title || video.title, hindiTitle: media['video:'+video.id]?.hindiTitle || video.hindiTitle, thumbnailUrl: media['video:'+video.id]?.imageUrl || video.thumbnailUrl || (video as any).thumbnail_url });
+  const displayVideos = catalogVideos.map(applyVideoMedia);
   const [customerAuthOpen, setCustomerAuthOpen] = useState(false);
   
   // Keep browser metadata aligned with the actual public route.
@@ -251,7 +252,7 @@ function AppContent() {
           type: 'success',
           message: 'Payment verified successfully. Your video is unlocked. Select “Watch Masterclass” to start.',
         });
-        setSelectedDetailVideo(video);
+        setSelectedDetailVideo(applyVideoMedia(video));
         setCurrentPage('video-detail');
         window.history.replaceState({}, '', `/video/${video.id}`);
       })
