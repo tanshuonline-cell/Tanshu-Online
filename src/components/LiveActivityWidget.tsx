@@ -49,7 +49,23 @@ export const LiveActivityWidget: React.FC = () => {
   const [noticeIndex, setNoticeIndex] = useState(0);
   const [noticeVisible, setNoticeVisible] = useState(true);
   const [noticeExpanded, setNoticeExpanded] = useState(false);
+  const [showOnHome, setShowOnHome] = useState(() => window.location.pathname === '/' && !document.documentElement.dataset.tanshuActiveTool);
   const visitorId = getVisitorId();
+
+  // The activity pill is only for idle homepage visitors, never while a tool is open.
+  useEffect(() => {
+    const updateVisibility = () => {
+      setShowOnHome(window.location.pathname === '/' && !document.documentElement.dataset.tanshuActiveTool);
+    };
+    updateVisibility();
+    const observer = new MutationObserver(updateVisibility);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-tanshu-active-tool'] });
+    window.addEventListener('popstate', updateVisibility);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('popstate', updateVisibility);
+    };
+  }, []);
 
   const refresh = useCallback(async () => {
     try {
@@ -131,10 +147,10 @@ export const LiveActivityWidget: React.FC = () => {
     };
   }, [activity.admin, adminUsers.length]);
 
-  if (!ready) return null;
+  if (!ready || !showOnHome) return null;
 
   return (
-    <aside className="pointer-events-none fixed right-3 top-1/2 z-[90] -translate-y-1/2 sm:right-5" aria-live="polite" aria-atomic="true">
+    <aside className="pointer-events-none fixed right-3 top-[65%] z-[90] -translate-y-1/2 sm:right-5" aria-live="polite" aria-atomic="true">
       <div
         className={`overflow-hidden border border-white/70 bg-slate-950/35 text-white shadow-[0_5px_18px_rgba(2,6,23,.12)] backdrop-blur-md transition-[width,height,border-radius,box-shadow,opacity] duration-700 ease-[cubic-bezier(.2,.7,.2,1)] ${noticeVisible ? 'translate-x-0 opacity-100' : 'translate-x-2 opacity-0'} ${noticeExpanded ? 'h-[48px] w-[min(146px,calc(100vw-1.25rem))] rounded-full' : 'h-9 w-9 rounded-full'}`}
       >
@@ -152,7 +168,7 @@ export const LiveActivityWidget: React.FC = () => {
               </div>
               {activity.admin && currentUser ? (
                 <div key={currentUser.display_name + currentUser.last_seen_at} className="mt-1 border-t border-white/20 pt-1">
-                  <p className="truncate text-[10px] font-bold leading-tight text-slate-900">{currentUser.display_name || 'Guest User'}</p>
+                  <p className="truncate text-[10px] font-bold leading-tight text-white">{currentUser.display_name || 'Guest User'}</p>
                   <p className="truncate text-[9px] font-medium text-white/75">{currentUser.tool_label || 'Browsing Website'}</p>
                 </div>
               ) : (
