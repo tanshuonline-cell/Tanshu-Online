@@ -31,21 +31,21 @@ export const Hero: React.FC<Props> = ({
   const [titleFirst, titleSecond] = heroTitle.split('|');
 
   return (
-    <section id="home" className="relative isolate overflow-hidden border-b border-blue-100 bg-gradient-to-r from-sky-50 via-white to-blue-100 text-slate-950">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_80%_35%,rgba(37,99,235,.16),transparent_52%),radial-gradient(ellipse_at_10%_90%,rgba(14,165,233,.10),transparent_45%)]" />
+    <section id="home" className="relative isolate overflow-hidden border-b border-slate-800 bg-gradient-to-br from-[#030712] via-[#07152f] to-[#101a35] text-white">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_80%_35%,rgba(37,99,235,.28),transparent_52%),radial-gradient(ellipse_at_10%_90%,rgba(14,165,233,.12),transparent_45%)]" />
       <div className="relative mx-auto grid max-w-[1440px] items-center gap-5 px-4 py-6 sm:px-6 lg:grid-cols-[1.05fr_.95fr] lg:gap-8 lg:px-10 lg:py-8">
         <div className="relative z-10">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/80 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.14em] text-blue-800 shadow-sm">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-amber-300/10 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.14em] text-amber-300 shadow-sm">
             <Sparkles className="h-4 w-4 text-violet-300" />
             {isHindi ? 'डिजिटल बिज़नेस और ऑनलाइन सेवाएँ' : 'DIGITAL BUSINESS & ONLINE SERVICES'}
           </div>
-          <h1 className="max-w-2xl text-3xl font-black leading-[1.08] tracking-tight text-[#071b55] sm:text-4xl xl:text-5xl">
+          <h1 className="max-w-2xl text-3xl font-black leading-[1.08] tracking-tight text-white sm:text-4xl xl:text-5xl">
             {titleFirst}<br />
-            <span className="bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-500 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent">
               {titleSecond}
             </span>
           </h1>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-slate-700 sm:text-base">
+          <p className="mt-3 max-w-xl text-sm leading-6 text-yellow-300 sm:text-base">
             {(content.heroSubtitle && !content.heroSubtitle.includes('Discover smart digital tools') ? content.heroSubtitle : (isHindi ? 'वेबसाइट, मोबाइल ऐप, वेब एप्लीकेशन, वीडियो एडिटिंग और ऑनलाइन सरकारी सेवाओं के लिए हमसे संपर्क करें।' : 'Contact us for website design, mobile apps, web applications, video editing and convenient online services.'))}
           </p>
 
@@ -62,11 +62,11 @@ export const Hero: React.FC<Props> = ({
         </div>
 
         <div className="relative">
-          <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-cyan-500/20 via-violet-500/20 to-transparent blur-2xl" />
-          <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-white/70 bg-slate-900 shadow-xl shadow-blue-900/15">
+          <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-cyan-500/25 via-violet-500/20 to-transparent blur-2xl" />
+          <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-white/20 bg-slate-900 shadow-xl shadow-black/40">
             <img src={media['homepage.hero']?.imageUrl || content.heroImage || HERO_IMAGE} alt="Tanshu Online Digital Studio team and workspace" className="block h-full w-full object-cover object-center" fetchPriority="high" />
           </div>
-          <div className="mt-2 flex items-center justify-between px-1 text-[10px] text-slate-500">
+          <div className="mt-2 flex items-center justify-between px-1 text-[10px] text-slate-300">
             <span>{t('hero.brandSubtitle', 'TANSHU ONLINE · Digital Services & Creative Solutions')}</span>
             <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-400" /> {isHindi ? 'ऑनलाइन' : 'Online'}</span>
           </div>
