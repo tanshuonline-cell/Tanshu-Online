@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { SiteMediaProvider, useSiteMedia } from './context/SiteMediaContext';
 import { AdvancedPhotoStudioShell } from './components/tools/AdvancedPhotoStudioShell';
 import { Header, TANSHU_PROFILE_PHOTO } from './components/Header';
 import { CscToolkitSeoPage } from './components/CscToolkitSeoPage';
@@ -34,7 +35,8 @@ import { ToolItem, ToolCategory, GovernmentService, GovernmentScheme, VideoGuide
 import { CONFIRMED_TOOLS } from './data/toolsData';
 import { LATEST_VIDEOS } from './data/videosData';
 
-export default function App() {
+function AppContent() {
+  const { media } = useSiteMedia();
   const [currentPage, setCurrentPage] = useState<'home' | 'videos' | 'video-detail' | 'admin'>('home');
   const [selectedDetailVideo, setSelectedDetailVideo] = useState<VideoGuide | null>(null);
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
@@ -601,7 +603,7 @@ export default function App() {
           `}</style>
           <a href="/digital-seva" className="digital-seva-entry-card group flex flex-col gap-4 rounded-2xl bg-gradient-to-r from-rose-50 via-white to-amber-50 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
             <div className="flex items-start gap-4">
-              <img src={TANSHU_PROFILE_PHOTO} alt="TANSHU ONLINE" className="h-14 w-14 shrink-0 rounded-full border-2 border-amber-300 object-cover object-center shadow-md" />
+              <img src={media['brand.digital-seva']?.imageUrl || TANSHU_PROFILE_PHOTO} alt="TANSHU ONLINE" className="h-14 w-14 shrink-0 rounded-full border-2 border-amber-300 object-cover object-center shadow-md" />
               <div>
                 <span className="mb-1 inline-block text-xs font-bold uppercase tracking-widest text-rose-800">Independent Digital Assistance</span>
                 <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl">Digital Seva Center</h2>
@@ -688,3 +690,6 @@ export default function App() {
     </div>
   );
 }
+
+
+export default function App() { return <SiteMediaProvider><AppContent /></SiteMediaProvider>; }
