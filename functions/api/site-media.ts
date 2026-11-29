@@ -23,13 +23,16 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
   if (!env.DB) return json({ success: false, error: 'Media database is not configured. Apply migration 0016.' }, 503);
   try {
     const admin = await isAdmin(request, env);
+    const previewRequested = new URL(request.url).searchParams.get('preview') === '1';
+    const previewMode = admin && previewRequested;
     const { results } = await env.DB.prepare('SELECT asset_key, draft_json, published_json, updated_at, published_at FROM site_media_assets').all();
     const assets: Record<string, unknown> = {};
     for (const row of results || []) {
-      if (admin) assets[row.asset_key] = { draft: JSON.parse(row.draft_json), published: row.published_json ? JSON.parse(row.published_json) : null, updatedAt: row.updated_at, publishedAt: row.published_at };
+      if (previewMode) assets[row.asset_key] = JSON.parse(row.draft_json);
+      else if (admin) assets[row.asset_key] = { draft: JSON.parse(row.draft_json), published: row.published_json ? JSON.parse(row.published_json) : null, updatedAt: row.updated_at, publishedAt: row.published_at };
       else if (row.published_json) assets[row.asset_key] = JSON.parse(row.published_json);
     }
-    return json({ success: true, assets });
+    return json({ success: true, assets, previewMode });
   } catch { return json({ success: false, error: 'Could not load media settings.' }, 500); }
 }
 export async function onRequestPost({ request, env }: { request: Request; env: Env }): Promise<Response> {
