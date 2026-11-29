@@ -3,21 +3,18 @@ import { Sparkles, SkipForward } from 'lucide-react';
 
 /** Short brand intro followed by a soft cinematic reveal; never moves the page. */
 export const HomepageOpeningExperience: React.FC = () => {
-  const [introVisible, setIntroVisible] = useState(true);
   const [revealing, setRevealing] = useState(false);
   const [finished, setFinished] = useState(false);
 
   useEffect(() => {
     if (window.location.pathname !== '/') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setIntroVisible(false);
       setFinished(true);
       return;
     }
     const revealTimer = window.setTimeout(() => {
       setRevealing(true);
       window.setTimeout(() => {
-        setIntroVisible(false);
         setFinished(true);
       }, 680);
     }, 1350);
@@ -25,7 +22,6 @@ export const HomepageOpeningExperience: React.FC = () => {
   }, []);
 
   const skip = () => {
-    setIntroVisible(false);
     setRevealing(false);
     setFinished(true);
   };
