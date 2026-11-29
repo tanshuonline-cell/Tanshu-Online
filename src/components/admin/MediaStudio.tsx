@@ -3,6 +3,7 @@ import { CONFIRMED_TOOLS } from '../../data/toolsData';
 import { GOVERNMENT_SERVICES } from '../../data/servicesData';
 import { GOVERNMENT_SCHEMES } from '../../data/schemesData';
 import { getToolPreviewImage } from '../../data/toolPreviewImages';
+import { LATEST_VIDEOS } from '../../data/videosData';
 
 type Asset = { key: string; title: string; location: string; category: string; current: string; aspect: string };
 type Value = { imageUrl?: string; title?: string; hindiTitle?: string };
@@ -28,7 +29,7 @@ export const MediaStudio: React.FC = () => {
     if (!mediaResponse.ok || !mediaData.success) throw new Error(mediaData.error || 'Media list could not load.');
     setAssets(mediaData.assets || {});
     const videoData = await videoResponse.json();
-    if (videoResponse.ok && videoData.success) setVideos(Array.isArray(videoData.videos) ? videoData.videos : []);
+    if (videoResponse.ok && videoData.success) { const records = Array.isArray(videoData.videos) ? videoData.videos : []; for (const item of LATEST_VIDEOS) if (!records.some((record:any) => record.id === item.id)) records.push(item); setVideos(records); }
     const homepageData = await homepageResponse.json();
     if (homepageResponse.ok && homepageData.success) setHomepageSections(Array.isArray(homepageData.draft?.sections) ? homepageData.draft.sections : []);
   };
