@@ -99,19 +99,17 @@ export const LiveActivityWidget: React.FC = () => {
   const adminUsers = useMemo(() => activity.admin ? (activity.users || []) : [], [activity.admin, activity.users]);
   const currentUser = adminUsers.length ? adminUsers[noticeIndex % adminUsers.length] : null;
 
+  // Cycle the compact toast for every viewer: show briefly, hide, then refresh.
   useEffect(() => {
-    if (!activity.admin || adminUsers.length < 2) {
-      setNoticeIndex(0);
-      setNoticeVisible(true);
-      return;
-    }
     const rotationTimer = window.setInterval(() => {
       setNoticeVisible(false);
       window.setTimeout(() => {
-        setNoticeIndex(index => (index + 1) % adminUsers.length);
+        if (activity.admin && adminUsers.length > 1) {
+          setNoticeIndex(index => (index + 1) % adminUsers.length);
+        }
         setNoticeVisible(true);
-      }, 350);
-    }, 4200);
+      }, 320);
+    }, 4800);
     return () => window.clearInterval(rotationTimer);
   }, [activity.admin, adminUsers.length]);
 
@@ -119,30 +117,30 @@ export const LiveActivityWidget: React.FC = () => {
 
   return (
     <aside className="pointer-events-none fixed right-3 top-1/2 z-[90] -translate-y-1/2 sm:right-5" aria-live="polite" aria-atomic="true">
-      <div className={`w-[min(250px,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-white/25 bg-slate-950/55 text-white shadow-[0_10px_40px_rgba(2,6,23,.24)] backdrop-blur-xl transition-all duration-500 ${noticeVisible ? 'translate-x-0 opacity-100' : 'translate-x-3 opacity-0'}`}>
-        <div className="flex items-center gap-2.5 px-3.5 py-3">
-          <span className="relative flex h-2.5 w-2.5 shrink-0">
+      <div className={`w-[min(150px,calc(100vw-1.25rem))] overflow-hidden rounded-xl border border-white/25 bg-slate-950/55 text-white shadow-[0_6px_20px_rgba(2,6,23,.20)] backdrop-blur-xl transition-all duration-500 ${noticeVisible ? 'translate-x-0 opacity-100' : 'translate-x-3 opacity-0'}`}>
+        <div className="flex items-center gap-1.5 px-2 py-1.5">
+          <span className="relative flex h-2 w-2 shrink-0">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-black tracking-[0.16em] text-emerald-300">LIVE</span>
-              <span className="text-sm font-extrabold tabular-nums">{activity.total || 0}</span>
-              <span className="text-[10px] text-white/65">{(activity.total || 0) === 1 ? 'visitor online' : 'visitors online'}</span>
+              <span className="text-[9px] font-black tracking-[0.12em] text-emerald-300">LIVE</span>
+              <span className="text-[11px] font-extrabold tabular-nums">{activity.total || 0}</span>
+              <span className="text-[9px] text-white/65">{(activity.total || 0) === 1 ? 'visitor online' : 'visitors online'}</span>
             </div>
             {activity.admin && currentUser ? (
-              <div key={currentUser.display_name + currentUser.last_seen_at} className="mt-1.5 animate-[liveNoticeIn_.35s_ease-out] border-t border-white/15 pt-1.5">
-                <p className="truncate text-xs font-bold text-white">{currentUser.display_name || 'Guest User'}</p>
+              <div key={currentUser.display_name + currentUser.last_seen_at} className="mt-1 animate-[liveNoticeIn_.35s_ease-out] border-t border-white/15 pt-1">
+                <p className="truncate text-[10px] font-bold leading-tight text-white">{currentUser.display_name || 'Guest User'}</p>
                 <p className="truncate text-[10px] text-white/65">{currentUser.tool_label || 'Browsing Website'}</p>
               </div>
             ) : (
-              <p className="mt-1 flex items-center gap-1 text-[9px] text-white/55">
-                <Users className="h-3 w-3" /> Live visitor activity
+              <p className="mt-1 flex items-center gap-1 text-[8px] text-white/55">
+                <Users className="h-2.5 w-2.5" /> Live visitor activity
               </p>
             )}
           </div>
-          {activity.admin && currentUser && <Circle className="h-2 w-2 shrink-0 fill-emerald-400 text-emerald-400" />}
+          {activity.admin && currentUser && <Circle className="h-1.5 w-1.5 shrink-0 fill-emerald-400 text-emerald-400" />}
         </div>
       </div>
       <style>{`@keyframes liveNoticeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }`}</style>
