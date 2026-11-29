@@ -3,6 +3,7 @@ import { ArrowRight, Sparkles, Users, Headphones, Rocket } from 'lucide-react';
 import { UniversalSmartSearch } from './UniversalSmartSearch';
 import { ToolItem, GovernmentService, GovernmentScheme, VideoGuide } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { useSiteMedia } from '../context/SiteMediaContext';
 
 interface Props {
   onSearch: (query: string) => void;
@@ -26,6 +27,7 @@ export const Hero: React.FC<Props> = ({
   onSelectVideo,
 }) => {
   const { t, isHindi } = useLanguage();
+  const { media } = useSiteMedia();
   const [content, setContent] = useState<{ heroTitle?: string; heroSubtitle?: string; heroImage?: string }>({});
   useEffect(() => { fetch('/api/homepage-content').then(r => r.ok ? r.json() : null).then(data => { if (data?.success) setContent(data.content || {}); }).catch(() => {}); }, []);
   const heroTitle = content.heroTitle || (isHindi ? 'आपकी डिजिटल दुनिया,|एक ही जगह।' : 'Your Digital World,|All in One Place.');
@@ -79,7 +81,7 @@ export const Hero: React.FC<Props> = ({
         <div className="relative">
           <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-cyan-500/20 via-violet-500/20 to-transparent blur-2xl" />
           <div className="relative aspect-video overflow-hidden rounded-2xl border border-white/15 bg-slate-900 shadow-2xl shadow-black/50">
-            <img src={content.heroImage || HERO_IMAGE} alt="Tanshu Online Digital Studio team and workspace" className="block h-full w-full object-cover object-center" fetchPriority="high" />
+            <img src={media['homepage.hero']?.imageUrl || content.heroImage || HERO_IMAGE} alt="Tanshu Online Digital Studio team and workspace" className="block h-full w-full object-cover object-center" fetchPriority="high" />
           </div>
           <div className="mt-3 flex items-center justify-between px-1 text-xs text-slate-400">
             <span>{t('hero.brandSubtitle', 'Tanshu Online · Digital Work Studio')}</span>
