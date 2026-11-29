@@ -519,13 +519,13 @@ function AppContent() {
           onSelectVideo={handleSelectVideoFromSearch}
         />
 
-        <HomepageCustomSections />
-
         {/* Six main service shortcuts lead to existing demos and the video catalog. */}
         <HomepageServiceShortcuts onOpenVideoLearning={() => navigateTo('videos', '/videos')} />
 
         {/* Existing Aadhaar & PAN search, QR and Continue flow stays directly below services. */}
         <QuickAadhaarPanServices />
+
+        <HomepageCustomSections />
 
         {/* Digital Seva entry card: immediately above Ready-to-Use Tools & Studios */}
         <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8" aria-label="Digital Seva Center">
