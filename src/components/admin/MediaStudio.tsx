@@ -98,7 +98,7 @@ export const MediaStudio: React.FC = () => {
       const response = await fetch('/api/site-media', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'preview-token' }) });
       const data = await response.json();
       if (!response.ok || !data.success || typeof data.previewToken !== 'string') throw new Error(data.error || 'Preview authorization failed.');
-      previewWindow.location.href = '/?mediaPreview=1&previewToken=' + encodeURIComponent(data.previewToken);
+      previewWindow.location.href = new URL('/?mediaPreview=1&previewToken=' + encodeURIComponent(data.previewToken), window.location.origin).toString();
       setStatus('Preview लिंक तैयार है। इसमें सेव किया हुआ Draft दिखेगा।');
     } catch (error) {
       previewWindow.close();
