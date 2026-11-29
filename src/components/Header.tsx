@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Menu, X, ArrowRight, User } from 'lucide-react';
+import { Menu, X, ArrowRight, User, Instagram, Facebook, Youtube, MessageCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteMedia } from '../context/SiteMediaContext';
 import { TotalVisitorsCounter } from './TotalVisitorsCounter';
@@ -86,7 +86,10 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
                 </button>
               );
             })}
-
+            <a href="https://www.instagram.com/tanshuonline?obrf=MTY3dmhkNTV2cHk1Mw==" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-slate-700 hover:text-[#C62828] transition-colors"><Instagram className="h-4 w-4" /> Instagram</a>
+            <a href="https://www.facebook.com/share/19bDrHwUdD/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-slate-700 hover:text-[#C62828] transition-colors"><Facebook className="h-4 w-4" /> Facebook</a>
+            <a href="https://youtube.com/@tanshuonline?si=MSwlXsajZRAZUl0-" target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-slate-700 hover:text-[#C62828] transition-colors"><Youtube className="h-4 w-4" /> YouTube</a>
+            <a href="https://wa.me/919360714846" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-slate-700 hover:text-[#C62828] transition-colors"><MessageCircle className="h-4 w-4" /> WhatsApp</a>
           </nav>
 
           {/* Left on Mobile / Tablet: Quick section label */}
@@ -178,6 +181,12 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
                 {link.label}
               </button>
             ))}
+            <div className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3">
+              <a href="https://www.instagram.com/tanshuonline?obrf=MTY3dmhkNTV2cHk1Mw==" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Instagram className="h-4 w-4" /> Instagram</a>
+              <a href="https://www.facebook.com/share/19bDrHwUdD/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Facebook className="h-4 w-4" /> Facebook</a>
+              <a href="https://youtube.com/@tanshuonline?si=MSwlXsajZRAZUl0-" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Youtube className="h-4 w-4" /> YouTube</a>
+              <a href="https://wa.me/919360714846" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><MessageCircle className="h-4 w-4" /> WhatsApp</a>
+            </div>
 
             {/* Mobile Customer Access Trigger */}
             {onOpenCustomerAuth && (
