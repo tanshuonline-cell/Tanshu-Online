@@ -10,6 +10,7 @@ import QuickAadhaarPanServices from './components/QuickAadhaarPanServices';
 import { HomepageServiceShortcuts } from './components/HomepageServiceShortcuts';
 import { HomepageOpeningExperience } from './components/HomepageOpeningExperience';
 import { LiveActivityWidget } from './components/LiveActivityWidget';
+import { SarkariTalkFloatingBadge } from './components/SarkariTalkFloatingBadge';
 import { TotalVisitorsCounter } from './components/TotalVisitorsCounter';
 import { FeaturedTools } from './components/FeaturedTools';
 import { ReadyToUseTools } from './components/ReadyToUseTools';
@@ -690,4 +691,4 @@ function AppContent() {
 }
 
 
-export default function App() { return <SiteMediaProvider><AppContent /><LiveActivityWidget /><TotalVisitorsCounter trackerOnly /></SiteMediaProvider>; }
+export default function App() { return <SiteMediaProvider><AppContent /><LiveActivityWidget /><SarkariTalkFloatingBadge /><TotalVisitorsCounter trackerOnly /></SiteMediaProvider>; }
