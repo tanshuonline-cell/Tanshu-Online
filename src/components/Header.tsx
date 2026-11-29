@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Menu, X, ArrowRight, User, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useSiteMedia } from '../context/SiteMediaContext';
 
 export const TANSHU_PROFILE_PHOTO = '/assets/aistudio/WhatsApp_Image_2026-10-31_at_4.17.05_PM_d70d41a1.jpeg';
 
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCustomerAuth }) => {
+  const { media } = useSiteMedia();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [homepageBrand, setHomepageBrand] = useState<{ profilePhoto?: string; logoText?: string }>({});
   useEffect(() => { fetch('/api/homepage-content').then(r => r.ok ? r.json() : null).then(data => { if (data?.success) setHomepageBrand(data.content || {}); }).catch(() => {}); }, []);
@@ -43,7 +45,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
             {/* Small circular profile photo using exact original image */}
             <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden border-2 border-blue-500/70 shadow-xs shrink-0 bg-slate-800">
               <img
-                src={homepageBrand.profilePhoto || TANSHU_PROFILE_PHOTO}
+                src={media['brand.header']?.imageUrl || homepageBrand.profilePhoto || TANSHU_PROFILE_PHOTO}
                 alt="Tanshu Online Founder & Instructor"
                 className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
                 style={{ borderRadius: '50%' }}
