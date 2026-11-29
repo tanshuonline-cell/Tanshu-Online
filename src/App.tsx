@@ -500,8 +500,7 @@ function AppContent() {
   // ROUTE 4: STANDARD HOMEPAGE
   return (
     <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
-      {/* Social contact bar sits above the existing branded sticky header. */}
-      <SocialStrip />
+      {/* Social links now live beside About in the main navigation. */}
       {/* Existing profile photo, brand row, navigation actions and tricolor strip remain. */}
       <Header
         onNavigate={scrollToSection}
