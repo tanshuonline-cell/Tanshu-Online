@@ -133,9 +133,9 @@ export const LiveActivityWidget: React.FC = () => {
         closeTimer = window.setTimeout(() => {
           if (!mounted) return;
           setNoticeExpanded(false);
-          nextTimer = window.setTimeout(cycle, 2800);
-        }, 4400);
-      }, 850);
+          nextTimer = window.setTimeout(cycle, 3500);
+        }, 5200);
+      }, 1100);
     };
 
     cycle();
@@ -152,7 +152,7 @@ export const LiveActivityWidget: React.FC = () => {
   return (
     <aside className="pointer-events-none fixed right-3 top-[65%] z-[90] -translate-y-1/2 sm:right-5" aria-live="polite" aria-atomic="true">
       <div
-        className={`overflow-hidden border border-white/70 bg-slate-950/35 text-white shadow-[0_5px_18px_rgba(2,6,23,.12)] backdrop-blur-md transition-[width,height,border-radius,box-shadow,opacity] duration-700 ease-[cubic-bezier(.2,.7,.2,1)] ${noticeVisible ? 'translate-x-0 opacity-100' : 'translate-x-2 opacity-0'} ${noticeExpanded ? 'h-[48px] w-[min(146px,calc(100vw-1.25rem))] rounded-full' : 'h-9 w-9 rounded-full'}`}
+        className={`overflow-hidden border border-white/70 bg-slate-950/35 text-white shadow-[0_5px_18px_rgba(2,6,23,.12)] backdrop-blur-md transition-[width,height,border-radius,box-shadow,opacity,transform] duration-[950ms] ease-[cubic-bezier(.22,1,.36,1)] ${noticeVisible ? 'translate-x-0 opacity-100' : 'translate-x-2 opacity-0'} ${noticeExpanded ? 'h-[48px] w-[min(220px,calc(100vw-1.25rem))] rounded-full' : 'h-9 w-9 rounded-full'}`}
       >
         {noticeExpanded ? (
           <div className="flex h-[48px] items-center gap-1.5 px-2.5 py-1.5">
@@ -167,10 +167,9 @@ export const LiveActivityWidget: React.FC = () => {
                 <span className="text-[9px] font-semibold text-white/90">{(activity.total || 0) === 1 ? 'online' : 'online'}</span>
               </div>
               {activity.admin && currentUser ? (
-                <div key={currentUser.display_name + currentUser.last_seen_at} className="mt-1 border-t border-white/20 pt-1">
-                  <p className="truncate text-[10px] font-bold leading-tight text-white">{currentUser.display_name || 'Guest User'}</p>
-                  <p className="truncate text-[9px] font-medium text-white/75">{currentUser.tool_label || 'Browsing Website'}</p>
-                </div>
+                <p key={currentUser.display_name + currentUser.last_seen_at} className="mt-1 whitespace-nowrap text-[9px] font-semibold leading-none text-white/90">
+                  {currentUser.display_name || 'Guest User'} · {currentUser.tool_label || 'Browsing Website'}
+                </p>
               ) : (
                 <p className="mt-1 flex items-center gap-1 text-[9px] font-medium text-slate-600">
                   <Users className="h-2.5 w-2.5" /> Live visitor activity
