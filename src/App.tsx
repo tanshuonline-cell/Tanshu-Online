@@ -513,8 +513,6 @@ function AppContent() {
         {/* 4, 5, 6: Large Hero Banner with Digital India Panorama, Central Bilingual Branding, Search & Action Buttons */}
         <Hero
           onSearch={handleHeroSearch}
-          onExploreTools={() => scrollToSection('all-tools')}
-          onExploreSchemes={() => scrollToSection('schemes')}
           onSelectTool={handleOpenTool}
           onSelectService={handleSelectServiceFromSearch}
           onSelectScheme={handleSelectSchemeFromSearch}
