@@ -31,6 +31,15 @@ export const HomepageEditor: React.FC = () => {
     } catch (error) { setStatus(error instanceof Error ? error.message : 'Save failed'); }
     finally { setBusy(false); }
   };
+  const uploadImage = (key: 'heroImage' | 'profilePhoto', file?: File) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { setStatus('कृपया image file चुनें।'); return; }
+    if (file.size > 450 * 1024) { setStatus('Image 450 KB से छोटी रखें (D1 content limit)।'); return; }
+    const reader = new FileReader();
+    reader.onload = () => { if (typeof reader.result === 'string') update(key, reader.result); };
+    reader.onerror = () => setStatus('Image पढ़ी नहीं जा सकी।');
+    reader.readAsDataURL(file);
+  };
   const reset = () => { setDraft(DEFAULT_CONTENT); setStatus('Defaults loaded—Save Preview दबाएँ तभी draft बदलेगा।'); };
   return <div className="space-y-6">
     <header className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-xl font-extrabold text-white">Homepage Editor</h2><p className="mt-1 text-xs text-slate-400">पहले Preview draft सेव करें; तैयार होने पर Go Live करें।</p></div><span className="rounded-full border border-cyan-500/30 bg-cyan-950/40 px-3 py-1.5 text-[11px] font-bold text-cyan-200">Draft & Publish</span></header>
@@ -39,8 +48,8 @@ export const HomepageEditor: React.FC = () => {
         <label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-300">Logo / brand text</span><input value={draft.logoText} onChange={e=>update('logoText',e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"/></label>
         <label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-300">Hero heading</span><textarea value={draft.heroTitle} onChange={e=>update('heroTitle',e.target.value)} rows={2} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"/></label>
         <label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-300">Hero description</span><textarea value={draft.heroSubtitle} onChange={e=>update('heroSubtitle',e.target.value)} rows={3} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"/></label>
-        <label className="block space-y-1.5"><span className="flex items-center gap-2 text-xs font-semibold text-slate-300"><ImageIcon className="h-3.5 w-3.5"/> Hero image URL (16:9)</span><input value={draft.heroImage} onChange={e=>update('heroImage',e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" placeholder="https://..."/></label>
-        <label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-300">Profile photo URL</span><input value={draft.profilePhoto} onChange={e=>update('profilePhoto',e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" placeholder="/assets/..."/></label>
+        <label className="block space-y-1.5"><span className="flex items-center gap-2 text-xs font-semibold text-slate-300"><ImageIcon className="h-3.5 w-3.5"/> Hero image URL (16:9)</span><input value={draft.heroImage} onChange={e=>update('heroImage',e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" placeholder="https://..."/><input type="file" accept="image/*" onChange={e=>uploadImage('heroImage',e.target.files?.[0])} className="text-xs text-slate-400"/></label>
+        <label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-300">Profile photo URL</span><input value={draft.profilePhoto} onChange={e=>update('profilePhoto',e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" placeholder="/assets/..."/><input type="file" accept="image/*" onChange={e=>uploadImage('profilePhoto',e.target.files?.[0])} className="text-xs text-slate-400"/></label>
         <div className="flex flex-wrap gap-2 pt-2"><button disabled={busy} onClick={()=>void save('draft')} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-50"><Save className="h-4 w-4"/> Save Preview</button><button disabled={busy} onClick={()=>void save('publish')} className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-50"><Rocket className="h-4 w-4"/> Go Live</button><button disabled={busy} onClick={reset} className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-4 py-2 text-xs font-bold text-slate-300"><RotateCcw className="h-4 w-4"/> Reset fields</button></div>
         {status && <p className="text-xs text-cyan-200" role="status">{status}</p>}<p className="text-[11px] leading-relaxed text-slate-500">Images अभी URL से सेट होते हैं। Save Preview लाइव साइट नहीं बदलता; Go Live published homepage बदलता है।</p>
       </section>
