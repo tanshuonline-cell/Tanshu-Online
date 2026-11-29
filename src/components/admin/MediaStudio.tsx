@@ -13,32 +13,39 @@ const field = 'block w-full rounded-lg border border-slate-700 bg-slate-900 px-3
 export const MediaStudio: React.FC = () => {
   const [assets, setAssets] = useState<Record<string, any>>({});
   const [videos, setVideos] = useState<any[]>([]);
+  const [homepageSections, setHomepageSections] = useState<any[]>([]);
   const [busyKey, setBusyKey] = useState('');
   const [status, setStatus] = useState('');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const [values, setValues] = useState<Record<string, Value>>({});
   const load = async () => {
-    const [mediaResponse, videoResponse] = await Promise.all([
+    const [mediaResponse, videoResponse, homepageResponse] = await Promise.all([
       fetch('/api/site-media', { credentials: 'include', cache: 'no-store' }),
-      fetch('/api/admin/videos', { credentials: 'include', cache: 'no-store' })
+      fetch('/api/admin/videos', { credentials: 'include', cache: 'no-store' }),
+      fetch('/api/homepage-content', { credentials: 'include', cache: 'no-store' })
     ]);
     const mediaData = await mediaResponse.json();
     if (!mediaResponse.ok || !mediaData.success) throw new Error(mediaData.error || 'Media list could not load.');
     setAssets(mediaData.assets || {});
     const videoData = await videoResponse.json();
     if (videoResponse.ok && videoData.success) setVideos(Array.isArray(videoData.videos) ? videoData.videos : []);
+    const homepageData = await homepageResponse.json();
+    if (homepageResponse.ok && homepageData.success) setHomepageSections(Array.isArray(homepageData.draft?.sections) ? homepageData.draft.sections : []);
   };
   useEffect(() => { load().catch(e => setStatus(e.message || 'Media list could not load.')); }, []);
   const catalog: Asset[] = useMemo(() => {
     const base: Asset[] = [
-      { key:'brand.header', title:'Header Profile / Logo', location:'Top sticky header · left side', category:'Logos', current:'/assets/aistudio/WhatsApp_Image_2026-10-31_at_4.17.05_PM_d70d41a1.jpeg', aspect:'1:1' },
-      { key:'brand.footer', title:'Footer Profile / Logo', location:'Website footer · first column', category:'Logos', current:'/assets/aistudio/WhatsApp_Image_2026-10-31_at_4.17.05_PM_d70d41a1.jpeg', aspect:'1:1' },
+      { key:'brand.header', title:'Header Profile Photo', location:'Top sticky header · circular profile', category:'Logos', current:'/assets/aistudio/WhatsApp_Image_2026-10-31_at_4.17.05_PM_d70d41a1.jpeg', aspect:'1:1' },
+      { key:'brand.header-logo', title:'Header Brand Logo', location:'Top sticky header · wordmark area', category:'Logos', current:'', aspect:'3:1' },
+      { key:'brand.footer', title:'Footer Profile Photo', location:'Website footer · circular profile', category:'Logos', current:'/assets/aistudio/WhatsApp_Image_2026-10-31_at_4.17.05_PM_d70d41a1.jpeg', aspect:'1:1' },
+      { key:'brand.footer-logo', title:'Footer Brand Logo', location:'Website footer · wordmark area', category:'Logos', current:'', aspect:'3:1' },
       { key:'brand.digital-seva', title:'Digital Seva Center Profile', location:'Homepage · Digital Seva entry card', category:'Logos', current:'/assets/aistudio/WhatsApp_Image_2026-10-31_at_4.17.05_PM_d70d41a1.jpeg', aspect:'1:1' },
       { key:'homepage.hero', title:'Homepage Hero Banner', location:'Homepage · main hero banner', category:'Homepage', current:'https://i.ibb.co/GfvxN8Dm/Tanshu-Online-Digital-Studio-Hero.jpg', aspect:'16:9' },
       { key:'about.story', title:'About TANSHU ONLINE Image', location:'Homepage · About section · main image', category:'Homepage', current:'', aspect:'16:9' },
       { key:'about.cards', title:'About Utilities Image', location:'Homepage · About section · supporting image', category:'Homepage', current:'', aspect:'16:9' },
     ];
+    for (const section of homepageSections) base.push({ key:'section:'+section.id, title:section.title || 'Homepage Custom Section', location:'Homepage · Custom Homepage Sections · '+section.id, category:'Homepage', current:section.image || '', aspect:'16:9' });
     for (const tool of CONFIRMED_TOOLS) base.push({ key:'tool:'+tool.id, title:tool.name, location:'Ready-to-Use / Featured / All Tools · tool card thumbnail', category:'Tools', current:getToolPreviewImage(tool.id,tool.name,tool.categoryLabel), aspect:'4:3' });
     for (const service of GOVERNMENT_SERVICES.filter(item => SERVICES[item.id])) base.push({ key:'service:'+service.id, title:SERVICES[service.id], location:'Government Services / Browse by Category · service card', category:'Government Services', current:'', aspect:'4:3' });
     for (const scheme of GOVERNMENT_SCHEMES.filter(item => SCHEMES[item.id])) base.push({ key:'scheme:'+scheme.id, title:SCHEMES[scheme.id], location:'Government Schemes / Browse by Category · scheme card', category:'Government Schemes', current:'', aspect:'4:3' });
