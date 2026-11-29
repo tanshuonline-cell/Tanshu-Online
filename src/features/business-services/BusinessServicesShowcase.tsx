@@ -34,6 +34,7 @@ export const BusinessServicesShowcase: React.FC = () => {
   const { isHindi } = useLanguage();
   const { media } = useSiteMedia();
   const [selectedId, setSelectedId] = useState<ServiceId | null>(null);
+  const [videoEditingDemoOpen, setVideoEditingDemoOpen] = useState(false);
   const selected = useMemo(() => services.find((service) => service.id === selectedId) || null, [selectedId]);
   const hi = isHindi;
 
@@ -68,7 +69,7 @@ export const BusinessServicesShowcase: React.FC = () => {
         ))}
         <button type="button" onClick={() => document.getElementById('video-editing-services')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="group w-[82vw] max-w-[300px] shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:border-amber-300 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 lg:w-auto lg:max-w-none">
           <div className="relative h-36 overflow-hidden bg-slate-900"><img src={media['showcase.video-editing']?.imageUrl || 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=1200&q=85'} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105"/><span className="absolute left-3 top-3 grid h-10 w-10 place-items-center rounded-xl border border-white/50 bg-white/90 text-slate-900 shadow"><Video size={22}/></span><span className="absolute bottom-3 left-3 rounded-full bg-slate-950/75 px-2.5 py-1 text-[9px] font-bold tracking-wider text-white">{hi ? 'वीडियो को क्रिएटिव टच' : 'VIDEO • EDIT • CREATE'}</span></div>
-          <div className="p-4"><h3 className="min-h-[48px] text-base font-extrabold leading-6 text-slate-900">{hi ? 'Video Editing Services' : 'Video Editing Services'}</h3><p className="mt-2 min-h-[60px] text-xs leading-5 text-slate-600">{hi ? 'YouTube, Reels, बिज़नेस वीडियो और ट्यूटोरियल एडिटिंग — WhatsApp पर अपनी जरूरत बताएं।' : 'Editing for YouTube, Reels, business promos and tutorials. Tell us what you need on WhatsApp.'}</p><div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3"><span className="text-[11px] font-extrabold text-amber-800">{hi ? 'कोटेशन के लिए संपर्क करें' : 'Quote on request'}</span><span className="inline-flex items-center gap-1 text-xs font-bold text-slate-900">{hi ? 'विवरण' : 'Explore'} <ArrowRight size={14}/></span></div></div>
+          <div className="p-4"><h3 className="min-h-[48px] text-base font-extrabold leading-6 text-slate-900">{hi ? (media['showcase.video-editing']?.hindiTitle || 'वीडियो एडिटिंग सेवाएँ') : (media['showcase.video-editing']?.title || 'Video Editing Services')}</h3><p className="mt-2 min-h-[60px] text-xs leading-5 text-slate-600">{hi ? (media['showcase.video-editing']?.hindiDescription || 'YouTube, Reels, बिज़नेस वीडियो और ट्यूटोरियल एडिटिंग — WhatsApp पर अपनी जरूरत बताएं।') : (media['showcase.video-editing']?.description || 'Editing for YouTube, Reels, business promos and tutorials. Tell us what you need on WhatsApp.')}</p><div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3"><span className="text-[11px] font-extrabold text-amber-800">{hi ? 'कोटेशन के लिए संपर्क करें' : 'Quote on request'}</span><span className="inline-flex items-center gap-1 text-xs font-bold text-slate-900">{hi ? 'विवरण' : 'Explore'} <ArrowRight size={14}/></span></div></div>
         </button>
       </div>
       <VideoEditingServices />
@@ -80,7 +81,7 @@ export const BusinessServicesShowcase: React.FC = () => {
               <img src={media['showcase.' + selected.id + '.poster']?.imageUrl || media['showcase.' + selected.id]?.imageUrl || selected.image} alt="" className="h-full w-full object-cover"/>
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/15 to-transparent"/>
               <button type="button" onClick={() => setSelectedId(null)} aria-label={hi ? 'बंद करें' : 'Close'} className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/95 text-slate-900 shadow"><X size={19}/></button>
-              <div className="absolute bottom-5 left-5 right-5 text-white sm:left-8 sm:bottom-7"><span className="text-[10px] font-extrabold tracking-[.2em] text-amber-200">{hi ? selected.hiEyebrow : selected.eyebrow}</span><h3 id="business-service-detail-title" className="mt-2 text-2xl font-black sm:text-3xl">{hi ? selected.hiTitle : selected.title}</h3></div>
+              <div className="absolute bottom-5 left-5 right-5 text-white sm:left-8 sm:bottom-7"><span className="text-[10px] font-extrabold tracking-[.2em] text-amber-200">{hi ? selected.hiEyebrow : selected.eyebrow}</span><h3 id="business-service-detail-title" className="mt-2 text-2xl font-black sm:text-3xl">{hi ? (media['showcase.' + selected.id]?.hindiTitle || selected.hiTitle) : (media['showcase.' + selected.id]?.title || selected.title)}</h3></div>
             </div>
             <div className="grid gap-7 p-5 sm:p-8 md:grid-cols-[1.15fr_.85fr]">
               <div>
