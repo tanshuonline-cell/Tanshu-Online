@@ -43,9 +43,9 @@ export const SocialStrip: React.FC = () => {
 
   return (
     <div className="w-full bg-[#0A1324] text-white border-b border-slate-800/90 shadow-2xs">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex flex-col md:flex-row items-center justify-between gap-4">
         {/* Left: Prominent Heading & High-Contrast Links */}
-        <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 sm:gap-4 text-xs font-semibold">
+        <div className="flex flex-wrap items-center justify-center md:justify-start gap-1.5 sm:gap-3 text-xs font-semibold">
           <div className="flex items-center gap-2 mr-1">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             <span className="text-white font-extrabold text-xs tracking-wider uppercase">
@@ -59,7 +59,7 @@ export const SocialStrip: React.FC = () => {
               href={item.url}
               target="_blank"
               rel="noopener noreferrer"
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-bold transition-all duration-200 hover:-translate-y-0.5 shadow-2xs cursor-pointer ${item.btnStyle}`}
+              className={`flex items-center gap-2 px-2.5 py-1 rounded-lg border text-xs font-bold transition-all duration-200 hover:-translate-y-0.5 shadow-2xs cursor-pointer ${item.btnStyle}`}
               title={item.name}
             >
               {item.icon}
