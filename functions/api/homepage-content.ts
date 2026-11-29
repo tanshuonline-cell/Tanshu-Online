@@ -7,8 +7,8 @@ async function signature(value: string, secret: string): Promise<string> {
 async function isAdmin(request: Request, env: Env): Promise<boolean> {
   if (!env.ADMIN_SECRET_TOKEN || env.ADMIN_SECRET_TOKEN.includes('YOUR_')) return false;
   const cookie = request.headers.get('Cookie') || '';
-  const match = cookie.match(/(?:^|;\\s*)tanshu_admin_session=([^;]+)/);
-  const token = (request.headers.get('Authorization') || '').replace(/^Bearer\\s+/i, '').trim() || (match ? decodeURIComponent(match[1]) : '');
+  const match = cookie.match(/(?:^|;\s*)tanshu_admin_session=([^;]+)/);
+  const token = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim() || (match ? decodeURIComponent(match[1]) : '');
   const [payload, sig] = token.split('.');
   if (!payload || !sig || await signature(payload, env.ADMIN_SECRET_TOKEN) !== sig) return false;
   try { const data = JSON.parse(atob(payload)); return !data.exp || data.exp > Date.now(); } catch { return false; }
