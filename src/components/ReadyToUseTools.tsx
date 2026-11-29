@@ -3,6 +3,7 @@ import { ArrowUpRight, Camera, CreditCard, Image as ImageIcon, ScanLine, Crop, S
 import { CONFIRMED_TOOLS } from '../data/toolsData';
 import { ToolItem } from '../types';
 import { getToolPreviewImage } from '../data/toolPreviewImages';
+import { useSiteMedia } from '../context/SiteMediaContext';
 
 interface Props {
   onOpenTool: (tool: ToolItem) => void;
@@ -22,6 +23,8 @@ const TOOL_DETAILS: Record<string, { title: string; subtitle: string; icon: Reac
 };
 
 export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
+  const { media } = useSiteMedia();
+  const toolImage = (id:string, name?:string, category?:string) => media['tool:'+id]?.imageUrl || getToolPreviewImage(id,name,category);
   const activeTools = ACTIVE_TOOL_IDS
     .map((id) => CONFIRMED_TOOLS.find((tool) => tool.id === id))
     .filter((tool): tool is ToolItem => Boolean(tool));
