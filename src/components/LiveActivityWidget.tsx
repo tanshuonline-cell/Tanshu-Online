@@ -117,9 +117,9 @@ export const LiveActivityWidget: React.FC = () => {
         closeTimer = window.setTimeout(() => {
           if (!mounted) return;
           setNoticeExpanded(false);
-          nextTimer = window.setTimeout(cycle, 2400);
-        }, 5600);
-      }, 950);
+          nextTimer = window.setTimeout(cycle, 2800);
+        }, 4400);
+      }, 850);
     };
 
     cycle();
@@ -136,24 +136,24 @@ export const LiveActivityWidget: React.FC = () => {
   return (
     <aside className="pointer-events-none fixed right-3 top-1/2 z-[90] -translate-y-1/2 sm:right-5" aria-live="polite" aria-atomic="true">
       <div
-        className={`overflow-hidden border border-white/70 bg-[linear-gradient(105deg,rgba(255,255,255,.94)_0%,rgba(248,250,252,.88)_78%,rgba(15,23,42,.78)_78%,rgba(15,23,42,.72)_100%)] text-slate-900 shadow-[0_8px_26px_rgba(15,23,42,.18)] backdrop-blur-2xl transition-[width,height,border-radius,box-shadow] duration-[900ms] ease-[cubic-bezier(.2,.7,.2,1)] ${noticeVisible ? 'translate-x-0 opacity-100' : 'translate-x-2 opacity-0'} ${noticeExpanded ? 'h-[56px] w-[min(176px,calc(100vw-1.25rem))] rounded-full' : 'h-9 w-9 rounded-full'}`}
+        className={`overflow-hidden border border-white/70 bg-slate-950/35 text-white shadow-[0_5px_18px_rgba(2,6,23,.12)] backdrop-blur-md transition-[width,height,border-radius,box-shadow,opacity] duration-700 ease-[cubic-bezier(.2,.7,.2,1)] ${noticeVisible ? 'translate-x-0 opacity-100' : 'translate-x-2 opacity-0'} ${noticeExpanded ? 'h-[48px] w-[min(146px,calc(100vw-1.25rem))] rounded-full' : 'h-9 w-9 rounded-full'}`}
       >
         {noticeExpanded ? (
-          <div className="flex h-[56px] items-center gap-2 px-3 py-2">
+          <div className="flex h-[48px] items-center gap-1.5 px-2.5 py-1.5">
             <span className="relative flex h-2 w-2 shrink-0">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                <span className="text-[9px] font-black tracking-[0.12em] text-emerald-700">LIVE</span>
-                <span className="text-[11px] font-extrabold tabular-nums text-slate-900">{activity.total || 0}</span>
-                <span className="text-[9px] font-semibold text-slate-700">{(activity.total || 0) === 1 ? 'online' : 'online'}</span>
+                <span className="text-[9px] font-black tracking-[0.12em] text-emerald-300">LIVE</span>
+                <span className="text-[11px] font-extrabold tabular-nums text-white">{activity.total || 0}</span>
+                <span className="text-[9px] font-semibold text-white/90">{(activity.total || 0) === 1 ? 'online' : 'online'}</span>
               </div>
               {activity.admin && currentUser ? (
-                <div key={currentUser.display_name + currentUser.last_seen_at} className="mt-1 border-t border-slate-300/70 pt-1">
+                <div key={currentUser.display_name + currentUser.last_seen_at} className="mt-1 border-t border-white/20 pt-1">
                   <p className="truncate text-[10px] font-bold leading-tight text-slate-900">{currentUser.display_name || 'Guest User'}</p>
-                  <p className="truncate text-[9px] font-medium text-slate-600">{currentUser.tool_label || 'Browsing Website'}</p>
+                  <p className="truncate text-[9px] font-medium text-white/75">{currentUser.tool_label || 'Browsing Website'}</p>
                 </div>
               ) : (
                 <p className="mt-1 flex items-center gap-1 text-[9px] font-medium text-slate-600">
@@ -161,7 +161,7 @@ export const LiveActivityWidget: React.FC = () => {
                 </p>
               )}
             </div>
-            {activity.admin && currentUser && <Circle className="mr-1 h-2 w-2 shrink-0 fill-emerald-400 text-emerald-400" />}
+            {activity.admin && currentUser && <Circle className="mr-0.5 h-2 w-2 shrink-0 fill-emerald-400 text-emerald-400" />}
           </div>
         ) : (
           <div className="flex h-9 w-9 items-center justify-center" aria-label={`Live ${activity.total || 0}`}>
