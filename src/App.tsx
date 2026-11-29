@@ -7,8 +7,8 @@ import { Hero } from './components/Hero';
 import { HomepageCustomSections } from './components/HomepageCustomSections';
 import { BusinessServicesShowcase } from './features/business-services/BusinessServicesShowcase';
 import QuickAadhaarPanServices from './components/QuickAadhaarPanServices';
-import { QuickCategoryStrip } from './components/QuickCategoryStrip';
 import { SocialStrip } from './components/SocialStrip';
+import { HomepageServiceShortcuts } from './components/HomepageServiceShortcuts';
 import { FeaturedTools } from './components/FeaturedTools';
 import { ReadyToUseTools } from './components/ReadyToUseTools';
 import { MembershipPlansSection } from './components/MembershipPlansSection';
@@ -366,35 +366,7 @@ function AppContent() {
     navigateToVideoDetail(video);
   };
 
-  const handleCategoryShortcut = (action: string) => {
-    if (action === 'tool-photo') {
-      setDirectoryCategory('photo');
-      setSearchQuery('');
-      scrollToSection('all-tools');
-    } else if (action === 'tool-scanning') {
-      setDirectoryCategory('pdf');
-      setSearchQuery('');
-      scrollToSection('all-tools');
-    } else if (action === 'tool-pvc') {
-      setDirectoryCategory('pvc-id');
-      setSearchQuery('');
-      scrollToSection('all-tools');
-    } else if (action === 'tool-business') {
-      setDirectoryCategory('business');
-      setSearchQuery('');
-      scrollToSection('all-tools');
-    } else if (action === 'tool-whatsapp') {
-      setDirectoryCategory('whatsapp');
-      setSearchQuery('');
-      scrollToSection('all-tools');
-    } else if (action === 'section-services') {
-      scrollToSection('services');
-    } else if (action === 'section-schemes') {
-      scrollToSection('schemes');
-    } else if (action === 'section-videos') {
-      navigateTo('videos', '/videos');
-    }
-  };
+
 
   const handleOpenTool = (tool: ToolItem) => {
     setActiveTool(tool);
@@ -528,7 +500,9 @@ function AppContent() {
   // ROUTE 4: STANDARD HOMEPAGE
   return (
     <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
-      {/* 2 & 3: Announcement Bar + Sticky Header + Tricolor Strip */}
+      {/* Social contact bar sits above the existing branded sticky header. */}
+      <SocialStrip />
+      {/* Existing profile photo, brand row, navigation actions and tricolor strip remain. */}
       <Header
         onNavigate={scrollToSection}
         activeSection={activeSection}
@@ -549,16 +523,11 @@ function AppContent() {
 
         <HomepageCustomSections />
 
-        {/* Compact Aadhaar and PAN quick-service search; existing Hero search remains unchanged. */}
+        {/* Six main service shortcuts lead to existing demos and the video catalog. */}
+        <HomepageServiceShortcuts onOpenVideoLearning={() => navigateTo('videos', '/videos')} />
+
+        {/* Existing Aadhaar & PAN search, QR and Continue flow stays directly below services. */}
         <QuickAadhaarPanServices />
-
-        {/* 7: Quick Category Strip (8 Items with English & Hindi labels and colorful rounded icons) */}
-        <QuickCategoryStrip onSelectCategory={handleCategoryShortcut} />
-
-        {/* Extra breathing room after the category strip, then Connect With Us. */}
-        <div className="pt-8">
-          <SocialStrip />
-        </div>
 
         {/* Digital Seva entry card: immediately above Ready-to-Use Tools & Studios */}
         <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8" aria-label="Digital Seva Center">
