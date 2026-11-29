@@ -30,14 +30,7 @@ export const Footer: React.FC<Props> = ({ onNavigate }) => {
               </div>
 
               <div>
-                <div className="flex items-center gap-1">
-                  <span className="text-base font-black tracking-tight text-white">
-                    TANSHU
-                  </span>
-                  <span className="text-base font-black tracking-tight text-blue-500">
-                    ONLINE
-                  </span>
-                </div>
+                <div className="flex items-center gap-1">{media['brand.footer-logo']?.imageUrl ? <img src={media['brand.footer-logo'].imageUrl} alt="TANSHU ONLINE" className="h-9 max-w-40 object-contain" /> : <><span className="text-base font-black tracking-tight text-white">TANSHU</span><span className="text-base font-black tracking-tight text-blue-500">ONLINE</span></>}</div>
                 <p className="text-[11px] text-slate-400 font-medium mt-0.5">
                   {isHindi ? 'डिजिटल सार्वजनिक सेवाएँ और प्रशिक्षण' : 'Digital Public Services & Training'}
                 </p>
