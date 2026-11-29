@@ -38,6 +38,7 @@ export const FeaturedTools: React.FC<Props> = ({ onOpenTool }) => {
     .slice(0, 7);
 
   const getToolImage = (id: string) => {
+    if (media['tool:'+id]?.imageUrl) return media['tool:'+id].imageUrl;
     switch (id) {
       case 'photo-signature-resizer':
         return media['tool:photo-signature-resizer']?.imageUrl || getToolPreviewImage('photo-signature-resizer', 'Photo & Signature Resizer', 'Photo & Signature');
