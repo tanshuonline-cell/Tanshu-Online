@@ -72,7 +72,7 @@ function AppContent() {
     return () => document.removeEventListener('copy', handleCopy);
   }, [adminCopyAllowed]);
   const [catalogVideos, setCatalogVideos] = useState<VideoGuide[]>(LATEST_VIDEOS);
-  const displayVideos = catalogVideos.map(video => ({ ...video, title: media['video:'+video.id]?.title || video.title, hindiTitle: media['video:'+video.id]?.hindiTitle || video.hindiTitle, thumbnailUrl: media['video:'+video.id]?.imageUrl || video.thumbnailUrl }));
+  const displayVideos = catalogVideos.map(video => ({ ...video, title: media['video:'+video.id]?.title || video.title, hindiTitle: media['video:'+video.id]?.hindiTitle || video.hindiTitle, thumbnailUrl: media['video:'+video.id]?.imageUrl || video.thumbnailUrl || (video as any).thumbnail_url }));
   const [customerAuthOpen, setCustomerAuthOpen] = useState(false);
   
   // Keep browser metadata aligned with the actual public route.
