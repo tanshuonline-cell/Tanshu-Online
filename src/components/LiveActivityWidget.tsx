@@ -16,6 +16,9 @@ const routeToolNames: Record<string, string> = {
   '/digital-seva': 'Digital Seva Center',
   '/digital-seva-admin': 'Digital Seva Admin',
   '/videos': 'Video Learning Center',
+  '/photo-signature-resizer': 'Photo & Signature Resizer',
+  '/auto-document-cropper': 'Auto Document Cropper',
+  '/photo-background-remover': 'Photo Background Remover',
 };
 
 function getVisitorId(): string {
@@ -37,7 +40,7 @@ function currentToolLabel(): string {
   const modalTool = document.documentElement.dataset.tanshuActiveTool;
   if (modalTool) return modalTool;
   const path = window.location.pathname;
-  return routeToolNames[path] || (path === '/' ? 'Browsing Homepage' : 'Browsing Website');
+  return routeToolNames[path] || (path.startsWith('/video/') ? 'Video Masterclass' : path === '/' ? 'Browsing Homepage' : 'Browsing Website');
 }
 
 export const LiveActivityWidget: React.FC = () => {
@@ -97,7 +100,7 @@ export const LiveActivityWidget: React.FC = () => {
   return (
     <div className="fixed right-3 top-1/2 z-[90] -translate-y-1/2 sm:right-5" aria-live="polite">
       {open && (
-        <section className="mb-2 w-[min( min( calc(100vw - 1.5rem), 340px), 340px)] overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl">
+        <section className="mb-2 w-[min(340px,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl">
           <header className="flex items-center justify-between bg-[#101C2E] px-4 py-3 text-white">
             <div className="flex items-center gap-2">
               <span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" /></span>
