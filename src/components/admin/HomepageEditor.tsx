@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Eye, Image as ImageIcon, Save, RotateCcw, Rocket } from 'lucide-react';
 
+export type HomepageSection = { id: string; title: string; body: string };
 export type HomepageContent = {
-  heroTitle: string; heroSubtitle: string; heroImage: string; profilePhoto: string; logoText: string;
+  heroTitle: string; heroSubtitle: string; heroImage: string; profilePhoto: string; logoText: string; sections: HomepageSection[];
 };
 const DEFAULT_CONTENT: HomepageContent = {
   heroTitle: 'Your Digital World, All in One Place.',
@@ -10,6 +11,7 @@ const DEFAULT_CONTENT: HomepageContent = {
   heroImage: 'https://i.ibb.co/GfvxN8Dm/Tanshu-Online-Digital-Studio-Hero.jpg',
   profilePhoto: '/assets/aistudio/WhatsApp_Image_2026-10-31_at_4.17.05_PM_d70d41a1.jpeg',
   logoText: 'TANSHU ONLINE',
+  sections: [],
 };
 export const HomepageEditor: React.FC = () => {
   const [draft, setDraft] = useState<HomepageContent>(DEFAULT_CONTENT);
@@ -40,6 +42,9 @@ export const HomepageEditor: React.FC = () => {
     reader.onerror = () => setStatus('Image पढ़ी नहीं जा सकी।');
     reader.readAsDataURL(file);
   };
+  const addSection = () => { const section = { id: `section-${Date.now()}`, title: 'New section', body: 'Add your homepage content here.' }; setDraft(current => ({ ...current, sections: [...current.sections, section] })); setStatus('Unsaved changes'); };
+  const updateSection = (id: string, key: 'title' | 'body', value: string) => { setDraft(current => ({ ...current, sections: current.sections.map(section => section.id === id ? { ...section, [key]: value } : section) })); setStatus('Unsaved changes'); };
+  const removeSection = (id: string) => { setDraft(current => ({ ...current, sections: current.sections.filter(section => section.id !== id) })); setStatus('Unsaved changes'); };
   const reset = () => { setDraft(DEFAULT_CONTENT); setStatus('Defaults loaded—Save Preview दबाएँ तभी draft बदलेगा।'); };
   return <div className="space-y-6">
     <header className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-xl font-extrabold text-white">Homepage Editor</h2><p className="mt-1 text-xs text-slate-400">पहले Preview draft सेव करें; तैयार होने पर Go Live करें।</p></div><span className="rounded-full border border-cyan-500/30 bg-cyan-950/40 px-3 py-1.5 text-[11px] font-bold text-cyan-200">Draft & Publish</span></header>
@@ -49,6 +54,7 @@ export const HomepageEditor: React.FC = () => {
         <label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-300">Hero heading</span><textarea value={draft.heroTitle} onChange={e=>update('heroTitle',e.target.value)} rows={2} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"/></label>
         <label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-300">Hero description</span><textarea value={draft.heroSubtitle} onChange={e=>update('heroSubtitle',e.target.value)} rows={3} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"/></label>
         <label className="block space-y-1.5"><span className="flex items-center gap-2 text-xs font-semibold text-slate-300"><ImageIcon className="h-3.5 w-3.5"/> Hero image URL (16:9)</span><input value={draft.heroImage} onChange={e=>update('heroImage',e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" placeholder="https://..."/><input type="file" accept="image/*" onChange={e=>uploadImage('heroImage',e.target.files?.[0])} className="text-xs text-slate-400"/></label>
+        <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/60 p-3"><div className="flex items-center justify-between gap-2"><h4 className="text-xs font-bold text-white">Custom homepage sections</h4><button type="button" onClick={addSection} className="rounded-lg bg-cyan-700 px-3 py-1.5 text-xs font-bold text-white">+ Add section</button></div>{draft.sections.map(section => <div key={section.id} className="space-y-2 rounded-lg border border-slate-700 p-3"><input aria-label="Section title" value={section.title} onChange={e=>updateSection(section.id,'title',e.target.value)} placeholder="Section heading" className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"/><textarea aria-label="Section text" value={section.body} onChange={e=>updateSection(section.id,'body',e.target.value)} rows={3} placeholder="Section content" className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"/><button type="button" onClick={()=>removeSection(section.id)} className="rounded border border-red-800 px-2 py-1 text-xs font-semibold text-red-300">Delete section</button></div>)}{draft.sections.length===0 && <p className="text-xs text-slate-500">अभी custom sections नहीं हैं।</p>}</div>
         <label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-300">Profile photo URL</span><input value={draft.profilePhoto} onChange={e=>update('profilePhoto',e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" placeholder="/assets/..."/><input type="file" accept="image/*" onChange={e=>uploadImage('profilePhoto',e.target.files?.[0])} className="text-xs text-slate-400"/></label>
         <div className="flex flex-wrap gap-2 pt-2"><button disabled={busy} onClick={()=>void save('draft')} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-50"><Save className="h-4 w-4"/> Save Preview</button><button disabled={busy} onClick={()=>void save('publish')} className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-50"><Rocket className="h-4 w-4"/> Go Live</button><button disabled={busy} onClick={reset} className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-4 py-2 text-xs font-bold text-slate-300"><RotateCcw className="h-4 w-4"/> Reset fields</button></div>
         {status && <p className="text-xs text-cyan-200" role="status">{status}</p>}<p className="text-[11px] leading-relaxed text-slate-500">Images अभी URL से सेट होते हैं। Save Preview लाइव साइट नहीं बदलता; Go Live published homepage बदलता है।</p>
