@@ -22,6 +22,7 @@ import { CONFIRMED_TOOLS } from '../data/toolsData';
 import { GovernmentScheme } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { BilingualText, BilingualHeading, BilingualList, BilingualSteps } from './common/BilingualContent';
+import { useSiteMedia } from '../context/SiteMediaContext';
 
 import aadhaarImg from '../assets/images/srv_aadhaar_card_1793213335581.jpg';
 import panImg from '../assets/images/srv_pan_card_1793213337829.jpg';
@@ -50,6 +51,7 @@ export const CategoryNavigationSection: React.FC<Props> = ({ onOpenAllTools, onS
   const [expandedServiceId, setExpandedServiceId] = useState<string | null>(null);
   const [selectedSchemeModal, setSelectedSchemeModal] = useState<GovernmentScheme | null>(null);
   const { t, isHindi } = useLanguage();
+  const { media } = useSiteMedia();
 
   // Dynamic calculations strictly from existing verified datasets
   const biharServices = GOVERNMENT_SERVICES.filter(s => s.jurisdiction === 'bihar');
@@ -80,6 +82,7 @@ export const CategoryNavigationSection: React.FC<Props> = ({ onOpenAllTools, onS
   };
 
   const getServiceImage = (id: string) => {
+    if (media['service:'+id]?.imageUrl) return media['service:'+id].imageUrl;
     switch (id) {
       case 'aadhaar-services':
         return aadhaarImg;
@@ -99,6 +102,7 @@ export const CategoryNavigationSection: React.FC<Props> = ({ onOpenAllTools, onS
   };
 
   const getSchemeImage = (id: string) => {
+    if (media['scheme:'+id]?.imageUrl) return media['scheme:'+id].imageUrl;
     switch (id) {
       case 'pm-kisan':
         return kisanImg;

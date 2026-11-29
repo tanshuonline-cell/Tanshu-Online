@@ -3,9 +3,11 @@ import { ShieldCheck, Cpu, Lock, CheckCircle, Users, Award, FileSpreadsheet } fr
 import cscImg from '../assets/images/cyber_services_center_1793209558824.jpg';
 import cardImg from '../assets/images/card_print_utilities_1793209558484.jpg';
 import { useLanguage } from '../context/LanguageContext';
+import { useSiteMedia } from '../context/SiteMediaContext';
 
 export const AboutSection: React.FC = () => {
   const { t, isHindi } = useLanguage();
+  const { media } = useSiteMedia();
   return (
     <section id="about" className="py-16 bg-white border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
@@ -45,7 +47,7 @@ export const AboutSection: React.FC = () => {
           <div className="lg:col-span-6">
             <div className="relative rounded-2xl overflow-hidden border border-slate-200 shadow-xl bg-slate-100">
               <img
-                src={cscImg}
+                src={media['about.story']?.imageUrl || cscImg}
                 alt="Common Service Center operator assisting rural citizen with digital paperwork"
                 className="w-full h-auto object-cover max-h-[440px]"
               />

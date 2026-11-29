@@ -1,0 +1,38 @@
+name: Media Studio Preview Type Check
+
+on:
+  push:
+    branches: [feature/premium-homepage-refresh, feature/final-preview-mainline-2026-11-29]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/components/admin/MediaStudio.tsx'
+      - 'src/context/SiteMediaContext.tsx'
+      - 'src/components/**'
+      - 'src/App.tsx'
+      - 'functions/api/site-media.ts'
+      - 'functions/api/homepage-image-upload.ts'
+      - 'migrations/*.sql'
+      - 'package.json'
+      - 'tsconfig.json'
+      - '.github/workflows/media-studio-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --onnxruntime-node-install-cuda=skip
+      - name: TypeScript check
+        run: npm run lint
+      - name: Production build
+        run: npm run build

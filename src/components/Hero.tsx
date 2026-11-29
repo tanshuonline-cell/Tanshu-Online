@@ -1,110 +1,94 @@
-import React from 'react';
-import { ArrowRight } from 'lucide-react';
-import { AnimatedHeroBackground } from './AnimatedHeroBackground';
+import React, { useEffect, useState } from 'react';
+import { Sparkles } from 'lucide-react';
 import { UniversalSmartSearch } from './UniversalSmartSearch';
 import { ToolItem, GovernmentService, GovernmentScheme, VideoGuide } from '../types';
 import { useLanguage } from '../context/LanguageContext';
+import { useSiteMedia } from '../context/SiteMediaContext';
 
 interface Props {
   onSearch: (query: string) => void;
-  onExploreTools: () => void;
-  onExploreSchemes: () => void;
   onSelectTool: (tool: ToolItem) => void;
   onSelectService: (service: GovernmentService) => void;
   onSelectScheme: (scheme: GovernmentScheme) => void;
   onSelectVideo: (video: VideoGuide) => void;
 }
 
+const HERO_IMAGE = 'https://i.ibb.co/GfvxN8Dm/Tanshu-Online-Digital-Studio-Hero.jpg';
+
 export const Hero: React.FC<Props> = ({
   onSearch,
-  onExploreTools,
-  onExploreSchemes,
   onSelectTool,
   onSelectService,
   onSelectScheme,
   onSelectVideo,
 }) => {
   const { t, isHindi } = useLanguage();
+  const { media } = useSiteMedia();
+  const [content, setContent] = useState<{ heroTitle?: string; heroSubtitle?: string; heroImage?: string }>({});
+  useEffect(() => { fetch('/api/homepage-content').then(r => r.ok ? r.json() : null).then(data => { if (data?.success) setContent(data.content || {}); }).catch(() => {}); }, []);
+  const legacyTitle = content.heroTitle?.includes('Your Digital World') || content.heroTitle?.includes('आपकी डिजिटल दुनिया');
+  const heroTitle = content.heroTitle && !legacyTitle ? content.heroTitle : (isHindi ? 'आपके बिज़नेस और डिजिटल काम के लिए|एक ही जगह!' : 'One Place for Your Digital|Business & Online Services');
+  const [titleFirst, titleSecond] = heroTitle.split('|');
+  const fullTypedTitle = `${titleFirst || ''}|${titleSecond || ''}`;
+  const [typedCharacters, setTypedCharacters] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setTypedCharacters(fullTypedTitle.length);
+      return;
+    }
+    setTypedCharacters(0);
+    const typingTimer = window.setInterval(() => {
+      setTypedCharacters((current) => {
+        if (current >= fullTypedTitle.length) {
+          window.clearInterval(typingTimer);
+          return current;
+        }
+        return current + 1;
+      });
+    }, 36);
+    return () => window.clearInterval(typingTimer);
+  }, [fullTypedTitle]);
 
   return (
-    <section id="home" className="relative w-full overflow-hidden bg-slate-100 border-b border-slate-200">
-      {/* Background Hero Image with Natural Light Breeze Wind Animation on Flag and Crop Tips */}
-      <div className="relative min-h-[580px] lg:min-h-[660px] w-full flex items-center justify-center">
-        {/* Pure 100% opacity background with natural colors, brightness, and contrast */}
-        <AnimatedHeroBackground />
-
-        {/* Central Content Container */}
-        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-12 lg:py-16 text-center flex flex-col items-center">
-          {/* Central Prominent Branding Wordmark */}
-          <div className="mb-2">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[#0A1938] drop-shadow-xs">
-              TANSHU <span className="text-blue-600">ONLINE</span>
-            </h1>
-            <div className="text-xl sm:text-2xl font-bold text-amber-600 mt-0.5 tracking-wide font-sans">
-              {t('hero.brandSubtitle', 'Digital Tools • Public Services • Citizen Guides')}
-            </div>
+    <section id="home" className="relative isolate overflow-hidden border-b border-slate-800 bg-gradient-to-br from-[#030712] via-[#07152f] to-[#101a35] text-white">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_80%_35%,rgba(37,99,235,.28),transparent_52%),radial-gradient(ellipse_at_10%_90%,rgba(14,165,233,.12),transparent_45%)]" />
+      <div className="relative mx-auto grid max-w-[1440px] items-center gap-5 px-4 py-6 sm:px-6 lg:grid-cols-[1.05fr_.95fr] lg:gap-8 lg:px-10 lg:py-8">
+        <div className="relative z-10">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-amber-300/10 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.14em] text-amber-300 shadow-sm">
+            <Sparkles className="h-4 w-4 text-violet-300" />
+            {isHindi ? 'डिजिटल बिज़नेस और ऑनलाइन सेवाएँ' : 'DIGITAL BUSINESS & ONLINE SERVICES'}
           </div>
-
-          {/* Small Navigation-style Tagline */}
-          <div className="inline-flex items-center gap-2 sm:gap-3 px-4 py-1.5 rounded-full bg-white/90 border border-slate-200/90 shadow-xs text-[11px] sm:text-xs font-bold text-slate-700 uppercase tracking-widest my-3 backdrop-blur-xs">
-            <span>{t('hero.tools', 'TOOLS')}</span>
-            <span className="text-slate-300">|</span>
-            <span>{t('hero.services', 'SERVICES')}</span>
-            <span className="text-slate-300">|</span>
-            <span>{t('hero.schemes', 'SCHEMES')}</span>
-            <span className="text-slate-300">|</span>
-            <span>{t('hero.videos', 'VIDEOS')}</span>
-          </div>
-
-          {/* Main Hindi Heading: "आपकी हर Digital ज़रूरत, एक ही जगह" */}
-          <div className="mt-2 mb-3">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-snug">
-              <span className="text-[#0A1938]">{t('hero.mainTitle', 'Digital Tools & Citizen Services, All in One Place')}</span>
-              {isHindi && <span className="text-[#138808]">{t('hero.mainTitleSuffix', 'अब एक ही जगह')}</span>}
-            </h2>
-
-            {/* Small Tricolor Underline Flourish */}
-            <div className="w-32 h-1 mx-auto mt-2 rounded-full flex overflow-hidden shadow-xs">
-              <div className="flex-1 bg-[#FF9933]" />
-              <div className="flex-1 bg-white" />
-              <div className="flex-1 bg-[#138808]" />
-            </div>
-          </div>
-
-          {/* Supporting Bilingual Text */}
-          <p className="text-sm sm:text-base text-slate-700 max-w-2xl mx-auto leading-relaxed font-medium mt-2 mb-6">
-            {t(
-              'hero.subtitle',
-              'PDF, फोटो, सिग्नेचर, ऑनलाइन टूल्स और सरकारी योजनाओं की जानकारी — आसान और व्यवस्थित तरीके से।'
-            )}
+          <h1 className="max-w-2xl text-3xl font-black leading-[1.08] tracking-tight text-white sm:text-4xl xl:text-5xl" aria-label={heroTitle.replace('|', ' ')}>
+            {fullTypedTitle.slice(0, typedCharacters).split('|')[0]}<br />
+            <span className="bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent">
+              {fullTypedTitle.slice(0, typedCharacters).split('|')[1] || ''}
+            </span>
+            <span className="ml-1 inline-block h-[.9em] w-[2px] translate-y-1 animate-pulse bg-amber-300" aria-hidden="true" />
+          </h1>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-yellow-300 sm:text-base">
+            {(content.heroSubtitle && !content.heroSubtitle.includes('Discover smart digital tools') ? content.heroSubtitle : (isHindi ? 'वेबसाइट, मोबाइल ऐप, वेब एप्लीकेशन, वीडियो एडिटिंग और ऑनलाइन सरकारी सेवाओं के लिए हमसे संपर्क करें।' : 'Contact us for website design, mobile apps, web applications, video editing and convenient online services.'))}
           </p>
 
-          {/* Premium Universal Smart Search Bar with live autocomplete popover */}
-          <UniversalSmartSearch
-            onSelectTool={onSelectTool}
-            onSelectService={onSelectService}
-            onSelectScheme={onSelectScheme}
-            onSelectVideo={onSelectVideo}
-            onDefaultSearch={onSearch}
-          />
+          <div className="mt-4 max-w-xl">
+            <UniversalSmartSearch
+              onSelectTool={onSelectTool}
+              onSelectService={onSelectService}
+              onSelectScheme={onSelectScheme}
+              onSelectVideo={onSelectVideo}
+              onDefaultSearch={onSearch}
+              placeholder={isHindi ? 'अपनी जरूरत का काम चुनें…' : 'Find the service you need…'}
+            />
+          </div>
+        </div>
 
-          {/* Two Prominent Rounded Buttons: Explore Tools & View Schemes */}
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <button
-              onClick={onExploreTools}
-              className="px-7 py-3 bg-[#0B1A3D] hover:bg-[#162a5b] text-white rounded-full text-sm font-bold tracking-wide transition-all cursor-pointer shadow-md hover:shadow-lg flex items-center gap-2 hover:-translate-y-0.5"
-            >
-              <span>{t('btn.exploreTools', 'Explore Tools')}</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-
-            <button
-              onClick={onExploreSchemes}
-              className="px-7 py-3 bg-[#138808] hover:bg-[#0f6f06] text-white rounded-full text-sm font-bold tracking-wide transition-all cursor-pointer shadow-md hover:shadow-lg flex items-center gap-2 hover:-translate-y-0.5"
-            >
-              <span>{t('hero.viewSchemes', 'View Schemes')}</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+        <div className="relative">
+          <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-cyan-500/25 via-violet-500/20 to-transparent blur-2xl" />
+          <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-white/20 bg-slate-900 shadow-xl shadow-black/40">
+            <img src={media['homepage.hero']?.imageUrl || content.heroImage || HERO_IMAGE} alt="Tanshu Online Digital Studio team and workspace" className="block h-full w-full object-cover object-center" fetchPriority="high" />
+          </div>
+          <div className="mt-2 flex items-center justify-between px-1 text-[10px] text-slate-300">
+            <span>{t('hero.brandSubtitle', 'TANSHU ONLINE · Digital Services & Creative Solutions')}</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-400" /> {isHindi ? 'ऑनलाइन' : 'Online'}</span>
           </div>
         </div>
       </div>

@@ -3,6 +3,7 @@ import { Lock, Clock, ArrowRight, GraduationCap } from 'lucide-react';
 import { VideoGuide } from '../../types';
 import { LATEST_VIDEOS } from '../../data/videosData';
 import { useLanguage } from '../../context/LanguageContext';
+import { useSiteMedia } from '../../context/SiteMediaContext';
 
 interface Props {
   onOpenCatalog: () => void;
@@ -16,10 +17,12 @@ export const VideoLearningCenter: React.FC<Props> = ({
   videos = LATEST_VIDEOS,
 }) => {
   const { t, isHindi } = useLanguage();
+  const { media } = useSiteMedia();
   // Show all active premium masterclasses from the live catalog.
   // The approved ₹49 Aadhaar video and the three existing paid thumbnail cards remain intact.
   // Free guides remain stored but are not shown in this premium section.
-  const displayedVideos = videos.filter(
+  const mediaVideos = videos.map(video => ({ ...video, title: media['video:'+video.id]?.title || video.title, hindiTitle: media['video:'+video.id]?.hindiTitle || video.hindiTitle, thumbnailUrl: media['video:'+video.id]?.imageUrl || video.thumbnailUrl }));
+  const displayedVideos = mediaVideos.filter(
     (video) => video.isActive !== false && (video.isPremium || video.accessType === 'premium')
   );
 
