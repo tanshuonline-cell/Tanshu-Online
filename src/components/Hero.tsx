@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowRight, Sparkles, Users, Headphones, Rocket } from 'lucide-react';
 import { UniversalSmartSearch } from './UniversalSmartSearch';
 import { ToolItem, GovernmentService, GovernmentScheme, VideoGuide } from '../types';
@@ -26,6 +26,10 @@ export const Hero: React.FC<Props> = ({
   onSelectVideo,
 }) => {
   const { t, isHindi } = useLanguage();
+  const [content, setContent] = useState<{ heroTitle?: string; heroSubtitle?: string; heroImage?: string }>({});
+  useEffect(() => { fetch('/api/homepage-content').then(r => r.ok ? r.json() : null).then(data => { if (data?.success) setContent(data.content || {}); }).catch(() => {}); }, []);
+  const heroTitle = content.heroTitle || (isHindi ? 'आपकी डिजिटल दुनिया,|एक ही जगह।' : 'Your Digital World,|All in One Place.');
+  const [titleFirst, titleSecond] = heroTitle.split('|');
 
   return (
     <section id="home" className="relative isolate overflow-hidden border-b border-slate-800 bg-[#050914] text-white">
@@ -37,13 +41,13 @@ export const Hero: React.FC<Props> = ({
             {t('hero.tools', 'All-in-one digital workspace')}
           </div>
           <h1 className="max-w-2xl text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl xl:text-6xl">
-            {isHindi ? 'आपकी डिजिटल दुनिया,' : 'Your Digital World,'}<br />
+            {titleFirst}<br />
             <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-violet-500 bg-clip-text text-transparent">
-              {isHindi ? 'एक ही जगह।' : 'All in One Place.'}
+              {titleSecond}
             </span>
           </h1>
           <p className="mt-5 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">
-            {t('hero.subtitle', 'Discover smart digital tools, useful public services, and clear citizen guides—all in one simple workspace.')}
+            {content.heroSubtitle || t('hero.subtitle', 'Discover smart digital tools, useful public services, and clear citizen guides—all in one simple workspace.')}
           </p>
 
           <div className="mt-7">
@@ -75,7 +79,7 @@ export const Hero: React.FC<Props> = ({
         <div className="relative">
           <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-cyan-500/20 via-violet-500/20 to-transparent blur-2xl" />
           <div className="relative aspect-video overflow-hidden rounded-2xl border border-white/15 bg-slate-900 shadow-2xl shadow-black/50">
-            <img src={HERO_IMAGE} alt="Tanshu Online Digital Studio team and workspace" className="block h-full w-full object-cover object-center" fetchPriority="high" />
+            <img src={content.heroImage || HERO_IMAGE} alt="Tanshu Online Digital Studio team and workspace" className="block h-full w-full object-cover object-center" fetchPriority="high" />
           </div>
           <div className="mt-3 flex items-center justify-between px-1 text-xs text-slate-400">
             <span>{t('hero.brandSubtitle', 'Tanshu Online · Digital Work Studio')}</span>
