@@ -7,8 +7,6 @@ import { useSiteMedia } from '../context/SiteMediaContext';
 
 interface Props {
   onSearch: (query: string) => void;
-  onExploreTools: () => void;
-  onExploreSchemes: () => void;
   onSelectTool: (tool: ToolItem) => void;
   onSelectService: (service: GovernmentService) => void;
   onSelectScheme: (scheme: GovernmentScheme) => void;
@@ -19,19 +17,17 @@ const HERO_IMAGE = 'https://i.ibb.co/GfvxN8Dm/Tanshu-Online-Digital-Studio-Hero.
 
 export const Hero: React.FC<Props> = ({
   onSearch,
-  onExploreTools,
-  onExploreSchemes,
   onSelectTool,
   onSelectService,
   onSelectScheme,
   onSelectVideo,
 }) => {
   const { t, isHindi } = useLanguage();
-  void onExploreTools; void onExploreSchemes;
   const { media } = useSiteMedia();
   const [content, setContent] = useState<{ heroTitle?: string; heroSubtitle?: string; heroImage?: string }>({});
   useEffect(() => { fetch('/api/homepage-content').then(r => r.ok ? r.json() : null).then(data => { if (data?.success) setContent(data.content || {}); }).catch(() => {}); }, []);
-  const heroTitle = content.heroTitle || (isHindi ? 'आपके बिज़नेस और डिजिटल काम के लिए|एक ही जगह!' : 'One Place for Your Digital|Business & Online Services');
+  const legacyTitle = content.heroTitle?.includes('Your Digital World') || content.heroTitle?.includes('आपकी डिजिटल दुनिया');
+  const heroTitle = content.heroTitle && !legacyTitle ? content.heroTitle : (isHindi ? 'आपके बिज़नेस और डिजिटल काम के लिए|एक ही जगह!' : 'One Place for Your Digital|Business & Online Services');
   const [titleFirst, titleSecond] = heroTitle.split('|');
 
   return (
@@ -50,7 +46,7 @@ export const Hero: React.FC<Props> = ({
             </span>
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-6 text-slate-700 sm:text-base">
-            {content.heroSubtitle || (isHindi ? 'वेबसाइट, मोबाइल ऐप, वेब एप्लीकेशन, वीडियो एडिटिंग और ऑनलाइन सरकारी सेवाओं के लिए हमसे संपर्क करें।' : 'Contact us for website design, mobile apps, web applications, video editing and convenient online services.')}
+            {(content.heroSubtitle && !content.heroSubtitle.includes('Discover smart digital tools') ? content.heroSubtitle : (isHindi ? 'वेबसाइट, मोबाइल ऐप, वेब एप्लीकेशन, वीडियो एडिटिंग और ऑनलाइन सरकारी सेवाओं के लिए हमसे संपर्क करें।' : 'Contact us for website design, mobile apps, web applications, video editing and convenient online services.'))}
           </p>
 
           <div className="mt-4 max-w-xl">
@@ -63,20 +59,9 @@ export const Hero: React.FC<Props> = ({
             />
           </div>
 
-          <div className="hidden">
-            <button onClick={onExploreTools} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-violet-950/30 transition hover:-translate-y-0.5 hover:brightness-110">
-              {t('btn.exploreTools', 'Explore Tools')} <ArrowRight className="h-4 w-4" />
-            </button>
-            <button onClick={onExploreSchemes} className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/[0.04] px-6 py-3.5 text-sm font-semibold text-white transition hover:border-cyan-300/50 hover:bg-white/[0.08]">
-              {t('hero.viewSchemes', 'View Schemes')} <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
+>
 
-          <div className="hidden">
-            <div><Rocket className="mb-2 h-5 w-5 text-violet-400" /><strong className="block text-xl">50+</strong><span className="text-xs text-slate-400">{isHindi ? 'प्रोजेक्ट' : 'Projects'}</span></div>
-            <div><Users className="mb-2 h-5 w-5 text-cyan-400" /><strong className="block text-xl">30+</strong><span className="text-xs text-slate-400">{isHindi ? 'संतुष्ट ग्राहक' : 'Happy Clients'}</span></div>
-            <div><Headphones className="mb-2 h-5 w-5 text-violet-400" /><strong className="block text-xl">24/7</strong><span className="text-xs text-slate-400">{isHindi ? 'सहायता' : 'Support'}</span></div>
-          </div>
+
         </div>
 
         <div className="relative">
