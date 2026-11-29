@@ -401,13 +401,6 @@ function AppContent() {
     setActiveTool(null);
   };
 
-  // Share the currently opened modal tool with the persistent activity widget.
-  useEffect(() => {
-    if (activeTool) document.documentElement.dataset.tanshuActiveTool = activeTool.name || activeTool.id;
-    else delete document.documentElement.dataset.tanshuActiveTool;
-    return () => { delete document.documentElement.dataset.tanshuActiveTool; };
-  }, [activeTool]);
-
   // Dedicated legal and transparency pages; homepage and tool routes remain unchanged.
   if (LEGAL_PAGE_PATHS.includes(window.location.pathname)) {
     return <LegalInformationPage />;
