@@ -58,10 +58,6 @@ export const Hero: React.FC<Props> = ({
               onDefaultSearch={onSearch}
             />
           </div>
-
->
-
-
         </div>
 
         <div className="relative">
