@@ -9,8 +9,8 @@ async function isAdmin(request: Request, env: Env): Promise<boolean> {
   if (!secret || secret.includes('YOUR_')) return false;
   try {
     const cookie = request.headers.get('Cookie') || '';
-    const match = cookie.match(/(?:^|;\\s*)tanshu_admin_session=([^;]+)/);
-    const bearer = (request.headers.get('Authorization') || '').replace(/^Bearer\\s+/i, '').trim();
+    const match = cookie.match(/(?:^|;\s*)tanshu_admin_session=([^;]+)/);
+    const bearer = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
     const token = bearer || (match ? decodeURIComponent(match[1]) : '');
     if (!token || token.length > 4096) return false;
     const [payload, supplied] = token.split('.');
