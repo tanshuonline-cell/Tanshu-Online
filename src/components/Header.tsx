@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Menu, X, ArrowRight, User, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -12,6 +12,8 @@ interface Props {
 
 export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCustomerAuth }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [homepageBrand, setHomepageBrand] = useState<{ profilePhoto?: string; logoText?: string }>({});
+  useEffect(() => { fetch('/api/homepage-content').then(r => r.ok ? r.json() : null).then(data => { if (data?.success) setHomepageBrand(data.content || {}); }).catch(() => {}); }, []);
   const { language, setLanguage, t } = useLanguage();
 
   const navLinks = [
@@ -41,7 +43,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
             {/* Small circular profile photo using exact original image */}
             <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden border-2 border-blue-500/70 shadow-xs shrink-0 bg-slate-800">
               <img
-                src={TANSHU_PROFILE_PHOTO}
+                src={homepageBrand.profilePhoto || TANSHU_PROFILE_PHOTO}
                 alt="Tanshu Online Founder & Instructor"
                 className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
                 style={{ borderRadius: '50%' }}
@@ -51,12 +53,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
 
             {/* Branding text: TANSHU in white, ONLINE in blue */}
             <div className="flex items-center gap-1 font-sans tracking-tight">
-              <span className="text-sm sm:text-base font-black text-white tracking-wide">
-                TANSHU
-              </span>
-              <span className="text-sm sm:text-base font-black text-blue-400 tracking-wide">
-                ONLINE
-              </span>
+              <span className="text-sm sm:text-base font-black text-white tracking-wide">{homepageBrand.logoText || 'TANSHU ONLINE'}</span>
             </div>
           </div>
 
