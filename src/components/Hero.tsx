@@ -56,6 +56,7 @@ export const Hero: React.FC<Props> = ({
               onSelectScheme={onSelectScheme}
               onSelectVideo={onSelectVideo}
               onDefaultSearch={onSearch}
+              placeholder={isHindi ? 'अपनी जरूरत का काम चुनें…' : 'Find the service you need…'}
             />
           </div>
         </div>
