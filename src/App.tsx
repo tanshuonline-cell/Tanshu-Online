@@ -8,6 +8,7 @@ import { HomepageCustomSections } from './components/HomepageCustomSections';
 import { BusinessServicesShowcase } from './features/business-services/BusinessServicesShowcase';
 import QuickAadhaarPanServices from './components/QuickAadhaarPanServices';
 import { HomepageServiceShortcuts } from './components/HomepageServiceShortcuts';
+import { HomepageOpeningExperience } from './components/HomepageOpeningExperience';
 import { FeaturedTools } from './components/FeaturedTools';
 import { ReadyToUseTools } from './components/ReadyToUseTools';
 import { MembershipPlansSection } from './components/MembershipPlansSection';
@@ -499,6 +500,7 @@ function AppContent() {
   // ROUTE 4: STANDARD HOMEPAGE
   return (
     <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
+      <HomepageOpeningExperience />
       {/* Social links now live beside About in the main navigation. */}
       {/* Existing profile photo, brand row, navigation actions and tricolor strip remain. */}
       <Header
