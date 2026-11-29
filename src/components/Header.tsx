@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Menu, X, ArrowRight, User, ShieldCheck } from 'lucide-react';
+import { Menu, X, ArrowRight, User, Instagram, Facebook, Youtube, MessageCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteMedia } from '../context/SiteMediaContext';
 
@@ -16,7 +16,13 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [homepageBrand, setHomepageBrand] = useState<{ profilePhoto?: string }>({});
   useEffect(() => { fetch('/api/homepage-content').then(r => r.ok ? r.json() : null).then(data => { if (data?.success) setHomepageBrand(data.content || {}); }).catch(() => {}); }, []);
-  const { language, setLanguage, t } = useLanguage();
+  const { language, setLanguage, t, isHindi } = useLanguage();
+  const contactLinks = [
+    { name: 'Instagram', href: 'https://www.instagram.com/tanshuonline?obrf=MTY3dmhkNTV2cHk1Mw==', Icon: Instagram, color: 'hover:text-pink-500' },
+    { name: 'Facebook', href: 'https://www.facebook.com/share/19bDrHwUdD/', Icon: Facebook, color: 'hover:text-blue-500' },
+    { name: 'YouTube', href: 'https://youtube.com/@tanshuonline?si=MSwlXsajZRAZUl0-', Icon: Youtube, color: 'hover:text-red-500' },
+    { name: 'WhatsApp', href: 'https://wa.me/919360714846', Icon: MessageCircle, color: 'hover:text-emerald-500' },
+  ];
 
   const navLinks = [
     { id: 'about', label: t('nav.about', 'About') },
@@ -29,7 +35,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
 
   return (
     <div className="sticky top-0 z-40 w-full shadow-xs">
-      {/* 1. UPPER DARK HEADER AREA: Main Branding + Profile Photo + Citizen Disclaimer */}
+      {/* 1. BRAND ROW: existing profile photo and name with Indian tricolor Digital Seva Hub mark */}
       <div className="bg-[#0A1324] text-white border-b border-slate-800/90 px-3 sm:px-6 lg:px-8 py-2">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           {/* Left: Original Profile Photo + Branding: "TANSHU ONLINE" */}
@@ -56,21 +62,13 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
             </div>
           </div>
 
-          {/* Right: Preserved Independent Citizen Disclaimer & Toolkit Tagline */}
-          <div className="hidden md:flex items-center gap-2 text-[11px] text-slate-300 font-medium">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-            <span className="truncate max-w-xl">
-              {t(
-                'announcement',
-                'Independent Citizen Utility & Cyber Cafe Toolkit · Not affiliated with UIDAI, ECI, or any government department.'
-              )}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1.5">
+            <span className="flex flex-col gap-[3px] overflow-hidden rounded-sm">
+              <span className="h-1 w-5 rounded-full bg-[#FF9933]" />
+              <span className="h-1 w-5 rounded-full bg-white" />
+              <span className="h-1 w-5 rounded-full bg-[#138808]" />
             </span>
-          </div>
-
-          {/* Mobile Right: Compact Citizen Badge */}
-          <div className="flex md:hidden items-center gap-1 text-[10px] text-emerald-400 font-semibold bg-emerald-950/70 border border-emerald-800/80 px-2 py-0.5 rounded-full">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-            <span>Citizen Toolkit</span>
+            <span className="text-[10px] sm:text-xs font-black uppercase tracking-[.12em] text-white">Digital Seva Hub</span>
           </div>
         </div>
       </div>
@@ -79,7 +77,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
       <header className="bg-white/98 backdrop-blur-md border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
           {/* Navigation Links (Desktop) */}
-          <nav className="hidden lg:flex items-center gap-6 text-xs font-semibold text-slate-700">
+          <nav className="hidden lg:flex items-center gap-3 xl:gap-5 text-xs font-semibold text-slate-700">
             {navLinks.map((link) => {
               const isActive = activeSection === link.id;
               return (
@@ -94,16 +92,18 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
                 </button>
               );
             })}
-            <a href="/digital-seva" className="whitespace-nowrap shrink-0 rounded-full border border-amber-300/70 bg-white px-3 py-1.5 text-xs font-bold text-[#7A4B16] shadow-sm transition-colors hover:border-amber-500 hover:bg-amber-50 hover:text-[#8F1725]">
-                {language === 'hi' ? 'डिजिटल सेवा केंद्र' : 'Digital Seva Center'}
-            </a>
+            <div className="flex items-center gap-1.5 xl:gap-2 border-l border-slate-200 pl-3">
+              {contactLinks.map(({name,href,Icon,color}) => (
+                <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name} title={name}
+                  className={`inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[10px] xl:text-[11px] font-bold text-slate-600 transition-colors ${color}`}>
+                  <Icon className="h-4 w-4" /><span className="hidden xl:inline">{name}</span>
+                </a>
+              ))}
+            </div>
           </nav>
 
           {/* Left on Mobile / Tablet: Quick section label */}
-          <div className="lg:hidden flex items-center gap-1.5 text-xs font-bold text-slate-800">
-            <ShieldCheck className="w-4 h-4 text-[#C62828] shrink-0" />
-            <span className="truncate">Digital Public Services Hub</span>
-          </div>
+          <div className="lg:hidden flex items-center gap-1.5 text-xs font-bold text-slate-800"><span>{isHindi ? 'संपर्क' : 'Contact'}</span></div>
 
           {/* Right: Language Switcher ("हिंदी | English") + Customer Access + Explore Tools Action */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
@@ -188,13 +188,9 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
                 {link.label}
               </button>
             ))}
-            <a
-                href="/digital-seva"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full rounded-full border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-[#7A4B16] transition-colors hover:bg-amber-50 hover:text-[#8F1725] block"
-              >
-                {language === 'hi' ? 'डिजिटल सेवा केंद्र' : 'Digital Seva Center'}
-            </a>
+            <div className="grid grid-cols-2 gap-2">
+              {contactLinks.map(({name,href,Icon}) => <a key={name} href={href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700"><Icon className="h-4 w-4" />{name}</a>)}
+            </div>
 
             {/* Mobile Customer Access Trigger */}
             {onOpenCustomerAuth && (
@@ -224,7 +220,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
           </div>
         )}
 
-        {/* Animated tricolor ambient glow — isolated to the existing decorative strip */}
+        {/* Existing animated decorative strip retained below the navigation. */}
         <style>{`
           @keyframes tanshu-tricolor-flow {
             0% { background-position: 0% 50%; }
