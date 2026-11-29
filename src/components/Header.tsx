@@ -54,9 +54,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
             </div>
 
             {/* Branding text: TANSHU in white, ONLINE in blue */}
-            <div className="flex items-center gap-1 font-sans tracking-tight">
-              <span className="text-sm sm:text-base font-black text-white tracking-wide">{homepageBrand.logoText || 'TANSHU ONLINE'}</span>
-            </div>
+            <div className="flex items-center gap-1 font-sans tracking-tight">{media['brand.header-logo']?.imageUrl ? <img src={media['brand.header-logo'].imageUrl} alt={homepageBrand.logoText || 'TANSHU ONLINE'} className="h-8 max-w-40 object-contain" /> : <span className="text-sm sm:text-base font-black text-white tracking-wide">{homepageBrand.logoText || 'TANSHU ONLINE'}</span>}</div>
           </div>
 
           {/* Right: Preserved Independent Citizen Disclaimer & Toolkit Tagline */}
