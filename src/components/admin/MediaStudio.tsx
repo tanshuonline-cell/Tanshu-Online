@@ -3,7 +3,6 @@ import { CONFIRMED_TOOLS } from '../../data/toolsData';
 import { GOVERNMENT_SERVICES } from '../../data/servicesData';
 import { GOVERNMENT_SCHEMES } from '../../data/schemesData';
 import { getToolPreviewImage } from '../../data/toolPreviewImages';
-import { LATEST_VIDEOS } from '../../data/videosData';
 
 type Asset = { key: string; title: string; location: string; category: string; current: string; aspect: string };
 type Value = { imageUrl?: string; title?: string; hindiTitle?: string };
@@ -42,15 +41,14 @@ export const MediaStudio: React.FC = () => {
       { key:'brand.footer-logo', title:'Footer Brand Logo', location:'Website footer · wordmark area', category:'Logos', current:'', aspect:'3:1' },
       { key:'brand.digital-seva', title:'Digital Seva Center Profile', location:'Homepage · Digital Seva entry card', category:'Logos', current:'/assets/aistudio/WhatsApp_Image_2026-10-31_at_4.17.05_PM_d70d41a1.jpeg', aspect:'1:1' },
       { key:'homepage.hero', title:'Homepage Hero Banner', location:'Homepage · main hero banner', category:'Homepage', current:'https://i.ibb.co/GfvxN8Dm/Tanshu-Online-Digital-Studio-Hero.jpg', aspect:'16:9' },
-      { key:'about.story', title:'About TANSHU ONLINE Image', location:'Homepage · About section · main image', category:'Homepage', current:'', aspect:'16:9' },
-      { key:'about.cards', title:'About Utilities Image', location:'Homepage · About section · supporting image', category:'Homepage', current:'', aspect:'16:9' },
+      { key:'about.story', title:'About TANSHU ONLINE Image', location:'Homepage · About section · main image', category:'Homepage', current:'/assets/images/cyber_services_center_1793209558824.jpg', aspect:'16:9' },
     ];
     for (const section of homepageSections) base.push({ key:'section:'+section.id, title:section.title || 'Homepage Custom Section', location:'Homepage · Custom Homepage Sections · '+section.id, category:'Homepage', current:section.image || '', aspect:'16:9' });
     for (const tool of CONFIRMED_TOOLS) base.push({ key:'tool:'+tool.id, title:tool.name, location:'Ready-to-Use / Featured / All Tools · tool card thumbnail', category:'Tools', current:getToolPreviewImage(tool.id,tool.name,tool.categoryLabel), aspect:'4:3' });
-    for (const service of GOVERNMENT_SERVICES.filter(item => SERVICES[item.id])) base.push({ key:'service:'+service.id, title:SERVICES[service.id], location:'Government Services / Browse by Category · service card', category:'Government Services', current:'', aspect:'4:3' });
-    for (const scheme of GOVERNMENT_SCHEMES.filter(item => SCHEMES[item.id])) base.push({ key:'scheme:'+scheme.id, title:SCHEMES[scheme.id], location:'Government Schemes / Browse by Category · scheme card', category:'Government Schemes', current:'', aspect:'4:3' });
+    for (const service of GOVERNMENT_SERVICES.filter(item => SERVICES[item.id])) base.push({ key:'service:'+service.id, title:SERVICES[service.id], location:'Government Services / Browse by Category · service card', category:'Government Services', current:({ 'aadhaar-services':'/assets/images/srv_aadhaar_card_1793213335581.jpg','pan-card-services':'/assets/images/srv_pan_card_1793213337829.jpg','voter-services':'/assets/images/srv_voter_id_evm_1793213338449.jpg','parivahan-services':'/assets/images/srv_driving_license_1793213339233.jpg','passport-seva':'/assets/images/srv_passport_travel_1793213340053.jpg','edistrict-certificates':'/assets/images/srv_edistrict_portal_1793213339753.jpg' } as Record<string,string>)[service.id], aspect:'4:3' });
+    for (const scheme of GOVERNMENT_SCHEMES.filter(item => SCHEMES[item.id])) base.push({ key:'scheme:'+scheme.id, title:SCHEMES[scheme.id], location:'Government Schemes / Browse by Category · scheme card', category:'Government Schemes', current:({ 'pm-kisan':'/assets/images/scheme_pm_kisan_1793213628614.jpg','ayushman-bharat':'/assets/images/scheme_ayushman_bharat_1793213629585.jpg','pm-awas-yojana':'/assets/images/scheme_pm_awas_1793213630372.jpg','pm-vishwakarma':'/assets/images/scheme_pm_vishwakarma_1793213630511.jpg','e-shram-card':'/assets/images/scheme_eshram_worker_1793213631564.jpg','sukanya-samriddhi':'/assets/images/scheme_sukanya_samriddhi_1793213631693.jpg' } as Record<string,string>)[scheme.id], aspect:'4:3' });
     return base;
-  }, []);
+  }, [homepageSections]);
   const filtered = catalog.filter(item => (category === 'all' || item.category === category) && (item.title+' '+item.location).toLowerCase().includes(query.toLowerCase()));
   const valueFor = (key:string): Value => values[key] || assets[key]?.draft || assets[key]?.published || {};
   const imageFor = (item:Asset) => valueFor(item.key).imageUrl || assets[item.key]?.published?.imageUrl || item.current;
@@ -82,7 +80,6 @@ export const MediaStudio: React.FC = () => {
   const update = (key:string, patch:Partial<Value>) => setValues(prev=>({...prev,[key]:{...valueFor(key),...patch}}));
   const videoValue = (video:any):Value => valueFor('video:'+video.id);
   const saveVideo = async (video:any, action:'draft'|'publish') => {
-    const value=videoValue(video);
     await save('video:'+video.id,action);
   };
   return <div className="space-y-5">
