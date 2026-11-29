@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-type Section = { id: string; title: string; body: string };
+type Section = { id: string; title: string; body: string; image?: string };
 export const HomepageCustomSections: React.FC = () => {
   const [sections, setSections] = useState<Section[]>([]);
   useEffect(() => {
@@ -12,7 +12,7 @@ export const HomepageCustomSections: React.FC = () => {
   if (!sections.length) return null;
   return <div className="mx-auto w-full max-w-7xl space-y-5 px-4 py-8 sm:px-6 lg:px-8">
     {sections.map(section => <section key={section.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-      {section.title.trim() && <h2 className="text-xl font-extrabold text-slate-900">{section.title}</h2>}
+      {section.image && <img src={section.image} alt={section.title || 'Homepage section image'} className="mb-4 max-h-[28rem] w-full rounded-xl object-contain"/>}{section.title.trim() && <h2 className="text-xl font-extrabold text-slate-900">{section.title}</h2>}
       {section.body.trim() && <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-600">{section.body}</p>}
     </section>)}
   </div>;
