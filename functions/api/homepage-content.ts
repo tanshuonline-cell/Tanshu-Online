@@ -30,7 +30,8 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   const body = await request.json().catch(() => ({})) as { content?: Record<string, unknown>; action?: string };
   if (!body.content || !['draft', 'publish'].includes(String(body.action))) return json({ success: false, error: 'Invalid homepage content or action.' }, 400);
   const content = { ...defaults, ...body.content };
-  for (const key of ['heroTitle', 'heroSubtitle', 'heroImage', 'profilePhoto', 'logoText']) if (typeof content[key] !== 'string' || (content[key] as string).length > 5000) return json({ success: false, error: 'Invalid homepage field: ' + key }, 400);\n  if (!Array.isArray(content.sections) || content.sections.length > 30 || content.sections.some((section: any) => !section || typeof section.id !== 'string' || typeof section.title !== 'string' || typeof section.body !== 'string' || section.id.length > 100 || section.title.length > 300 || section.body.length > 5000)) return json({ success: false, error: 'Invalid homepage sections.' }, 400);
+  for (const key of ['heroTitle', 'heroSubtitle', 'heroImage', 'profilePhoto', 'logoText']) if (typeof content[key] !== 'string' || (content[key] as string).length > 5000) return json({ success: false, error: 'Invalid homepage field: ' + key }, 400);
+  if (!Array.isArray(content.sections) || content.sections.length > 30 || content.sections.some((section: any) => !section || typeof section.id !== 'string' || typeof section.title !== 'string' || typeof section.body !== 'string' || section.id.length > 100 || section.title.length > 300 || section.body.length > 5000)) return json({ success: false, error: 'Invalid homepage sections.' }, 400);
   const serialized = JSON.stringify(content);
   try {
     await env.DB.prepare(`INSERT INTO homepage_content (id, draft_json, published_json, updated_at, published_at)
