@@ -104,7 +104,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
                 type="button"
                 onClick={() => setLanguage('hi')}
                 aria-pressed={language === 'hi'}
-                className={`inline-flex h-7 w-9 shrink-0 items-center justify-center rounded-md px-2 py-1.5 text-[10px] font-extrabold transition duration-300 hover:-translate-y-0.5 sm:text-xs ${
+                className={`inline-flex h-7 w-[52px] shrink-0 items-center justify-center rounded-md px-2 py-1.5 text-[10px] font-extrabold transition-colors duration-200 sm:text-xs ${
                   language === 'hi'
                     ? 'bg-white text-slate-900 shadow-md'
                     : 'text-blue-100 hover:bg-white/10 hover:shadow-sm'
@@ -116,7 +116,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
                 type="button"
                 onClick={() => setLanguage('en')}
                 aria-pressed={language === 'en'}
-                className={`inline-flex h-7 w-9 shrink-0 items-center justify-center rounded-md px-2 py-1.5 text-[10px] font-extrabold transition duration-300 hover:-translate-y-0.5 sm:text-xs ${
+                className={`inline-flex h-7 w-[52px] shrink-0 items-center justify-center rounded-md px-2 py-1.5 text-[10px] font-extrabold transition-colors duration-200 sm:text-xs ${
                   language === 'en'
                     ? 'bg-white text-slate-900 shadow-md'
                     : 'text-blue-100 hover:bg-white/10 hover:shadow-sm'
