@@ -4,6 +4,9 @@ import { useLanguage } from '../context/LanguageContext';
 
 type VisitorResponse = { success?: boolean; total?: number };
 
+// Display baseline: production visitor count will build on top of 10,000.
+const VISITOR_STARTING_BASELINE = 10_000;
+
 function getPersistentVisitorId(): string {
   const key = 'tanshu_unique_visitor_id';
   try {
@@ -46,7 +49,7 @@ export const TotalVisitorsCounter: React.FC<TotalVisitorsCounterProps> = ({ trac
         keepalive: true,
       });
       const data = await response.json() as VisitorResponse;
-      if (response.ok && data.success && Number.isFinite(data.total)) setTotal(data.total as number);
+      if (response.ok && data.success && Number.isFinite(data.total)) setTotal(VISITOR_STARTING_BASELINE + (data.total as number));
     } catch {
       // Visitor counting is best-effort and must never interrupt the site.
     }
@@ -56,7 +59,7 @@ export const TotalVisitorsCounter: React.FC<TotalVisitorsCounterProps> = ({ trac
     try {
       const response = await fetch('/api/visitors', { credentials: 'same-origin', cache: 'no-store' });
       const data = await response.json() as VisitorResponse;
-      if (response.ok && data.success && Number.isFinite(data.total)) setTotal(data.total as number);
+      if (response.ok && data.success && Number.isFinite(data.total)) setTotal(VISITOR_STARTING_BASELINE + (data.total as number));
     } catch {
       // Keep the last known count if the network is unavailable.
     }
