@@ -3,6 +3,7 @@ import { Lock, Clock, ArrowRight, GraduationCap } from 'lucide-react';
 import { VideoGuide } from '../../types';
 import { LATEST_VIDEOS } from '../../data/videosData';
 import { useLanguage } from '../../context/LanguageContext';
+import { useSiteMedia } from '../../context/SiteMediaContext';
 
 interface Props {
   onOpenCatalog: () => void;
