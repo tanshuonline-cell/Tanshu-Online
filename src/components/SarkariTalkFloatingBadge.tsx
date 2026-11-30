@@ -27,8 +27,8 @@ export const SarkariTalkFloatingBadge: React.FC = () => {
     };
   }, []);
 
-  // A restrained expand/collapse rhythm keeps the invitation noticeable
-  // without becoming a banner or competing with the page content.
+  // Start halfway through the CSC & Cyber Cafe Tools badge's cycle.
+  // This keeps the two invitations alternating, with a clear gap between them.
   useEffect(() => {
     if (!visible) return;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -53,9 +53,11 @@ export const SarkariTalkFloatingBadge: React.FC = () => {
         }, 3900);
       }, 1700);
     };
-    cycle();
+    // CSC starts first; New Sarkari Talk begins 5.6s later.
+    const initialTimer = window.setTimeout(cycle, 5600);
     return () => {
       mounted = false;
+      window.clearTimeout(initialTimer);
       window.clearTimeout(openTimer);
       window.clearTimeout(closeTimer);
       window.clearTimeout(cycleTimer);
