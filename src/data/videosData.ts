@@ -439,7 +439,7 @@ export const LATEST_VIDEOS: VideoGuide[] = [
     videoId: 'video_1793570249064',
     accessType: 'premium',
     isPremium: true,
-    price: 299,
+    price: 199,
     currency: 'INR',
     streamVideoId: '',
     youtubeUrl: 'https://youtu.be/Z8zFPwL8vpc',
