@@ -36,7 +36,7 @@ export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
   );
 
   return (
-    <section className="border-b border-slate-200 bg-white py-10 sm:py-12" aria-labelledby="ready-tools-title">
+    <section id="csc-toolkit" className="border-b border-slate-200 bg-white py-10 sm:py-12" aria-labelledby="ready-tools-title">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-7 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
