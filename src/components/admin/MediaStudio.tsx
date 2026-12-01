@@ -7,7 +7,7 @@ import { LATEST_VIDEOS } from '../../data/videosData';
 import { ACADEMY_COURSES } from '../academy/AcademyExperience';
 
 type Asset = { key: string; title: string; location: string; category: string; current: string; aspect: string };
-type Value = { imageUrl?: string; title?: string; hindiTitle?: string; description?: string; hindiDescription?: string; videoUrl?: string; coursePrices?: Record<string, number | null>; comboPrices?: Record<string, number | null>; allCoursesPrice?: number | null };
+type Value = { imageUrl?: string; title?: string; hindiTitle?: string; description?: string; hindiDescription?: string; videoUrl?: string; coursePrices?: Record<string, number | null>; comboPrices?: Record<string, number | null>; allCoursesPrice?: number | null; courseMrpPrices?: Record<string, number | null>; comboMrpPrices?: Record<string, number | null>; allCoursesMrpPrice?: number | null; offerEndsAt?: string };
 const SERVICES: Record<string,string> = { 'aadhaar-services':'Aadhaar Services','pan-card-services':'PAN Card Services','voter-services':'Voter ID Services','parivahan-services':'Driving Licence Services','passport-seva':'Passport Seva','edistrict-certificates':'eDistrict Certificates' };
 const SCHEMES: Record<string,string> = { 'pm-kisan':'PM-Kisan','ayushman-bharat':'Ayushman Bharat','pm-awas-yojana':'PM Awas Yojana','pm-vishwakarma':'PM Vishwakarma','e-shram-card':'e-Shram','sukanya-samriddhi':'Sukanya Samriddhi' };
 const field = 'block w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white';
@@ -154,7 +154,7 @@ export const MediaStudio: React.FC = () => {
         const setCourseMrp = (id:string, raw:string) => update('academy.pricing',{courseMrpPrices:{...courseMrpPrices,[id]:raw===''?null:Math.max(0,Math.floor(Number(raw)||0))}});
         const setComboMrp = (id:string, raw:string) => update('academy.pricing',{comboMrpPrices:{...comboMrpPrices,[id]:raw===''?null:Math.max(0,Math.floor(Number(raw)||0))}});
         const combos = [
-          {id:'editing-pack',name:'KineMaster + CapCut Combo Course'},
+          {id:'edit-combo',name:'KineMaster + CapCut Combo Course'},
           {id:'web-app',name:'Website + Application Development Combo'},
           {id:'web-soft',name:'Website + Software Development Combo'}
         ];
