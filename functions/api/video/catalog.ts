@@ -30,6 +30,13 @@ export async function onRequestGet(context: { request: Request; env: Env }): Pro
       'SELECT * FROM videos WHERE is_active = 1 ORDER BY created_at DESC'
     ).all();
 
+    const promotionalPrices: Record<string, number> = {
+      'video_1793562264012': 49,
+      'video_1793576406875': 99,
+      'video_1793570249064': 199,
+      'video_1793569224346': 299,
+    };
+
     const formatted = (results || []).map((row: any) => ({
       id: row.id,
       title: row.title,
@@ -47,7 +54,9 @@ export async function onRequestGet(context: { request: Request; env: Env }): Pro
       videoId: row.id,
       accessType: row.access_type,
       isPremium: Boolean(row.is_premium),
-      price: Number(row.price) || 0,
+      price: Object.prototype.hasOwnProperty.call(promotionalPrices, row.id)
+        ? promotionalPrices[row.id]
+        : Number(row.price) || 0,
       currency: row.currency || 'INR',
       streamVideoId: row.stream_video_id || '',
       youtubeUrl: row.youtube_url || undefined,
