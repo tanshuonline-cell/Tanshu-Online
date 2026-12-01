@@ -146,10 +146,10 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
 
             {/* Explore Tools Action */}
             <button
-              onClick={() => handleLinkClick('all-tools')}
+              onClick={() => handleLinkClick('csc-toolkit')}
               className="hidden h-8 w-[132px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#C62828] px-3.5 py-1.5 text-xs font-bold tracking-wide text-white shadow-xs transition-colors hover:bg-[#A61F2A] cursor-pointer whitespace-nowrap sm:flex"
             >
-              <span>{t('btn.exploreTools', 'Explore Tools')}</span>
+              <span>{isHindi ? 'CSC टूल्स देखें' : 'Explore CSC Tools'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
 
@@ -207,10 +207,10 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
 
             <div className="pt-1">
               <button
-                onClick={() => handleLinkClick('all-tools')}
+                onClick={() => handleLinkClick('csc-toolkit')}
                 className="w-full py-2.5 bg-[#C62828] hover:bg-[#A61F2A] text-white rounded-lg text-xs font-bold text-center block shadow-sm cursor-pointer"
               >
-                {t('btn.exploreAllTools', 'Explore All 89 Tools')}
+                {isHindi ? '7 CSC टूल्स देखें' : 'Explore 7 CSC Tools'}
               </button>
             </div>
           </div>
