@@ -36,7 +36,7 @@ const [typed,setTyped]=useState('');
 const [deleting,setDeleting]=useState(false);
 useEffect(()=>{
 const phrase=ACADEMY_COURSES[courseIndex].title;
-let timer:ReturnType<typeof window.setTimeout>|undefined;
+let timer:number|undefined;
 if(!deleting && typed===phrase){
 timer=window.setTimeout(()=>setDeleting(true),1250);
 }else if(deleting && typed===''){
