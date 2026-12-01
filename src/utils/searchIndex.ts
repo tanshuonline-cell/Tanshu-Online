@@ -302,7 +302,19 @@ function buildSearchIndex(): SearchResultItem[] {
     });
   });
 
-  return index;
+  const visibleCscToolIds = new Set([
+    'advanced-passport-photo-studio',
+    'pdf-to-pvc-card-auto-cropper',
+    'whatsapp-selfie-to-passport-photo',
+    'instant-multi-customer-photo-maker',
+    'photo-signature-resizer',
+    'auto-document-cropper',
+    'photo-background-remover',
+  ]);
+
+  return index.filter((item) =>
+    item.type === 'video' || (item.type === 'tool' && visibleCscToolIds.has(item.id))
+  );
 }
 
 const SEARCH_INDEX = buildSearchIndex();
