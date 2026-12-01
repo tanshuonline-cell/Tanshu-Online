@@ -109,11 +109,11 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         title: 'Aadhaar Father Name Update – Complete Document List, Document Examples & Step-by-Step Application Guide',
       },
       'video_1793570249064': {
-        price: 299,
+        price: 199,
         title: 'Aadhaar C/O Father Name Update – Complete Document List With Live Proof (Step-by-Step Guide) | Level 3 Part 2',
       },
       'video_1793569224346': {
-        price: 399,
+        price: 299,
         title: 'Aadhaar C/O, S/O & D/O Update – Complete Application Process & Step-by-Step Guide | Level 3 Part 1',
       },
     };
