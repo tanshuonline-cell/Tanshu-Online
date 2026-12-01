@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-export type SiteMediaValue = { imageUrl?: string; title?: string; hindiTitle?: string; description?: string; hindiDescription?: string; videoUrl?: string; coursePrices?: Record<string, number | null>; comboPrices?: Record<string, number | null>; allCoursesPrice?: number | null; courseMrpPrices?: Record<string, number | null>; comboMrpPrices?: Record<string, number | null>; allCoursesMrpPrice?: number | null; offerEndsAt?: string };
+export type SiteMediaValue = { imageUrl?: string; title?: string; hindiTitle?: string; description?: string; hindiDescription?: string; videoUrl?: string; coursePrices?: Record<string, number | null>; comboPrices?: Record<string, number | null>; allCoursesPrice?: number | null; courseMrpPrices?: Record<string, number | null>; comboMrpPrices?: Record<string, number | null>; allCoursesMrpPrice?: number | null; offerEndsAt?: string; ratingAverage?: number | null; ratingCount?: number | null };
 type MediaMap = Record<string, SiteMediaValue>;
 type ContextValue = { media: MediaMap; ready: boolean; previewMode: boolean };
 const SiteMediaContext = createContext<ContextValue>({ media: {}, ready: false, previewMode: false });
