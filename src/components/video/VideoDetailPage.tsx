@@ -198,7 +198,7 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
               )}
             </div>
 
-            {/* About This Video / इस वीडियो के बारे में */}
+            {/* About This Video */}
             <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2.5">
