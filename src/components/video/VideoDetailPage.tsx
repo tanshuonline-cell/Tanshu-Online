@@ -31,7 +31,7 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
   const [isUnlocked, setIsUnlocked] = useState<boolean>(false);
   const [customerPhone, setCustomerPhone] = useState<string>('');
   const [sessionToken, setSessionToken] = useState<string>('');
-  const aboutLang: 'hi' | 'en' = 'en';
+  let aboutLang: 'hi' | 'en' = 'en';
 
   const isPremium = video.isPremium || video.accessType === 'premium';
   const price = video.price || 99;
