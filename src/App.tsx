@@ -106,7 +106,7 @@ function AppContent() {
     const title = isDigitalSeva
       ? 'Digital Seva Center | TANSHU ONLINE'
       : isAcademy
-        ? 'सीखो और कमाएं | Online Courses & Digital Skills Academy | TANSHU ONLINE'
+        ? 'सीखो और कमाओ | Online Courses & Digital Skills Academy | TANSHU ONLINE'
       : isVideoCatalog
         ? 'Video Learning Center | TANSHU ONLINE'
         : video
@@ -115,7 +115,7 @@ function AppContent() {
     const description = isDigitalSeva
       ? 'TANSHU ONLINE Digital Seva Center: explore government service assistance, document services and PDF tools.'
       : isAcademy
-        ? 'सीखो और कमाएं: YouTube channel creation, video creation, KineMaster, CapCut, AI website, app and software learning courses.'
+        ? 'सीखो और कमाओ: YouTube channel creation, video creation, KineMaster, CapCut, AI website, app and software learning courses.'
       : isVideoCatalog
         ? 'TANSHU ONLINE के वीडियो लर्निंग सेंटर में ऑनलाइन सेवाओं, दस्तावेज़ों, डिजिटल टूल्स और उपयोगी प्रक्रियाओं की वीडियो गाइड देखें।'
         : video
