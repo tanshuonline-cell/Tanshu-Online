@@ -34,6 +34,16 @@ import { CspToolAccess } from './components/auth/CspToolAccess';
 import { ToolItem, GovernmentService, GovernmentScheme, VideoGuide, AdminUser } from './types';
 import { LATEST_VIDEOS } from './data/videosData';
 
+const ACTIVE_CSC_TOOL_IDS = new Set([
+  'advanced-passport-photo-studio',
+  'pdf-to-pvc-card-auto-cropper',
+  'whatsapp-selfie-to-passport-photo',
+  'instant-multi-customer-photo-maker',
+  'photo-signature-resizer',
+  'auto-document-cropper',
+  'photo-background-remover',
+]);
+
 function AppContent() {
   const { media } = useSiteMedia();
   const [currentPage, setCurrentPage] = useState<'home' | 'videos' | 'video-detail' | 'admin'>('home');
@@ -387,6 +397,7 @@ function AppContent() {
 
 
   const handleOpenTool = (tool: ToolItem) => {
+    if (!ACTIVE_CSC_TOOL_IDS.has(tool.id)) return;
     setActiveTool(tool);
   };
 
