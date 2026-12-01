@@ -308,7 +308,7 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              About this Video / इस वीडियो के बारे में
+              About This Video
             </button>
           </div>
 
@@ -328,14 +328,6 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
             </div>
           ) : (
             <div className="space-y-3 text-slate-300 leading-relaxed">
-              {/* Hindi About */}
-              {video.aboutHi && (
-                <div className="p-3 bg-slate-950/70 rounded-xl border border-slate-800 space-y-1">
-                  <div className="text-[11px] font-bold text-amber-400">हिंदी विवरण:</div>
-                  <p className="text-xs text-slate-300 leading-relaxed">{video.aboutHi}</p>
-                </div>
-              )}
-
               {/* English About */}
               {video.aboutEn && (
                 <div className="p-3 bg-slate-950/70 rounded-xl border border-slate-800 space-y-1">

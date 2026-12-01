@@ -15,13 +15,13 @@ export const CompleteVideoCatalog: React.FC<Props> = ({
   onSelectVideo,
   onBackToHome,
 }) => {
-  const { t } = useLanguage();
+  const { t, isHindi } = useLanguage();
   const [searchQuery, setSearchQuery] = useState<string>('');
-  // Public catalog intentionally displays paid videos only; free records remain stored for admin/future use.
-  // Public catalog currently lists only the approved ₹49 Aadhaar Father Name Update video.
-  // Other video records remain stored and are not deleted.
+  // Show every active premium video returned by the live catalog.
+  // This keeps the catalog in sync with the homepage Video Learning Center and
+  // automatically includes future active premium videos without hard-coded IDs.
   const activeVideos = videos.filter(
-    (video) => video.id === 'video_1793562264012' && video.price === 49 && video.isActive !== false
+    (video) => video.isActive !== false && (video.isPremium || video.accessType === 'premium')
   );
 
   const filteredVideos = activeVideos.filter((video) => {
@@ -95,6 +95,8 @@ export const CompleteVideoCatalog: React.FC<Props> = ({
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {filteredVideos.map((video) => {
               const price = video.price || 99;
+              const originalPrice = video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null;
+              const discountPercent = originalPrice ? Math.round((1 - price / originalPrice) * 100) : 0;
 
               return (
                 <div
@@ -154,13 +156,22 @@ export const CompleteVideoCatalog: React.FC<Props> = ({
                       )}
                     </div>
 
-                    <div className="mt-4 pt-2.5 border-t border-slate-100 flex items-center justify-between">
-                      <>
-                        <div className="text-xs font-extrabold text-amber-700">₹{price} INR</div>
-                        <span className="text-[11px] font-bold text-blue-700 group-hover:underline">
-                          Unlock Masterclass
-                        </span>
-                      </>
+                    <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-col items-center gap-1.5">
+                      <div className="w-full flex flex-col items-center gap-1.5">
+                        <div className="flex items-center justify-between w-full text-xs px-0.5 gap-1">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-[11px] font-black text-amber-800 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded">₹{price} INR</span>
+                            {originalPrice && <span className="text-[10px] text-slate-400 line-through">₹{originalPrice}</span>}
+                            {discountPercent > 0 && <span className="text-[9px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">{discountPercent}% OFF</span>}
+                          </div>
+                          <span className="text-[10px] font-semibold text-slate-500">{video.level || 'Intermediate'}</span>
+                        </div>
+                        {discountPercent > 0 && <div className="text-[9px] text-rose-600 font-bold text-center">{isHindi ? 'सीमित समय का ऑफर' : 'LIMITED TIME OFFER'}</div>}
+                        <button type="button" onClick={(event) => { event.stopPropagation(); onSelectVideo(video); }} className="w-full max-w-[170px] py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-2xs hover:shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                          <Lock className="w-3 h-3 text-amber-300" />
+                          <span>{isHindi ? 'विवरण / खरीदें' : 'Buy Now / Details'}</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>

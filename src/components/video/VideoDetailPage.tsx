@@ -14,7 +14,6 @@ import {
 import { VideoGuide } from '../../types';
 import { CashfreeCheckoutModal } from './CashfreeCheckoutModal';
 import { PremiumVideoPlayer } from './PremiumVideoPlayer';
-import { useLanguage } from '../../context/LanguageContext';
 import { useSiteMedia } from '../../context/SiteMediaContext';
 
 interface Props {
@@ -25,7 +24,6 @@ interface Props {
 }
 
 export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack, onNavigateHome, paymentReturnNotice }) => {
-  const { language } = useLanguage();
   const { media } = useSiteMedia();
   const video = { ...originalVideo, title: media['video:'+originalVideo.id]?.title || originalVideo.title, hindiTitle: media['video:'+originalVideo.id]?.hindiTitle || originalVideo.hindiTitle, thumbnailUrl: media['video:'+originalVideo.id]?.imageUrl || originalVideo.thumbnailUrl };
   const [isCheckoutOpen, setIsCheckoutOpen] = useState<boolean>(false);
@@ -33,10 +31,12 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
   const [isUnlocked, setIsUnlocked] = useState<boolean>(false);
   const [customerPhone, setCustomerPhone] = useState<string>('');
   const [sessionToken, setSessionToken] = useState<string>('');
-  const [aboutLang, setAboutLang] = useState<'hi' | 'en'>(language === 'hi' ? 'hi' : 'en');
+  const aboutLang = (): 'hi' | 'en' => 'en';
 
   const isPremium = video.isPremium || video.accessType === 'premium';
   const price = video.price || 99;
+  const originalPrice = video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null;
+  const discountPercent = originalPrice ? Math.round((1 - price / originalPrice) * 100) : 0;
   const isAadhaarFatherName49 = video.id === 'video_1793562264012' && price === 49;
 
   // Check if customer already has a stored verified session for this specific video in localStorage
@@ -198,7 +198,7 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
               )}
             </div>
 
-            {/* About This Video / इस वीडियो के बारे में */}
+            {/* About This Video */}
             <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2.5">
@@ -207,58 +207,34 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
                   </div>
                   <div>
                     <h2 className="text-sm sm:text-base font-extrabold text-slate-900">
-                      {aboutLang === 'hi' ? 'इस वीडियो के बारे में' : 'About This Video'}
+                      {aboutLang() === 'hi' ? 'इस वीडियो के बारे में' : 'About This Video'}
                     </h2>
                     <p className="text-[11px] text-slate-500">
-                      {aboutLang === 'hi' ? 'विषय, उपयोगी मार्गदर्शन और मुख्य बिंदु' : 'Guidance, topics covered & learning outcomes'}
+                      {aboutLang() === 'hi' ? 'विषय, उपयोगी मार्गदर्शन और मुख्य बिंदु' : 'Guidance, topics covered & learning outcomes'}
                     </p>
                   </div>
                 </div>
 
-                {/* Bilingual Language Switcher */}
-                <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
-                  <button
-                    type="button"
-                    onClick={() => setAboutLang('hi')}
-                    className={`px-3 py-1 text-xs font-bold rounded-md transition-all cursor-pointer ${
-                      aboutLang === 'hi'
-                        ? 'bg-blue-600 text-white shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    हिंदी
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAboutLang('en')}
-                    className={`px-3 py-1 text-xs font-bold rounded-md transition-all cursor-pointer ${
-                      aboutLang === 'en'
-                        ? 'bg-blue-600 text-white shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    English
-                  </button>
-                </div>
+
               </div>
 
               {isAadhaarFatherName49 ? (
                 <div className="space-y-5">
                   <section className="rounded-xl border border-rose-100 bg-gradient-to-br from-rose-50/80 via-white to-orange-50/60 p-4 sm:p-5">
                     <h3 className="text-sm sm:text-base font-extrabold tracking-tight text-rose-700">
-                      {aboutLang === 'hi' ? 'इस वीडियो में आपको क्या-क्या जानकारी मिलेगी?' : 'What Information Will You Get in This Video?'}
+                      {aboutLang() === 'hi' ? 'इस वीडियो में आपको क्या-क्या जानकारी मिलेगी?' : 'What Information Will You Get in This Video?'}
                     </h3>
                     <p className="mt-2 text-xs sm:text-sm font-semibold leading-relaxed text-slate-600">
-                      {aboutLang === 'hi'
+                      {aboutLang() === 'hi'
                         ? <>आवेदन के वैकल्पिक तरीके <span className="px-1 text-rose-500">•</span> जरूरी जानकारी <span className="px-1 text-rose-500">•</span> स्टेप-बाय-स्टेप मार्गदर्शन</>
                         : <>Alternative application methods <span className="px-1 text-rose-500">•</span> Essential information <span className="px-1 text-rose-500">•</span> Step-by-step guidance</>}
                     </p>
 
                     <h4 className="mt-5 mb-3 text-sm font-extrabold text-slate-950">
-                      {aboutLang === 'hi' ? 'इस वीडियो में आप समझेंगे:' : 'In This Video, You Will Understand:'}
+                      {aboutLang() === 'hi' ? 'इस वीडियो में आप समझेंगे:' : 'In This Video, You Will Understand:'}
                     </h4>
                     <ol className="space-y-3">
-                      {(aboutLang === 'hi'
+                      {(aboutLang() === 'hi'
                         ? [
                             {
                               heading: 'पिता के आधार कार्ड में नाम गलत है?',
@@ -366,15 +342,15 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
                   <section className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 space-y-3 transition-colors hover:border-red-300 hover:bg-amber-100/80">
                     <h4 className="flex items-center gap-2 text-sm font-extrabold text-amber-900 transition-colors hover:text-red-700">
                       <AlertCircle className="h-4 w-4 shrink-0 text-amber-700" />
-                      {aboutLang === 'hi' ? 'महत्वपूर्ण सूचना' : 'Important Notice'}
+                      {aboutLang() === 'hi' ? 'महत्वपूर्ण सूचना' : 'Important Notice'}
                     </h4>
                     <p className="text-xs sm:text-sm leading-relaxed text-amber-950">
-                      {aboutLang === 'hi'
+                      {aboutLang() === 'hi'
                         ? 'HOF के बिना आवेदन के लिए वीडियो में एक वैकल्पिक तरीका/प्रोसेस समझाया गया है। यह UIDAI का कोई आधिकारिक अपडेट, घोषित सुविधा या आधिकारिक तरीका नहीं है। इसे एक वैकल्पिक मेथड के रूप में समझें। इसकी उपलब्धता और काम करना UIDAI के मौजूदा सिस्टम, नियमों और सत्यापन पर निर्भर कर सकता है। इसे किसी आधिकारिक बग या स्थायी सुविधा की गारंटी न समझें।'
                         : 'The video explains an alternative method/process for applying without HOF. This is not an official UIDAI update, announced facility, or official method. Treat it only as an alternative method. Its availability and functioning may depend on UIDAI’s current system, rules, and verification. Do not consider it a confirmed official bug or a permanent facility.'}
                     </p>
                     <p className="text-xs sm:text-sm leading-relaxed text-amber-950">
-                      {aboutLang === 'hi'
+                      {aboutLang() === 'hi'
                         ? 'यह वीडियो केवल शैक्षणिक और जानकारी देने के उद्देश्य से है। आवेदन स्वीकार होने या अपडेट पूरा होने की गारंटी नहीं है।'
                         : 'This video is for educational and informational purposes only. There is no guarantee that an application will be accepted or that an update will be completed.'}
                     </p>
@@ -383,20 +359,20 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
                   <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-3 transition-all hover:border-red-300 hover:bg-red-50/70">
                       <h4 className="text-xs font-extrabold text-blue-900 transition-colors hover:text-red-700">
-                        {aboutLang === 'hi' ? 'गोपनीयता' : 'Privacy'}
+                        {aboutLang() === 'hi' ? 'गोपनीयता' : 'Privacy'}
                       </h4>
                       <p className="mt-1.5 text-[11px] sm:text-xs leading-relaxed text-slate-700">
-                        {aboutLang === 'hi'
+                        {aboutLang() === 'hi'
                           ? 'किसी से Aadhaar OTP, पासवर्ड या बायोमेट्रिक जानकारी साझा न करें। OTP की जरूरत होने पर उसे केवल आधिकारिक UIDAI पोर्टल पर स्वयं दर्ज करें।'
                           : 'Never Share Your Aadhaar OTP, Password, Or Biometric Information With Anyone. If An OTP Is Required, Enter It Yourself Only On The Official UIDAI Portal.'}
                       </p>
                     </div>
                     <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-3 transition-all hover:border-red-300 hover:bg-red-50/70">
                       <h4 className="text-xs font-extrabold text-emerald-900 transition-colors hover:text-red-700">
-                        {aboutLang === 'hi' ? 'खरीद' : 'Purchase'}
+                        {aboutLang() === 'hi' ? 'खरीद' : 'Purchase'}
                       </h4>
                       <p className="mt-1.5 text-[11px] sm:text-xs leading-relaxed text-slate-700">
-                        {aboutLang === 'hi'
+                        {aboutLang() === 'hi'
                           ? 'यह एक One-Time Purchase वीडियो है। सफल भुगतान सत्यापित होने के बाद ही एक्सेस मिलेगा।'
                           : 'This Is A One-Time Purchase Video. Access Will Be Provided Only After Successful Payment Verification.'}
                       </p>
@@ -421,7 +397,7 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
 
                   <section className="border-t border-slate-100 pt-4">
                     <h3 className="text-sm font-extrabold text-slate-900 mb-3 transition-colors hover:text-red-600">
-                      {aboutLang === 'hi' ? 'आधिकारिक UIDAI लिंक' : 'Official UIDAI Links'}
+                      {aboutLang() === 'hi' ? 'आधिकारिक UIDAI लिंक' : 'Official UIDAI Links'}
                     </h3>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       {[
@@ -447,7 +423,7 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
               ) : (
                 <>
                   <div className="p-4 bg-slate-50/80 rounded-xl border border-slate-100 text-slate-700 text-xs sm:text-sm leading-relaxed">
-                    {aboutLang === 'hi'
+                    {aboutLang() === 'hi'
                       ? (video.aboutHi || video.hindiDescription || video.description)
                       : (video.aboutEn || video.description)}
                   </div>
@@ -456,10 +432,10 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
                     <div className="p-3 bg-blue-50/60 rounded-xl border border-blue-100 text-xs space-y-1">
                       <div className="font-bold text-blue-900 flex items-center gap-1.5">
                         <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                        <span>{aboutLang === 'hi' ? 'इस वीडियो से क्या सीखेंगे?' : 'What You Will Learn'}</span>
+                        <span>{aboutLang() === 'hi' ? 'इस वीडियो से क्या सीखेंगे?' : 'What You Will Learn'}</span>
                       </div>
                       <p className="text-[11px] text-slate-600 leading-normal">
-                        {aboutLang === 'hi'
+                        {aboutLang() === 'hi'
                           ? 'प्रक्रिया के मुख्य नियम, तकनीकी सेटिंग्स और पोर्टल पर सामान्य गलतियों से बचने की सही जानकारी।'
                           : 'Essential rules, configuration parameters, and proven methods to avoid common errors.'}
                       </p>
@@ -468,10 +444,10 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
                     <div className="p-3 bg-emerald-50/60 rounded-xl border border-emerald-100 text-xs space-y-1">
                       <div className="font-bold text-emerald-900 flex items-center gap-1.5">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>{aboutLang === 'hi' ? 'यह किसके लिए उपयोगी है?' : 'Who This Is Useful For'}</span>
+                        <span>{aboutLang() === 'hi' ? 'यह किसके लिए उपयोगी है?' : 'Who This Is Useful For'}</span>
                       </div>
                       <p className="text-[11px] text-slate-600 leading-normal">
-                        {aboutLang === 'hi'
+                        {aboutLang() === 'hi'
                           ? (video.hindiTargetAudience || 'साइबर कैफ़े संचालक, CSC VLEs और सही प्रक्रिया समझने वाले सभी नागरिक।')
                           : (video.targetAudience || 'Cyber cafe operators, CSC VLEs, and applicants wanting reliable guidance.')}
                       </p>
@@ -562,14 +538,17 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
                 )}
               </div>
 
-              <div className="flex items-baseline gap-2">
+              <div className="flex items-baseline gap-2 flex-wrap">
                 <span className="text-3xl sm:text-4xl font-black text-slate-900">
                   {isPremium ? `₹${price}` : 'Free'}
                 </span>
+                {originalPrice && <span className="text-sm text-slate-400 line-through">₹{originalPrice}</span>}
+                {discountPercent > 0 && <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded">{discountPercent}% OFF</span>}
                 {isPremium && (
                   <span className="text-xs font-semibold text-slate-500">INR (Incl. GST)</span>
                 )}
               </div>
+              {discountPercent > 0 && <p className="text-[10px] text-rose-600 font-bold">LIMITED TIME OFFER</p>}
 
               {isPremium ? (
                 isUnlocked ? (
