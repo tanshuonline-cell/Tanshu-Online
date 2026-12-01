@@ -562,7 +562,7 @@ function AppContent() {
         />
 
         {/* Six main service shortcuts lead to existing demos and the video catalog. */}
-        <HomepageServiceShortcuts onOpenVideoLearning={() => navigateTo('videos', '/videos')} />
+        <HomepageServiceShortcuts onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} />
 
         {/* Existing Aadhaar & PAN search, QR and Continue flow stays directly below services. */}
         <QuickAadhaarPanServices />
