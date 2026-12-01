@@ -11,13 +11,15 @@ const items: Shortcut[] = [
  {id:'video-editing',title:'Video Editing',hindi:'वीडियो एडिटिंग',subtitle:'YouTube, Reels & business videos',hiSubtitle:'YouTube, Reels और बिज़नेस वीडियो',image:'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=900&q=85',tone:'from-pink-100 to-rose-200',icon:<Video size={22}/>},
  {id:'design',title:'Graphic & Creative Design',hindi:'ग्राफिक और क्रिएटिव डिजाइन',subtitle:'Posters, logos & social media',hiSubtitle:'पोस्टर, लोगो और सोशल मीडिया',image:'https://images.unsplash.com/photo-1545235617-9465d2a55698?w=900&q=85',tone:'from-amber-100 to-orange-200',icon:<Palette size={22}/>},
  {id:'video-learning',title:'Video Learning Center',hindi:'वीडियो लर्निंग सेंटर',subtitle:'Learn with practical tutorials',hiSubtitle:'प्रैक्टिकल वीडियो से सीखें',image:'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=900&q=85',tone:'from-teal-100 to-cyan-200',icon:<GraduationCap size={22}/>},
+ {id:'academy',title:'Learn & Earn Academy',hindi:'सीखो और कमाओ',subtitle:'YouTube • Editing • AI & Digital Skills',hiSubtitle:'YouTube • एडिटिंग • AI और डिजिटल स्किल्स',image:'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=900&q=85',tone:'from-indigo-100 via-violet-100 to-cyan-100',icon:<GraduationCap size={22}/>},
 ];
 
-export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void }> = ({onOpenVideoLearning}) => {
+export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; onOpenAcademy:()=>void }> = ({onOpenVideoLearning,onOpenAcademy}) => {
  const {isHindi}=useLanguage();
  const {media}=useSiteMedia();
  const open=(id:string)=>{
   if(id==='video-learning'){onOpenVideoLearning();return;}
+  if(id==='academy'){onOpenAcademy();return;}
   if(id==='video-editing'){document.getElementById('video-editing-services')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
   window.dispatchEvent(new CustomEvent('tanshu:open-business-service',{detail:{id}}));
   document.getElementById('business-services')?.scrollIntoView({behavior:'smooth',block:'start'});
