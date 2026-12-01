@@ -37,6 +37,8 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
 
   const isPremium = video.isPremium || video.accessType === 'premium';
   const price = video.price || 99;
+  const originalPrice = video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null;
+  const discountPercent = originalPrice ? Math.round((1 - price / originalPrice) * 100) : 0;
   const isAadhaarFatherName49 = video.id === 'video_1793562264012' && price === 49;
 
   // Check if customer already has a stored verified session for this specific video in localStorage
@@ -562,14 +564,17 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
                 )}
               </div>
 
-              <div className="flex items-baseline gap-2">
+              <div className="flex items-baseline gap-2 flex-wrap">
                 <span className="text-3xl sm:text-4xl font-black text-slate-900">
                   {isPremium ? `₹${price}` : 'Free'}
                 </span>
+                {originalPrice && <span className="text-sm text-slate-400 line-through">₹{originalPrice}</span>}
+                {discountPercent > 0 && <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded">{discountPercent}% OFF</span>}
                 {isPremium && (
                   <span className="text-xs font-semibold text-slate-500">INR (Incl. GST)</span>
                 )}
               </div>
+              {discountPercent > 0 && <p className="text-[10px] text-rose-600 font-bold">LIMITED TIME OFFER</p>}
 
               {isPremium ? (
                 isUnlocked ? (
