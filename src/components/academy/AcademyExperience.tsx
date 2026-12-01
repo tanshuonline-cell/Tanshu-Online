@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSiteMedia } from '../../context/SiteMediaContext';
-import { ArrowRight, BookOpen, Code2, GraduationCap, Image as ImageIcon, Layers, MonitorPlay, Play, Scissors, Smartphone, Sparkles, Youtube } from 'lucide-react';
+import { ArrowRight, Code2, GraduationCap, Image as ImageIcon, Layers, Play, Scissors, Smartphone, Sparkles } from 'lucide-react';
 
 type Course = { id:string; category:string; title:string; subtitle:string; description:string; topics:string[]; level:string };
 export const ACADEMY_COURSES:Course[] = [
