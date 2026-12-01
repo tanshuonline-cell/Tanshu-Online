@@ -29,7 +29,7 @@ const [typed,setTyped]=useState('');
 const [deleting,setDeleting]=useState(false);
 useEffect(()=>{
 const phrase=ACADEMY_COURSES[courseIndex].title;
-let timer:number;
+let timer:ReturnType<typeof window.setTimeout>|undefined;
 if(!deleting && typed===phrase){
 timer=window.setTimeout(()=>setDeleting(true),1250);
 }else if(deleting && typed===''){
@@ -38,7 +38,7 @@ setCourseIndex(index=>(index+1)%ACADEMY_COURSES.length);
 }else{
 timer=window.setTimeout(()=>setTyped(deleting?typed.slice(0,-1):phrase.slice(0,typed.length+1)),deleting?24:62);
 }
-return ()=>window.clearTimeout(timer);
+return ()=>{if(timer!==undefined) window.clearTimeout(timer);};
 },[courseIndex,typed,deleting]);
 return <div className="mt-5 rounded-2xl border border-cyan-200/20 bg-white/[0.07] px-4 py-4 shadow-[0_10px_35px_rgba(8,145,178,.10)] backdrop-blur-sm sm:px-5"><div className="mb-2 flex items-center gap-2 text-xs font-extrabold tracking-[.14em] text-cyan-100"><Sparkles size={15} className="text-amber-300"/> ACADEMY COURSE SPOTLIGHT</div><div className="flex items-start gap-3"><span className="mt-1 text-xl leading-none text-amber-300">✦</span><p aria-live="polite" className="min-h-[3.5rem] text-base font-extrabold leading-7 text-transparent bg-clip-text bg-gradient-to-r from-sky-200 via-white to-cyan-200 sm:text-lg">{typed}<span className="ml-0.5 inline-block h-5 w-[2px] animate-pulse bg-cyan-200 align-middle"/></p></div><div className="mt-2 flex flex-wrap gap-2 text-[10px] font-bold text-indigo-100/90"><span>16 Courses</span><span>•</span><span>YouTube</span><span>•</span><span>KineMaster &amp; CapCut</span><span>•</span><span>AI Development</span><span>•</span><span>Mobile Safety</span><span>•</span><span>Digital Skills</span></div></div>;
 };
