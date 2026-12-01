@@ -53,9 +53,7 @@ export const Footer: React.FC<Props> = ({ onNavigate }) => {
             <ul className="space-y-2">
               {[
                 { id: 'home', label: t('footer.nav.home', 'Home') },
-                { id: 'all-tools', label: t('footer.nav.tools', 'All 89 Tools') },
-                { id: 'services', label: t('footer.nav.services', 'Government Services') },
-                { id: 'schemes', label: t('footer.nav.schemes', 'Government Schemes') },
+                { id: 'csc-toolkit', label: isHindi ? 'CSC और साइबर कैफे टूल्स' : 'CSC & Cyber Cafe Tools' },
                 { id: 'videos', label: t('footer.nav.videos', 'Latest Videos') },
                 { id: 'about', label: t('footer.nav.about', 'About Us') },
               ].map((item) => (
