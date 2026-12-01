@@ -16,6 +16,7 @@ import { TotalVisitorsCounter } from './components/TotalVisitorsCounter';
 import { ReadyToUseTools } from './components/ReadyToUseTools';
 import { MembershipPlansSection } from './components/MembershipPlansSection';
 import { LatestVideos } from './components/LatestVideos';
+import { AcademyHomePromos, AcademyPage } from './components/academy/AcademyExperience';
 import { AboutSection } from './components/AboutSection';
 import { Footer } from './components/Footer';
 import { LegalInformationPage, LEGAL_PAGE_PATHS } from './components/LegalInformationPage';
@@ -46,7 +47,7 @@ const ACTIVE_CSC_TOOL_IDS = new Set([
 
 function AppContent() {
   const { media } = useSiteMedia();
-  const [currentPage, setCurrentPage] = useState<'home' | 'videos' | 'video-detail' | 'admin'>('home');
+  const [currentPage, setCurrentPage] = useState<'home' | 'videos' | 'video-detail' | 'academy' | 'admin'>('home');
   const [selectedDetailVideo, setSelectedDetailVideo] = useState<VideoGuide | null>(null);
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
   const [adminCopyAllowed, setAdminCopyAllowed] = useState(false);
@@ -91,6 +92,7 @@ function AppContent() {
     const pathname = window.location.pathname;
     if (LEGAL_PAGE_PATHS.includes(pathname)) return;
     const isVideoCatalog = pathname === '/videos';
+    const isAcademy = pathname === '/academy';
     const isVideoDetail = pathname.startsWith('/video/');
     const isDigitalSevaAdmin = pathname === '/digital-seva-admin';
     const isDigitalSeva = pathname === '/digital-seva' || isDigitalSevaAdmin;
@@ -103,6 +105,8 @@ function AppContent() {
 
     const title = isDigitalSeva
       ? 'Digital Seva Center | TANSHU ONLINE'
+      : isAcademy
+        ? 'सीखो और कमाएं | Online Courses & Digital Skills Academy | TANSHU ONLINE'
       : isVideoCatalog
         ? 'Video Learning Center | TANSHU ONLINE'
         : video
@@ -110,6 +114,8 @@ function AppContent() {
         : cscToolkitTitles[pathname] || 'TANSHU ONLINE | CSC & Cyber Cafe Tools, Digital Seva & Photo Studio';
     const description = isDigitalSeva
       ? 'TANSHU ONLINE Digital Seva Center: explore government service assistance, document services and PDF tools.'
+      : isAcademy
+        ? 'सीखो और कमाएं: YouTube channel creation, video creation, KineMaster, CapCut, AI website, app and software learning courses.'
       : isVideoCatalog
         ? 'TANSHU ONLINE के वीडियो लर्निंग सेंटर में ऑनलाइन सेवाओं, दस्तावेज़ों, डिजिटल टूल्स और उपयोगी प्रक्रियाओं की वीडियो गाइड देखें।'
         : video
@@ -167,7 +173,7 @@ function AppContent() {
       || (selectedScheme ? 'Government Scheme' : '')
       || (selectedServiceId ? 'Government Service' : '')
       || (customerAuthOpen ? 'Customer Login' : '')
-      || (currentPage !== 'home' ? (currentPage === 'admin' ? 'Admin Dashboard' : currentPage === 'videos' ? 'Video Learning Center' : 'Video Masterclass') : '');
+      || (currentPage !== 'home' ? (currentPage === 'admin' ? 'Admin Dashboard' : currentPage === 'videos' ? 'Video Learning Center' : currentPage === 'academy' ? 'Learning Academy' : 'Video Masterclass') : '');
 
     if (workspaceLabel) {
       document.documentElement.dataset.tanshuActiveTool = workspaceLabel;
@@ -210,6 +216,8 @@ function AppContent() {
         setCurrentPage('admin');
       } else if (pathname === '/videos' || hash === '#videos') {
         setCurrentPage('videos');
+      } else if (pathname === '/academy') {
+        setCurrentPage('academy');
       } else if (pathname.startsWith('/video/') || hash.startsWith('#video/')) {
         const id = pathname.startsWith('/video/')
           ? pathname.replace('/video/', '')
@@ -324,7 +332,7 @@ function AppContent() {
     }
   }, [currentPage, adminUser]);
 
-  const navigateTo = (page: 'home' | 'videos' | 'admin', pushUrl?: string) => {
+  const navigateTo = (page: 'home' | 'videos' | 'academy' | 'admin', pushUrl?: string) => {
     setCurrentPage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (pushUrl && window.location.pathname !== pushUrl) {
@@ -473,6 +481,11 @@ function AppContent() {
     );
   }
 
+  // ROUTE: ISOLATED LEARNING ACADEMY PREVIEW
+  if (currentPage === 'academy') {
+    return <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans antialiased"><Header onNavigate={scrollToSection} activeSection="academy" onOpenCustomerAuth={() => setCustomerAuthOpen(true)} /><main className="flex-1"><AcademyPage onBackToHome={() => navigateTo('home', '/')} /></main><Footer onNavigate={scrollToSection} /><CustomerAuthModal isOpen={customerAuthOpen} onClose={() => setCustomerAuthOpen(false)} onAdminNavigate={() => navigateTo('admin', '/admin')} /></div>;
+  }
+
   // ROUTE 2: DEDICATED COMPLETE VIDEO CATALOG
   if (currentPage === 'videos') {
     return (
@@ -617,6 +630,9 @@ function AppContent() {
         {/* Restored business services showcase: exact historical position between Digital Seva and CSC Toolkit. */}
         <BusinessServicesShowcase />
 
+        {/* New academy entry immediately above the existing CSC toolkit. */}
+        <AcademyHomePromos placement="primary" onOpen={() => navigateTo('academy', '/academy')} />
+
         {/* Ready-to-use studios and active tools appear immediately after the hero. */}
         <ReadyToUseTools onOpenTool={handleOpenTool} />
 
@@ -637,6 +653,8 @@ function AppContent() {
           selectedVideoModal={selectedVideo}
           onCloseModal={() => setSelectedVideo(null)}
         />
+
+        <AcademyHomePromos placement="secondary" onOpen={() => navigateTo('academy', '/academy')} />
 
         {/* About TANSHU ONLINE & Privacy Mission */}
         <AboutSection />
