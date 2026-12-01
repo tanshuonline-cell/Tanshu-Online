@@ -17,11 +17,11 @@ export const CompleteVideoCatalog: React.FC<Props> = ({
 }) => {
   const { t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState<string>('');
-  // Public catalog intentionally displays paid videos only; free records remain stored for admin/future use.
-  // Public catalog currently lists only the approved ₹49 Aadhaar Father Name Update video.
-  // Other video records remain stored and are not deleted.
+  // Show every active premium video returned by the live catalog.
+  // This keeps the catalog in sync with the homepage Video Learning Center and
+  // automatically includes future active premium videos without hard-coded IDs.
   const activeVideos = videos.filter(
-    (video) => video.id === 'video_1793562264012' && video.price === 49 && video.isActive !== false
+    (video) => video.isActive !== false && (video.isPremium || video.accessType === 'premium')
   );
 
   const filteredVideos = activeVideos.filter((video) => {
