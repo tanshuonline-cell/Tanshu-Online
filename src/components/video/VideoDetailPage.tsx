@@ -14,7 +14,6 @@ import {
 import { VideoGuide } from '../../types';
 import { CashfreeCheckoutModal } from './CashfreeCheckoutModal';
 import { PremiumVideoPlayer } from './PremiumVideoPlayer';
-import { useLanguage } from '../../context/LanguageContext';
 import { useSiteMedia } from '../../context/SiteMediaContext';
 
 interface Props {
@@ -25,7 +24,6 @@ interface Props {
 }
 
 export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack, onNavigateHome, paymentReturnNotice }) => {
-  const { language } = useLanguage();
   const { media } = useSiteMedia();
   const video = { ...originalVideo, title: media['video:'+originalVideo.id]?.title || originalVideo.title, hindiTitle: media['video:'+originalVideo.id]?.hindiTitle || originalVideo.hindiTitle, thumbnailUrl: media['video:'+originalVideo.id]?.imageUrl || originalVideo.thumbnailUrl };
   const [isCheckoutOpen, setIsCheckoutOpen] = useState<boolean>(false);
@@ -33,7 +31,7 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
   const [isUnlocked, setIsUnlocked] = useState<boolean>(false);
   const [customerPhone, setCustomerPhone] = useState<string>('');
   const [sessionToken, setSessionToken] = useState<string>('');
-  const [aboutLang, setAboutLang] = useState<'hi' | 'en'>(language === 'hi' ? 'hi' : 'en');
+  const aboutLang = 'en' as const;
 
   const isPremium = video.isPremium || video.accessType === 'premium';
   const price = video.price || 99;
@@ -217,31 +215,7 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
                   </div>
                 </div>
 
-                {/* Bilingual Language Switcher */}
-                <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
-                  <button
-                    type="button"
-                    onClick={() => setAboutLang('hi')}
-                    className={`px-3 py-1 text-xs font-bold rounded-md transition-all cursor-pointer ${
-                      aboutLang === 'hi'
-                        ? 'bg-blue-600 text-white shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    हिंदी
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAboutLang('en')}
-                    className={`px-3 py-1 text-xs font-bold rounded-md transition-all cursor-pointer ${
-                      aboutLang === 'en'
-                        ? 'bg-blue-600 text-white shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    English
-                  </button>
-                </div>
+
               </div>
 
               {isAadhaarFatherName49 ? (
