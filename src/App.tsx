@@ -13,13 +13,8 @@ import { LiveActivityWidget } from './components/LiveActivityWidget';
 import { SarkariTalkFloatingBadge } from './components/SarkariTalkFloatingBadge';
 import { DigitalToolsFloatingBadge } from './components/DigitalToolsFloatingBadge';
 import { TotalVisitorsCounter } from './components/TotalVisitorsCounter';
-import { FeaturedTools } from './components/FeaturedTools';
 import { ReadyToUseTools } from './components/ReadyToUseTools';
 import { MembershipPlansSection } from './components/MembershipPlansSection';
-import { AllToolsDirectory } from './components/AllToolsDirectory';
-import { GovernmentServices } from './components/GovernmentServices';
-import { GovernmentSchemes } from './components/GovernmentSchemes';
-import { CategoryNavigationSection } from './components/CategoryNavigationSection';
 import { LatestVideos } from './components/LatestVideos';
 import { AboutSection } from './components/AboutSection';
 import { Footer } from './components/Footer';
@@ -36,8 +31,7 @@ import { AdminLogin } from './components/admin/AdminLogin';
 import { AdminDashboard } from './components/admin/AdminDashboard';
 import { CustomerAuthModal } from './components/auth/CustomerAuthModal';
 import { CspToolAccess } from './components/auth/CspToolAccess';
-import { ToolItem, ToolCategory, GovernmentService, GovernmentScheme, VideoGuide, AdminUser } from './types';
-import { CONFIRMED_TOOLS } from './data/toolsData';
+import { ToolItem, GovernmentService, GovernmentScheme, VideoGuide, AdminUser } from './types';
 import { LATEST_VIDEOS } from './data/videosData';
 
 function AppContent() {
@@ -151,8 +145,6 @@ function AppContent() {
   // Existing Homepage State
   const [activeSection, setActiveSection] = useState<string>('home');
   const [activeTool, setActiveTool] = useState<ToolItem | null>(null);
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [directoryCategory, setDirectoryCategory] = useState<ToolCategory>('all');
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
   const [selectedScheme, setSelectedScheme] = useState<GovernmentScheme | null>(null);
   const [selectedVideo, setSelectedVideo] = useState<VideoGuide | null>(null);
@@ -374,9 +366,8 @@ function AppContent() {
   };
 
   const handleHeroSearch = (query: string) => {
-    setSearchQuery(query);
-    setDirectoryCategory('all');
-    scrollToSection('all-tools');
+    void query;
+    scrollToSection('csc-toolkit');
   };
 
   const handleSelectServiceFromSearch = (service: GovernmentService) => {
@@ -623,42 +614,11 @@ function AppContent() {
 
 
 
-        {/* 1. Browse by Government Category: 5 Premium Coordinated Category Cards */}
-        <CategoryNavigationSection
-          onOpenAllTools={() => {
-            setDirectoryCategory('all');
-            setSearchQuery('');
-            scrollToSection('all-tools');
-          }}
-          onScrollToTop={() => scrollToSection('home')}
-        />
-
-
-
         {/* 2. Video Learning Center (Placed immediately below CategoryNavigationSection and immediately above Future Tools) */}
         <VideoLearningCenter
           videos={catalogVideos}
           onOpenCatalog={() => navigateTo('videos', '/videos')}
           onSelectVideo={navigateToVideoDetail}
-        />
-
-        {/* 3. Future Tools (Featured Tools: Exactly 6 tools in one desktop row) */}
-        <FeaturedTools onOpenTool={handleOpenTool} />
-
-        {/* All Tools Directory: Searchable, Filterable 18 confirmed tools */}
-        <AllToolsDirectory
-          onOpenTool={handleOpenTool}
-          initialSearchQuery={searchQuery}
-          initialCategory={directoryCategory}
-        />
-
-        {/* Government Services Directory */}
-        <GovernmentServices selectedServiceId={selectedServiceId} />
-
-        {/* Government Schemes Directory */}
-        <GovernmentSchemes
-          selectedSchemeModal={selectedScheme}
-          onCloseModal={() => setSelectedScheme(null)}
         />
 
         {/* Latest Videos & Tutorials Hub */}
