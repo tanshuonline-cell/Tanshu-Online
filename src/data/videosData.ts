@@ -335,7 +335,7 @@ export const LATEST_VIDEOS: VideoGuide[] = [
     duration: '14:23',
     category: 'Government Services',
     instructor: 'Tanshu Online',
-    description: 'इस वीडियो में Aadhaar Card में Father Name Update/Correction से जुड़ी महत्वपूर्ण जानकारी आसान भाषा में समझाई गई है। इसमें आवेदन करने की प्रक्रिया, जरूरी UIDAI Guidelines, आवश्यक Supporting Documents के नाम और आवेदन से पहले ध्यान रखने योग्य महत्वपूर्ण सावधानियों के बारे में बताया गया है। यह वीडियो उन Aadhaar Card Holders, CSC Operators, VLEs और Online Service Center Owners के लिए उपयोगी है जो Father Name Update की प्रक्रिया को समझना चाहते हैं। This video provides practical guidance on Aadhaar Card Father Name Update/Correction, including the application process, important UIDAI guidelines, names of required supporting documents, and essential precautions. It is designed for applicants and online service professionals who want to understand the process before applying. Note: This is an educational guide. Approval depends on UIDAI rules and document verification. Successful updating is not guaranteed.',
+    description: 'This video provides practical guidance on updating or correcting father-name details in an Aadhaar Card. It explains the application process, important UIDAI guidelines, supporting documents, and essential precautions to review before applying. It is intended for Aadhaar holders, CSC operators, VLEs, and online service center professionals. This is educational guidance only; approval depends on UIDAI rules and document verification, and successful updating is not guaranteed.',
     topics: [
       "Introduction to Aadhaar Card Update",
       "Understanding Father's Name Related Details in Aadhaar",
@@ -372,7 +372,7 @@ export const LATEST_VIDEOS: VideoGuide[] = [
     duration: '24:30',
     category: 'Government Services',
     instructor: 'Tanshu Online',
-    description: 'इस Premium Masterclass में आपको Aadhaar Card में पिता के नाम से जुड़ी जानकारी अपडेट करने के लिए आवश्यक Documents की विस्तृत जानकारी दी जाएगी। इसमें अलग-अलग प्रकार के Documents, उनके उदाहरण, डॉक्यूमेंट का सही प्रारूप और आवेदन प्रक्रिया को विस्तार से समझाया गया है। डॉक्यूमेंट की पहचान और उपयोग को समझने के लिए वास्तविक उदाहरण भी दिखाए गए हैं, जिनमें व्यक्तिगत जानकारी की गोपनीयता का ध्यान रखा गया है। In this Premium Masterclass, you will learn about the documents required for updating father\'s name-related details in Aadhaar Card, including document examples, document formats, and a detailed explanation of the application process. This tutorial is designed to help you understand the documentation requirements and the overall process through practical examples and detailed guidance.',
+    description: 'This premium masterclass explains the documents required to update father-name details in an Aadhaar Card. It covers different document types, practical examples, correct document formats, and the application process. Examples are presented with care to protect personal information. The tutorial is designed to help viewers understand documentation requirements and the overall process.',
     topics: [
       "Introduction to Aadhaar Father Name Update",
       "Complete Document List and Requirements",
@@ -412,7 +412,7 @@ export const LATEST_VIDEOS: VideoGuide[] = [
     duration: '16:02',
     category: 'Government Services',
     instructor: 'Tanshu Online',
-    description: 'Aadhaar Card Father Name Update – C/O, S/O, D/O & W/O Complete Guide। क्या आप अपने Aadhaar Card में पिता के नाम से जुड़ी जानकारी C/O या S/O के माध्यम से अपडेट कराने की प्रक्रिया सीखना चाहते हैं? इस ₹299 Premium Masterclass में आपको Aadhaar की C/O, S/O, D/O और W/O से जुड़ी जानकारी विस्तार से समझाई जाएगी। इस वीडियो में आप सीखेंगे: C/O (Care Of) का अर्थ और उपयोग, S/O (Son Of) का अर्थ और उपयोग, D/O (Daughter Of) का अर्थ और उपयोग, W/O (Wife Of) का अर्थ और उपयोग। Aadhaar Address Details में इन जानकारियों की भूमिका, C/O या S/O के माध्यम से आवेदन की प्रक्रिया को समझना और आवेदन के लिए जरूरी दस्तावेजों से जुड़ी जानकारी। IMPORTANT NOTE: यह वीडियो केवल शैक्षणिक जानकारी और प्रक्रिया समझाने के उद्देश्य से है।',
+    description: 'This premium masterclass provides a complete guide to Aadhaar C/O, S/O, D/O, and W/O options. Learn what each option means, how it is used in Aadhaar address details, the supporting documents that may be required, and the key precautions to consider before applying. The lesson also explains the application process and common mistakes. This video is for educational and informational purposes only.',
     topics: [
       "Introduction to Aadhaar Father Name Update",
       "Understanding C/O (Care Of)",
@@ -424,9 +424,9 @@ export const LATEST_VIDEOS: VideoGuide[] = [
       "Understanding Father Name Related Details",
       "Required Supporting Documents",
       "How to Prepare for the Application",
-      "C/O के माध्यम से आवेदन की प्रक्रिया",
-      "S/O के माध्यम से आवेदन की प्रक्रिया",
-      "Application करते समय जरूरी सावधानियाँ",
+      "Application Process Using C/O",
+      "Application Process Using S/O",
+      "Important Precautions When Applying",
       "Common Application Mistakes",
       "Step-by-Step Application Guidance",
       "Important UIDAI Rules and Verification"
@@ -457,7 +457,7 @@ export const LATEST_VIDEOS: VideoGuide[] = [
     duration: '12:57',
     category: 'Government Services',
     instructor: 'Tanshu Online',
-    description: 'Learn the educational application process for Aadhaar C/O, S/O and D/O updates, including how to apply, important guidelines, expected processing time, and key precautions. This tutorial is designed for applicants and online service professionals seeking detailed process guidance. इस वीडियो में Aadhaar C/O, S/O और D/O अपडेट की आवेदन प्रक्रिया, आवेदन करने का तरीका, जरूरी नियम, संभावित समय और महत्वपूर्ण सावधानियों की जानकारी दी जाएगी। This video covers: Understanding C/O, S/O and D/O update options, Step-by-step application guidance, How to apply and submit an update request, Expected processing time and status checking, Important UIDAI guidelines and precautions. Note: This video is for educational and informational purposes only.',
+    description: 'Learn the educational application process for Aadhaar C/O, S/O, and D/O updates. This guide explains the available update options, how to prepare and submit an update request, expected processing timelines, how to check request status, and important UIDAI guidelines and precautions. It is designed for applicants and online service professionals seeking clear process guidance. This video is for educational and informational purposes only.',
     topics: [
       "Introduction to Aadhaar Father Name Update",
       "Understanding C/O, S/O and D/O update options",
