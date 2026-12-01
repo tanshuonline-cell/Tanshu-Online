@@ -22,14 +22,6 @@ export const ACADEMY_COURSES:Course[] = [
 {id:'digital-business',category:'Digital Skills',title:'Digital Business & Online Earning Skills',subtitle:'Digital Services • Online Presence • Practical Workflows',description:'डिजिटल सेवाओं और ऑनलाइन काम की योजना, ग्राहक संचार और सुरक्षित कामकाज सीखें।',level:'Beginner',topics:['Digital service ideas','Online presence और customer communication','Content और service presentation','Pricing, records और customer support','Online safety और scam awareness']}
 ];
 const categories=['All Courses','YouTube','Video Editing','AI Development','Mobile Safety','Digital Skills'];
-const ACADEMY_BUNDLES=[
-{id:'youtube-pack',name:'YouTube Creator Pack',description:'Channel Creation + Video Creation + YouTube SEO',courses:['yt-channel','yt-video','yt-seo']},
-{id:'editing-pack',name:'Video Editing Pack',description:'KineMaster + CapCut + Editing Combo',courses:['kinemaster','capcut','edit-combo']},
-{id:'ai-pack',name:'AI Developer Pack',description:'AI Website + App + Software',courses:['ai-web','ai-app','ai-software']},
-{id:'web-pack',name:'Web Developer Pack',description:'Website + App + Software development combos',courses:['ai-web','ai-app','ai-software','web-app','web-soft']},
-{id:'mobile-pack',name:'Mobile Safety Pack',description:'Mobile Security + Data Recovery + Jio + WhatsApp',courses:['mobile-security','data-recovery','jio-guide','whatsapp']}
-];
-
 const AcademyTypingHighlights:React.FC = () => {
 const [courseIndex,setCourseIndex]=useState(0);
 const [typed,setTyped]=useState('');
