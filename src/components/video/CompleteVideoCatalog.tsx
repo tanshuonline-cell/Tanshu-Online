@@ -95,7 +95,7 @@ export const CompleteVideoCatalog: React.FC<Props> = ({
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {filteredVideos.map((video) => {
               const price = video.price || 99;
-              const originalPrice = video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null;
+              const originalPrice = video.id === 'video_1793562264012' ? 49 : video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null;
               const discountPercent = originalPrice ? Math.round((1 - price / originalPrice) * 100) : 0;
 
               return (
