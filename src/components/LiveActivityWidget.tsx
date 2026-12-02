@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Circle, Users } from 'lucide-react';
 
 type ActivityUser = { display_name: string; tool_label: string; page_path: string; last_seen_at: string };
-type ActivityResponse = { success?: boolean; total?: number; users?: ActivityUser[]; admin?: boolean };
+type ActivityResponse = { success?: boolean; total?: number; users?: ActivityUser[] };
 
 const routeToolNames: Record<string, string> = {
   '/advanced-photo-studio-preview': 'Instant Passport Photo Studio',
@@ -16,6 +16,7 @@ const routeToolNames: Record<string, string> = {
   '/digital-seva': 'Digital Seva Center',
   '/digital-seva-admin': 'Digital Seva Admin',
   '/videos': 'Video Learning Center',
+  '/academy': 'Learn & Earn Academy',
   '/photo-signature-resizer': 'Photo & Signature Resizer',
   '/auto-document-cropper': 'Auto Document Cropper',
   '/photo-background-remover': 'Photo Background Remover',
@@ -52,7 +53,7 @@ export const LiveActivityWidget: React.FC = () => {
   const [showOnHome, setShowOnHome] = useState(() => window.location.pathname === '/' && !document.documentElement.dataset.tanshuActiveTool);
   const visitorId = getVisitorId();
 
-  // The activity pill is only for idle homepage visitors, never while a tool is open.
+  // Keep the existing compact pill limited to idle homepage visits.
   useEffect(() => {
     const updateVisibility = () => {
       setShowOnHome(window.location.pathname === '/' && !document.documentElement.dataset.tanshuActiveTool);
@@ -113,10 +114,10 @@ export const LiveActivityWidget: React.FC = () => {
     };
   }, [heartbeat, refresh]);
 
-  const adminUsers = useMemo(() => activity.admin ? (activity.users || []) : [], [activity.admin, activity.users]);
-  const currentUser = adminUsers.length ? adminUsers[noticeIndex % adminUsers.length] : null;
+  const activeUsers = useMemo(() => activity.users || [], [activity.users]);
+  const currentUser = activeUsers.length ? activeUsers[noticeIndex % activeUsers.length] : null;
 
-  // Start as a round message bubble, expand to reveal activity, then collapse again.
+  // Cycle through active member and Guest visits without changing the existing pill design.
   useEffect(() => {
     let openTimer = 0;
     let closeTimer = 0;
@@ -133,6 +134,7 @@ export const LiveActivityWidget: React.FC = () => {
         closeTimer = window.setTimeout(() => {
           if (!mounted) return;
           setNoticeExpanded(false);
+          setNoticeIndex((index) => index + 1);
           nextTimer = window.setTimeout(cycle, 3500);
         }, 5200);
       }, 1100);
@@ -145,7 +147,7 @@ export const LiveActivityWidget: React.FC = () => {
       window.clearTimeout(closeTimer);
       window.clearTimeout(nextTimer);
     };
-  }, [activity.admin, adminUsers.length]);
+  }, [activeUsers.length]);
 
   if (!ready || !showOnHome) return null;
 
@@ -164,19 +166,19 @@ export const LiveActivityWidget: React.FC = () => {
               <div className="flex items-center gap-1.5">
                 <span className="text-[9px] font-black tracking-[0.12em] text-emerald-300">LIVE</span>
                 <span className="text-[11px] font-extrabold tabular-nums text-white">{activity.total || 0}</span>
-                <span className="text-[9px] font-semibold text-white/90">{(activity.total || 0) === 1 ? 'online' : 'online'}</span>
+                <span className="text-[9px] font-semibold text-white/90">online</span>
               </div>
-              {activity.admin && currentUser ? (
+              {currentUser ? (
                 <p key={currentUser.display_name + currentUser.last_seen_at} className="mt-1 whitespace-nowrap text-[9px] font-semibold leading-none text-white/90">
-                  {currentUser.display_name || 'Guest User'} · {currentUser.tool_label || 'Browsing Website'}
+                  {currentUser.display_name || 'Guest'} · {currentUser.tool_label || 'Browsing Website'}
                 </p>
               ) : (
-                <p className="mt-1 flex items-center gap-1 text-[9px] font-medium text-slate-600">
-                  <Users className="h-2.5 w-2.5" /> Live visitor activity
+                <p className="mt-1 flex items-center gap-1 text-[9px] font-medium text-white/90">
+                  <Users className="h-2.5 w-2.5" /> Waiting for visitors…
                 </p>
               )}
             </div>
-            {activity.admin && currentUser && <Circle className="mr-0.5 h-2 w-2 shrink-0 fill-emerald-400 text-emerald-400" />}
+            {currentUser && <Circle className="mr-0.5 h-2 w-2 shrink-0 fill-emerald-400 text-emerald-400" />}
           </div>
         ) : (
           <div className="flex h-9 w-9 items-center justify-center" aria-label={`Live ${activity.total || 0}`}>
