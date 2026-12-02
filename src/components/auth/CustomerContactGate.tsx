@@ -3,11 +3,13 @@ import { CustomerContactAuthModal } from './CustomerContactAuthModal';
 
 type ContactChannel = 'whatsapp' | 'email' | 'instagram' | 'facebook';
 const channelFor = (href: string): ContactChannel | null => {
-  const value = href.toLowerCase();
-  if (value.startsWith('mailto:')) return 'email';
-  if (value.includes('wa.me/') || value.includes('whatsapp.com/')) return 'whatsapp';
-  if (value.includes('instagram.com/')) return 'instagram';
-  if (value.includes('facebook.com/')) return 'facebook';
+  if (href.toLowerCase().startsWith('mailto:')) return 'email';
+  try {
+    const host = new URL(href).hostname.toLowerCase();
+    if (host === 'wa.me' || host === 'whatsapp.com' || host.endsWith('.whatsapp.com')) return 'whatsapp';
+    if (host === 'instagram.com' || host.endsWith('.instagram.com')) return 'instagram';
+    if (host === 'facebook.com' || host.endsWith('.facebook.com')) return 'facebook';
+  } catch { return null; }
   return null;
 };
 
@@ -18,7 +20,6 @@ export const CustomerContactGate: React.FC = () => {
   const [channels, setChannels] = useState<ContactChannel[]>(['whatsapp','email','instagram','facebook']);
   const pendingUrl = useRef('');
   const pendingWindow = useRef<Window | null>(null);
-  const sessionLoaded = useRef(false);
 
   const refreshSession = useCallback(async () => {
     try {
@@ -30,7 +31,7 @@ export const CustomerContactGate: React.FC = () => {
     } catch {
       setAuthenticated(false);
       setEnabled(true);
-    } finally { sessionLoaded.current = true; }
+    }
   }, []);
 
   useEffect(() => { void refreshSession(); }, [refreshSession]);

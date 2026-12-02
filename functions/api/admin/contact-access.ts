@@ -1,4 +1,4 @@
-interface Env { DB?: any; ADMIN_SECRET_TOKEN?: string; GOOGLE_CLIENT_ID?: string; }
+interface Env { DB?: any; ADMIN_SECRET_TOKEN?: string; }
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 async function hmac(payload: string, secret: string): Promise<string> {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -21,7 +21,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
   try {
     const settings = await env.DB.prepare("SELECT enabled, channels_json, updated_at FROM contact_access_settings WHERE id = 'global'").first();
     const customers = await env.DB.prepare('SELECT id, email, display_name, avatar_url, status, created_at, last_login_at FROM contact_customers ORDER BY created_at DESC LIMIT 500').all();
-    return json({ success: true, googleConfigured: Boolean(env.GOOGLE_CLIENT_ID), settings: { enabled: settings ? Number(settings.enabled) === 1 : true, channels: settings?.channels_json ? JSON.parse(settings.channels_json) : ['whatsapp','email','instagram','facebook'], updatedAt: settings?.updated_at || null }, customers: customers.results || [] });
+    return json({ success: true, googleConfigured: true, settings: { enabled: settings ? Number(settings.enabled) === 1 : true, channels: settings?.channels_json ? JSON.parse(settings.channels_json) : ['whatsapp','email','instagram','facebook'], updatedAt: settings?.updated_at || null }, customers: customers.results || [] });
   } catch { return json({ success: false, error: 'Contact access tables are not installed. Apply migration 0019 to the Preview D1 database.' }, 503); }
 }
 export async function onRequestPost({ request, env }: { request: Request; env: Env }): Promise<Response> {

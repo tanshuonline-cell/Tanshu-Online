@@ -31,6 +31,7 @@ async function getSettings(db: any) {
 }
 export async function onRequestPost({ request, env }: { request: Request; env: Env }): Promise<Response> {
   if (!env.DB || !env.GOOGLE_CLIENT_ID || !sessionSecret(env)) return json({ success: false, error: 'Google customer sign-in is not configured on this deployment yet.' }, 503);
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
   const body = await request.json().catch(() => ({})) as { credential?: string };
   const credential = String(body.credential || '');
   if (!credential || credential.length > 10000) return json({ success: false, error: 'Google sign-in credential is missing or invalid.' }, 400);
@@ -54,12 +55,8 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     let customer = await env.DB.prepare('SELECT id, status FROM contact_customers WHERE google_sub = ? OR email = ?').bind(googleSub, email).first();
     if (customer?.status === 'suspended') return json({ success: false, error: 'This customer account is currently suspended. Please contact the website administrator.' }, 403);
     const customerId = customer?.id || crypto.randomUUID();
-    if (customer?.id) {
-      await env.DB.prepare('UPDATE contact_customers SET google_sub = ?, email = ?, display_name = ?, avatar_url = ?, last_login_at = CURRENT_TIMESTAMP WHERE id = ?').bind(googleSub, email, String(claims.name || '').slice(0,160), String(claims.picture || '').slice(0,1000), customerId).run();
-    } else {
-      await env.DB.prepare("INSERT INTO contact_customers (id, google_sub, email, display_name, avatar_url, status, last_login_at) VALUES (?, ?, ?, ?, ?, 'active', CURRENT_TIMESTAMP)").bind(customerId, googleSub, email, String(claims.name || '').slice(0,160), String(claims.picture || '').slice(0,1000)).run();
-    }
-    customer = await env.DB.prepare('SELECT id, status FROM contact_customers WHERE id = ?').bind(customerId).first();
+    await env.DB.prepare("INSERT INTO contact_customers (id, google_sub, email, display_name, avatar_url, status, last_login_at) VALUES (?, ?, ?, ?, ?, 'active', CURRENT_TIMESTAMP) ON CONFLICT(google_sub) DO UPDATE SET email = excluded.email, display_name = excluded.display_name, avatar_url = excluded.avatar_url, last_login_at = CURRENT_TIMESTAMP").bind(customerId, googleSub, email, String(claims.name || '').slice(0,160), String(claims.picture || '').slice(0,1000)).run();
+    customer = await env.DB.prepare('SELECT id, status FROM contact_customers WHERE google_sub = ?').bind(googleSub).first();
     if (!customer || customer.status !== 'active') return json({ success: false, error: 'Customer account could not be activated.' }, 403);
     const payload = btoa(JSON.stringify({ sub: customer.id, email, exp: Date.now() + 30 * 24 * 60 * 60 * 1000 }));
     const token = payload + '.' + await hmac(payload, sessionSecret(env));
