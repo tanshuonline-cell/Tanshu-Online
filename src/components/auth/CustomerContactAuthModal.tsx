@@ -2,10 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { X, ShieldCheck, Mail, AlertCircle, Loader2 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 
-interface Props { isOpen: boolean; onClose: () => void; onAuthenticated: () => void; }
+interface Props { isOpen: boolean; onClose: () => void; onAuthenticated: () => void; category?: string; }
 declare global { interface Window { google?: any; } }
 
-export const CustomerContactAuthModal: React.FC<Props> = ({ isOpen, onClose, onAuthenticated }) => {
+export const CustomerContactAuthModal: React.FC<Props> = ({ isOpen, onClose, onAuthenticated, category = 'contact' }) => {
   const { isHindi } = useLanguage();
   const [clientId, setClientId] = useState('');
   const [error, setError] = useState('');
@@ -59,7 +59,7 @@ export const CustomerContactAuthModal: React.FC<Props> = ({ isOpen, onClose, onA
           try {
             const result = await fetch('/api/customer-contact/auth', {
               method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ credential: response.credential })
+              body: JSON.stringify({ credential: response.credential, category })
             });
             const data = await result.json();
             if (!result.ok || !data.success) throw new Error(data.error || 'Google sign-in failed.');
