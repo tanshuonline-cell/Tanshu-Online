@@ -100,7 +100,7 @@ export const CustomerContactAuthModal: React.FC<Props> = ({ isOpen, onClose, onA
 
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !loading) onClose(); }}>
+    <div className="fixed inset-0 z-[10020] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !loading) onClose(); }}>
       <section className="w-full max-w-sm overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="contact-auth-title">
         <div className="flex items-center justify-between bg-[#0A1324] px-5 py-4 text-white">
           <div className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600"><ShieldCheck className="h-5 w-5" /></span><div><h2 id="contact-auth-title" className="text-sm font-extrabold">{isHindi ? 'संपर्क करने के लिए साइन इन करें' : 'Sign in to Contact Us'}</h2><p className="text-[10px] text-slate-300">TANSHU ONLINE · Free Customer Account</p></div></div>
