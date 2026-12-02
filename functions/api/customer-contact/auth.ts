@@ -86,6 +86,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     customer = await env.DB.prepare('SELECT id, status FROM contact_customers WHERE id = ?').bind(customerId).first();
     if (!customer || customer.status !== 'active') return json({ success: false, error: 'Customer record could not be activated.' }, 403);
 
+    await env.DB.prepare('UPDATE csp_customers SET member_id = ? WHERE email = ?').bind(member.id, email).run();
     await env.DB.prepare(`INSERT INTO website_member_categories (member_id, category, first_seen_at, last_seen_at, login_count)
       VALUES (?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 1)
       ON CONFLICT(member_id, category) DO UPDATE SET last_seen_at = CURRENT_TIMESTAMP, login_count = website_member_categories.login_count + 1`).bind(member.id, category).run();
