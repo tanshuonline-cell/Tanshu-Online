@@ -1,0 +1,99 @@
+import React, { useEffect, useState } from 'react';
+import { X, ShieldCheck, Mail, AlertCircle, Loader2 } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
+
+interface Props { isOpen: boolean; onClose: () => void; onAuthenticated: () => void; }
+declare global { interface Window { google?: any; } }
+
+export const CustomerContactAuthModal: React.FC<Props> = ({ isOpen, onClose, onAuthenticated }) => {
+  const { isHindi } = useLanguage();
+  const [clientId, setClientId] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    setError('');
+    setReady(false);
+    fetch('/api/customer-contact/config', { cache: 'no-store' })
+      .then(async response => {
+        const data = await response.json();
+        if (!response.ok || !data.googleConfigured || !data.googleClientId) throw new Error('Google Sign-In is not configured on this preview yet. The website administrator must add the Google OAuth Client ID.');
+        if (active) setClientId(data.googleClientId);
+      })
+      .catch(err => { if (active) setError(err instanceof Error ? err.message : 'Unable to load Google sign-in.'); });
+    return () => { active = false; };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || !clientId) return;
+    let active = true;
+    const render = () => {
+      if (!active || !window.google?.accounts?.id) return;
+      window.google.accounts.id.initialize({
+        client_id: clientId,
+        auto_select: false,
+        cancel_on_tap_outside: true,
+        callback: async (response: { credential?: string }) => {
+          if (!response.credential) { setError('Google did not return a verified sign-in credential.'); return; }
+          setLoading(true);
+          setError('');
+          try {
+            const result = await fetch('/api/customer-contact/auth', {
+              method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ credential: response.credential })
+            });
+            const data = await result.json();
+            if (!result.ok || !data.success) throw new Error(data.error || 'Google sign-in failed.');
+            onAuthenticated();
+          } catch (err) {
+            setError(err instanceof Error ? err.message : 'Unable to complete sign-in.');
+          } finally { setLoading(false); }
+        }
+      });
+      const mount = document.getElementById('tanshu-google-contact-button');
+      if (mount) {
+        mount.innerHTML = '';
+        window.google.accounts.id.renderButton(mount, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', width: 320, logo_alignment: 'left' });
+        setReady(true);
+      }
+    };
+    if (window.google?.accounts?.id) render();
+    else {
+      let script = document.querySelector<HTMLScriptElement>('script[data-tanshu-google-identity]');
+      if (!script) {
+        script = document.createElement('script');
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.defer = true;
+        script.dataset.tanshuGoogleIdentity = 'true';
+        document.head.appendChild(script);
+      }
+      script.addEventListener('load', render);
+      return () => { active = false; script?.removeEventListener('load', render); };
+    }
+    return () => { active = false; };
+  }, [isOpen, clientId, onAuthenticated]);
+
+  if (!isOpen) return null;
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !loading) onClose(); }}>
+      <section className="w-full max-w-sm overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="contact-auth-title">
+        <div className="flex items-center justify-between bg-[#0A1324] px-5 py-4 text-white">
+          <div className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600"><ShieldCheck className="h-5 w-5" /></span><div><h2 id="contact-auth-title" className="text-sm font-extrabold">{isHindi ? 'संपर्क करने के लिए साइन इन करें' : 'Sign in to Contact Us'}</h2><p className="text-[10px] text-slate-300">TANSHU ONLINE · Free Customer Account</p></div></div>
+          <button type="button" onClick={onClose} disabled={loading} className="rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white" aria-label="Close"><X className="h-5 w-5" /></button>
+        </div>
+        <div className="space-y-4 p-5">
+          <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-3 text-xs leading-5 text-emerald-950"><strong>{isHindi ? '100% मुफ्त साइन-इन' : '100% Free Sign-In'}</strong><p>{isHindi ? 'WhatsApp, ईमेल, Instagram या Facebook पर हमसे संपर्क करने से पहले एक बार Google से साइन इन करें।' : 'Sign in once with your Google account before contacting us through WhatsApp, email, Instagram or Facebook.'}</p></div>
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-700"><Mail className="h-4 w-4 text-rose-600" />{isHindi ? 'अपना Gmail खाता चुनें' : 'Choose your Gmail account'}</div>
+          <div id="tanshu-google-contact-button" className="flex min-h-11 justify-center">{!ready && !error && <Loader2 className="h-5 w-5 animate-spin text-slate-400" />}</div>
+          {loading && <p className="text-center text-xs text-slate-500">{isHindi ? 'आपका खाता सत्यापित हो रहा है…' : 'Verifying your Google account…'}</p>}
+          {error && <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-[11px] leading-5 text-amber-900"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /><span>{error}</span></div>}
+          <p className="text-center text-[10px] leading-4 text-slate-500">{isHindi ? 'ब्राउज़र में पहले से लॉगिन Google खाते भी चुन सकते हैं। कोई OTP या भुगतान नहीं।' : 'You can choose a Google account already signed in to this browser. No OTP or payment required.'}</p>
+        </div>
+      </section>
+    </div>
+  );
+};
