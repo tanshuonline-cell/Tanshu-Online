@@ -51,17 +51,41 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     if (!settings.enabled) return json({ success: false, error: 'Customer contact sign-in is temporarily disabled by the administrator.' }, 403);
     const googleSub = String(claims.sub || '');
     if (!googleSub) return json({ success: false, error: 'Google account identity is missing.' }, 401);
+    const categoryInput = String((body as any).category || 'contact').toLowerCase();
+    const allowedCategories = ['contact','contact_whatsapp','contact_email','contact_instagram','contact_facebook','video_learning_center','learn_and_earn_academy','website_services'];
+    const category = allowedCategories.includes(categoryInput) ? categoryInput : 'contact';
+    const displayName = String(claims.name || '').slice(0,160);
+    const avatarUrl = String(claims.picture || '').slice(0,1000);
+
+    let member = await env.DB.prepare('SELECT id, status FROM website_members WHERE google_sub = ?').bind(googleSub).first();
+    if (!member) {
+      const emailOwner = await env.DB.prepare('SELECT id, google_sub, status FROM website_members WHERE email = ?').bind(email).first();
+      if (emailOwner && emailOwner.google_sub !== googleSub) return json({ success: false, error: 'This Gmail is already linked to a different Google identity. Please contact support.' }, 409);
+      const memberId = crypto.randomUUID();
+      await env.DB.prepare("INSERT INTO website_members (id, google_sub, email, display_name, avatar_url, status, last_login_at) VALUES (?, ?, ?, ?, ?, 'active', CURRENT_TIMESTAMP)").bind(memberId, googleSub, email, displayName, avatarUrl).run();
+      member = { id: memberId, status: 'active' };
+    } else {
+      await env.DB.prepare('UPDATE website_members SET email = ?, display_name = ?, avatar_url = ?, last_login_at = CURRENT_TIMESTAMP WHERE id = ?').bind(email, displayName, avatarUrl, member.id).run();
+    }
+    if (member.status !== 'active') return json({ success: false, error: 'This TANSHU ONLINE member account is suspended. Please contact the website administrator.' }, 403);
+
     let customer = await env.DB.prepare('SELECT id, status FROM contact_customers WHERE google_sub = ? OR email = ?').bind(googleSub, email).first();
     if (customer?.status === 'suspended') return json({ success: false, error: 'This customer account is currently suspended. Please contact the website administrator.' }, 403);
     const customerId = customer?.id || crypto.randomUUID();
     if (customer?.id) {
-      await env.DB.prepare('UPDATE contact_customers SET google_sub = ?, email = ?, display_name = ?, avatar_url = ?, last_login_at = CURRENT_TIMESTAMP WHERE id = ?').bind(googleSub, email, String(claims.name || '').slice(0,160), String(claims.picture || '').slice(0,1000), customerId).run();
+      await env.DB.prepare('UPDATE contact_customers SET google_sub = ?, email = ?, display_name = ?, avatar_url = ?, member_id = ?, last_login_at = CURRENT_TIMESTAMP WHERE id = ?').bind(googleSub, email, displayName, avatarUrl, member.id, customerId).run();
     } else {
-      await env.DB.prepare("INSERT INTO contact_customers (id, google_sub, email, display_name, avatar_url, status, last_login_at) VALUES (?, ?, ?, ?, ?, 'active', CURRENT_TIMESTAMP)").bind(customerId, googleSub, email, String(claims.name || '').slice(0,160), String(claims.picture || '').slice(0,1000)).run();
+      await env.DB.prepare("INSERT INTO contact_customers (id, google_sub, email, display_name, avatar_url, status, member_id, last_login_at) VALUES (?, ?, ?, ?, ?, 'active', ?, CURRENT_TIMESTAMP)").bind(customerId, googleSub, email, displayName, avatarUrl, member.id).run();
     }
     customer = await env.DB.prepare('SELECT id, status FROM contact_customers WHERE id = ?').bind(customerId).first();
-    if (!customer || customer.status !== 'active') return json({ success: false, error: 'Customer account could not be activated.' }, 403);
-    const payload = btoa(JSON.stringify({ sub: customer.id, email, exp: Date.now() + 30 * 24 * 60 * 60 * 1000 }));
+    if (!customer || customer.status !== 'active') return json({ success: false, error: 'Customer record could not be activated.' }, 403);
+
+    await env.DB.prepare(`INSERT INTO website_member_categories (member_id, category, first_seen_at, last_seen_at, login_count)
+      VALUES (?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 1)
+      ON CONFLICT(member_id, category) DO UPDATE SET last_seen_at = CURRENT_TIMESTAMP, login_count = website_member_categories.login_count + 1`).bind(member.id, category).run();
+    await env.DB.prepare('INSERT INTO website_member_audit (id, member_id, action, category, details_json) VALUES (?, ?, ?, ?, ?)').bind(crypto.randomUUID(), member.id, 'sign_in', category, JSON.stringify({ channel: category })).run();
+
+    const payload = btoa(JSON.stringify({ sub: customer.id, memberId: member.id, googleSub, email, exp: Date.now() + 30 * 24 * 60 * 60 * 1000 }));
     const token = payload + '.' + await hmac(payload, sessionSecret(env));
     return json({ success: true, customer: { email }, message: 'Free customer sign-in successful.' }, 200, { 'Set-Cookie': cookie(token) });
   } catch {
