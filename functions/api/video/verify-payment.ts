@@ -1,3 +1,4 @@
+import { readCustomerSession } from '../csp/_auth';
 // Cloudflare Pages Function: /api/video/verify-payment
 // Purpose: Server-side verification of payment with Cashfree API and customer entitlement granting with secure session token & cookies
 
@@ -29,10 +30,18 @@ async function createSignature(payload: string, secret: string): Promise<string>
 }
 
 async function getSessionMemberId(request: Request, env: Env): Promise<string | null> {
+  const cookieHeader = request.headers.get('Cookie') || '';
+  const match = cookieHeader.match(/(?:^|;\s*)tanshu_contact_session=([^;]+)/);
+  if (!match) {
+    const cspSession = env.CSP_SESSION_SECRET ? await readCustomerSession(request, env.CSP_SESSION_SECRET) : null;
+    if (!cspSession) return null;
+    const cspCustomer = await env.DB.prepare('SELECT id, email, status, member_id FROM csp_customers WHERE id = ? AND email = ?').bind(cspSession.id, cspSession.email).first();
+    if (!cspCustomer || cspCustomer.status !== 'active' || !cspCustomer.member_id) return null;
+    const cspMember = await env.DB.prepare("SELECT id, status FROM website_members WHERE id = ?").bind(cspCustomer.member_id).first();
+    return cspMember?.status === 'active' ? String(cspMember.id) : null;
+  }
   const secret = env.CONTACT_SESSION_SECRET || env.CSP_SESSION_SECRET || '';
   if (!secret) return null;
-  const match = (request.headers.get('Cookie') || '').match(/(?:^|;\s*)tanshu_contact_session=([^;]+)/);
-  if (!match) return null;
   try {
     const token = decodeURIComponent(match[1]);
     const parts = token.split('.');
