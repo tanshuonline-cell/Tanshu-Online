@@ -119,7 +119,7 @@ const localizedCourse=(course:Course):Course=>{if(isHindi)return course;const co
 const displaySelected=selected?localizedCourse(selected):null;
 const handleAcademyEnroll=async()=>{
   try {
-    const response=await fetch('/api/customer-contact/session',{credentials:'include',cache:'no-store'});
+    const response=await fetch('/api/customer-contact/session?category=learn_and_earn_academy',{credentials:'include',cache:'no-store'});
     const session=await response.json();
     if(session.authenticated&&session.member?.id){setShowComingSoon(true);return;}
   } catch {}
