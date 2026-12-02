@@ -39,3 +39,7 @@ CREATE INDEX IF NOT EXISTS idx_payment_orders_member ON payment_orders(member_id
 
 ALTER TABLE customer_video_access ADD COLUMN member_id TEXT;
 CREATE INDEX IF NOT EXISTS idx_video_access_member ON customer_video_access(member_id);
+
+-- Link verified legacy CSP OTP customers to the canonical member when their Gmail matches.
+ALTER TABLE csp_customers ADD COLUMN member_id TEXT;
+CREATE INDEX IF NOT EXISTS idx_csp_customers_member ON csp_customers(member_id);
