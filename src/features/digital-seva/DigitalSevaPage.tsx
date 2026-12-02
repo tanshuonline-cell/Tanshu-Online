@@ -117,7 +117,6 @@ export default function DigitalSevaPage() {
   const [showAll, setShowAll] = useState(false);
   const [showServicePicker, setShowServicePicker] = useState(false);
   const [searchTarget, setSearchTarget] = useState<string | null>(null);
-  const [searchAttempt, setSearchAttempt] = useState(0);
   const [showTrackingInfo, setShowTrackingInfo] = useState(false);
   const [showSlipRecovery, setShowSlipRecovery] = useState(false);
   const [trackingReference, setTrackingReference] = useState('');
@@ -349,24 +348,9 @@ export default function DigitalSevaPage() {
   const scrollToServices = () => document.getElementById('ds-government-services')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   const runServiceSearch = () => {
-    const matches = searchSevaServices(query).filter((service) => !['aadhaar-mobile', 'aadhaar-email', 'driving-licence'].includes(service.id));
     setActiveCategory('all');
-    setShowAll(true);
-    setSearchTarget(matches[0]?.id || null);
-    setSearchAttempt((attempt) => attempt + 1);
+    setShowServicePicker(true);
   };
-
-  useEffect(() => {
-    if (!searchTarget || !searchAttempt) return;
-    const frame = window.requestAnimationFrame(() => {
-      document.getElementById(`ds-service-${searchTarget}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
-    const clear = window.setTimeout(() => setSearchTarget(null), 3600);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(clear);
-    };
-  }, [searchAttempt, searchTarget, results, showAll]);
 
   const openBookingForm = () => {
     setShowSubmissionSuccess(false);
