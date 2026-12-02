@@ -1,5 +1,5 @@
 import React from 'react';
-import { MonitorSmartphone, Smartphone, Code2, Video, Palette, GraduationCap, ArrowRight } from 'lucide-react';
+import { MonitorSmartphone, Smartphone, Code2, Video, Palette, GraduationCap, ArrowRight, Gem } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteMedia } from '../context/SiteMediaContext';
 
@@ -11,19 +11,63 @@ const items: Shortcut[] = [
  {id:'video-editing',title:'Video Editing',hindi:'वीडियो एडिटिंग',subtitle:'YouTube, Reels & business videos',hiSubtitle:'YouTube, Reels और बिज़नेस वीडियो',image:'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=900&q=85',tone:'from-pink-100 to-rose-200',icon:<Video size={22}/>},
  {id:'design',title:'Graphic & Creative Design',hindi:'ग्राफिक और क्रिएटिव डिजाइन',subtitle:'Posters, logos & social media',hiSubtitle:'पोस्टर, लोगो और सोशल मीडिया',image:'https://images.unsplash.com/photo-1545235617-9465d2a55698?w=900&q=85',tone:'from-amber-100 to-orange-200',icon:<Palette size={22}/>},
  {id:'video-learning',title:'Video Learning Center',hindi:'वीडियो लर्निंग सेंटर',subtitle:'Learn with practical tutorials',hiSubtitle:'प्रैक्टिकल वीडियो से सीखें',image:'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=900&q=85',tone:'from-teal-100 to-cyan-200',icon:<GraduationCap size={22}/>},
+ {id:'academy',title:'Learn & Earn Academy',hindi:'सीखो और कमाओ',subtitle:'YouTube • Editing • AI & Digital Skills',hiSubtitle:'YouTube • एडिटिंग • AI और डिजिटल स्किल्स',image:'/images/academy-presenters.jpg',tone:'from-indigo-100 via-violet-100 to-cyan-100',icon:<GraduationCap size={22}/>},
 ];
 
-export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void }> = ({onOpenVideoLearning}) => {
+export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; onOpenAcademy:()=>void }> = ({onOpenVideoLearning,onOpenAcademy}) => {
  const {isHindi}=useLanguage();
  const {media}=useSiteMedia();
  const open=(id:string)=>{
   if(id==='video-learning'){onOpenVideoLearning();return;}
+  if(id==='academy'){onOpenAcademy();return;}
   if(id==='video-editing'){document.getElementById('video-editing-services')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
   window.dispatchEvent(new CustomEvent('tanshu:open-business-service',{detail:{id}}));
   document.getElementById('business-services')?.scrollIntoView({behavior:'smooth',block:'start'});
  };
  return <section aria-labelledby="homepage-main-services" className="mx-auto w-full max-w-7xl px-4 pb-5 pt-1 sm:px-6 lg:px-8">
-  <div className="mb-4 flex items-center gap-3"><span className="h-px flex-1 bg-blue-200"/><h2 id="homepage-main-services" className="shrink-0 rounded-full bg-[#071b55] px-5 py-2 text-center text-base font-black text-white shadow-md sm:px-8 sm:text-xl">{isHindi?'⭐ हमारी प्रमुख सर्विसेज':'⭐ Our Main Services'}</h2><span className="h-px flex-1 bg-blue-200"/></div>
+  <style>{`
+  @keyframes core-services-title-enter {
+    0% { opacity: 0; transform: translate3d(-48px, 0, 0); filter: blur(6px); }
+    68% { opacity: 1; transform: translate3d(4px, 0, 0); filter: blur(0); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+  }
+  @keyframes core-shard-left {
+    0% { opacity: 0; transform: translate3d(-48px, var(--rise), 0) rotate(-55deg) scale(.45); }
+    28% { opacity: 1; }
+    78% { opacity: .95; }
+    100% { opacity: 0; transform: translate3d(28px, var(--rise), 0) rotate(42deg) scale(1.12); }
+  }
+  @keyframes core-shard-right {
+    0% { opacity: 0; transform: translate3d(48px, var(--rise), 0) rotate(55deg) scale(.45); }
+    28% { opacity: 1; }
+    78% { opacity: .95; }
+    100% { opacity: 0; transform: translate3d(-28px, var(--rise), 0) rotate(-42deg) scale(1.12); }
+  }
+  .core-services-title { position: relative; z-index: 1; white-space: nowrap; animation: core-services-title-enter 1050ms cubic-bezier(.2,.75,.25,1) both; }
+  .core-services-shards { position: absolute; z-index: 2; inset: -9px -8px; overflow: visible; pointer-events: none; }
+  .core-shard { position: absolute; top: var(--top); display: block; width: var(--size); height: calc(var(--size) * 1.55); opacity: 0; border: 1px solid rgba(255,255,255,.95); background: linear-gradient(135deg, #fff 0%, #f8d477 38%, #8bc5ff 72%, rgba(255,255,255,.2) 100%); box-shadow: 0 0 7px rgba(245,190,75,.7), 0 0 12px rgba(96,165,250,.35); clip-path: polygon(50% 0, 100% 38%, 72% 100%, 0 68%); }
+  .shard-left { left: var(--left); --rise: var(--y); animation: core-shard-left 1250ms cubic-bezier(.16,.72,.22,1) var(--delay) both; }
+  .shard-right { right: var(--right); --rise: var(--y); animation: core-shard-right 1250ms cubic-bezier(.16,.72,.22,1) var(--delay) both; }
+  @media (prefers-reduced-motion: reduce) {
+    .core-services-title, .core-shard { animation: none !important; }
+    .core-shard { display: none; }
+  }
+`}</style>
+  <div className="relative mb-5 flex items-center justify-center gap-2.5 sm:gap-5">
+   <span aria-hidden="true" className="h-px w-7 bg-gradient-to-r from-transparent to-amber-400 sm:w-20"/>
+   <span aria-hidden="true" className="core-services-shards">
+    <i className="core-shard shard-left" style={{'--top':'13%','--left':'8%','--size':'6px','--y':'-5px','--delay':'0ms'} as React.CSSProperties}/>
+    <i className="core-shard shard-left" style={{'--top':'36%','--left':'22%','--size':'8px','--y':'2px','--delay':'90ms'} as React.CSSProperties}/>
+    <i className="core-shard shard-left" style={{'--top':'67%','--left':'34%','--size':'5px','--y':'5px','--delay':'170ms'} as React.CSSProperties}/>
+    <i className="core-shard shard-left" style={{'--top':'24%','--left':'42%','--size':'4px','--y':'-8px','--delay':'230ms'} as React.CSSProperties}/>
+    <i className="core-shard shard-right" style={{'--top':'17%','--right':'8%','--size':'6px','--y':'-5px','--delay':'0ms'} as React.CSSProperties}/>
+    <i className="core-shard shard-right" style={{'--top':'43%','--right':'21%','--size':'8px','--y':'2px','--delay':'90ms'} as React.CSSProperties}/>
+    <i className="core-shard shard-right" style={{'--top':'69%','--right':'34%','--size':'5px','--y':'5px','--delay':'170ms'} as React.CSSProperties}/>
+    <i className="core-shard shard-right" style={{'--top':'25%','--right':'43%','--size':'4px','--y':'-8px','--delay':'230ms'} as React.CSSProperties}/>
+   </span>
+   <h2 id="homepage-main-services" className="core-services-title flex shrink-0 items-center gap-2 text-center text-[clamp(0.82rem,4.2vw,1.5rem)] font-extrabold tracking-tight text-slate-900 sm:gap-3"><Gem size={20} strokeWidth={1.8} className="inline-block shrink-0 text-amber-600 sm:h-[22px] sm:w-[22px]"/><span className="whitespace-nowrap">{isHindi?'हमारी प्रमुख सेवाएँ':'Our Core Services'}</span></h2>
+   <span aria-hidden="true" className="h-px w-7 bg-gradient-to-l from-transparent to-amber-400 sm:w-20"/>
+  </div>
   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
    {items.map(item=><button key={item.id} type="button" onClick={()=>open(item.id)} className={`group relative flex min-h-[142px] overflow-hidden rounded-2xl border border-white/80 bg-gradient-to-br ${item.tone} p-3 text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:min-h-[158px]`}>
     <div className="relative z-10 flex w-[58%] flex-col items-start">
@@ -32,7 +76,7 @@ export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void }
      <span className="mt-1 text-[10px] font-semibold leading-4 text-slate-700 sm:text-xs">{isHindi?item.hiSubtitle:item.subtitle}</span>
      <span className="mt-auto inline-flex items-center gap-1 pt-2 text-[11px] font-extrabold text-blue-800">{isHindi?'देखें':'Explore'} <ArrowRight size={13}/></span>
     </div>
-    <img src={media['showcase.'+item.id]?.imageUrl || item.image} alt="" loading="lazy" className="absolute bottom-0 right-0 h-[92%] w-[48%] object-cover object-center opacity-90 transition duration-300 group-hover:scale-105 [mask-image:linear-gradient(to_left,black_72%,transparent)]"/>
+    {item.id==='academy' ? <div className="absolute bottom-0 right-0 h-[92%] w-[48%]"><img src={media['academy.presenter']?.imageUrl || item.image} alt="" loading="lazy" className="h-full w-full object-cover object-center opacity-90 transition duration-300 group-hover:scale-105 [mask-image:linear-gradient(to_left,black_72%,transparent)]"/></div> : <img src={(media['showcase.'+item.id]?.imageUrl) || item.image} alt="" loading="lazy" className="absolute bottom-0 right-0 h-[92%] w-[48%] object-cover object-center opacity-90 transition duration-300 group-hover:scale-105 [mask-image:linear-gradient(to_left,black_72%,transparent)]"/>}
    </button>)}
   </div>
  </section>;
