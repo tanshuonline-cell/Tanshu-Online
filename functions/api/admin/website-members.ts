@@ -14,6 +14,20 @@ async function isAdmin(request: Request, env: Env): Promise<boolean> {
   if (parts.length !== 2 || await hmac(parts[0], env.ADMIN_SECRET_TOKEN) !== parts[1]) return false;
   try { const data = JSON.parse(atob(parts[0])); return data.exp > Date.now() && Boolean(data.role); } catch { return false; }
 }
+export async function onRequestPost({ request, env }: { request: Request; env: Env }): Promise<Response> {
+  if (!await isAdmin(request, env)) return json({ success: false, error: 'Unauthorized admin access.' }, 401);
+  if (!env.DB) return json({ success: false, error: 'D1 database binding is missing.' }, 503);
+  const body = await request.json().catch(() => ({})) as { memberId?: string; status?: string };
+  if (!body.memberId || !['active','suspended'].includes(String(body.status))) return json({ success: false, error: 'A valid member and status are required.' }, 400);
+  try {
+    const result = await env.DB.prepare('UPDATE website_members SET status = ? WHERE id = ?').bind(body.status, body.memberId).run();
+    if (Number(result?.meta?.changes || 0) !== 1) return json({ success: false, error: 'Member record was not found.' }, 404);
+    await env.DB.prepare('UPDATE contact_customers SET status = ? WHERE member_id = ?').bind(body.status, body.memberId).run();
+    await env.DB.prepare('INSERT INTO website_member_audit (id, member_id, action, details_json) VALUES (?, ?, ?, ?)').bind(crypto.randomUUID(), body.memberId, 'admin_status_change', JSON.stringify({ status: body.status })).run();
+    return json({ success: true, message: 'Website member status updated.' });
+  } catch { return json({ success: false, error: 'Unable to update member status.' }, 503); }
+}
+
 export async function onRequestGet({ request, env }: { request: Request; env: Env }): Promise<Response> {
   if (!await isAdmin(request, env)) return json({ success: false, error: 'Unauthorized admin access.' }, 401);
   if (!env.DB) return json({ success: false, error: 'D1 database binding is missing.' }, 503);
