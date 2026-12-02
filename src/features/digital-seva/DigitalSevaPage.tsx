@@ -76,7 +76,7 @@ function highlightServiceName(name: string, query: string) {
     if (previous && range.start <= previous.end) previous.end = Math.max(previous.end, range.end);
     else merged.push({ ...range });
   });
-  const exact = lowerName === query.trim().toLocaleLowerCase();
+  const exact = lowerName.includes(query.trim().toLocaleLowerCase());
   const parts: React.ReactNode[] = [];
   let cursor = 0;
   merged.forEach((range, index) => {
@@ -514,7 +514,7 @@ export default function DigitalSevaPage() {
             <div className="ds-service-picker-search"><Search size={17} /><input autoFocus value={query} onChange={(event) => { setQuery(event.target.value); setActiveCategory('all'); }} onKeyDown={(event) => { if (event.key === 'Escape') setShowServicePicker(false); }} placeholder={hindi ? 'सेवा खोजें…' : 'Search services…'} /></div>
             <p className="ds-service-picker-safety">{hindi ? 'यहाँ केवल वे काम दिखेंगे जिनमें TANSHU ONLINE की ओर से फिंगरप्रिंट, फेस स्कैन या बायोमेट्रिक लेना आवश्यक नहीं है। यदि किसी विभाग की प्रक्रिया में यह अनिवार्य निकला, तो उस काम का अनुरोध स्वीकार नहीं किया जाएगा।' : 'Only services that do not require TANSHU ONLINE to collect fingerprints, face scans or biometrics are listed here. If a department makes such a step mandatory, we will not accept that request.'}</p>
             <div className="ds-service-picker-results-head"><strong>{hindi ? 'मिलती-जुलती सेवाएँ' : 'Matching services'}</strong><span>{results.length} {hindi ? 'सेवाएँ' : 'services'}</span></div>
-            <div className="ds-service-picker-results">{results.length ? results.map((service) => <button type="button" key={service.id} onClick={() => { setSelected(service); setShowServicePicker(false); setSearchTarget(service.id); if (service.id === 'website-services') setShowWebsiteShowcase(true); }}><span>{highlightServiceName(hindi ? service.hindi : service.name, query)}<small>{hindi ? service.name : service.hindi}</small></span><ArrowRight size={15} /></button>) : <p className="ds-location-no-results">{hindi ? 'इस खोज से कोई सेवा नहीं मिली। दूसरा शब्द लिखकर देखें।' : 'No services match this search. Try another word.'}</p>}</div>
+            <div className="ds-service-picker-results">{results.length ? results.map((service, index) => <button type="button" key={service.id} className={query.trim() && index === 0 ? 'ds-service-picker-best-match' : undefined} onClick={() => { setSelected(service); setShowServicePicker(false); setSearchTarget(service.id); if (service.id === 'website-services') setShowWebsiteShowcase(true); }}><span>{highlightServiceName(hindi ? service.hindi : service.name, query)}<small>{hindi ? service.name : service.hindi}</small></span><ArrowRight size={15} /></button>) : <p className="ds-location-no-results">{hindi ? 'इस खोज से कोई सेवा नहीं मिली। दूसरा शब्द लिखकर देखें।' : 'No services match this search. Try another word.'}</p>}</div>
             <div className="ds-service-picker-footer"><span>{hindi ? 'सेवा चुनने पर उसका विवरण खुलेगा।' : 'Select a service to view its details.'}</span><button type="button" onClick={() => { setQuery(''); setActiveCategory('all'); }}>{hindi ? 'खोज साफ़ करें' : 'Clear search'}</button></div>
           </section></div>}
         </section>
