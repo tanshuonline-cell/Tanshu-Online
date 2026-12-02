@@ -19,7 +19,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
   const { t, isHindi } = useLanguage();
   const { media } = useSiteMedia();
   // Show all active premium masterclasses from the live catalog.
-  // The approved ₹49 Aadhaar video and the three existing paid thumbnail cards remain intact.
+  // The approved ₹39 Aadhaar video and the three existing paid thumbnail cards remain intact.
   // Free guides remain stored but are not shown in this premium section.
   const mediaVideos = videos.map(video => ({ ...video, title: media['video:'+video.id]?.title || video.title, hindiTitle: media['video:'+video.id]?.hindiTitle || video.hindiTitle, thumbnailUrl: media['video:'+video.id]?.imageUrl || video.thumbnailUrl }));
   const displayedVideos = mediaVideos.filter(
@@ -80,7 +80,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
             return (
               <div
                 key={video.id}
-                className={`group bg-white rounded-xl border border-slate-200 hover:border-blue-400 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden ${isActive39Video ? "video49-active-glow" : ""}`}
+                className={`group bg-white rounded-xl border border-slate-200 hover:border-blue-400 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden ${isActive39Video ? "video39-active-glow" : ""}`}
               >
                 {/* Compact Thumbnail Container (No preview playback before payment) */}
                 <div
