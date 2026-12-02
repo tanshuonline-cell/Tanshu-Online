@@ -31,7 +31,7 @@ export async function onRequestGet(context: { request: Request; env: Env }): Pro
     ).all();
 
     const promotionalPrices: Record<string, number> = {
-      'video_1793562264012': 49,
+      'video_1793562264012': 39,
       'video_1793576406875': 99,
       'video_1793570249064': 199,
       'video_1793569224346': 299,
