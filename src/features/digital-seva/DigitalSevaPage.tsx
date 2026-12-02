@@ -88,7 +88,7 @@ function highlightServiceName(name: string, query: string) {
   return parts.length ? parts : name;
 }
 
-export default function DigitalSevaPage() {'));
+export default function DigitalSevaPage() {
 
   const [language, setLanguage] = useState<'en' | 'hi'>('en');
   const hindi = language === 'hi';
