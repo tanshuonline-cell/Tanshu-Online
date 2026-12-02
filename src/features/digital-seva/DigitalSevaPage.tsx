@@ -89,17 +89,7 @@ function highlightServiceName(name: string, query: string) {
 }
 
 export default function DigitalSevaPage() {'));
-  const expression = new RegExp(`(${escaped.join('|')})`, 'ig');
-  const parts = name.split(expression);
-  return parts.map((part, index) => {
-    const matched = tokens.some((token) => part.toLocaleLowerCase().includes(token.toLocaleLowerCase()));
-    if (!matched) return part;
-    const exact = part.toLocaleLowerCase() === trimmed.toLocaleLowerCase();
-    return <mark key={index} className={exact ? 'ds-service-match-exact' : 'ds-service-match-partial'}>{part}</mark>;
-  });
-}
 
-export default function DigitalSevaPage() {
   const [language, setLanguage] = useState<'en' | 'hi'>('en');
   const hindi = language === 'hi';
   const [query, setQuery] = useState('');
