@@ -7,6 +7,8 @@ interface Env {
   CASHFREE_SECRET_KEY?: string;
   CASHFREE_ENVIRONMENT?: string; // 'SANDBOX' or 'PRODUCTION'
   ADMIN_SECRET_TOKEN?: string;
+  CONTACT_SESSION_SECRET?: string;
+  CSP_SESSION_SECRET?: string;
   [key: string]: any;
 }
 
@@ -24,6 +26,26 @@ async function createSignature(payload: string, secret: string): Promise<string>
   return Array.from(new Uint8Array(signature))
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
+}
+
+async function getSessionMemberId(request: Request, env: Env): Promise<string | null> {
+  const secret = env.CONTACT_SESSION_SECRET || env.CSP_SESSION_SECRET || '';
+  if (!secret) return null;
+  const match = (request.headers.get('Cookie') || '').match(/(?:^|;\s*)tanshu_contact_session=([^;]+)/);
+  if (!match) return null;
+  try {
+    const token = decodeURIComponent(match[1]);
+    const parts = token.split('.');
+    if (parts.length !== 2) return null;
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(parts[0]));
+    const expected = Array.from(new Uint8Array(signature), b => b.toString(16).padStart(2, '0')).join('');
+    if (expected !== parts[1]) return null;
+    const payload = JSON.parse(atob(parts[0]));
+    if (!payload.memberId || !payload.exp || payload.exp < Date.now()) return null;
+    const member = await env.DB.prepare("SELECT id, status FROM website_members WHERE id = ?").bind(payload.memberId).first();
+    return member?.status === 'active' ? String(member.id) : null;
+  } catch { return null; }
 }
 
 export async function onRequestPost(context: { request: Request; env: Env }): Promise<Response> {
@@ -59,7 +81,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     let orderRecord: any;
     try {
       orderRecord = await env.DB.prepare(
-        'SELECT video_id, customer_phone, customer_email, order_amount, order_currency, order_status FROM payment_orders WHERE order_id = ?'
+        'SELECT video_id, customer_phone, customer_email, order_amount, order_currency, order_status, member_id FROM payment_orders WHERE order_id = ?'
       ).bind(orderId).first();
     } catch (dbErr) {
       console.error('D1 order validation failed:', dbErr);
@@ -67,6 +89,12 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     }
     if (!orderRecord || !orderRecord.video_id || !orderRecord.customer_phone) {
       return new Response(JSON.stringify({ success: false, isPaid: false, error: 'The payment order was not found. Please contact support with your order reference.' }), { status: 404, headers: corsHeaders });
+    }
+    if (orderRecord.member_id) {
+      const sessionMemberId = await getSessionMemberId(request, env);
+      if (!sessionMemberId || sessionMemberId !== String(orderRecord.member_id)) {
+        return new Response(JSON.stringify({ success: false, isPaid: false, error: 'Please sign in with the same TANSHU ONLINE Gmail account used to start this payment.' }), { status: 403, headers: corsHeaders });
+      }
     }
 
     const sanitizedPhone = String(orderRecord.customer_phone).replace(/\D/g, '').slice(-10);
@@ -184,13 +212,14 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       ).run();
 
       await env.DB.prepare(
-        `INSERT INTO customer_video_access (id, customer_phone, customer_email, video_id, order_id, is_revoked)
-         VALUES (?, ?, ?, ?, ?, 0)
+        `INSERT INTO customer_video_access (id, customer_phone, customer_email, video_id, order_id, is_revoked, member_id)
+         VALUES (?, ?, ?, ?, ?, 0, ?)
          ON CONFLICT(customer_phone, video_id) DO UPDATE SET
            order_id = excluded.order_id,
+           member_id = COALESCE(excluded.member_id, customer_video_access.member_id),
            is_revoked = 0,
            updated_at = CURRENT_TIMESTAMP`
-       ).bind(accessId, sanitizedPhone, orderRecord.customer_email || null, videoId, orderId).run();
+       ).bind(accessId, sanitizedPhone, orderRecord.customer_email || null, videoId, orderId, orderRecord.member_id || null).run();
     } catch (dbErr) {
       console.error('D1 payment entitlement write failed:', dbErr);
       return new Response(JSON.stringify({ success: false, isPaid: false, error: 'Payment was verified, but access could not be saved. Please contact support with your order ID.' }), { status: 503, headers: corsHeaders });
