@@ -20,9 +20,12 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
     if (parts.length !== 2 || await hmac(parts[0], secret) !== parts[1]) return json({ success: true, authenticated: false, enabled: true, channels });
     const payload = JSON.parse(atob(parts[0]));
     if (!payload.sub || !payload.email || payload.exp < Date.now()) return json({ success: true, authenticated: false, enabled: true, channels });
-    const customer = await env.DB.prepare('SELECT id, email, status FROM contact_customers WHERE id = ?').bind(payload.sub).first();
-    if (!customer || customer.status !== 'active') return json({ success: true, authenticated: false, enabled: true, channels });
-    return json({ success: true, authenticated: true, customer: { email: customer.email }, enabled: settings ? Number(settings.enabled) === 1 : true, channels });
+    const customer = await env.DB.prepare('SELECT id, email, status, member_id FROM contact_customers WHERE id = ?').bind(payload.sub).first();
+    if (!customer || customer.status !== 'active' || !payload.memberId) return json({ success: true, authenticated: false, enabled: settings ? Number(settings.enabled) === 1 : true, channels });
+    const member = await env.DB.prepare('SELECT id, email, status FROM website_members WHERE id = ?').bind(payload.memberId).first();
+    if (!member || member.status !== 'active' || customer.member_id !== member.id) return json({ success: true, authenticated: false, enabled: settings ? Number(settings.enabled) === 1 : true, channels });
+    const categories = await env.DB.prepare('SELECT category FROM website_member_categories WHERE member_id = ? ORDER BY last_seen_at DESC').bind(member.id).all();
+    return json({ success: true, authenticated: true, customer: { email: customer.email }, member: { id: member.id, email: member.email, categories: (categories.results || []).map((row: any) => row.category) }, enabled: settings ? Number(settings.enabled) === 1 : true, channels });
   } catch { return json({ success: false, authenticated: false, enabled: true, channels: ['whatsapp','email','instagram','facebook'] }, 503); }
 }
 export async function onRequestPost(): Promise<Response> {
