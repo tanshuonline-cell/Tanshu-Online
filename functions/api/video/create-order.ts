@@ -14,7 +14,7 @@ interface Env {
 async function getVerifiedMember(request: Request, env: Env): Promise<{ id: string; email: string; name: string } | null> {
   const secret = env.CONTACT_SESSION_SECRET || env.CSP_SESSION_SECRET || '';
   if (!secret || !env.DB) return null;
-  const match = (request.headers.get('Cookie') || '').match(/(?:^|;\\s*)tanshu_contact_session=([^;]+)/);
+  const match = (request.headers.get('Cookie') || '').match(/(?:^|;\s*)tanshu_contact_session=([^;]+)/);
   if (!match) return null;
   try {
     const token = decodeURIComponent(match[1]);
