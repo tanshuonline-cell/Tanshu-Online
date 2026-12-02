@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { RefreshCw, ShieldCheck, Users, Save, AlertCircle } from 'lucide-react';
+import { WebsiteMemberOverview } from './WebsiteMemberOverview';
 
 type Customer = { id: string; email: string; display_name?: string; status: string; created_at: string; last_login_at: string };
 const options = [{ id: 'whatsapp', label: 'WhatsApp' }, { id: 'email', label: 'Email' }, { id: 'instagram', label: 'Instagram' }, { id: 'facebook', label: 'Facebook' }];
@@ -49,6 +50,7 @@ export const ContactAccessManager: React.FC = () => {
   };
 
   return <div className="space-y-6">
+    <WebsiteMemberOverview />
     <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-extrabold text-white">Website Contact Access</h2><p className="mt-1 text-xs text-slate-400">Manage free Google sign-in required before customers contact TANSHU ONLINE.</p></div><button onClick={() => void load()} disabled={loading} className="inline-flex items-center gap-2 rounded-xl bg-slate-800 px-4 py-2 text-xs font-bold text-white"><RefreshCw className={loading ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} />Refresh</button></div>
     {notice && <div className="flex items-start gap-2 rounded-xl border border-amber-800 bg-amber-950/40 p-3 text-xs text-amber-200"><AlertCircle className="h-4 w-4 shrink-0" />{notice}</div>}
     <section className="rounded-2xl border border-slate-800 bg-slate-950 p-4">
