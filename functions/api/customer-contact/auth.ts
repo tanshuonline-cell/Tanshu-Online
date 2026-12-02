@@ -12,7 +12,7 @@ function cookie(token: string): string {
   return 'tanshu_contact_session=' + encodeURIComponent(token) + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000';
 }
 async function readSession(request: Request, secret: string): Promise<{ id: string; email: string } | null> {
-  const match = (request.headers.get('Cookie') || '').match(/(?:^|;\\s*)tanshu_contact_session=([^;]+)/);
+  const match = (request.headers.get('Cookie') || '').match(/(?:^|;\s*)tanshu_contact_session=([^;]+)/);
   if (!match) return null;
   try {
     const token = decodeURIComponent(match[1]);
@@ -44,7 +44,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     if (!['accounts.google.com','https://accounts.google.com'].includes(issuer) ||
         claims.aud !== env.GOOGLE_CLIENT_ID || expiry <= Date.now() ||
         !(claims.email_verified === true || claims.email_verified === 'true') ||
-        !/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@gmail\\.com$/.test(email)) {
+        !/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@gmail\.com$/.test(email)) {
       return json({ success: false, error: 'Please choose a verified Gmail account to continue.' }, 403);
     }
     const settings = await getSettings(env.DB);

@@ -13,7 +13,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
     let channels = ['whatsapp','email','instagram','facebook'];
     try { if (settings?.channels_json) channels = JSON.parse(settings.channels_json); } catch {}
     const secret = env.CONTACT_SESSION_SECRET || env.CSP_SESSION_SECRET || '';
-    const match = (request.headers.get('Cookie') || '').match(/(?:^|;\\s*)tanshu_contact_session=([^;]+)/);
+    const match = (request.headers.get('Cookie') || '').match(/(?:^|;\s*)tanshu_contact_session=([^;]+)/);
     if (!secret || !match) return json({ success: true, authenticated: false, enabled: settings ? Number(settings.enabled) === 1 : true, channels });
     const token = decodeURIComponent(match[1]);
     const parts = token.split('.');

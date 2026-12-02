@@ -7,8 +7,8 @@ async function hmac(payload: string, secret: string): Promise<string> {
 }
 async function isAdmin(request: Request, env: Env): Promise<string | null> {
   if (!env.ADMIN_SECRET_TOKEN) return null;
-  const match = (request.headers.get('Cookie') || '').match(/(?:^|;\\s*)tanshu_admin_session=([^;]+)/);
-  const bearer = (request.headers.get('Authorization') || '').replace(/^Bearer\\s+/i, '').trim();
+  const match = (request.headers.get('Cookie') || '').match(/(?:^|;\s*)tanshu_admin_session=([^;]+)/);
+  const bearer = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
   const token = bearer || (match ? decodeURIComponent(match[1]) : '');
   const parts = token.split('.');
   if (parts.length !== 2 || await hmac(parts[0], env.ADMIN_SECRET_TOKEN) !== parts[1]) return null;
