@@ -62,13 +62,18 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     let member = await env.DB.prepare('SELECT id, status FROM website_members WHERE google_sub = ?').bind(googleSub).first();
     if (!member) {
       const emailOwner = await env.DB.prepare('SELECT id, google_sub, status FROM website_members WHERE email = ?').bind(email).first();
-      if (emailOwner && emailOwner.google_sub !== googleSub) return json({ success: false, error: 'This Gmail is already linked to a different Google identity. Please contact support.' }, 409);
-      const memberId = crypto.randomUUID();
-      await env.DB.prepare("INSERT INTO website_members (id, google_sub, email, display_name, avatar_url, status, last_login_at) VALUES (?, ?, ?, ?, ?, 'active', CURRENT_TIMESTAMP)").bind(memberId, googleSub, email, displayName, avatarUrl).run();
-      member = { id: memberId, status: 'active' };
-    } else {
-      await env.DB.prepare('UPDATE website_members SET email = ?, display_name = ?, avatar_url = ?, last_login_at = CURRENT_TIMESTAMP WHERE id = ?').bind(email, displayName, avatarUrl, member.id).run();
+      if (emailOwner && String(emailOwner.google_sub || '') === 'otp:' + email) {
+        await env.DB.prepare('UPDATE website_members SET google_sub = ?, display_name = ?, avatar_url = ?, last_login_at = CURRENT_TIMESTAMP WHERE id = ?').bind(googleSub, displayName, avatarUrl, emailOwner.id).run();
+        member = emailOwner;
+      } else if (emailOwner && emailOwner.google_sub !== googleSub) {
+        return json({ success: false, error: 'This Gmail is already linked to a different Google identity. Please contact support.' }, 409);
+      } else {
+        const memberId = crypto.randomUUID();
+        await env.DB.prepare("INSERT INTO website_members (id, google_sub, email, display_name, avatar_url, status, last_login_at) VALUES (?, ?, ?, ?, ?, 'active', CURRENT_TIMESTAMP)").bind(memberId, googleSub, email, displayName, avatarUrl).run();
+        member = { id: memberId, status: 'active' };
+      }
     }
+    await env.DB.prepare('UPDATE website_members SET email = ?, display_name = ?, avatar_url = ?, last_login_at = CURRENT_TIMESTAMP WHERE id = ?').bind(email, displayName, avatarUrl, member.id).run();
     if (member.status !== 'active') return json({ success: false, error: 'This TANSHU ONLINE member account is suspended. Please contact the website administrator.' }, 403);
 
     let customer = existingContact;
