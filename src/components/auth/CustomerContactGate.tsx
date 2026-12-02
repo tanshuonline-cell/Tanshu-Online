@@ -19,7 +19,6 @@ export const CustomerContactGate: React.FC = () => {
   const [enabled, setEnabled] = useState(true);
   const [channels, setChannels] = useState<ContactChannel[]>(['whatsapp','email','instagram','facebook']);
   const pendingUrl = useRef('');
-  const pendingWindow = useRef<Window | null>(null);
 
   const refreshSession = useCallback(async () => {
     try {
@@ -48,7 +47,6 @@ export const CustomerContactGate: React.FC = () => {
       event.stopPropagation();
       event.stopImmediatePropagation();
       pendingUrl.current = href;
-      pendingWindow.current = target.target === '_blank' ? window.open('about:blank', '_blank') : null;
       setOpen(true);
     };
     document.addEventListener('click', intercept, true);
@@ -59,17 +57,12 @@ export const CustomerContactGate: React.FC = () => {
     setAuthenticated(true);
     setOpen(false);
     const destination = pendingUrl.current;
-    const popup = pendingWindow.current;
     pendingUrl.current = '';
-    pendingWindow.current = null;
     if (destination) {
-      if (popup && !popup.closed) popup.location.href = destination;
-      else window.location.assign(destination);
+      window.location.assign(destination);
     }
   };
   const close = () => {
-    if (pendingWindow.current && !pendingWindow.current.closed) pendingWindow.current.close();
-    pendingWindow.current = null;
     pendingUrl.current = '';
     setOpen(false);
   };
