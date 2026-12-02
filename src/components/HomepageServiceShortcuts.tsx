@@ -1,5 +1,5 @@
 import React from 'react';
-import { MonitorSmartphone, Smartphone, Code2, Video, Palette, GraduationCap, ArrowRight } from 'lucide-react';
+import { MonitorSmartphone, Smartphone, Code2, Video, Palette, GraduationCap, ArrowRight, Gem } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteMedia } from '../context/SiteMediaContext';
 
@@ -25,7 +25,7 @@ export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; 
   document.getElementById('business-services')?.scrollIntoView({behavior:'smooth',block:'start'});
  };
  return <section aria-labelledby="homepage-main-services" className="mx-auto w-full max-w-7xl px-4 pb-5 pt-1 sm:px-6 lg:px-8">
-  <div className="mb-4 flex items-center gap-3"><span className="h-px flex-1 bg-blue-200"/><h2 id="homepage-main-services" className="shrink-0 rounded-full bg-[#071b55] px-5 py-2 text-center text-base font-black text-white shadow-md sm:px-8 sm:text-xl">{isHindi?'⭐ हमारी प्रमुख सर्विसेज':'⭐ Our Main Services'}</h2><span className="h-px flex-1 bg-blue-200"/></div>
+  <div className="mb-4 flex items-center gap-3"><span className="h-px flex-1 bg-blue-200"/><h2 id="homepage-main-services" className="shrink-0 rounded-full bg-[#071b55] px-5 py-2 text-center text-base font-black text-white shadow-md sm:px-8 sm:text-xl"><Gem size={18} strokeWidth={2.2} className="mr-2 inline-block align-[-3px] text-amber-300"/>{isHindi?'हमारी प्रमुख सेवाएँ':'Our Core Services'}</h2><span className="h-px flex-1 bg-blue-200"/></div>
   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
    {items.map(item=><button key={item.id} type="button" onClick={()=>open(item.id)} className={`group relative flex min-h-[142px] overflow-hidden rounded-2xl border border-white/80 bg-gradient-to-br ${item.tone} p-3 text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:min-h-[158px]`}>
     <div className="relative z-10 flex w-[58%] flex-col items-start">
