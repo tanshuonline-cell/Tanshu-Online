@@ -468,7 +468,7 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
             {/* Video Overview */}
             <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                {!isAadhaarFatherName49 && (
+                {!isAadhaarFatherName35 && (
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">
                       {video.category}
@@ -502,7 +502,7 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
                 <h1 className="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
                   {video.title}
                 </h1>
-                {!isAadhaarFatherName49 && (
+                {!isAadhaarFatherName35 && (
                   <p className="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">
                     {video.description}
                   </p>
@@ -510,7 +510,7 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
               </div>
 
               {/* Topics / Curriculum Checklist */}
-              {!isAadhaarFatherName49 && video.topics && video.topics.length > 0 && (
+              {!isAadhaarFatherName35 && video.topics && video.topics.length > 0 && (
                 <div className="pt-4 border-t border-slate-100">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-2.5">
                     What You Will Learn in This Masterclass:
