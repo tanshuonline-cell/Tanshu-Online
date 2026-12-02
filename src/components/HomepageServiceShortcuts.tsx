@@ -27,28 +27,47 @@ export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; 
  return <section aria-labelledby="homepage-main-services" className="mx-auto w-full max-w-7xl px-4 pb-5 pt-1 sm:px-6 lg:px-8">
   <style>{`
   @keyframes core-services-title-enter {
-    0% { opacity: 0; transform: translate3d(-42px, 0, 0); filter: blur(5px); }
-    72% { opacity: 1; transform: translate3d(3px, 0, 0); filter: blur(0); }
+    0% { opacity: 0; transform: translate3d(-48px, 0, 0); filter: blur(6px); }
+    68% { opacity: 1; transform: translate3d(4px, 0, 0); filter: blur(0); }
     100% { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
   }
-  @keyframes core-services-shard-left {
-    0% { opacity: 0; transform: translate3d(-34px, 0, 0) rotate(-35deg) scale(.45); }
-    35% { opacity: .9; }
-    100% { opacity: 0; transform: translate3d(34px, 0, 0) rotate(28deg) scale(1.15); }
+  @keyframes core-shard-left {
+    0% { opacity: 0; transform: translate3d(-48px, var(--rise), 0) rotate(-55deg) scale(.45); }
+    28% { opacity: 1; }
+    78% { opacity: .95; }
+    100% { opacity: 0; transform: translate3d(28px, var(--rise), 0) rotate(42deg) scale(1.12); }
   }
-  @keyframes core-services-shard-right {
-    0% { opacity: 0; transform: translate3d(34px, 0, 0) rotate(35deg) scale(.45); }
-    35% { opacity: .9; }
-    100% { opacity: 0; transform: translate3d(-34px, 0, 0) rotate(-28deg) scale(1.15); }
+  @keyframes core-shard-right {
+    0% { opacity: 0; transform: translate3d(48px, var(--rise), 0) rotate(55deg) scale(.45); }
+    28% { opacity: 1; }
+    78% { opacity: .95; }
+    100% { opacity: 0; transform: translate3d(-28px, var(--rise), 0) rotate(-42deg) scale(1.12); }
   }
-  .core-services-title { position: relative; isolation: isolate; white-space: nowrap; animation: core-services-title-enter 950ms cubic-bezier(.2,.75,.25,1) both; }
-  .core-services-title::before, .core-services-title::after { content: ""; position: absolute; z-index: -1; top: 50%; width: 42%; height: 150%; pointer-events: none; opacity: 0; background: linear-gradient(135deg, transparent 18%, rgba(245,190,75,.95) 19%, rgba(255,255,255,.85) 21%, transparent 24%, transparent 55%, rgba(70,160,255,.9) 57%, transparent 60%), radial-gradient(circle, rgba(255,220,140,.95) 0 1px, transparent 2px); background-size: 31px 23px, 17px 17px; }
-  .core-services-title::before { left: -35%; animation: core-services-shard-left 1050ms ease-out 80ms both; }
-  .core-services-title::after { right: -35%; animation: core-services-shard-right 1050ms ease-out 80ms both; }
+  .core-services-title { position: relative; z-index: 1; white-space: nowrap; animation: core-services-title-enter 1050ms cubic-bezier(.2,.75,.25,1) both; }
+  .core-services-shards { position: absolute; z-index: 2; inset: -9px -8px; overflow: visible; pointer-events: none; }
+  .core-shard { position: absolute; top: var(--top); display: block; width: var(--size); height: calc(var(--size) * 1.55); opacity: 0; border: 1px solid rgba(255,255,255,.95); background: linear-gradient(135deg, #fff 0%, #f8d477 38%, #8bc5ff 72%, rgba(255,255,255,.2) 100%); box-shadow: 0 0 7px rgba(245,190,75,.7), 0 0 12px rgba(96,165,250,.35); clip-path: polygon(50% 0, 100% 38%, 72% 100%, 0 68%); }
+  .shard-left { left: var(--left); --rise: var(--y); animation: core-shard-left 1250ms cubic-bezier(.16,.72,.22,1) var(--delay) both; }
+  .shard-right { right: var(--right); --rise: var(--y); animation: core-shard-right 1250ms cubic-bezier(.16,.72,.22,1) var(--delay) both; }
   @media (prefers-reduced-motion: reduce) {
-    .core-services-title, .core-services-title::before, .core-services-title::after { animation: none !important; }
+    .core-services-title, .core-shard { animation: none !important; }
+    .core-shard { display: none; }
   }
-`}</style><div className="mb-5 flex items-center justify-center gap-2.5 sm:gap-5"><span aria-hidden="true" className="h-px w-7 bg-gradient-to-r from-transparent to-amber-400 sm:w-20"/><h2 id="homepage-main-services" className="core-services-title flex shrink-0 items-center gap-2 text-center text-[clamp(0.82rem,4.2vw,1.5rem)] font-extrabold tracking-tight text-slate-900 sm:gap-3"><Gem size={20} strokeWidth={1.8} className="inline-block shrink-0 text-amber-600 sm:h-[22px] sm:w-[22px]"/><span className="whitespace-nowrap">{isHindi?'हमारी प्रमुख सेवाएँ':'Our Core Services'}</span></h2><span aria-hidden="true" className="h-px w-7 bg-gradient-to-l from-transparent to-amber-400 sm:w-20"/></div>
+`}</style>
+  <div className="relative mb-5 flex items-center justify-center gap-2.5 sm:gap-5">
+   <span aria-hidden="true" className="h-px w-7 bg-gradient-to-r from-transparent to-amber-400 sm:w-20"/>
+   <span aria-hidden="true" className="core-services-shards">
+    <i className="core-shard shard-left" style={{'--top':'13%','--left':'8%','--size':'6px','--y':'-5px','--delay':'0ms'} as React.CSSProperties}/>
+    <i className="core-shard shard-left" style={{'--top':'36%','--left':'22%','--size':'8px','--y':'2px','--delay':'90ms'} as React.CSSProperties}/>
+    <i className="core-shard shard-left" style={{'--top':'67%','--left':'34%','--size':'5px','--y':'5px','--delay':'170ms'} as React.CSSProperties}/>
+    <i className="core-shard shard-left" style={{'--top':'24%','--left':'42%','--size':'4px','--y':'-8px','--delay':'230ms'} as React.CSSProperties}/>
+    <i className="core-shard shard-right" style={{'--top':'17%','--right':'8%','--size':'6px','--y':'-5px','--delay':'0ms'} as React.CSSProperties}/>
+    <i className="core-shard shard-right" style={{'--top':'43%','--right':'21%','--size':'8px','--y':'2px','--delay':'90ms'} as React.CSSProperties}/>
+    <i className="core-shard shard-right" style={{'--top':'69%','--right':'34%','--size':'5px','--y':'5px','--delay':'170ms'} as React.CSSProperties}/>
+    <i className="core-shard shard-right" style={{'--top':'25%','--right':'43%','--size':'4px','--y':'-8px','--delay':'230ms'} as React.CSSProperties}/>
+   </span>
+   <h2 id="homepage-main-services" className="core-services-title flex shrink-0 items-center gap-2 text-center text-[clamp(0.82rem,4.2vw,1.5rem)] font-extrabold tracking-tight text-slate-900 sm:gap-3"><Gem size={20} strokeWidth={1.8} className="inline-block shrink-0 text-amber-600 sm:h-[22px] sm:w-[22px]"/><span className="whitespace-nowrap">{isHindi?'हमारी प्रमुख सेवाएँ':'Our Core Services'}</span></h2>
+   <span aria-hidden="true" className="h-px w-7 bg-gradient-to-l from-transparent to-amber-400 sm:w-20"/>
+  </div>
   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
    {items.map(item=><button key={item.id} type="button" onClick={()=>open(item.id)} className={`group relative flex min-h-[142px] overflow-hidden rounded-2xl border border-white/80 bg-gradient-to-br ${item.tone} p-3 text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:min-h-[158px]`}>
     <div className="relative z-10 flex w-[58%] flex-col items-start">
