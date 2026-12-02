@@ -35,9 +35,9 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
 
   const isPremium = video.isPremium || video.accessType === 'premium';
   const price = video.price || 99;
-  const originalPrice = video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null;
+  const originalPrice = video.id === 'video_1793562264012' ? 49 : video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null;
   const discountPercent = originalPrice ? Math.round((1 - price / originalPrice) * 100) : 0;
-  const isAadhaarFatherName49 = video.id === 'video_1793562264012' && price === 49;
+  const isAadhaarFatherName35 = video.id === 'video_1793562264012' && price === 35;
 
   // Check if customer already has a stored verified session for this specific video in localStorage
   useEffect(() => {
@@ -186,6 +186,14 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
                     <p className="text-xs text-slate-300 max-w-sm mb-4 leading-relaxed">
                       Complete Full HD practical training, step-by-step portal filing, and download files. Zero preview clips — unlock verified access below.
                     </p>
+                    {originalPrice && discountPercent > 0 && (
+                      <div className="mb-3 flex flex-wrap items-center justify-center gap-2 text-xs">
+                        <span className="font-black text-amber-300">₹{price}</span>
+                        <span className="text-slate-300 line-through">₹{originalPrice}</span>
+                        <span className="rounded bg-emerald-500/20 px-2 py-0.5 font-extrabold text-emerald-300">{discountPercent}% OFF</span>
+                        <span className="w-full text-[10px] font-bold uppercase tracking-wide text-rose-300">Limited Time Offer</span>
+                      </div>
+                    )}
                     <button
                       onClick={() => setIsCheckoutOpen(true)}
                       className="py-2.5 px-6 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl shadow-lg transition-all cursor-pointer flex items-center gap-2 hover:scale-105"
@@ -218,7 +226,7 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
 
               </div>
 
-              {isAadhaarFatherName49 ? (
+              {isAadhaarFatherName35 ? (
                 <div className="space-y-5">
                   <section className="rounded-xl border border-rose-100 bg-gradient-to-br from-rose-50/80 via-white to-orange-50/60 p-4 sm:p-5">
                     <h3 className="text-sm sm:text-base font-extrabold tracking-tight text-rose-700">
