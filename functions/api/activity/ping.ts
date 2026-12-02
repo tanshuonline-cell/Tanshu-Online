@@ -23,7 +23,7 @@ async function hmac(value: string, secret: string): Promise<string> {
 async function getVerifiedMemberName(request: Request, env: Env): Promise<string> {
   const secret = env.CONTACT_SESSION_SECRET || env.CSP_SESSION_SECRET || '';
   const cookieHeader = request.headers.get('Cookie') || '';
-  const contactCookie = cookieHeader.match(/(?:^|;\\s*)tanshu_contact_session=([^;]+)/);
+  const contactCookie = cookieHeader.match(/(?:^|;\s*)tanshu_contact_session=([^;]+)/);
   if (secret && contactCookie) {
     try {
       const token = decodeURIComponent(contactCookie[1]);
@@ -36,10 +36,10 @@ async function getVerifiedMemberName(request: Request, env: Env): Promise<string
           ).bind(String(payload.sub)).first();
           if (customer?.status === 'active' && customer.member_id === payload.memberId) {
             const member = await env.DB.prepare(
-              "SELECT display_name, status FROM website_members WHERE id = ?"
+              'SELECT display_name, status FROM website_members WHERE id = ?'
             ).bind(String(payload.memberId)).first();
             if (member?.status === 'active' && String(member.display_name || '').trim()) {
-              return String(member.display_name).trim().replace(/[<>\\r\\n]/g, '').slice(0, 48) || 'Guest';
+              return String(member.display_name).trim().replace(/[<>\r\n]/g, '').slice(0, 48) || 'Guest';
             }
           }
         }
@@ -49,7 +49,7 @@ async function getVerifiedMemberName(request: Request, env: Env): Promise<string
     }
   }
 
-  // Preserve recognition of existing CSP OTP customers that have been linked to a unified member.
+  // Preserve recognition of existing CSP OTP customers linked to a unified member.
   if (env.CSP_SESSION_SECRET) {
     try {
       const session = await readCustomerSession(request, env.CSP_SESSION_SECRET);
@@ -62,7 +62,7 @@ async function getVerifiedMemberName(request: Request, env: Env): Promise<string
             'SELECT display_name, status FROM website_members WHERE id = ?'
           ).bind(customer.member_id).first();
           if (member?.status === 'active' && String(member.display_name || '').trim()) {
-            return String(member.display_name).trim().replace(/[<>\\r\\n]/g, '').slice(0, 48) || 'Guest';
+            return String(member.display_name).trim().replace(/[<>\r\n]/g, '').slice(0, 48) || 'Guest';
           }
         }
       }
@@ -79,9 +79,9 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   const visitorId = String(body.visitorId || '');
   if (!/^[a-zA-Z0-9-]{20,80}$/.test(visitorId)) return json({ success: false, error: 'Invalid visitor session.' }, 400);
 
-  const tool = String(body.tool || 'Browsing Website').replace(/[<>\\r\\n]/g, '').trim().slice(0, 80) || 'Browsing Website';
+  const tool = String(body.tool || 'Browsing Website').replace(/[<>\r\n]/g, '').trim().slice(0, 80) || 'Browsing Website';
   const rawPath = String(body.path || '/');
-  const pagePath = rawPath.startsWith('/') ? rawPath.replace(/[<>\\r\\n]/g, '').slice(0, 180) : '/';
+  const pagePath = rawPath.startsWith('/') ? rawPath.replace(/[<>\r\n]/g, '').slice(0, 180) : '/';
   const displayName = await getVerifiedMemberName(request, env);
 
   try {
