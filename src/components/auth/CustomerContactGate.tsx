@@ -19,6 +19,7 @@ export const CustomerContactGate: React.FC = () => {
   const [enabled, setEnabled] = useState(true);
   const [channels, setChannels] = useState<ContactChannel[]>(['whatsapp','email','instagram','facebook']);
   const pendingUrl = useRef('');
+  const pendingCategory = useRef('contact');
 
   const refreshSession = useCallback(async () => {
     try {
@@ -47,6 +48,7 @@ export const CustomerContactGate: React.FC = () => {
       event.stopPropagation();
       event.stopImmediatePropagation();
       pendingUrl.current = href;
+      pendingCategory.current = 'contact_' + channel;
       setOpen(true);
     };
     document.addEventListener('click', intercept, true);
@@ -66,5 +68,5 @@ export const CustomerContactGate: React.FC = () => {
     setOpen(false);
   }, []);
 
-  return <CustomerContactAuthModal isOpen={open} onClose={close} onAuthenticated={complete} />;
+  return <CustomerContactAuthModal isOpen={open} onClose={close} onAuthenticated={complete} category={pendingCategory.current} />;
 };
