@@ -153,6 +153,19 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
 
+            {/* Sibling brand link: keep CSC Tools action unchanged. */}
+            <a
+              href="https://tanshu-digital-tools.pages.dev"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open TANSHU DIGITAL TOOLS in a new tab"
+              title="TANSHU DIGITAL TOOLS"
+              className="hidden h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#C62828]/20 bg-white px-3 py-1.5 text-xs font-bold tracking-wide text-[#C62828] shadow-xs transition-colors hover:bg-red-50 sm:inline-flex"
+            >
+              <span>TANSHU DIGITAL TOOLS</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </a>
+
             {/* Total visitors counter: aligned immediately after Explore Tools. */}
             <TotalVisitorsCounter />
 
