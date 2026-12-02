@@ -1,3 +1,4 @@
+import { readCustomerSession } from '../csp/_auth';
 // Cloudflare Pages Function: /api/video/create-order
 // Purpose: Securely initiates a Cashfree payment order for a premium video
 
@@ -12,10 +13,20 @@ interface Env {
 }
 
 async function getVerifiedMember(request: Request, env: Env): Promise<{ id: string; email: string; name: string } | null> {
+  if (!env.DB) return null;
+  const cookieHeader = request.headers.get('Cookie') || '';
+  const match = cookieHeader.match(/(?:^|;\s*)tanshu_contact_session=([^;]+)/);
+  if (!match) {
+    const cspSession = env.CSP_SESSION_SECRET ? await readCustomerSession(request, env.CSP_SESSION_SECRET) : null;
+    if (!cspSession) return null;
+    const cspCustomer = await env.DB.prepare('SELECT id, email, status, member_id FROM csp_customers WHERE id = ? AND email = ?').bind(cspSession.id, cspSession.email).first();
+    if (!cspCustomer || cspCustomer.status !== 'active' || !cspCustomer.member_id) return null;
+    const cspMember = await env.DB.prepare("SELECT id, email, display_name, status FROM website_members WHERE id = ?").bind(cspCustomer.member_id).first();
+    if (!cspMember || cspMember.status !== 'active') return null;
+    return { id: String(cspMember.id), email: String(cspMember.email), name: String(cspMember.display_name || '') };
+  }
   const secret = env.CONTACT_SESSION_SECRET || env.CSP_SESSION_SECRET || '';
-  if (!secret || !env.DB) return null;
-  const match = (request.headers.get('Cookie') || '').match(/(?:^|;\s*)tanshu_contact_session=([^;]+)/);
-  if (!match) return null;
+  if (!secret) return null;
   try {
     const token = decodeURIComponent(match[1]);
     const parts = token.split('.');
