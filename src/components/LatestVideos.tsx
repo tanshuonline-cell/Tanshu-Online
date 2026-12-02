@@ -111,10 +111,10 @@ export const LatestVideos: React.FC<Props> = ({ selectedVideoModal, onCloseModal
     if (onCloseModal) onCloseModal();
   };
 
-  // Public Latest Videos section currently features only the approved ₹49 Aadhaar Father Name Update video.
+  // Public Latest Videos section currently features only the approved ₹39 Aadhaar Father Name Update offer.
   // Other video records remain stored and are not deleted.
   const displayedVideos = LATEST_VIDEOS.map(withMedia).filter(
-    (video) => video.id === 'video_1793562264012' && video.price === 49 && video.isActive !== false
+    (video) => video.id === 'video_1793562264012' && video.price === 39 && video.isActive !== false
   );
 
   return (
@@ -305,6 +305,14 @@ export const LatestVideos: React.FC<Props> = ({ selectedVideoModal, onCloseModal
 
                 {/* Bottom Action Button */}
                 <div className="p-4 sm:p-5 pt-0">
+                  {video.id === 'video_1793562264012' && price === 39 && (
+                    <div className="mb-3 flex flex-wrap items-center justify-center gap-2 text-xs">
+                      <span className="font-black text-amber-800">₹39</span>
+                      <span className="text-slate-400 line-through">₹49</span>
+                      <span className="rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 border border-emerald-200">20% OFF</span>
+                      <span className="w-full text-center text-[9px] font-bold uppercase tracking-wide text-rose-600">LIMITED TIME OFFER</span>
+                    </div>
+                  )}
                   {isPurchased ? (
                     <button
                       onClick={() => handleVideoClick(video)}
