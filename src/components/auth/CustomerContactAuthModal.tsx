@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X, ShieldCheck, Mail, AlertCircle, Loader2 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -11,12 +11,24 @@ export const CustomerContactAuthModal: React.FC<Props> = ({ isOpen, onClose, onA
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false);
+  const onAuthenticatedRef = useRef(onAuthenticated);
+  const authInProgressRef = useRef(false);
+
+  // Keep the latest completion callback without restarting Google's sign-in client.
+  useEffect(() => {
+    onAuthenticatedRef.current = onAuthenticated;
+  }, [onAuthenticated]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      authInProgressRef.current = false;
+      return;
+    }
     let active = true;
     setError('');
     setReady(false);
+    setLoading(false);
+    authInProgressRef.current = false;
     fetch('/api/customer-contact/config', { cache: 'no-store' })
       .then(async response => {
         const data = await response.json();
@@ -32,12 +44,16 @@ export const CustomerContactAuthModal: React.FC<Props> = ({ isOpen, onClose, onA
     let active = true;
     const render = () => {
       if (!active || !window.google?.accounts?.id) return;
+      const mount = document.getElementById('tanshu-google-contact-button');
+      if (!mount) return;
+
       window.google.accounts.id.initialize({
         client_id: clientId,
         auto_select: false,
         cancel_on_tap_outside: true,
         callback: async (response: { credential?: string }) => {
-          if (!response.credential) { setError('Google did not return a verified sign-in credential.'); return; }
+          if (!response.credential || authInProgressRef.current) return;
+          authInProgressRef.current = true;
           setLoading(true);
           setError('');
           try {
@@ -47,19 +63,21 @@ export const CustomerContactAuthModal: React.FC<Props> = ({ isOpen, onClose, onA
             });
             const data = await result.json();
             if (!result.ok || !data.success) throw new Error(data.error || 'Google sign-in failed.');
-            onAuthenticated();
+            onAuthenticatedRef.current();
           } catch (err) {
+            authInProgressRef.current = false;
             setError(err instanceof Error ? err.message : 'Unable to complete sign-in.');
-          } finally { setLoading(false); }
+          } finally {
+            setLoading(false);
+          }
         }
       });
-      const mount = document.getElementById('tanshu-google-contact-button');
-      if (mount) {
-        mount.innerHTML = '';
-        window.google.accounts.id.renderButton(mount, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', width: 320, logo_alignment: 'left' });
-        setReady(true);
-      }
+
+      mount.innerHTML = '';
+      window.google.accounts.id.renderButton(mount, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', width: 320, logo_alignment: 'left' });
+      setReady(true);
     };
+
     if (window.google?.accounts?.id) render();
     else {
       let script = document.querySelector<HTMLScriptElement>('script[data-tanshu-google-identity]');
@@ -72,10 +90,13 @@ export const CustomerContactAuthModal: React.FC<Props> = ({ isOpen, onClose, onA
         document.head.appendChild(script);
       }
       script.addEventListener('load', render);
+      script.addEventListener('error', () => {
+        if (active) setError('Google Sign-In could not be loaded. Please check your connection and try again.');
+      }, { once: true });
       return () => { active = false; script?.removeEventListener('load', render); };
     }
     return () => { active = false; };
-  }, [isOpen, clientId, onAuthenticated]);
+  }, [isOpen, clientId]);
 
   if (!isOpen) return null;
   return (
