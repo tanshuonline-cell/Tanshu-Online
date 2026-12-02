@@ -10,6 +10,52 @@ type ToolkitEntry = {
   keywords: string; launchPath?: string; toolId?: string;
 };
 
+type ToolGuide = { steps: string[]; stepsHi: string[]; tip: string; tipHi: string };
+const TOOL_GUIDES: Record<string, ToolGuide> = {
+  'instant-passport-photo-studio': {
+    steps: ['Upload a clear, front-facing portrait.', 'Choose the photo size or application preset required by the form.', 'Adjust the crop so the face is centred and fully visible; keep edits natural.', 'Add a signature if needed, choose a 4×6 or A4 sheet, review the preview and download.'],
+    stepsHi: ['सामने से ली गई साफ पोर्ट्रेट फोटो अपलोड करें।', 'फॉर्म में मांगा गया फोटो साइज या प्रीसेट चुनें।', 'क्रॉप ठीक करके चेहरा बीच में और पूरा दिखाई देना सुनिश्चित करें; फोटो में प्राकृतिक बदलाव ही करें।', 'जरूरत हो तो सिग्नेचर जोड़ें, 4×6 या A4 शीट चुनें, प्रीव्यू जांचें और डाउनलोड करें।'],
+    tip: 'Photo-size and background rules differ by application. Check the latest official instructions before using the printout.',
+    tipHi: 'अलग-अलग आवेदन में फोटो साइज और बैकग्राउंड की शर्तें अलग हो सकती हैं। प्रिंट इस्तेमाल करने से पहले आधिकारिक निर्देश जांचें।'
+  },
+  'instant-pvc-card-maker': {
+    steps: ['Open the PVC card workspace and add the front and back card images.', 'Use crop and alignment controls to fit each side inside its card area.', 'Review the front/back order and choose the available print-sheet layout.', 'Check the preview at the intended print size, then use the workspace’s available print or save option.'],
+    stepsHi: ['PVC कार्ड वर्कस्पेस खोलें और कार्ड की आगे तथा पीछे की इमेज जोड़ें।', 'क्रॉप और अलाइनमेंट कंट्रोल से दोनों साइड को उनके कार्ड एरिया में सही फिट करें।', 'फ्रंट-बैक का क्रम जांचें और उपलब्ध प्रिंट शीट लेआउट चुनें।', 'निर्धारित प्रिंट साइज पर प्रीव्यू जांचें, फिर उपलब्ध प्रिंट या सेव विकल्प इस्तेमाल करें।'],
+    tip: 'Use only card images you are authorised to handle. Verify card dimensions and printer settings before printing.',
+    tipHi: 'केवल वही कार्ड इमेज इस्तेमाल करें जिन्हें संभालने की आपको अनुमति है। प्रिंट से पहले कार्ड डायमेंशन और प्रिंटर सेटिंग जांचें।'
+  },
+  'whatsapp-selfie-to-passport-photo': {
+    steps: ['Save the customer-provided selfie to the device and open the selfie studio.', 'Upload the image and choose the required photo size or print format.', 'Position the face within the guide, straighten the image and carefully adjust lighting or background.', 'Review the final crop and signature placement, then prepare the available print output or download.'],
+    stepsHi: ['ग्राहक की दी हुई सेल्फी डिवाइस में सेव करके सेल्फी स्टूडियो खोलें।', 'फोटो अपलोड करें और जरूरी फोटो साइज या प्रिंट फॉर्मेट चुनें।', 'गाइड के अनुसार चेहरा सेट करें, फोटो सीधी करें और रोशनी या बैकग्राउंड में सावधानी से बदलाव करें।', 'अंतिम क्रॉप और सिग्नेचर की जगह जांचें, फिर उपलब्ध प्रिंट आउटपुट तैयार करें या डाउनलोड करें।'],
+    tip: 'A sharp, evenly lit selfie gives a better starting point. Get the customer’s permission before using their photo.',
+    tipHi: 'साफ और समान रोशनी में ली गई सेल्फी बेहतर रहती है। ग्राहक की फोटो इस्तेमाल करने से पहले उनकी अनुमति लें।'
+  },
+  'instant-multi-customer-photo-maker': {
+    steps: ['Open the workspace and add the photos for the current customer batch.', 'Select each photo one by one and adjust its crop and framing individually.', 'Add or position signatures only where needed, then arrange the batch in the available print layout.', 'Check every customer photo and the complete sheet carefully before downloading or printing.'],
+    stepsHi: ['वर्कस्पेस खोलें और मौजूदा ग्राहक बैच की फोटो जोड़ें।', 'हर फोटो को एक-एक करके चुनें और उसका क्रॉप व फ्रेम अलग से ठीक करें।', 'जहां जरूरत हो वहीं सिग्नेचर जोड़ें या सेट करें, फिर उपलब्ध प्रिंट लेआउट में फोटो व्यवस्थित करें।', 'डाउनलोड या प्रिंट से पहले हर ग्राहक की फोटो और पूरी शीट ध्यान से जांचें।'],
+    tip: 'Keep each customer’s files clearly separated and remove them from shared devices after the work is complete.',
+    tipHi: 'हर ग्राहक की फाइल अलग और स्पष्ट रखें। काम पूरा होने के बाद साझा डिवाइस से उनकी फाइलें हटा दें।'
+  },
+  'photo-signature-resizer': {
+    steps: ['Choose the photo or signature section and upload the correct image.', 'Enter the exact dimensions and maximum file size (KB) specified by the application.', 'Adjust the image if needed and review the preview and output details.', 'Download the available JPG or PNG file, then confirm its dimensions and file size before form upload.'],
+    stepsHi: ['फोटो या सिग्नेचर वाला सेक्शन चुनें और सही इमेज अपलोड करें।', 'आवेदन में दिए गए सटीक डायमेंशन और अधिकतम फाइल साइज (KB) भरें।', 'जरूरत के अनुसार इमेज एडजस्ट करें और प्रीव्यू व आउटपुट की जानकारी जांचें।', 'उपलब्ध JPG या PNG डाउनलोड करें और फॉर्म में अपलोड करने से पहले उसका डायमेंशन व फाइल साइज पुष्टि करें।'],
+    tip: 'Do not guess the required pixels, dimensions or KB limit. Copy them from the current official application notice.',
+    tipHi: 'जरूरी पिक्सल, डायमेंशन या KB लिमिट का अनुमान न लगाएं। इन्हें मौजूदा आधिकारिक आवेदन निर्देश से ही लें।'
+  },
+  'auto-document-cropper': {
+    steps: ['Upload a clear document photo with all four edges visible.', 'Let the tool identify the document boundary and inspect the suggested crop.', 'Move the corner points to the actual paper edges and correct the orientation if required.', 'Apply the crop, review the result and choose a suitable export size before downloading PNG or PDF.'],
+    stepsHi: ['डॉक्यूमेंट की साफ फोटो अपलोड करें जिसमें चारों किनारे दिखाई दें।', 'टूल को डॉक्यूमेंट की सीमा पहचानने दें और सुझाया गया क्रॉप जांचें।', 'कॉर्नर पॉइंट को कागज के असली किनारों पर सेट करें और जरूरत हो तो दिशा ठीक करें।', 'क्रॉप लागू करें, परिणाम जांचें और PNG या PDF डाउनलोड करने से पहले उपयुक्त एक्सपोर्ट साइज चुनें।'],
+    tip: 'Place the document on a contrasting, flat surface and avoid shadows, glare or cut-off edges.',
+    tipHi: 'बेहतर क्रॉप के लिए डॉक्यूमेंट को अलग रंग की सपाट सतह पर रखें और परछाई, चमक या कटे हुए किनारों से बचें।'
+  },
+  'photo-background-remover': {
+    steps: ['Upload a clear portrait with the subject fully visible.', 'Run background removal and inspect the edges, especially around hair and shoulders.', 'Choose a transparent background or a suitable solid colour if available.', 'Adjust the crop if needed, review the final image and export the available format.'],
+    stepsHi: ['ऐसी साफ पोर्ट्रेट फोटो अपलोड करें जिसमें व्यक्ति पूरा स्पष्ट दिखाई दे।', 'बैकग्राउंड हटाने की प्रक्रिया चलाएं और बालों व कंधों के आसपास किनारे जांचें।', 'विकल्प उपलब्ध हो तो ट्रांसपेरेंट बैकग्राउंड या उपयुक्त सॉलिड रंग चुनें।', 'जरूरत हो तो क्रॉप ठीक करें, अंतिम इमेज जांचें और उपलब्ध फॉर्मेट में एक्सपोर्ट करें।'],
+    tip: 'Check the destination form or print requirement before choosing a background colour, and inspect fine edges before saving.',
+    tipHi: 'बैकग्राउंड रंग चुनने से पहले संबंधित फॉर्म या प्रिंट की शर्त जांचें; सेव करने से पहले किनारों को ध्यान से देखें।'
+  }
+};
+
 export const CSC_TOOLKIT_ENTRIES: ToolkitEntry[] = [
   { slug:'instant-passport-photo-studio', title:'Instant Passport Photo Studio', hindi:'इंस्टेंट पासपोर्ट फोटो स्टूडियो', summary:'Create passport-size photos with smart crop, photo adjustment, signature editing and print-ready sheets.', summaryHi:'स्मार्ट क्रॉप, फोटो एडजस्टमेंट, सिग्नेचर एडिटिंग और प्रिंट शीट के साथ पासपोर्ट साइज फोटो तैयार करें।', description:'Prepare common Indian passport and application photo sizes, adjust the crop, edit a signature and arrange photos on 4×6 or A4 print sheets.', descriptionHi:'आम पासपोर्ट और आवेदन फोटो साइज चुनें, क्रॉप ठीक करें, सिग्नेचर एडिट करें और 4×6 या A4 प्रिंट शीट तैयार करें।', features:['Passport and application photo presets','Smart crop and photo adjustments','Signature editing and placement','4×6 and A4 print-sheet layouts'], featuresHi:['पासपोर्ट और आवेदन फोटो प्रीसेट','स्मार्ट क्रॉप और फोटो एडजस्टमेंट','सिग्नेचर एडिट और प्लेसमेंट','4×6 और A4 प्रिंट शीट'], keywords:'passport photo maker, passport size photo online, 4x6 passport photo print, पासपोर्ट फोटो मेकर', launchPath:'/advanced-photo-studio-preview' },
   { slug:'instant-pvc-card-maker', title:'Instant PVC Card Maker', hindi:'इंस्टेंट PVC कार्ड मेकर', summary:'Prepare front-and-back ID card layouts with crop controls and print setup for PVC card work.', summaryHi:'PVC कार्ड के काम के लिए फ्रंट-बैक ID कार्ड लेआउट, क्रॉप कंट्रोल और प्रिंट सेटअप तैयार करें।', description:'Use the dedicated PVC card workspace to arrange front and back card sides, set the print layout and prepare a sheet for printing.', descriptionHi:'फ्रंट और बैक कार्ड साइड व्यवस्थित करें, प्रिंट लेआउट सेट करें और प्रिंटिंग के लिए शीट तैयार करें।', features:['Front and back card arrangement','Smart crop and alignment','A4 print-sheet setup','Dedicated PVC card workspace'], featuresHi:['फ्रंट और बैक कार्ड सेटिंग','स्मार्ट क्रॉप और अलाइनमेंट','A4 प्रिंट शीट सेटअप','अलग PVC कार्ड वर्कस्पेस'], keywords:'PVC card maker, PVC ID card print layout, PVC card front back, पीवीसी कार्ड मेकर', launchPath:'/csp-pvc-studio' },
@@ -32,6 +78,7 @@ export const CscToolkitSeoPage: React.FC<{ slug: string }> = ({ slug }) => {
   const tool = useMemo(() => entry?.toolId ? CONFIRMED_TOOLS.find(item => item.id === entry.toolId) || null : null, [entry]);
   const isHub = slug === hub.slug;
   const title = isHub ? hub.title : entry?.title || hub.title;
+  const guide = entry ? TOOL_GUIDES[entry.slug] : undefined;
   const launch = () => { if (tool) setActiveTool(tool); };
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -65,6 +112,14 @@ export const CscToolkitSeoPage: React.FC<{ slug: string }> = ({ slug }) => {
                 <h2 className="mt-7 text-xl font-extrabold">Key features</h2><ul className="mt-3 grid gap-3 sm:grid-cols-2">{entry.features.map(feature => <li key={feature} className="flex gap-2 text-sm leading-6 text-slate-700"><CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-700"/>{feature}</li>)}</ul>
                 <h3 className="mt-6 text-lg font-bold">मुख्य सुविधाएं</h3><ul className="mt-2 grid gap-2 sm:grid-cols-2">{entry.featuresHi.map(feature => <li key={feature} className="text-sm leading-6 text-slate-600">• {feature}</li>)}</ul>
               </div>
+                {guide && <section className="mt-8 border-t border-slate-200 pt-6" aria-labelledby="tool-how-to">
+                  <h2 id="tool-how-to" className="text-xl font-extrabold">How to use this tool</h2>
+                  <p className="mt-1 text-sm text-slate-600">Step-by-step guidance</p>
+                  <ol className="mt-4 space-y-3">{guide.steps.map((step, index) => <li key={step} className="flex gap-3 text-sm leading-6 text-slate-700"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-rose-50 text-xs font-extrabold text-rose-900">{index + 1}</span><span>{step}</span></li>)}</ol>
+                  <h3 className="mt-6 text-lg font-bold">इस टूल का इस्तेमाल कैसे करें</h3>
+                  <ol className="mt-3 space-y-3">{guide.stepsHi.map((step, index) => <li key={step} className="flex gap-3 text-sm leading-6 text-slate-600"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-50 text-xs font-extrabold text-amber-900">{index + 1}</span><span>{step}</span></li>)}</ol>
+                  <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4"><p className="text-sm font-bold text-slate-900">Helpful tip</p><p className="mt-1 text-sm leading-6 text-slate-700">{guide.tip}</p><p className="mt-2 text-sm leading-6 text-slate-700">{guide.tipHi}</p></div>
+                </section>}
               <aside className="h-fit rounded-2xl border border-rose-100 bg-white p-6 shadow-sm">
                 <h2 className="text-xl font-extrabold">Open the actual tool</h2><p className="mt-2 text-sm leading-6 text-slate-600">Use the live workspace to process your photo or document. Check the required size and specifications of the destination form before submitting.</p>
                 <p className="mt-2 text-sm leading-6 text-slate-600">वास्तविक टूल खोलकर अपनी फोटो या डॉक्यूमेंट तैयार करें। सबमिट करने से पहले संबंधित फॉर्म की शर्तें जांचें।</p>
