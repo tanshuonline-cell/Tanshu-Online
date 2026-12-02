@@ -54,7 +54,42 @@ function ServiceCard({ service, onSelect, hindi, highlighted }: { service: SevaS
   );
 }
 
+function highlightServiceName(name: string, query: string) {
+  const tokens = [...new Set(query.trim().split(' ').filter((token) => token.length > 1))];
+  if (!tokens.length) return name;
+  const lowerName = name.toLocaleLowerCase();
+  const ranges: Array<{ start: number; end: number }> = [];
+  tokens.forEach((token) => {
+    const lowerToken = token.toLocaleLowerCase();
+    let from = 0;
+    while (from < lowerName.length) {
+      const start = lowerName.indexOf(lowerToken, from);
+      if (start < 0) break;
+      ranges.push({ start, end: start + token.length });
+      from = start + token.length;
+    }
+  });
+  ranges.sort((left, right) => left.start - right.start || right.end - left.end);
+  const merged: Array<{ start: number; end: number }> = [];
+  ranges.forEach((range) => {
+    const previous = merged[merged.length - 1];
+    if (previous && range.start <= previous.end) previous.end = Math.max(previous.end, range.end);
+    else merged.push({ ...range });
+  });
+  const exact = lowerName.includes(query.trim().toLocaleLowerCase());
+  const parts: React.ReactNode[] = [];
+  let cursor = 0;
+  merged.forEach((range, index) => {
+    if (range.start > cursor) parts.push(name.slice(cursor, range.start));
+    parts.push(<mark key={index} className={exact ? 'ds-service-match-exact' : 'ds-service-match-partial'}>{name.slice(range.start, range.end)}</mark>);
+    cursor = range.end;
+  });
+  if (cursor < name.length) parts.push(name.slice(cursor));
+  return parts.length ? parts : name;
+}
+
 export default function DigitalSevaPage() {
+
   const [language, setLanguage] = useState<'en' | 'hi'>('en');
   const hindi = language === 'hi';
   const [query, setQuery] = useState('');
@@ -70,8 +105,8 @@ export default function DigitalSevaPage() {
   const [locationError, setLocationError] = useState('');
   const serviceHindi = selected ? { ...selected, ...SEVA_SERVICE_HINDI[selected.id] } : null;
   const [showAll, setShowAll] = useState(false);
+  const [showServicePicker, setShowServicePicker] = useState(false);
   const [searchTarget, setSearchTarget] = useState<string | null>(null);
-  const [searchAttempt, setSearchAttempt] = useState(0);
   const [showTrackingInfo, setShowTrackingInfo] = useState(false);
   const [showSlipRecovery, setShowSlipRecovery] = useState(false);
   const [trackingReference, setTrackingReference] = useState('');
@@ -303,24 +338,9 @@ export default function DigitalSevaPage() {
   const scrollToServices = () => document.getElementById('ds-government-services')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   const runServiceSearch = () => {
-    const matches = searchSevaServices(query).filter((service) => !['aadhaar-mobile', 'aadhaar-email', 'driving-licence'].includes(service.id));
     setActiveCategory('all');
-    setShowAll(true);
-    setSearchTarget(matches[0]?.id || null);
-    setSearchAttempt((attempt) => attempt + 1);
+    setShowServicePicker(true);
   };
-
-  useEffect(() => {
-    if (!searchTarget || !searchAttempt) return;
-    const frame = window.requestAnimationFrame(() => {
-      document.getElementById(`ds-service-${searchTarget}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
-    const clear = window.setTimeout(() => setSearchTarget(null), 3600);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(clear);
-    };
-  }, [searchAttempt, searchTarget, results, showAll]);
 
   const openBookingForm = () => {
     setShowSubmissionSuccess(false);
@@ -457,15 +477,20 @@ export default function DigitalSevaPage() {
           <div className="ds-location-filter ds-location-filter-premium">
             <label><span>{hindi ? 'राज्य / केंद्र शासित प्रदेश' : 'State / Union Territory'}</span><select value={selectedStateCode} onChange={(event) => setSelectedStateCode(event.target.value)}><option value="">{hindi ? 'राज्य चुनें' : 'Select state'}</option>{states.map((state) => <option key={state.code} value={state.code}>{state.name}</option>)}</select></label>
             <label><span>{hindi ? 'जिला' : 'District'}</span><select value={selectedDistrictCode} onChange={(event) => setSelectedDistrictCode(event.target.value)} disabled={!selectedStateCode || locationLoading}><option value="">{locationLoading ? (hindi ? 'जिले लोड हो रहे हैं…' : 'Loading districts…') : (hindi ? 'जिला चुनें' : 'Select district')}</option>{districts.map((district) => <option key={district.code} value={district.code}>{district.name_local ? `${district.name} / ${district.name_local}` : district.name}</option>)}</select></label>
-            <label className="ds-location-service-search"><span>{hindi ? 'अपना काम खोजें' : 'Search your service'}</span><div className="ds-location-searchbox"><Search size={16} /><input value={query} onChange={(event) => { setQuery(event.target.value); setActiveCategory('all'); setShowAll(true); }} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); runServiceSearch(); } }} placeholder={hindi ? 'जैसे राशन कार्ड, ड्राइविंग लाइसेंस…' : 'e.g. Ration card, Driving licence…'} aria-label={hindi ? 'अपना काम खोजें' : 'Search your service'} />{query && <button type="button" aria-label="Clear search" onClick={() => { setQuery(''); setSearchTarget(null); }}><X size={15} /></button>}</div></label>
+            <label className="ds-location-service-search"><span>{hindi ? 'अपना काम खोजें' : 'Search your service'}</span><div className="ds-location-searchbox"><button type="button" className="ds-location-search-trigger" aria-label={hindi ? 'सेवा खोजें' : 'Search services'} onClick={() => setShowServicePicker(true)}><Search size={16} /></button><input value={query} onFocus={() => { if (query.trim()) setShowServicePicker(true); }} onChange={(event) => { setQuery(event.target.value); setActiveCategory('all'); setShowAll(true); setShowServicePicker(true); }} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); setShowServicePicker(true); runServiceSearch(); } if (event.key === 'Escape') setShowServicePicker(false); }} placeholder={hindi ? 'जैसे राशन कार्ड, ड्राइविंग लाइसेंस…' : 'e.g. Ration card, Driving licence…'} aria-label={hindi ? 'अपना काम खोजें' : 'Search your service'} />{query && <button type="button" aria-label="Clear search" onClick={() => { setQuery(''); setSearchTarget(null); setShowServicePicker(true); }}><X size={15} /></button>}</div></label>
+            <button type="button" className="ds-browse-services-button" onClick={() => setShowServicePicker(true)}><span>{hindi ? 'सेवाओं की सूची' : 'Browse Services'}</span><ChevronDown size={16} /></button>
             {selectedState && <button type="button" className="ds-location-clear" onClick={() => { setSelectedStateCode(''); setSelectedDistrictCode(''); }}>{hindi ? 'लोकेशन हटाएँ' : 'Clear location'}</button>}
             {locationError && <small className="ds-location-error" role="status">{locationError}</small>}
           </div>
           {selectedState && <p className="ds-location-summary">{hindi ? 'चुनी गई लोकेशन:' : 'Selected location:'} <strong>{selectedDistrict ? `${selectedDistrict.name}, ${selectedState.name}` : selectedState.name}</strong> — {hindi ? 'इस क्षेत्र के लिए सूची देखें; अंतिम पात्रता संबंधित राज्य के नियमों से जाँची जाएगी।' : 'Browse services for this area; final eligibility is checked against the relevant state rules.'}</p>}
-          <div className="ds-location-service-list" aria-live="polite"><p className="ds-location-service-safety">{hindi ? 'यहाँ केवल वे काम दिखेंगे जिनमें TANSHU ONLINE की ओर से फिंगरप्रिंट, फेस स्कैन या बायोमेट्रिक लेना आवश्यक नहीं है। यदि किसी विभाग की प्रक्रिया में यह अनिवार्य निकला, तो उस काम का अनुरोध स्वीकार नहीं किया जाएगा।' : 'This list is limited to services that do not require TANSHU ONLINE to collect fingerprints, face scans or biometrics. If a department makes any such step mandatory, we will not accept that request.'}</p>
-            <div className="ds-location-service-list-head"><strong>{hindi ? 'उपलब्ध काम चुनें' : 'Choose an available service'}</strong><span>{results.length} {hindi ? 'सेवाएँ' : 'services'}</span></div>
-            {results.length ? <div className="ds-location-service-options">{results.map((service) => <button type="button" key={service.id} onClick={() => { setSelected(service); setSearchTarget(service.id); if (service.id === 'website-services') setShowWebsiteShowcase(true); }}>{hindi ? service.hindi : service.name}<ArrowRight size={13} /></button>)}</div> : <p className="ds-location-no-results">{hindi ? 'इस खोज से कोई सेवा नहीं मिली।' : 'No services match this search.'}</p>}
-          </div>
+          {showServicePicker && <div className="ds-service-picker-backdrop" role="presentation" onClick={() => setShowServicePicker(false)}><section className="ds-service-picker" role="dialog" aria-modal="true" aria-labelledby="ds-service-picker-title" onClick={(event) => event.stopPropagation()}>
+            <div className="ds-service-picker-heading"><div><span className="ds-kicker">{hindi ? 'सेवा निर्देशिका' : 'SERVICE DIRECTORY'}</span><h3 id="ds-service-picker-title">{hindi ? 'उपलब्ध सेवाएँ चुनें' : 'Choose an available service'}</h3><p>{hindi ? 'सेवा का नाम लिखें या पूरी सूची में देखें।' : 'Search by name or browse the complete service list.'}</p></div><button type="button" aria-label={hindi ? 'बंद करें' : 'Close'} onClick={() => setShowServicePicker(false)}><X size={19} /></button></div>
+            <div className="ds-service-picker-search"><Search size={17} /><input autoFocus value={query} onChange={(event) => { setQuery(event.target.value); setActiveCategory('all'); }} onKeyDown={(event) => { if (event.key === 'Escape') setShowServicePicker(false); }} placeholder={hindi ? 'सेवा खोजें…' : 'Search services…'} /></div>
+            <p className="ds-service-picker-safety">{hindi ? 'यहाँ केवल वे काम दिखेंगे जिनमें TANSHU ONLINE की ओर से फिंगरप्रिंट, फेस स्कैन या बायोमेट्रिक लेना आवश्यक नहीं है। यदि किसी विभाग की प्रक्रिया में यह अनिवार्य निकला, तो उस काम का अनुरोध स्वीकार नहीं किया जाएगा।' : 'Only services that do not require TANSHU ONLINE to collect fingerprints, face scans or biometrics are listed here. If a department makes such a step mandatory, we will not accept that request.'}</p>
+            <div className="ds-service-picker-results-head"><strong>{hindi ? 'मिलती-जुलती सेवाएँ' : 'Matching services'}</strong><span>{results.length} {hindi ? 'सेवाएँ' : 'services'}</span></div>
+            <div className="ds-service-picker-results">{results.length ? results.map((service, index) => <button type="button" key={service.id} className={query.trim() && index === 0 ? 'ds-service-picker-best-match' : undefined} onClick={() => { setSelected(service); setShowServicePicker(false); setSearchTarget(service.id); if (service.id === 'website-services') setShowWebsiteShowcase(true); }}><span>{highlightServiceName(hindi ? service.hindi : service.name, query)}<small>{hindi ? service.name : service.hindi}</small></span><ArrowRight size={15} /></button>) : <p className="ds-location-no-results">{hindi ? 'इस खोज से कोई सेवा नहीं मिली। दूसरा शब्द लिखकर देखें।' : 'No services match this search. Try another word.'}</p>}</div>
+            <div className="ds-service-picker-footer"><span>{hindi ? 'सेवा चुनने पर उसका विवरण खुलेगा।' : 'Select a service to view its details.'}</span><button type="button" onClick={() => { setQuery(''); setActiveCategory('all'); }}>{hindi ? 'खोज साफ़ करें' : 'Clear search'}</button></div>
+          </section></div>}
         </section>
 
         <section className="ds-section" id="ds-government-services">
