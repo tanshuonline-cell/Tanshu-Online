@@ -987,3 +987,6 @@
 .ds-service-picker-footer button{border:0;background:transparent;color:#8b641c;font-size:10px;font-weight:800;cursor:pointer}
 @media(max-width:900px){.ds-location-filter-premium{grid-template-columns:repeat(2,minmax(0,1fr))}.ds-location-service-search{grid-column:auto}.ds-browse-services-button{width:100%}}
 @media(max-width:600px){.ds-location-filter-premium{grid-template-columns:1fr}.ds-location-filter-premium .ds-location-clear{grid-column:auto;justify-self:stretch}.ds-service-picker-backdrop{padding:10px}.ds-service-picker{max-height:88vh;border-radius:15px}.ds-service-picker-heading{padding:17px 16px 12px}.ds-service-picker-heading h3{font-size:17px}.ds-service-picker-search{margin:12px 14px 9px}.ds-service-picker-safety{margin:0 14px 9px}.ds-service-picker-results-head{padding:4px 16px 8px}.ds-service-picker-results{grid-template-columns:1fr;padding:0 14px 12px}.ds-service-picker-footer{padding:10px 15px}}
+
+.ds-service-picker-results>button.ds-service-picker-best-match{border-color:#c39a4a;background:linear-gradient(120deg,#fff8e6,#fff);box-shadow:0 4px 14px rgba(143,112,53,.12);font-weight:750}
+.ds-service-picker-results>button.ds-service-picker-best-match>svg{color:#8b641c}
