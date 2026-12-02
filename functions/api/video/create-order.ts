@@ -6,7 +6,30 @@ interface Env {
   CASHFREE_APP_ID?: string;
   CASHFREE_SECRET_KEY?: string;
   CASHFREE_ENVIRONMENT?: string; // 'SANDBOX' or 'PRODUCTION'
+  CONTACT_SESSION_SECRET?: string;
+  CSP_SESSION_SECRET?: string;
   [key: string]: any;
+}
+
+async function getVerifiedMember(request: Request, env: Env): Promise<{ id: string; email: string; name: string } | null> {
+  const secret = env.CONTACT_SESSION_SECRET || env.CSP_SESSION_SECRET || '';
+  if (!secret || !env.DB) return null;
+  const match = (request.headers.get('Cookie') || '').match(/(?:^|;\\s*)tanshu_contact_session=([^;]+)/);
+  if (!match) return null;
+  try {
+    const token = decodeURIComponent(match[1]);
+    const parts = token.split('.');
+    if (parts.length !== 2) return null;
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(parts[0]));
+    const expected = Array.from(new Uint8Array(signature), b => b.toString(16).padStart(2, '0')).join('');
+    if (expected !== parts[1]) return null;
+    const payload = JSON.parse(atob(parts[0]));
+    if (!payload.memberId || !payload.exp || payload.exp < Date.now()) return null;
+    const member = await env.DB.prepare("SELECT id, email, display_name, status FROM website_members WHERE id = ?").bind(payload.memberId).first();
+    if (!member || member.status !== 'active' || member.email !== payload.email) return null;
+    return { id: String(member.id), email: String(member.email), name: String(member.display_name || '') };
+  } catch { return null; }
 }
 
 export async function onRequestPost(context: { request: Request; env: Env }): Promise<Response> {
@@ -21,6 +44,10 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
 
   try {
     const body = await request.json().catch(() => ({}));
+    const member = await getVerifiedMember(request, env);
+    if (!member) return new Response(JSON.stringify({ success: false, requiresSignIn: true, error: 'Please sign in with your verified Google Gmail account before continuing to payment.' }), { status: 401, headers: corsHeaders });
+
+
     const { videoId, customerPhone, customerEmail, customerName } = body as {
       videoId?: string;
       customerPhone?: string;
@@ -170,8 +197,8 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         customer_details: {
           customer_id: `cust_${sanitizedPhone}`,
           customer_phone: sanitizedPhone,
-          customer_email: customerEmail || `customer_${sanitizedPhone}@tanshuonline.com`,
-          customer_name: customerName || 'Tanshu Customer',
+          customer_email: member.email,
+          customer_name: member.name || customerName || 'Tanshu Customer',
         },
         order_meta: {
           return_url: `${new URL(request.url).origin}/?order_id={order_id}&video_id=${videoId}&payment_status=check`,
@@ -214,16 +241,17 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     // Persist pending order in D1 if available
     try {
       await env.DB.prepare(
-        `INSERT INTO payment_orders (order_id, cf_order_id, video_id, order_amount, order_currency, customer_phone, customer_email, payment_session_id, order_status)
-         VALUES (?, ?, ?, ?, 'INR', ?, ?, ?, 'PENDING')`
+        `INSERT INTO payment_orders (order_id, cf_order_id, video_id, order_amount, order_currency, customer_phone, customer_email, payment_session_id, order_status, member_id)
+         VALUES (?, ?, ?, ?, 'INR', ?, ?, ?, 'PENDING', ?)`
       ).bind(
         orderId,
         cfOrderId,
         videoId,
         videoPrice,
         sanitizedPhone,
-        customerEmail || null,
-        paymentSessionId
+        member.email,
+        paymentSessionId,
+        member.id
       ).run();
     } catch (dbErr) {
       console.error('D1 order persistence failed:', dbErr);
