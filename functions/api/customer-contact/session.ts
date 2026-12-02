@@ -24,6 +24,14 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
     if (!customer || customer.status !== 'active' || !payload.memberId) return json({ success: true, authenticated: false, enabled: settings ? Number(settings.enabled) === 1 : true, channels });
     const member = await env.DB.prepare('SELECT id, email, status FROM website_members WHERE id = ?').bind(payload.memberId).first();
     if (!member || member.status !== 'active' || customer.member_id !== member.id) return json({ success: true, authenticated: false, enabled: settings ? Number(settings.enabled) === 1 : true, channels });
+    const requestedCategory = new URL(request.url).searchParams.get('category') || '';
+    const allowedCategories = ['contact_whatsapp','contact_email','contact_instagram','contact_facebook','video_learning_center','learn_and_earn_academy','website_services'];
+    if (allowedCategories.includes(requestedCategory)) {
+      await env.DB.prepare(`INSERT INTO website_member_categories (member_id, category, first_seen_at, last_seen_at, login_count)
+        VALUES (?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 1)
+        ON CONFLICT(member_id, category) DO UPDATE SET last_seen_at = CURRENT_TIMESTAMP, login_count = website_member_categories.login_count + 1`).bind(member.id, requestedCategory).run();
+      await env.DB.prepare('INSERT INTO website_member_audit (id, member_id, action, category, details_json) VALUES (?, ?, ?, ?, ?)').bind(crypto.randomUUID(), member.id, 'service_visit', requestedCategory, '{}').run();
+    }
     const categories = await env.DB.prepare('SELECT category FROM website_member_categories WHERE member_id = ? ORDER BY last_seen_at DESC').bind(member.id).all();
     return json({ success: true, authenticated: true, customer: { email: customer.email }, member: { id: member.id, email: member.email, categories: (categories.results || []).map((row: any) => row.category) }, enabled: settings ? Number(settings.enabled) === 1 : true, channels });
   } catch { return json({ success: false, authenticated: false, enabled: true, channels: ['whatsapp','email','instagram','facebook'] }, 503); }
