@@ -305,6 +305,14 @@ export const LatestVideos: React.FC<Props> = ({ selectedVideoModal, onCloseModal
 
                 {/* Bottom Action Button */}
                 <div className="p-4 sm:p-5 pt-0">
+                  {video.id === 'video_1793562264012' && price === 35 && (
+                    <div className="mb-3 flex flex-wrap items-center justify-center gap-2 text-xs">
+                      <span className="font-black text-amber-800">₹35</span>
+                      <span className="text-slate-400 line-through">₹49</span>
+                      <span className="rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 border border-emerald-200">29% OFF</span>
+                      <span className="w-full text-center text-[9px] font-bold uppercase tracking-wide text-rose-600">LIMITED TIME OFFER</span>
+                    </div>
+                  )}
                   {isPurchased ? (
                     <button
                       onClick={() => handleVideoClick(video)}
