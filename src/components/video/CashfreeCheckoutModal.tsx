@@ -28,7 +28,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
 
   useEffect(() => {
     let active = true;
-    fetch('/api/customer-contact/session', { credentials: 'include', cache: 'no-store' })
+    fetch('/api/customer-contact/session?category=video_learning_center', { credentials: 'include', cache: 'no-store' })
       .then(response => response.json())
       .then(data => {
         if (!active) return;
