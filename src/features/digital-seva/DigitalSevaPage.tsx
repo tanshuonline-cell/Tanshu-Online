@@ -55,11 +55,40 @@ function ServiceCard({ service, onSelect, hindi, highlighted }: { service: SevaS
 }
 
 function highlightServiceName(name: string, query: string) {
-  const trimmed = query.trim();
-  if (!trimmed) return name;
-  const tokens = [...new Set(trimmed.split(/\\s+/).filter((token) => token.length > 1))];
+  const tokens = [...new Set(query.trim().split(' ').filter((token) => token.length > 1))];
   if (!tokens.length) return name;
-  const escaped = tokens.map((token) => token.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\export default function DigitalSevaPage() {'));
+  const lowerName = name.toLocaleLowerCase();
+  const ranges: Array<{ start: number; end: number }> = [];
+  tokens.forEach((token) => {
+    const lowerToken = token.toLocaleLowerCase();
+    let from = 0;
+    while (from < lowerName.length) {
+      const start = lowerName.indexOf(lowerToken, from);
+      if (start < 0) break;
+      ranges.push({ start, end: start + token.length });
+      from = start + token.length;
+    }
+  });
+  ranges.sort((left, right) => left.start - right.start || right.end - left.end);
+  const merged: Array<{ start: number; end: number }> = [];
+  ranges.forEach((range) => {
+    const previous = merged[merged.length - 1];
+    if (previous && range.start <= previous.end) previous.end = Math.max(previous.end, range.end);
+    else merged.push({ ...range });
+  });
+  const exact = lowerName === query.trim().toLocaleLowerCase();
+  const parts: React.ReactNode[] = [];
+  let cursor = 0;
+  merged.forEach((range, index) => {
+    if (range.start > cursor) parts.push(name.slice(cursor, range.start));
+    parts.push(<mark key={index} className={exact ? 'ds-service-match-exact' : 'ds-service-match-partial'}>{name.slice(range.start, range.end)}</mark>);
+    cursor = range.end;
+  });
+  if (cursor < name.length) parts.push(name.slice(cursor));
+  return parts.length ? parts : name;
+}
+
+export default function DigitalSevaPage() {'));
   const expression = new RegExp(`(${escaped.join('|')})`, 'ig');
   const parts = name.split(expression);
   return parts.map((part, index) => {
