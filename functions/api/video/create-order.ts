@@ -101,7 +101,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     // Trusted Premium Catalog fallback
     const TRUSTED_PREMIUM_CATALOG: Record<string, { price: number; title: string }> = {
       'video_1793562264012': {
-        price: 49,
+        price: 35,
         title: 'Aadhaar Card Father Name Update - Complete Step-by-Step Guide',
       },
       'video_1793576406875': {
