@@ -72,15 +72,15 @@ export const VideoLearningCenter: React.FC<Props> = ({
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
           {displayedVideos.map((video) => {
             const price = video.price || 99;
-            const originalPrice = video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null;
+            const originalPrice = video.id === 'video_1793562264012' ? 49 : video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null;
             const discountPercent = originalPrice ? Math.round((1 - price / originalPrice) * 100) : 0;
             const displayTitle = isHindi && video.hindiTitle ? video.hindiTitle : video.title;
-            const isActive49Video = video.id === 'video_1793562264012' && price === 49;
+            const isActive35Video = video.id === 'video_1793562264012' && price === 35;
 
             return (
               <div
                 key={video.id}
-                className={`group bg-white rounded-xl border border-slate-200 hover:border-blue-400 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden ${isActive49Video ? "video49-active-glow" : ""}`}
+                className={`group bg-white rounded-xl border border-slate-200 hover:border-blue-400 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden ${isActive35Video ? "video49-active-glow" : ""}`}
               >
                 {/* Compact Thumbnail Container (No preview playback before payment) */}
                 <div
@@ -116,7 +116,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                 {/* Card Content & Details */}
                 <div className="p-3 flex-1 flex flex-col justify-between">
                   <div>
-                    {!isActive49Video && (
+                    {!isActive35Video && (
                       <div className="text-[10px] font-semibold text-slate-500 mb-1 flex items-center justify-between">
                         <span className="truncate">{video.instructor}</span>
                         {video.isSample && (
