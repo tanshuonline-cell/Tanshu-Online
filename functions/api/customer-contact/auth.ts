@@ -57,6 +57,8 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     const displayName = String(claims.name || '').slice(0,160);
     const avatarUrl = String(claims.picture || '').slice(0,1000);
 
+    const existingContact = await env.DB.prepare('SELECT id, status FROM contact_customers WHERE google_sub = ? OR email = ?').bind(googleSub, email).first();
+    if (existingContact?.status === 'suspended') return json({ success: false, error: 'This customer account is suspended. Please contact the website administrator.' }, 403);
     let member = await env.DB.prepare('SELECT id, status FROM website_members WHERE google_sub = ?').bind(googleSub).first();
     if (!member) {
       const emailOwner = await env.DB.prepare('SELECT id, google_sub, status FROM website_members WHERE email = ?').bind(email).first();
@@ -69,8 +71,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     }
     if (member.status !== 'active') return json({ success: false, error: 'This TANSHU ONLINE member account is suspended. Please contact the website administrator.' }, 403);
 
-    let customer = await env.DB.prepare('SELECT id, status FROM contact_customers WHERE google_sub = ? OR email = ?').bind(googleSub, email).first();
-    if (customer?.status === 'suspended') return json({ success: false, error: 'This customer account is currently suspended. Please contact the website administrator.' }, 403);
+    let customer = existingContact;
     const customerId = customer?.id || crypto.randomUUID();
     if (customer?.id) {
       await env.DB.prepare('UPDATE contact_customers SET google_sub = ?, email = ?, display_name = ?, avatar_url = ?, member_id = ?, last_login_at = CURRENT_TIMESTAMP WHERE id = ?').bind(googleSub, email, displayName, avatarUrl, member.id, customerId).run();
