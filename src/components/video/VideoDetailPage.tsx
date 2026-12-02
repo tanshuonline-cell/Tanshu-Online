@@ -37,7 +37,7 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
   const price = video.price || 99;
   const originalPrice = video.id === 'video_1793562264012' ? 49 : video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null;
   const discountPercent = originalPrice ? Math.round((1 - price / originalPrice) * 100) : 0;
-  const isAadhaarFatherName35 = video.id === 'video_1793562264012' && price === 35;
+  const isAadhaarFatherName39 = video.id === 'video_1793562264012' && price === 39;
 
   // Check if customer already has a stored verified session for this specific video in localStorage
   useEffect(() => {
@@ -226,7 +226,7 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
 
               </div>
 
-              {isAadhaarFatherName35 ? (
+              {isAadhaarFatherName39 ? (
                 <div className="space-y-5">
                   <section className="rounded-xl border border-rose-100 bg-gradient-to-br from-rose-50/80 via-white to-orange-50/60 p-4 sm:p-5">
                     <h3 className="text-sm sm:text-base font-extrabold tracking-tight text-rose-700">
@@ -468,7 +468,7 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
             {/* Video Overview */}
             <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                {!isAadhaarFatherName35 && (
+                {!isAadhaarFatherName39 && (
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">
                       {video.category}
@@ -502,7 +502,7 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
                 <h1 className="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
                   {video.title}
                 </h1>
-                {!isAadhaarFatherName35 && (
+                {!isAadhaarFatherName39 && (
                   <p className="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">
                     {video.description}
                   </p>
@@ -510,7 +510,7 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
               </div>
 
               {/* Topics / Curriculum Checklist */}
-              {!isAadhaarFatherName35 && video.topics && video.topics.length > 0 && (
+              {!isAadhaarFatherName39 && video.topics && video.topics.length > 0 && (
                 <div className="pt-4 border-t border-slate-100">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-2.5">
                     What You Will Learn in This Masterclass:
