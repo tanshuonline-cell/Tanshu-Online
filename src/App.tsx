@@ -31,6 +31,7 @@ import DigitalSevaAdminPage from './features/digital-seva/DigitalSevaAdminPage';
 import { AdminLogin } from './components/admin/AdminLogin';
 import { AdminDashboard } from './components/admin/AdminDashboard';
 import { CustomerAuthModal } from './components/auth/CustomerAuthModal';
+import { CustomerContactGate } from './components/auth/CustomerContactGate';
 import { CspToolAccess } from './components/auth/CspToolAccess';
 import { ToolItem, GovernmentService, GovernmentScheme, VideoGuide, AdminUser } from './types';
 import { LATEST_VIDEOS } from './data/videosData';
@@ -680,4 +681,4 @@ function AppContent() {
 }
 
 
-export default function App() { return <SiteMediaProvider><AppContent /><LiveActivityWidget /><SarkariTalkFloatingBadge /><DigitalToolsFloatingBadge /><TotalVisitorsCounter trackerOnly /></SiteMediaProvider>; }
+export default function App() { return <SiteMediaProvider><AppContent /><CustomerContactGate /><LiveActivityWidget /><SarkariTalkFloatingBadge /><DigitalToolsFloatingBadge /><TotalVisitorsCounter trackerOnly /></SiteMediaProvider>; }

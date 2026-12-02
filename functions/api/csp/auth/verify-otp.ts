@@ -47,6 +47,21 @@ export async function onRequestPost({ request, env }: { request: Request; env: C
     const customer = await env.DB.prepare('SELECT id, email, status FROM csp_customers WHERE email = ?').bind(email).first();
     if (!customer || customer.status !== 'active') return json({ success: false, error: 'This customer account is suspended. Please contact support.' }, 403);
 
+    // A successful one-time code proves control of this normalized Gmail address.
+    // Create or link one canonical website member without changing CSP subscription/payment rows.
+    let member = await env.DB.prepare('SELECT id, status FROM website_members WHERE email = ?').bind(customer.email).first();
+    if (!member) {
+      const memberId = crypto.randomUUID();
+      await env.DB.prepare("INSERT INTO website_members (id, google_sub, email, display_name, status, last_login_at) VALUES (?, ?, ?, ?, 'active', CURRENT_TIMESTAMP)").bind(memberId, 'otp:' + customer.email, customer.email, '').run();
+      member = { id: memberId, status: 'active' };
+    }
+    if (member.status !== 'active') return json({ success: false, error: 'This TANSHU ONLINE member account is suspended. Please contact support.' }, 403);
+    await env.DB.prepare('UPDATE csp_customers SET member_id = ? WHERE id = ?').bind(member.id, customer.id).run();
+    await env.DB.prepare(`INSERT INTO website_member_categories (member_id, category, first_seen_at, last_seen_at, login_count)
+      VALUES (?, 'csp_membership_login', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 1)
+      ON CONFLICT(member_id, category) DO UPDATE SET last_seen_at = CURRENT_TIMESTAMP, login_count = website_member_categories.login_count + 1`).bind(member.id).run();
+    await env.DB.prepare('INSERT INTO website_member_audit (id, member_id, action, category, details_json) VALUES (?, ?, ?, ?, ?)').bind(crypto.randomUUID(), member.id, 'verified_otp_sign_in', 'csp_membership_login', JSON.stringify({ email: customer.email })).run();
+
     const token = await issueCustomerSession({ id: customer.id, email: customer.email }, env.CSP_SESSION_SECRET);
     return new Response(JSON.stringify({ success: true, customer: { id: customer.id, email: customer.email }, message: 'Gmail verified successfully.' }), {
       status: 200,
