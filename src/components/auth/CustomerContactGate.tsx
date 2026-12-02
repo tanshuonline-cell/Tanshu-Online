@@ -53,18 +53,18 @@ export const CustomerContactGate: React.FC = () => {
     return () => document.removeEventListener('click', intercept, true);
   }, [authenticated, channels, enabled]);
 
-  const complete = () => {
-    setAuthenticated(true);
-    setOpen(false);
+  const complete = useCallback(() => {
     const destination = pendingUrl.current;
     pendingUrl.current = '';
-    if (destination) {
-      window.location.assign(destination);
-    }
-  };
-  const close = () => {
+    setAuthenticated(true);
+    setOpen(false);
+    if (destination) window.location.assign(destination);
+  }, []);
+
+  const close = useCallback(() => {
     pendingUrl.current = '';
     setOpen(false);
-  };
+  }, []);
+
   return <CustomerContactAuthModal isOpen={open} onClose={close} onAuthenticated={complete} />;
 };
