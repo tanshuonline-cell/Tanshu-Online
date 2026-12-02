@@ -144,26 +144,29 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               </button>
             )}
 
-            {/* Explore Tools Action */}
-            <button
-              onClick={() => handleLinkClick('csc-toolkit')}
-              className="hidden h-8 w-[132px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#C62828] px-3.5 py-1.5 text-xs font-bold tracking-wide text-white shadow-xs transition-colors hover:bg-[#A61F2A] cursor-pointer whitespace-nowrap sm:flex"
-            >
-              <span>{isHindi ? 'CSC टूल्स देखें' : 'Explore CSC Tools'}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-
-            {/* Sibling brand link: keep CSC Tools action unchanged. */}
+            {/* Explore CSC Tools now opens the sibling digital-tools platform directly. */}
             <a
               href="https://tanshu-digital-tools.pages.dev"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Open TANSHU DIGITAL TOOLS in a new tab"
               title="TANSHU DIGITAL TOOLS"
-              className="hidden h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#C62828]/20 bg-white px-3 py-1.5 text-xs font-bold tracking-wide text-[#C62828] shadow-xs transition-colors hover:bg-red-50 sm:inline-flex"
+              className="hidden h-8 w-[132px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#C62828] px-3.5 py-1.5 text-xs font-bold tracking-wide text-white shadow-xs transition-colors hover:bg-[#A61F2A] whitespace-nowrap sm:inline-flex"
             >
-              <span>TANSHU DIGITAL TOOLS</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <span>{isHindi ? 'CSC टूल्स देखें' : 'Explore CSC Tools'}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+
+            {/* Compact Sarkari Talk shortcut beside Explore CSC Tools. */}
+            <a
+              href="https://portal.sarkaritalk.workers.dev/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open Sarkari Talk in a new tab"
+              title="Sarkari Talk"
+              className="hidden h-8 shrink-0 items-center justify-center rounded-lg border border-teal-200 bg-white px-2.5 py-1.5 text-[10px] font-extrabold tracking-wide text-teal-800 shadow-xs transition-colors hover:bg-teal-50 whitespace-nowrap sm:inline-flex"
+            >
+              <span>{isHindi ? 'सरकारी टॉक' : 'Sarkari Talk'}</span>
             </a>
 
             {/* Total visitors counter: aligned immediately after Explore Tools. */}
@@ -218,13 +221,23 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               </div>
             )}
 
-            <div className="pt-1">
-              <button
-                onClick={() => handleLinkClick('csc-toolkit')}
-                className="w-full py-2.5 bg-[#C62828] hover:bg-[#A61F2A] text-white rounded-lg text-xs font-bold text-center block shadow-sm cursor-pointer"
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <a
+                href="https://tanshu-digital-tools.pages.dev"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="py-2.5 bg-[#C62828] hover:bg-[#A61F2A] text-white rounded-lg text-xs font-bold text-center block shadow-sm"
               >
-                {isHindi ? '7 CSC टूल्स देखें' : 'Explore 7 CSC Tools'}
-              </button>
+                {isHindi ? 'CSC टूल्स देखें' : 'Explore CSC Tools'}
+              </a>
+              <a
+                href="https://portal.sarkaritalk.workers.dev/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="py-2.5 border border-teal-200 bg-white hover:bg-teal-50 text-teal-800 rounded-lg text-xs font-bold text-center block shadow-sm"
+              >
+                {isHindi ? 'सरकारी टॉक' : 'Sarkari Talk'}
+              </a>
             </div>
           </div>
         )}
