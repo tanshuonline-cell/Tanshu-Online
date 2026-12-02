@@ -20,6 +20,15 @@ export const WebsiteMemberOverview: React.FC = () => {
   };
   useEffect(() => { void load(); }, []);
   const number = (value: number) => new Intl.NumberFormat('en-IN').format(value || 0);
+  const updateStatus = async (member: Member) => {
+    const status = member.status === 'active' ? 'suspended' : 'active';
+    try {
+      const response = await fetch('/api/admin/website-members', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ memberId: member.id, status }) });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || 'Unable to update member status.');
+      await load();
+    } catch (err) { setError(err instanceof Error ? err.message : 'Unable to update member status.'); }
+  };
   return <section className="space-y-4 rounded-2xl border border-emerald-800/60 bg-slate-950 p-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><h2 className="text-lg font-extrabold text-white">Unified Website Members</h2><p className="mt-1 text-[11px] text-slate-400">One Google identity is counted once, even when it signs in for multiple services.</p></div>
@@ -35,7 +44,7 @@ export const WebsiteMemberOverview: React.FC = () => {
       <div className="rounded-xl border border-slate-800 bg-slate-900 p-3"><div className="mb-2 flex items-center gap-2 text-xs font-bold text-white"><Tags className="h-4 w-4 text-emerald-400" />Category-wise members (unique within each category)</div>
         {data.categories.length ? <div className="grid gap-2 sm:grid-cols-2">{data.categories.map(item => <div key={item.category} className="flex items-center justify-between rounded-lg bg-slate-950 px-3 py-2 text-xs"><span className="text-slate-300">{item.category.replaceAll('_',' ')}</span><strong className="text-emerald-300">{number(item.members)}</strong></div>)}</div> : <p className="text-xs text-slate-500">No category activity recorded yet.</p>}
       </div>
-      <div className="overflow-hidden rounded-xl border border-slate-800"><div className="border-b border-slate-800 bg-slate-900 px-3 py-2 text-xs font-bold text-white">Member directory ({data.members.length} latest, maximum 500)</div><div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-xs"><thead className="bg-slate-900/70 text-[10px] uppercase text-slate-500"><tr><th className="p-3">Gmail</th><th className="p-3">Name</th><th className="p-3">Categories</th><th className="p-3">Joined</th><th className="p-3">Status</th></tr></thead><tbody className="divide-y divide-slate-800">{data.members.map(member => <tr key={member.id}><td className="p-3 font-semibold text-white">{member.email}</td><td className="p-3 text-slate-300">{member.display_name || '—'}</td><td className="p-3 text-slate-400">{member.categories || '—'}</td><td className="p-3 text-slate-400">{member.created_at ? new Date(member.created_at + 'Z').toLocaleString() : '—'}</td><td className="p-3 text-slate-300">{member.status}</td></tr>)}</tbody></table></div></div>
+      <div className="overflow-hidden rounded-xl border border-slate-800"><div className="border-b border-slate-800 bg-slate-900 px-3 py-2 text-xs font-bold text-white">Member directory ({data.members.length} latest, maximum 500)</div><div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-xs"><thead className="bg-slate-900/70 text-[10px] uppercase text-slate-500"><tr><th className="p-3">Gmail</th><th className="p-3">Name</th><th className="p-3">Categories</th><th className="p-3">Joined</th><th className="p-3">Status</th><th className="p-3">Manage</th></tr></thead><tbody className="divide-y divide-slate-800">{data.members.map(member => <tr key={member.id}><td className="p-3 font-semibold text-white">{member.email}</td><td className="p-3 text-slate-300">{member.display_name || '—'}</td><td className="p-3 text-slate-400">{member.categories || '—'}</td><td className="p-3 text-slate-400">{member.created_at ? new Date(member.created_at + 'Z').toLocaleString() : '—'}</td><td className="p-3 text-slate-300">{member.status}</td><td className="p-3"><button onClick={() => void updateStatus(member)} className={member.status === 'active' ? 'rounded bg-red-950 px-2 py-1 text-[10px] font-bold text-red-200' : 'rounded bg-emerald-950 px-2 py-1 text-[10px] font-bold text-emerald-200'}>{member.status === 'active' ? 'Suspend' : 'Restore'}</button></td></tr>)}</tbody></table></div></div>
     </>}
     {!data && !error && <p className="text-xs text-slate-500">{loading ? 'Loading member records…' : 'Member analytics will appear here.'}</p>}
     <p className="text-[10px] text-slate-500">Category totals can overlap: one member may appear in multiple categories. The Unique members total is deduplicated.</p>
