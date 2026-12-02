@@ -654,7 +654,6 @@ function AppContent() {
           onCloseModal={() => setSelectedVideo(null)}
         />
 
-        <AcademyHomePromos placement="secondary" onOpen={() => navigateTo('academy', '/academy')} />
 
         {/* About TANSHU ONLINE & Privacy Mission */}
         <AboutSection />
