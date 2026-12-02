@@ -43,7 +43,11 @@ export const CustomerContactGate: React.FC = () => {
       if (!target) return;
       const href = target.href;
       const channel = channelFor(href);
-      if (!channel || !channels.includes(channel) || !enabled || authenticated) return;
+      if (!channel || !channels.includes(channel) || !enabled) return;
+      if (authenticated) {
+        void fetch('/api/customer-contact/session?category=contact_' + channel, { credentials: 'include', cache: 'no-store' }).catch(() => {});
+        return;
+      }
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
