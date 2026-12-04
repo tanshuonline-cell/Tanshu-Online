@@ -98,7 +98,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                   className="relative aspect-video bg-slate-900 overflow-hidden cursor-pointer"
                 >
                   <img
-                    src={video.thumbnailUrl || `https://img.youtube.com/vi/${video.youtubeUrl?.match(/(?:youtu\\.be\\/|youtube\\.com\\/(?:embed\\/|watch\\?v=))([^?&/]+)/)?.[1] || ''}/hqdefault.jpg`}
+                    src={video.thumbnailUrl || `https://img.youtube.com/vi/${video.youtubeUrl?.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|watch\?v=))([^?&/]+)/)?.[1] || ''}/hqdefault.jpg`}
                     alt={displayTitle}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     loading="lazy"
