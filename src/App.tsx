@@ -185,6 +185,42 @@ function AppContent() {
     return () => observer.disconnect();
   }, [currentPage]);
 
+  // Track pointer position on homepage cards; the light stays still when the pointer stops.
+  useEffect(() => {
+    if (currentPage !== 'home' || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const root = document.querySelector('main.tanshu-home-motion');
+    if (!root) return;
+    const cardSelector = '.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div';
+    let activeCard: HTMLElement | null = null;
+    const handlePointerMove = (event: PointerEvent) => {
+      const target = event.target instanceof Element ? event.target.closest(cardSelector) as HTMLElement | null : null;
+      if (!target || !root.contains(target)) {
+        if (activeCard) activeCard.classList.remove('tanshu-pointer-active');
+        activeCard = null;
+        return;
+      }
+      const rect = target.getBoundingClientRect();
+      target.style.setProperty('--tanshu-pointer-x', `${event.clientX - rect.left}px`);
+      target.style.setProperty('--tanshu-pointer-y', `${event.clientY - rect.top}px`);
+      if (activeCard !== target) {
+        activeCard?.classList.remove('tanshu-pointer-active');
+        activeCard = target;
+      }
+      target.classList.add('tanshu-pointer-active');
+    };
+    const handlePointerLeave = () => {
+      activeCard?.classList.remove('tanshu-pointer-active');
+      activeCard = null;
+    };
+    root.addEventListener('pointermove', handlePointerMove);
+    root.addEventListener('pointerleave', handlePointerLeave);
+    return () => {
+      root.removeEventListener('pointermove', handlePointerMove);
+      root.removeEventListener('pointerleave', handlePointerLeave);
+      activeCard?.classList.remove('tanshu-pointer-active');
+    };
+  }, [currentPage]);
+
   // Existing Homepage State
   const [activeSection, setActiveSection] = useState<string>('home');
   const [activeTool, setActiveTool] = useState<ToolItem | null>(null);
