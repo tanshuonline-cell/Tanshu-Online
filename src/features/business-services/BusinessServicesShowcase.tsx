@@ -45,6 +45,21 @@ export const BusinessServicesShowcase: React.FC = () => {
   const selected = useMemo(() => services.find((service) => service.id === selectedId) || null, [selectedId]);
   const hi = isHindi;
 
+  // Lock the homepage behind service dialogs and sample workspaces.
+  // The dialog/sample owns its own scroll area; the page underneath must stay still.
+  useEffect(() => {
+    if (!selectedId && !activeDemo) return;
+    const body = document.body;
+    const previousOverflow = body.style.overflow;
+    const previousOverscroll = body.style.overscrollBehavior;
+    body.style.overflow = 'hidden';
+    body.style.overscrollBehavior = 'none';
+    return () => {
+      body.style.overflow = previousOverflow;
+      body.style.overscrollBehavior = previousOverscroll;
+    };
+  }, [selectedId, activeDemo]);
+
   return (
     <section id="business-services" className="relative mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8" aria-labelledby="business-services-title">
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -82,8 +97,8 @@ export const BusinessServicesShowcase: React.FC = () => {
       <VideoEditingServices />
 
       {selected && (
-        <div className="fixed inset-0 z-[10030] flex items-start justify-center overflow-y-auto bg-slate-950/75 p-3 backdrop-blur-sm sm:items-center sm:p-6" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedId(null); }}>
-          <article className="my-3 w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="business-service-detail-title">
+        <div className="fixed inset-0 z-[10030] flex items-start justify-center overflow-y-auto overscroll-y-contain bg-slate-950/85 p-3 backdrop-blur-md sm:items-center sm:p-6" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedId(null); }}>
+          <article className="my-3 max-h-[calc(100dvh-1.5rem)] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-3xl border-2 border-amber-300 bg-white shadow-[0_24px_80px_rgba(0,0,0,.5)] ring-1 ring-rose-400/70" role="dialog" aria-modal="true" aria-labelledby="business-service-detail-title">
             <div className="relative h-48 sm:h-64">
               <img src={media['showcase.' + selected.id + '.poster']?.imageUrl || media['showcase.' + selected.id]?.imageUrl || selected.image} alt="" className="h-full w-full object-cover"/>
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/15 to-transparent"/>
@@ -110,7 +125,7 @@ export const BusinessServicesShowcase: React.FC = () => {
           </article>
         </div>
       )}
-      {activeDemo && <div className="fixed inset-0 z-[10050] overflow-y-auto bg-white" role="dialog" aria-modal="true" aria-label="Interactive service demo"><button type="button" onClick={() => setActiveDemo(null)} className="fixed right-4 top-4 z-[10060] inline-flex items-center gap-2 rounded-full bg-slate-950 px-4 py-3 text-xs font-black text-white shadow-2xl hover:bg-amber-600"><X size={16}/> {hi ? 'डेमो बंद करें' : 'Close Demo'}</button>{activeDemo === 'website' && <IndustryWebsiteDemoPage/>}{activeDemo === 'mobile' && <MobileApplicationDemoPage/>}{activeDemo === 'webapp' && <WebApplicationDemoPage/>}{activeDemo === 'software' && <CustomSoftwareStudioPage/>}{activeDemo === 'design' && <GraphicDesignStudioPage/>}</div>}
+      {activeDemo && <div className="fixed inset-0 z-[10050] overflow-hidden bg-white" role="dialog" aria-modal="true" aria-label="Interactive service demo"><button type="button" onClick={() => setActiveDemo(null)} className="fixed right-4 top-4 z-[10060] inline-flex items-center gap-2 rounded-full bg-slate-950 px-4 py-3 text-xs font-black text-white shadow-2xl hover:bg-amber-600"><X size={16}/> {hi ? 'डेमो बंद करें' : 'Close Demo'}</button>{activeDemo === 'website' && <IndustryWebsiteDemoPage/>}{activeDemo === 'mobile' && <MobileApplicationDemoPage/>}{activeDemo === 'webapp' && <WebApplicationDemoPage/>}{activeDemo === 'software' && <CustomSoftwareStudioPage/>}{activeDemo === 'design' && <GraphicDesignStudioPage/>}</div>}
     </section>
   );
 };
