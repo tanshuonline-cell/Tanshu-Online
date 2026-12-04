@@ -60,14 +60,24 @@ export const VideoLearningCenter: React.FC<Props> = ({
         {/* Public catalog shows paid videos only. */}
         {/* Visual-only highlight for the ₹39 Aadhaar offer card. Payment and playback components remain untouched. */}
         <style>{`
-@keyframes premium-border-flow { 0% { background-position: -110% 0, 110% 100%, 0 110%, 100% -110%; } 100% { background-position: 110% 0, -110% 100%, 0 -110%, 100% 110%; } }
-@keyframes premium-halo-pulse { from { opacity: .32; filter: blur(10px); } to { opacity: .68; filter: blur(16px); } }
-.future-tool-glow, .video39-active-glow { position: relative; isolation: isolate; border-color: rgba(103,232,249,.78) !important; box-shadow: 0 0 0 1px rgba(103,232,249,.16), 0 0 22px rgba(34,211,238,.18), 0 0 38px rgba(168,85,247,.12); }
-.future-tool-glow::before, .video39-active-glow::before { content: ""; position: absolute; inset: -5px; z-index: -1; border-radius: inherit; background: linear-gradient(115deg, rgba(34,211,238,.62), rgba(167,139,250,.52), rgba(244,114,182,.42), rgba(56,189,248,.58)); animation: premium-halo-pulse 3.6s ease-in-out infinite alternate; pointer-events: none; }
-.future-tool-glow::after, .video39-active-glow::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; padding: 2px; background-image: linear-gradient(90deg, transparent 0%, rgba(34,211,238,.98) 24%, rgba(167,139,250,.98) 62%, transparent 100%), linear-gradient(270deg, transparent 0%, rgba(244,114,182,.98) 28%, rgba(56,189,248,.98) 70%, transparent 100%), linear-gradient(180deg, transparent 0%, rgba(167,139,250,.98) 28%, rgba(34,211,238,.98) 70%, transparent 100%), linear-gradient(0deg, transparent 0%, rgba(103,232,249,.98) 28%, rgba(192,132,252,.98) 70%, transparent 100%); background-size: 220% 2px, 220% 2px, 2px 220%, 2px 220%; background-position: -110% 0, 110% 100%, 0 110%, 100% -110%; background-repeat: no-repeat; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: premium-border-flow 5.2s linear infinite; pointer-events: none; }
-.future-tool-glow:hover, .video39-active-glow:hover { box-shadow: 0 0 0 1px rgba(103,232,249,.28), 0 0 30px rgba(34,211,238,.28), 0 0 44px rgba(192,132,252,.18); }
-@media (prefers-reduced-motion: reduce) { .future-tool-glow::before, .video39-active-glow::before, .future-tool-glow::after, .video39-active-glow::after { animation: none; } }
-      `}</style>
+.future-tool-glow, .video39-active-glow {
+  position: relative;
+  isolation: isolate;
+  border-color: rgba(180, 35, 54, .58) !important;
+  box-shadow: 0 8px 24px rgba(25, 28, 35, .10), 0 0 0 1px rgba(180, 35, 54, .08);
+}
+.video39-active-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(201, 154, 46, .55);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.future-tool-glow:hover, .video39-active-glow:hover {
+  box-shadow: 0 14px 30px rgba(25, 28, 35, .15), 0 0 0 1px rgba(180, 35, 54, .16);
+}
+`}</style>
         {/* Responsive Grid: 4 cards on desktop (lg:grid-cols-4), 3 on tablet (md:grid-cols-3), 2 on mobile (grid-cols-2) */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
           {displayedVideos.map((video) => {
@@ -88,15 +98,29 @@ export const VideoLearningCenter: React.FC<Props> = ({
                   className="relative aspect-video bg-slate-900 overflow-hidden cursor-pointer"
                 >
                   <img
-                    src={
-                      video.thumbnailUrl ||
-                      `https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=640&q=80`
-                    }
+                    src={video.thumbnailUrl || `https://img.youtube.com/vi/${video.youtubeUrl?.match(/(?:youtu\\.be\\/|youtube\\.com\\/(?:embed\\/|watch\\?v=))([^?&/]+)/)?.[1] || ''}/hqdefault.jpg`}
                     alt={displayTitle}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     loading="lazy"
+                    onError={(event) => {
+                      const image = event.currentTarget;
+                      if (image.dataset.fallbackAttempted !== 'true') {
+                        image.dataset.fallbackAttempted = 'true';
+                        const youtubeId = video.youtubeUrl?.match(/(?:youtu\\.be\\/|youtube\\.com\\/(?:embed\\/|watch\\?v=))([^?&/]+)/)?.[1];
+                        if (youtubeId) {
+                          image.src = `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`;
+                          return;
+                        }
+                      }
+                      image.style.display = 'none';
+                      image.parentElement?.querySelector<HTMLElement>('[data-thumbnail-placeholder]')?.classList.remove('hidden');
+                    }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-black/20" />
+                  <div data-thumbnail-placeholder className="absolute inset-0 hidden flex-col items-center justify-center gap-2 bg-[#252a34] text-white">
+                    <GraduationCap className="h-8 w-8 text-amber-300" />
+                    <span className="px-3 text-center text-[10px] font-bold tracking-wide text-slate-200">{video.category}</span>
+                  </div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-black/20 pointer-events-none" />
 
                   {/* Duration Badge (Bottom Right) */}
                   <div className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 bg-black/80 rounded text-[10px] font-mono font-medium text-white flex items-center gap-1">
