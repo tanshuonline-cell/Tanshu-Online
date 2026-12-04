@@ -42,6 +42,8 @@ export const BusinessServicesShowcase: React.FC = () => {
   const [activeDemo, setActiveDemo] = useState<ServiceId | null>(null);
   const [videoEditingDemoOpen, setVideoEditingDemoOpen] = useState(false);
   useEffect(() => { const openShortcut = (event: Event) => { const id = (event as CustomEvent<{id?: ServiceId}>).detail?.id; if (id && ['website','mobile','webapp','software','design'].includes(id)) setSelectedId(id); }; window.addEventListener('tanshu:open-business-service', openShortcut); return () => window.removeEventListener('tanshu:open-business-service', openShortcut); }, []);
+  useEffect(() => { const returnHome = (event: Event) => { const section = (event as CustomEvent<{section?: string}>).detail?.section; setActiveDemo(null); setSelectedId(null); window.history.replaceState({}, '', '/'); window.requestAnimationFrame(() => { if (section) document.getElementById(section)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); else window.scrollTo({ top: 0, behavior: 'instant' }); }); }; window.addEventListener('tanshu:business-demo-home', returnHome); return () => window.removeEventListener('tanshu:business-demo-home', returnHome); }, []);
+  useEffect(() => { const lockPageScroll = Boolean(selectedId || activeDemo); if (!lockPageScroll) return; const previousBodyOverflow = document.body.style.overflow; const previousHtmlOverflow = document.documentElement.style.overflow; document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden'; return () => { document.body.style.overflow = previousBodyOverflow; document.documentElement.style.overflow = previousHtmlOverflow; }; }, [selectedId, activeDemo]);
   const selected = useMemo(() => services.find((service) => service.id === selectedId) || null, [selectedId]);
   const hi = isHindi;
 
@@ -82,9 +84,9 @@ export const BusinessServicesShowcase: React.FC = () => {
       <VideoEditingServices />
 
       {selected && (
-        <div className="fixed inset-0 z-[10030] flex items-start justify-center overflow-y-auto bg-slate-950/75 p-3 backdrop-blur-sm sm:items-center sm:p-6" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedId(null); }}>
-          <article className="my-3 w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="business-service-detail-title">
-            <div className="relative h-48 sm:h-64">
+        <div className="fixed inset-0 z-[10030] flex items-start justify-center overflow-y-auto overscroll-contain bg-slate-950/75 p-3 backdrop-blur-sm sm:items-center sm:p-6" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedId(null); }}>
+          <article className="my-0 max-h-[calc(100dvh-1.5rem)] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-3xl bg-white shadow-2xl sm:max-h-[calc(100dvh-3rem)]" role="dialog" aria-modal="true" aria-labelledby="business-service-detail-title">
+            <div className="sticky top-0 z-20 h-48 shrink-0 sm:h-64">
               <img src={media['showcase.' + selected.id + '.poster']?.imageUrl || media['showcase.' + selected.id]?.imageUrl || selected.image} alt="" className="h-full w-full object-cover"/>
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/15 to-transparent"/>
               <button type="button" onClick={() => setSelectedId(null)} aria-label={hi ? 'बंद करें' : 'Close'} className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/95 text-slate-900 shadow"><X size={19}/></button>
@@ -110,7 +112,7 @@ export const BusinessServicesShowcase: React.FC = () => {
           </article>
         </div>
       )}
-      {activeDemo && <div className="fixed inset-0 z-[10050] overflow-y-auto bg-white" role="dialog" aria-modal="true" aria-label="Interactive service demo"><button type="button" onClick={() => setActiveDemo(null)} className="fixed right-4 top-4 z-[10060] inline-flex items-center gap-2 rounded-full bg-slate-950 px-4 py-3 text-xs font-black text-white shadow-2xl hover:bg-amber-600"><X size={16}/> {hi ? 'डेमो बंद करें' : 'Close Demo'}</button>{activeDemo === 'website' && <IndustryWebsiteDemoPage/>}{activeDemo === 'mobile' && <MobileApplicationDemoPage/>}{activeDemo === 'webapp' && <WebApplicationDemoPage/>}{activeDemo === 'software' && <CustomSoftwareStudioPage/>}{activeDemo === 'design' && <GraphicDesignStudioPage/>}</div>}
+      {activeDemo && <div data-business-demo-scroll className="fixed inset-0 z-[10050] overflow-y-auto overscroll-contain bg-white" role="dialog" aria-modal="true" aria-label="Interactive service demo"><button type="button" onClick={() => setActiveDemo(null)} className="fixed right-4 top-4 z-[10060] inline-flex items-center gap-2 rounded-full bg-slate-950 px-4 py-3 text-xs font-black text-white shadow-2xl hover:bg-amber-600"><X size={16}/> {hi ? 'डेमो बंद करें' : 'Close Demo'}</button>{activeDemo === 'website' && <IndustryWebsiteDemoPage/>}{activeDemo === 'mobile' && <MobileApplicationDemoPage/>}{activeDemo === 'webapp' && <WebApplicationDemoPage/>}{activeDemo === 'software' && <CustomSoftwareStudioPage/>}{activeDemo === 'design' && <GraphicDesignStudioPage/>}</div>}
     </section>
   );
 };

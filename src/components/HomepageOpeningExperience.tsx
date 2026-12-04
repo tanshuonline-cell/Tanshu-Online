@@ -8,6 +8,19 @@ export const HomepageOpeningExperience: React.FC = () => {
 
   useEffect(() => {
     if (window.location.pathname !== '/') return;
+
+    // Play the opening experience once per browser tab, not every time a
+    // visitor returns to the homepage from an internal section or page.
+    try {
+      if (window.sessionStorage.getItem('tanshu-home-intro-seen') === '1') {
+        setFinished(true);
+        return;
+      }
+      window.sessionStorage.setItem('tanshu-home-intro-seen', '1');
+    } catch {
+      // If session storage is unavailable, preserve the normal intro behavior.
+    }
+
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setFinished(true);
       return;
