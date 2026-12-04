@@ -75,85 +75,48 @@
   .tanshu-home-motion .tanshu-scroll-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
 
-
-/* Water ripple hover treatment — confined to homepage card surfaces only.
-   The page/section backgrounds are intentionally not animated. */
-@keyframes tanshu-card-water-flow {
-  0% { background-position: 0% 50%, 100% 50%, 0% 0%; transform: translateX(-2%); }
-  50% { background-position: 100% 50%, 0% 50%, 100% 100%; transform: translateX(2%); }
-  100% { background-position: 0% 50%, 100% 50%, 0% 0%; transform: translateX(-2%); }
-}
-@keyframes tanshu-card-bubble-rise {
-  0% { background-position: 8% 115%, 28% 125%, 56% 118%, 82% 130%, 96% 112%; opacity: 0; }
-  18% { opacity: .78; }
-  82% { opacity: .68; }
-  100% { background-position: 8% -20%, 28% -35%, 56% -18%, 82% -30%, 96% -15%; opacity: 0; }
-}
-@keyframes tanshu-card-ripple-glow {
-  0% { opacity: 0; transform: scale(.72); }
-  35% { opacity: .62; }
-  100% { opacity: 0; transform: scale(1.18); }
-}
-
-/* Only card-like direct children of homepage content grids are eligible. */
+/* Cursor-position water light: follows pointer only while it moves over a card.
+   No cursor graphic, no autonomous vertical wave, and no page-background effect. */
 main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div) {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  --tanshu-pointer-x: 50%;
+  --tanshu-pointer-y: 50%;
 }
 main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div)::before,
 main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div)::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 1;
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
+  transition: opacity 180ms ease-out;
+  mix-blend-mode: screen;
 }
 main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div)::before {
   background:
-    radial-gradient(ellipse at 18% 72%, rgba(8,145,178,.38), transparent 42%),
-    radial-gradient(ellipse at 82% 68%, rgba(255,255,255,.26), transparent 38%),
-    linear-gradient(172deg, transparent 38%, rgba(255,255,255,.28) 45%, rgba(8,145,178,.34) 50%, transparent 59%);
-  background-size: 180% 160%, 160% 150%, 220% 220%;
+    radial-gradient(ellipse 42% 34% at var(--tanshu-pointer-x) var(--tanshu-pointer-y), rgba(125,211,252,.34), transparent 72%),
+    radial-gradient(ellipse 22% 18% at var(--tanshu-pointer-x) var(--tanshu-pointer-y), rgba(255,255,255,.28), transparent 76%);
+  filter: blur(7px);
+  transition: opacity 180ms ease-out, background-position 120ms ease-out;
 }
 main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div)::after {
-  background-image:
-    radial-gradient(circle, rgba(255,255,255,.96) 0 1px, rgba(8,145,178,.68) 2px, rgba(8,145,178,.18) 4px, transparent 5px),
-    radial-gradient(circle, rgba(255,255,255,.92) 0 1px, rgba(14,116,144,.62) 2px, rgba(14,116,144,.16) 4px, transparent 5px),
-    radial-gradient(circle, rgba(255,255,255,.96) 0 1px, rgba(8,145,178,.64) 2px, rgba(8,145,178,.18) 4px, transparent 5px),
-    radial-gradient(circle, rgba(255,255,255,.92) 0 1px, rgba(14,116,144,.58) 2px, rgba(14,116,144,.16) 4px, transparent 5px),
-    radial-gradient(circle, rgba(255,255,255,.96) 0 1px, rgba(8,145,178,.62) 2px, rgba(8,145,178,.16) 4px, transparent 5px);
-  background-size: 24px 24px, 18px 18px, 28px 28px, 20px 20px, 22px 22px;
-  background-repeat: no-repeat;
+  background:
+    radial-gradient(circle at var(--tanshu-pointer-x) var(--tanshu-pointer-y), transparent 0 10px, rgba(186,230,253,.42) 11px 12px, transparent 13px 23px, rgba(255,255,255,.24) 24px 25px, transparent 26px 42px, rgba(56,189,248,.18) 43px 44px, transparent 45px),
+    radial-gradient(circle at var(--tanshu-pointer-x) var(--tanshu-pointer-y), rgba(255,255,255,.2), transparent 36%);
+  filter: blur(1.5px);
+  transition: opacity 160ms ease-out, background-position 100ms ease-out;
 }
 @media (hover: hover) and (pointer: fine) {
-  main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div):hover::before {
-    opacity: 1;
-    animation: tanshu-card-water-flow 4.8s ease-in-out infinite;
-  }
-  main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div):hover::after {
-    opacity: 1;
-    animation: tanshu-card-bubble-rise 3.4s ease-in-out infinite;
-  }
-  main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div):hover {
-    box-shadow: 0 12px 28px -18px rgba(8,145,178,.48);
-  }
+  main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div).tanshu-pointer-active::before,
+  main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div).tanshu-pointer-active::after { opacity: 1; }
 }
 main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div):focus-within::before,
-main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div):active::before {
-  opacity: .72;
-  animation: tanshu-card-water-flow 3.8s ease-in-out 1;
-}
-main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div):focus-within::after,
-main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div):active::after {
-  opacity: .7;
-  animation: tanshu-card-bubble-rise 2.8s ease-out 1;
-}
+main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div):active::before { opacity: .7; }
 @media (prefers-reduced-motion: reduce) {
   main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div)::before,
-  main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div)::after {
-    animation: none !important;
-  }
+  main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div)::after { transition: none !important; }
 }
