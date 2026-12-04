@@ -185,39 +185,131 @@ function AppContent() {
     return () => observer.disconnect();
   }, [currentPage]);
 
-  // Track pointer position on homepage cards; the light stays still when the pointer stops.
+  // Draw a localized boat-wake water trail inside the card the pointer moves over.
   useEffect(() => {
     if (currentPage !== 'home' || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     const root = document.querySelector('main.tanshu-home-motion');
     if (!root) return;
     const cardSelector = '.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div';
+    type WakePoint = { x: number; y: number; t: number };
     let activeCard: HTMLElement | null = null;
+    let canvas: HTMLCanvasElement | null = null;
+    let ctx: CanvasRenderingContext2D | null = null;
+    let points: WakePoint[] = [];
+    let frame = 0;
+    let lastPoint: WakePoint | null = null;
+    const removeCanvas = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      canvas?.remove();
+      canvas = null;
+      ctx = null;
+      points = [];
+      lastPoint = null;
+    };
+    const ensureCanvas = (card: HTMLElement) => {
+      if (activeCard === card && canvas) return;
+      removeCanvas();
+      activeCard = card;
+      const style = window.getComputedStyle(card);
+      if (style.position === 'static') card.style.position = 'relative';
+      card.style.overflow = 'hidden';
+      card.style.isolation = 'isolate';
+      const layer = document.createElement('canvas');
+      layer.setAttribute('aria-hidden', 'true');
+      layer.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;mix-blend-mode:screen;border-radius:inherit;';
+      card.prepend(layer);
+      canvas = layer;
+      ctx = layer.getContext('2d');
+      const rect = card.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      layer.width = Math.max(1, Math.round(rect.width * dpr));
+      layer.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    const drawWake = () => {
+      if (!canvas || !ctx || !activeCard) { frame = 0; return; }
+      const rect = activeCard.getBoundingClientRect();
+      const width = rect.width, height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+        canvas.width = Math.max(1, Math.round(width * dpr));
+        canvas.height = Math.max(1, Math.round(height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      ctx.clearRect(0, 0, width, height);
+      const now = performance.now();
+      points = points.filter((p) => now - p.t < 1150);
+      if (points.length > 1) {
+        for (let i = 1; i < points.length; i++) {
+          const a = points[i - 1], b = points[i];
+          const age = now - b.t;
+          const fade = Math.max(0, 1 - age / 1150);
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const distance = Math.hypot(dx, dy);
+          if (distance < 1.5) continue;
+          const nx = -dy / distance, ny = dx / distance;
+          const spread = Math.min(30, 7 + distance * .48 + age * .018);
+          for (const side of [-1, 1]) {
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.bezierCurveTo(
+              a.x + nx * spread * side * .18, a.y + ny * spread * side * .18,
+              b.x - dx * .22 + nx * spread * side, b.y - dy * .22 + ny * spread * side,
+              b.x + nx * spread * side * 1.55, b.y + ny * spread * side * 1.55
+            );
+            const gradient = ctx.createLinearGradient(a.x, a.y, b.x + nx * spread * side, b.y + ny * spread * side);
+            gradient.addColorStop(0, 'rgba(34,211,238,0)');
+            gradient.addColorStop(.45, 'rgba(56,189,248,' + (.28 * fade) + ')');
+            gradient.addColorStop(1, 'rgba(255,255,255,' + (.58 * fade) + ')');
+            ctx.strokeStyle = gradient;
+            ctx.lineWidth = 1.5 + fade * 2.4;
+            ctx.shadowColor = 'rgba(14,165,233,' + (.42 * fade) + ')';
+            ctx.shadowBlur = 9 * fade;
+            ctx.stroke();
+          }
+          // Soft foam and tiny bubbles break up the wake, like water behind a moving boat.
+          if (i % 2 === 0 && fade > .08) {
+            const spreadX = nx * spread * 1.35, spreadY = ny * spread * 1.35;
+            for (const side of [-1, 1]) {
+              ctx.beginPath();
+              ctx.arc(b.x + spreadX * side, b.y + spreadY * side, 1.2 + fade * 1.5, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(224,249,255,' + (.42 * fade) + ')';
+              ctx.fill();
+            }
+          }
+        }
+      }
+      if (points.length) frame = requestAnimationFrame(drawWake);
+      else frame = 0;
+    };
     const handlePointerMove = (event: PointerEvent) => {
       const target = event.target instanceof Element ? event.target.closest(cardSelector) as HTMLElement | null : null;
       if (!target || !root.contains(target)) {
-        if (activeCard) activeCard.classList.remove('tanshu-pointer-active');
+        removeCanvas();
         activeCard = null;
         return;
       }
+      ensureCanvas(target);
       const rect = target.getBoundingClientRect();
-      target.style.setProperty('--tanshu-pointer-x', `${event.clientX - rect.left}px`);
-      target.style.setProperty('--tanshu-pointer-y', `${event.clientY - rect.top}px`);
-      if (activeCard !== target) {
-        activeCard?.classList.remove('tanshu-pointer-active');
-        activeCard = target;
+      const point = { x: event.clientX - rect.left, y: event.clientY - rect.top, t: performance.now() };
+      if (!lastPoint || Math.hypot(point.x - lastPoint.x, point.y - lastPoint.y) > 2.2) {
+        points.push(point);
+        if (points.length > 36) points.shift();
+        lastPoint = point;
       }
-      target.classList.add('tanshu-pointer-active');
+      if (!frame) frame = requestAnimationFrame(drawWake);
     };
     const handlePointerLeave = () => {
-      activeCard?.classList.remove('tanshu-pointer-active');
       activeCard = null;
+      removeCanvas();
     };
     root.addEventListener('pointermove', handlePointerMove);
     root.addEventListener('pointerleave', handlePointerLeave);
     return () => {
       root.removeEventListener('pointermove', handlePointerMove);
       root.removeEventListener('pointerleave', handlePointerLeave);
-      activeCard?.classList.remove('tanshu-pointer-active');
+      removeCanvas();
     };
   }, [currentPage]);
 
