@@ -1,0 +1,66 @@
+/* TANSHU ONLINE — scoped public-site premium colour system.
+   Applied only to public website shells; isolated admin/tool workspaces keep their own UI. */
+.tanshu-premium-theme {
+  background: #f5f3f0;
+  color: #1b1b1f;
+  color-scheme: light;
+}
+
+/* Warm, clean content surfaces and restrained charcoal sections. */
+.tanshu-premium-theme .bg-slate-50 { background-color: #f5f3f0; }
+.tanshu-premium-theme .bg-slate-100 { background-color: #eeeae6; }
+.tanshu-premium-theme .bg-slate-200 { background-color: #e5ded8; }
+.tanshu-premium-theme .bg-slate-900 { background-color: #21191b; }
+.tanshu-premium-theme .bg-slate-950 { background-color: #151113; }
+.tanshu-premium-theme .border-slate-100 { border-color: #eee8e2; }
+.tanshu-premium-theme .border-slate-200 { border-color: #e2d9d2; }
+.tanshu-premium-theme .border-slate-300 { border-color: #d2c7bf; }
+.tanshu-premium-theme .border-slate-700 { border-color: #4a383b; }
+.tanshu-premium-theme .border-slate-800 { border-color: #392b2e; }
+
+/* Brand blue becomes premium red; semantic green success and amber/gold offers stay intact. */
+.tanshu-premium-theme .text-blue-50 { color: #fff1f2; }
+.tanshu-premium-theme .text-blue-100 { color: #ffe4e6; }
+.tanshu-premium-theme .text-blue-200 { color: #fecdd3; }
+.tanshu-premium-theme .text-blue-300 { color: #fda4af; }
+.tanshu-premium-theme .text-blue-400 { color: #fb7185; }
+.tanshu-premium-theme .text-blue-500 { color: #e11d48; }
+.tanshu-premium-theme .text-blue-600 { color: #be123c; }
+.tanshu-premium-theme .text-blue-700 { color: #9f1239; }
+.tanshu-premium-theme .text-blue-800 { color: #881337; }
+.tanshu-premium-theme .text-blue-900 { color: #4c0519; }
+
+.tanshu-premium-theme .bg-blue-50 { background-color: #fff1f2; }
+.tanshu-premium-theme .bg-blue-100 { background-color: #ffe4e6; }
+.tanshu-premium-theme .bg-blue-200 { background-color: #fecdd3; }
+.tanshu-premium-theme .bg-blue-500 { background-color: #e11d48; }
+.tanshu-premium-theme .bg-blue-600 { background-color: #be123c; }
+.tanshu-premium-theme .bg-blue-700 { background-color: #9f1239; }
+.tanshu-premium-theme .bg-blue-800 { background-color: #881337; }
+.tanshu-premium-theme .bg-blue-900 { background-color: #4c0519; }
+
+.tanshu-premium-theme .border-blue-100 { border-color: #ffe4e6; }
+.tanshu-premium-theme .border-blue-200 { border-color: #fecdd3; }
+.tanshu-premium-theme .border-blue-300 { border-color: #fda4af; }
+.tanshu-premium-theme .border-blue-400 { border-color: #fb7185; }
+.tanshu-premium-theme .border-blue-500,
+.tanshu-premium-theme .border-blue-600 { border-color: #be123c; }
+.tanshu-premium-theme .ring-blue-500 { --tw-ring-color: #e11d48; }
+.tanshu-premium-theme .ring-blue-600 { --tw-ring-color: #be123c; }
+
+.tanshu-premium-theme .hover\:bg-blue-700:hover { background-color: #9f1239; }
+.tanshu-premium-theme .hover\:border-blue-400:hover { border-color: #fb7185; }
+.tanshu-premium-theme .focus\:border-blue-500:focus { border-color: #e11d48; }
+.tanshu-premium-theme .focus\:ring-blue-500:focus { --tw-ring-color: #e11d48; }
+
+/* Existing navy brand strip is aligned with the new charcoal palette. */
+.tanshu-premium-theme .bg-\[\#0A1324\] { background-color: #17191f; }
+.tanshu-premium-theme ::selection { background: #f5c84b; color: #21191b; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tanshu-premium-theme *,
+  .tanshu-premium-theme *::before,
+  .tanshu-premium-theme *::after {
+    scroll-behavior: auto;
+  }
+}
