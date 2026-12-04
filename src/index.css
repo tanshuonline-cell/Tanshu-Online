@@ -74,3 +74,86 @@
 @media (prefers-reduced-motion: reduce) {
   .tanshu-home-motion .tanshu-scroll-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
+
+
+/* Water ripple hover treatment — confined to homepage card surfaces only.
+   The page/section backgrounds are intentionally not animated. */
+@keyframes tanshu-card-water-flow {
+  0% { background-position: 0% 50%, 100% 50%, 0% 0%; transform: translateX(-2%); }
+  50% { background-position: 100% 50%, 0% 50%, 100% 100%; transform: translateX(2%); }
+  100% { background-position: 0% 50%, 100% 50%, 0% 0%; transform: translateX(-2%); }
+}
+@keyframes tanshu-card-bubble-rise {
+  0% { background-position: 8% 115%, 28% 125%, 56% 118%, 82% 130%, 96% 112%; opacity: 0; }
+  18% { opacity: .78; }
+  82% { opacity: .68; }
+  100% { background-position: 8% -20%, 28% -35%, 56% -18%, 82% -30%, 96% -15%; opacity: 0; }
+}
+@keyframes tanshu-card-ripple-glow {
+  0% { opacity: 0; transform: scale(.72); }
+  35% { opacity: .62; }
+  100% { opacity: 0; transform: scale(1.18); }
+}
+
+/* Only card-like direct children of homepage content grids are eligible. */
+main.tanshu-home-motion .grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+main.tanshu-home-motion .grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"])::before,
+main.tanshu-home-motion .grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+}
+main.tanshu-home-motion .grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"])::before {
+  background:
+    radial-gradient(ellipse at 18% 72%, rgba(56,189,248,.28), transparent 42%),
+    radial-gradient(ellipse at 82% 68%, rgba(255,255,255,.18), transparent 38%),
+    linear-gradient(172deg, transparent 38%, rgba(255,255,255,.16) 46%, rgba(56,189,248,.22) 50%, transparent 59%);
+  background-size: 180% 160%, 160% 150%, 220% 220%;
+}
+main.tanshu-home-motion .grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"])::after {
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,.88) 0 1.5px, rgba(125,211,252,.48) 2px, transparent 4px),
+    radial-gradient(circle, rgba(255,255,255,.72) 0 1px, rgba(125,211,252,.42) 2px, transparent 4px),
+    radial-gradient(circle, rgba(255,255,255,.82) 0 1.5px, rgba(125,211,252,.42) 2px, transparent 4px),
+    radial-gradient(circle, rgba(255,255,255,.7) 0 1px, rgba(125,211,252,.4) 2px, transparent 4px),
+    radial-gradient(circle, rgba(255,255,255,.78) 0 1.5px, rgba(125,211,252,.4) 2px, transparent 4px);
+  background-size: 24px 24px, 18px 18px, 28px 28px, 20px 20px, 22px 22px;
+  background-repeat: no-repeat;
+}
+@media (hover: hover) and (pointer: fine) {
+  main.tanshu-home-motion .grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]):hover::before {
+    opacity: 1;
+    animation: tanshu-card-water-flow 4.8s ease-in-out infinite;
+  }
+  main.tanshu-home-motion .grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]):hover::after {
+    opacity: 1;
+    animation: tanshu-card-bubble-rise 3.4s ease-in-out infinite;
+  }
+  main.tanshu-home-motion .grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]):hover {
+    box-shadow: 0 12px 28px -18px rgba(56,189,248,.42);
+  }
+}
+main.tanshu-home-motion .grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]):focus-within::before,
+main.tanshu-home-motion .grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]):active::before {
+  opacity: .72;
+  animation: tanshu-card-water-flow 3.8s ease-in-out 1;
+}
+main.tanshu-home-motion .grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]):focus-within::after,
+main.tanshu-home-motion .grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]):active::after {
+  opacity: .7;
+  animation: tanshu-card-bubble-rise 2.8s ease-out 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  main.tanshu-home-motion .grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"])::before,
+  main.tanshu-home-motion .grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"])::after {
+    animation: none !important;
+  }
+}
