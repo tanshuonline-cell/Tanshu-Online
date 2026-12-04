@@ -80,7 +80,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
             return (
               <div
                 key={video.id}
-                className={`video-learning-card group bg-white rounded-xl border border-slate-200 hover:border-blue-400 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden ${isActive39Video ? "video39-active-glow" : ""}`}
+                className={`group bg-white rounded-xl border border-slate-200 hover:border-blue-400 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden ${isActive39Video ? "video39-active-glow" : ""}`}
               >
                 {/* Compact Thumbnail Container (No preview playback before payment) */}
                 <div
