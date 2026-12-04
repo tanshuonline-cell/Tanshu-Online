@@ -75,48 +75,17 @@
   .tanshu-home-motion .tanshu-scroll-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
 
-/* Cursor-position water light: follows pointer only while it moves over a card.
-   No cursor graphic, no autonomous vertical wave, and no page-background effect. */
-main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div) {
+
+/* Card-only wake canvas: no cursor spotlight, no page-level animation. */
+main.tanshu-home-motion .grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]),
+main.tanshu-home-motion [class*="lg:grid-cols-6"] > button,
+main.tanshu-home-motion section[aria-label*="Academy"] > button,
+main.tanshu-home-motion section#quick-aadhaar-pan > div.rounded-2xl,
+main.tanshu-home-motion section#services > div > div:nth-child(2) > div {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  --tanshu-pointer-x: 50%;
-  --tanshu-pointer-y: 50%;
 }
-main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div)::before,
-main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div)::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 180ms ease-out;
-  mix-blend-mode: screen;
-}
-main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div)::before {
-  background:
-    radial-gradient(ellipse 42% 34% at var(--tanshu-pointer-x) var(--tanshu-pointer-y), rgba(125,211,252,.34), transparent 72%),
-    radial-gradient(ellipse 22% 18% at var(--tanshu-pointer-x) var(--tanshu-pointer-y), rgba(255,255,255,.28), transparent 76%);
-  filter: blur(7px);
-  transition: opacity 180ms ease-out, background-position 120ms ease-out;
-}
-main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div)::after {
-  background:
-    radial-gradient(circle at var(--tanshu-pointer-x) var(--tanshu-pointer-y), transparent 0 10px, rgba(186,230,253,.42) 11px 12px, transparent 13px 23px, rgba(255,255,255,.24) 24px 25px, transparent 26px 42px, rgba(56,189,248,.18) 43px 44px, transparent 45px),
-    radial-gradient(circle at var(--tanshu-pointer-x) var(--tanshu-pointer-y), rgba(255,255,255,.2), transparent 36%);
-  filter: blur(1.5px);
-  transition: opacity 160ms ease-out, background-position 100ms ease-out;
-}
-@media (hover: hover) and (pointer: fine) {
-  main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div).tanshu-pointer-active::before,
-  main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div).tanshu-pointer-active::after { opacity: 1; }
-}
-main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div):focus-within::before,
-main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div):active::before { opacity: .7; }
 @media (prefers-reduced-motion: reduce) {
-  main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div)::before,
-  main.tanshu-home-motion :is(.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div)::after { transition: none !important; }
+  main.tanshu-home-motion canvas[aria-hidden="true"] { display: none !important; }
 }
