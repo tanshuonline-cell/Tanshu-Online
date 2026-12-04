@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./premium-theme.css";
 
 @layer base {
   html {
