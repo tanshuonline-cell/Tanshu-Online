@@ -43,7 +43,7 @@ export const IndustryWebsiteDemoPage: React.FC = () => {
  const action=(label:string)=>setNotice(`${label} — यह केवल डेमो है। कोई वास्तविक ऑर्डर या बुकिंग नहीं हुई है।`);
  const title=selected?.brand||'TANSHU ONLINE • WEBSITE SHOWCASE';
  const dark=selected?.style==='gym';
- return <div className={`min-h-screen ${dark?'bg-[#101411] text-white':'bg-white text-slate-900'}`}>
+ return <div className={`h-[100dvh] overflow-y-auto overscroll-y-contain ${dark?'bg-[#101411] text-white':'bg-white text-slate-900'}`}>
   <div className="sticky top-0 z-40 border-b border-black/10 bg-white/90 text-slate-900 backdrop-blur-xl">
    <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
     <a href="/" className="text-[10px] font-black tracking-[.18em] text-slate-500">TANSHU ONLINE <span className="text-amber-600">/ DEMO STUDIO</span></a>
