@@ -115,7 +115,7 @@ export const CompleteVideoCatalog: React.FC<Props> = ({
                         const image = event.currentTarget;
                         if (image.dataset.fallbackAttempted !== 'true') {
                           image.dataset.fallbackAttempted = 'true';
-                          const youtubeId = video.youtubeUrl?.match(/(?:youtu\\.be\\/|youtube\\.com\\/(?:embed\\/|watch\\?v=))([^?&/]+)/)?.[1];
+                          const youtubeId = video.youtubeUrl?.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|watch\?v=))([^?&/]+)/)?.[1];
                           if (youtubeId) {
                             image.src = `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`;
                             return;
