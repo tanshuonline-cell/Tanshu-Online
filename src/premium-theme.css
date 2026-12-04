@@ -1,6 +1,17 @@
-/* TANSHU ONLINE — scoped public-site premium colour system.
-   Applied only to public website shells; isolated admin/tool workspaces keep their own UI. */
+/* TANSHU ONLINE — scoped premium charcoal / red / white / gold public-site theme.
+   Scope is intentionally limited to public route wrappers in App.tsx. Admin and standalone tool
+   workspaces are not wrapped and therefore retain their existing appearance. */
 .tanshu-premium-theme {
+  color-scheme: dark;
+  --tanshu-bg: #17191f;
+  --tanshu-surface: #20232b;
+  --tanshu-surface-raised: #292d37;
+  --tanshu-border: #3b404c;
+  --tanshu-text: #f7f7f8;
+  --tanshu-muted: #c4c7cf;
+  --tanshu-red: #c5223b;
+  --tanshu-red-hover: #a91b32;
+  --tanshu-gold: #e6b83f;
   --color-blue-50: #fff1f2;
   --color-blue-100: #ffe4e6;
   --color-blue-200: #fecdd3;
@@ -12,66 +23,114 @@
   --color-blue-800: #881337;
   --color-blue-900: #4c0519;
   --color-blue-950: #2b0a12;
-  background: #f5f3f0;
-  color: #1b1b1f;
-  color-scheme: light;
+  min-height: 100vh;
+  background: var(--tanshu-bg);
+  color: var(--tanshu-text);
 }
 
-/* Warm, clean content surfaces and restrained charcoal sections. */
-.tanshu-premium-theme .bg-slate-50 { background-color: #f5f3f0; }
-.tanshu-premium-theme .bg-slate-100 { background-color: #eeeae6; }
-.tanshu-premium-theme .bg-slate-200 { background-color: #e5ded8; }
-.tanshu-premium-theme .bg-slate-900 { background-color: #21191b; }
-.tanshu-premium-theme .bg-slate-950 { background-color: #151113; }
-.tanshu-premium-theme .border-slate-100 { border-color: #eee8e2; }
-.tanshu-premium-theme .border-slate-200 { border-color: #e2d9d2; }
-.tanshu-premium-theme .border-slate-300 { border-color: #d2c7bf; }
-.tanshu-premium-theme .border-slate-700 { border-color: #4a383b; }
-.tanshu-premium-theme .border-slate-800 { border-color: #392b2e; }
+/* Make the public page canvas and common neutral content panels consistently charcoal. */
+.tanshu-premium-theme.bg-white,
+.tanshu-premium-theme [class~="bg-white"],
+.tanshu-premium-theme [class~="bg-slate-50"],
+.tanshu-premium-theme [class~="bg-slate-100"],
+.tanshu-premium-theme [class~="bg-gray-50"],
+.tanshu-premium-theme [class~="bg-gray-100"],
+.tanshu-premium-theme [class~="bg-neutral-50"],
+.tanshu-premium-theme [class~="bg-neutral-100"],
+.tanshu-premium-theme [class~="bg-zinc-50"],
+.tanshu-premium-theme [class~="bg-zinc-100"],
+.tanshu-premium-theme [class~="bg-stone-50"],
+.tanshu-premium-theme [class~="bg-stone-100"] {
+  background-color: var(--tanshu-surface);
+}
+.tanshu-premium-theme [class~="bg-slate-200"],
+.tanshu-premium-theme [class~="bg-gray-200"],
+.tanshu-premium-theme [class~="bg-neutral-200"],
+.tanshu-premium-theme [class~="bg-zinc-200"],
+.tanshu-premium-theme [class~="bg-stone-200"] {
+  background-color: var(--tanshu-surface-raised);
+}
+.tanshu-premium-theme [class*="bg-gradient-to-"] {
+  background-image: none;
+  background-color: var(--tanshu-surface);
+}
 
-/* Brand blue becomes premium red; semantic green success and amber/gold offers stay intact. */
-.tanshu-premium-theme .text-blue-50 { color: #fff1f2; }
-.tanshu-premium-theme .text-blue-100 { color: #ffe4e6; }
-.tanshu-premium-theme .text-blue-200 { color: #fecdd3; }
-.tanshu-premium-theme .text-blue-300 { color: #fda4af; }
-.tanshu-premium-theme .text-blue-400 { color: #fb7185; }
-.tanshu-premium-theme .text-blue-500 { color: #e11d48; }
-.tanshu-premium-theme .text-blue-600 { color: #be123c; }
-.tanshu-premium-theme .text-blue-700 { color: #9f1239; }
-.tanshu-premium-theme .text-blue-800 { color: #881337; }
-.tanshu-premium-theme .text-blue-900 { color: #4c0519; }
+/* Readable text on dark surfaces; muted copy remains comfortably legible. */
+.tanshu-premium-theme [class~="text-slate-950"],
+.tanshu-premium-theme [class~="text-slate-900"],
+.tanshu-premium-theme [class~="text-slate-800"],
+.tanshu-premium-theme [class~="text-gray-950"],
+.tanshu-premium-theme [class~="text-gray-900"],
+.tanshu-premium-theme [class~="text-gray-800"],
+.tanshu-premium-theme [class~="text-neutral-900"],
+.tanshu-premium-theme [class~="text-zinc-900"],
+.tanshu-premium-theme [class~="text-stone-900"] { color: var(--tanshu-text); }
+.tanshu-premium-theme [class~="text-slate-700"],
+.tanshu-premium-theme [class~="text-slate-600"],
+.tanshu-premium-theme [class~="text-slate-500"],
+.tanshu-premium-theme [class~="text-gray-700"],
+.tanshu-premium-theme [class~="text-gray-600"],
+.tanshu-premium-theme [class~="text-gray-500"],
+.tanshu-premium-theme [class~="text-neutral-700"],
+.tanshu-premium-theme [class~="text-zinc-700"],
+.tanshu-premium-theme [class~="text-stone-700"] { color: var(--tanshu-muted); }
 
-.tanshu-premium-theme .bg-blue-50 { background-color: #fff1f2; }
-.tanshu-premium-theme .bg-blue-100 { background-color: #ffe4e6; }
-.tanshu-premium-theme .bg-blue-200 { background-color: #fecdd3; }
-.tanshu-premium-theme .bg-blue-500 { background-color: #e11d48; }
-.tanshu-premium-theme .bg-blue-600 { background-color: #be123c; }
-.tanshu-premium-theme .bg-blue-700 { background-color: #9f1239; }
-.tanshu-premium-theme .bg-blue-800 { background-color: #881337; }
-.tanshu-premium-theme .bg-blue-900 { background-color: #4c0519; }
+/* Blue brand accents are converted to premium red. */
+.tanshu-premium-theme [class~="text-blue-50"] { color: #fff1f2; }
+.tanshu-premium-theme [class~="text-blue-100"] { color: #ffe4e6; }
+.tanshu-premium-theme [class~="text-blue-200"] { color: #fecdd3; }
+.tanshu-premium-theme [class~="text-blue-300"] { color: #fda4af; }
+.tanshu-premium-theme [class~="text-blue-400"] { color: #fb7185; }
+.tanshu-premium-theme [class~="text-blue-500"] { color: #e11d48; }
+.tanshu-premium-theme [class~="text-blue-600"] { color: #be123c; }
+.tanshu-premium-theme [class~="text-blue-700"] { color: #9f1239; }
+.tanshu-premium-theme [class~="text-blue-800"] { color: #881337; }
+.tanshu-premium-theme [class~="text-blue-900"] { color: #4c0519; }
+.tanshu-premium-theme [class~="bg-blue-50"] { background-color: #3a2028; }
+.tanshu-premium-theme [class~="bg-blue-100"] { background-color: #48212c; }
+.tanshu-premium-theme [class~="bg-blue-200"] { background-color: #642637; }
+.tanshu-premium-theme [class~="bg-blue-500"] { background-color: #e11d48; }
+.tanshu-premium-theme [class~="bg-blue-600"] { background-color: #be123c; }
+.tanshu-premium-theme [class~="bg-blue-700"] { background-color: #9f1239; }
+.tanshu-premium-theme [class~="bg-blue-800"] { background-color: #881337; }
+.tanshu-premium-theme [class~="bg-blue-900"] { background-color: #4c0519; }
 
-.tanshu-premium-theme .border-blue-100 { border-color: #ffe4e6; }
-.tanshu-premium-theme .border-blue-200 { border-color: #fecdd3; }
-.tanshu-premium-theme .border-blue-300 { border-color: #fda4af; }
-.tanshu-premium-theme .border-blue-400 { border-color: #fb7185; }
-.tanshu-premium-theme .border-blue-500,
-.tanshu-premium-theme .border-blue-600 { border-color: #be123c; }
-.tanshu-premium-theme .ring-blue-500 { --tw-ring-color: #e11d48; }
-.tanshu-premium-theme .ring-blue-600 { --tw-ring-color: #be123c; }
+/* Borders, controls, and keyboard focus follow the same premium system. */
+.tanshu-premium-theme [class*="border-slate-"],
+.tanshu-premium-theme [class*="border-gray-"],
+.tanshu-premium-theme [class*="border-neutral-"],
+.tanshu-premium-theme [class*="border-zinc-"],
+.tanshu-premium-theme [class*="border-stone-"] { border-color: var(--tanshu-border); }
+.tanshu-premium-theme input:not([type="checkbox"]):not([type="radio"]),
+.tanshu-premium-theme select,
+.tanshu-premium-theme textarea {
+  background-color: #171a21;
+  color: var(--tanshu-text);
+  border-color: var(--tanshu-border);
+}
+.tanshu-premium-theme input::placeholder,
+.tanshu-premium-theme textarea::placeholder { color: #a5a9b3; }
+.tanshu-premium-theme [class~="ring-blue-500"] { --tw-ring-color: #e11d48; }
+.tanshu-premium-theme [class~="ring-blue-600"] { --tw-ring-color: #be123c; }
+.tanshu-premium-theme [class~="hover:bg-blue-700"]:hover { background-color: #9f1239; }
+.tanshu-premium-theme [class~="hover:border-blue-400"]:hover { border-color: #fb7185; }
+.tanshu-premium-theme [class~="focus:border-blue-500"]:focus { border-color: #e11d48; }
+.tanshu-premium-theme [class~="focus:ring-blue-500"]:focus { --tw-ring-color: #e11d48; }
 
-.tanshu-premium-theme .hover\:bg-blue-700:hover { background-color: #9f1239; }
-.tanshu-premium-theme .hover\:border-blue-400:hover { border-color: #fb7185; }
-.tanshu-premium-theme .focus\:border-blue-500:focus { border-color: #e11d48; }
-.tanshu-premium-theme .focus\:ring-blue-500:focus { --tw-ring-color: #e11d48; }
+/* Gold remains a restrained highlight; success green and danger states are preserved. */
+.tanshu-premium-theme [class~="text-amber-500"],
+.tanshu-premium-theme [class~="text-amber-600"],
+.tanshu-premium-theme [class~="text-yellow-500"],
+.tanshu-premium-theme [class~="text-yellow-600"] { color: var(--tanshu-gold); }
+.tanshu-premium-theme [class~="bg-amber-50"],
+.tanshu-premium-theme [class~="bg-yellow-50"] { background-color: #332b19; }
 
-/* Existing navy brand strip is aligned with the new charcoal palette. */
-.tanshu-premium-theme .bg-\[\#0A1324\] { background-color: #17191f; }
-.tanshu-premium-theme ::selection { background: #f5c84b; color: #21191b; }
+/* Existing navy strip is aligned with the new charcoal palette. */
+.tanshu-premium-theme [class~="bg-[#0A1324]"] { background-color: #17191f; }
+.tanshu-premium-theme ::selection { background: #e6b83f; color: #17191f; }
 
 @media (prefers-reduced-motion: reduce) {
   .tanshu-premium-theme *,
   .tanshu-premium-theme *::before,
-  .tanshu-premium-theme *::after {
-    scroll-behavior: auto;
-  }
+  .tanshu-premium-theme *::after { scroll-behavior: auto; }
 }
