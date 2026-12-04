@@ -159,32 +159,6 @@ function AppContent() {
   }, [displayVideos]);
 
 
-  // Lightweight homepage-only scroll reveal. Existing routes and interactions remain unchanged.
-  useEffect(() => {
-    if (currentPage !== 'home') return;
-    const root = document.querySelector('main.tanshu-home-motion');
-    if (!root) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
-    root.classList.add('tanshu-motion-ready');
-    const targets = Array.from(root.children) as HTMLElement[];
-    const cards = Array.from(root.querySelectorAll('.grid > *')) as HTMLElement[];
-    const uniqueTargets = Array.from(new Set([...targets, ...cards]));
-    uniqueTargets.forEach((el, index) => {
-      el.classList.add('tanshu-scroll-reveal');
-      el.style.setProperty('--tanshu-reveal-delay', `${Math.min(index % 5, 4) * 75}ms`);
-    });
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('tanshu-scroll-revealed');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
-    uniqueTargets.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, [currentPage]);
-
   // Existing Homepage State
   const [activeSection, setActiveSection] = useState<string>('home');
   const [activeTool, setActiveTool] = useState<ToolItem | null>(null);
@@ -578,7 +552,7 @@ function AppContent() {
         onOpenCustomerAuth={() => setCustomerAuthOpen(true)}
       />
 
-      <main className="flex-1 tanshu-home-motion">
+      <main className="flex-1">
         {/* 4, 5, 6: Large Hero Banner with Digital India Panorama, Central Bilingual Branding, Search & Action Buttons */}
         <Hero
           onSearch={handleHeroSearch}
