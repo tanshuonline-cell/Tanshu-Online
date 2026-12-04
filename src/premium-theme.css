@@ -1,6 +1,17 @@
 /* TANSHU ONLINE — scoped public-site premium colour system.
    Applied only to public website shells; isolated admin/tool workspaces keep their own UI. */
 .tanshu-premium-theme {
+  --color-blue-50: #fff1f2;
+  --color-blue-100: #ffe4e6;
+  --color-blue-200: #fecdd3;
+  --color-blue-300: #fda4af;
+  --color-blue-400: #fb7185;
+  --color-blue-500: #e11d48;
+  --color-blue-600: #be123c;
+  --color-blue-700: #9f1239;
+  --color-blue-800: #881337;
+  --color-blue-900: #4c0519;
+  --color-blue-950: #2b0a12;
   background: #f5f3f0;
   color: #1b1b1f;
   color-scheme: light;
