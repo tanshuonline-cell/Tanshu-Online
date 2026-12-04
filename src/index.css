@@ -204,3 +204,33 @@ main.tanshu-home-motion section#services > div > div:nth-child(2) > div {
   .video-learning-card,
   .latest-video-card { transition: none !important; }
 }
+
+
+/* Readability correction for Latest Videos / Masterclasses card copy only. */
+.latest-video-card h3,
+.latest-video-card h3.text-slate-900,
+.latest-video-card h3[class*="text-[#C62828]"] {
+  color: #ff7b86 !important;
+}
+.latest-video-card .text-slate-700,
+.latest-video-card ul,
+.latest-video-card ul li,
+.latest-video-card ul li span {
+  color: #e3eaf7 !important;
+}
+.latest-video-card .text-slate-600,
+.latest-video-card .text-slate-500 {
+  color: #d1d9ea !important;
+}
+.latest-video-card .text-slate-400 {
+  color: #b8c7e2 !important;
+}
+.latest-video-card .text-amber-800 {
+  color: #f3d18b !important;
+}
+.latest-video-card .text-rose-600 {
+  color: #ff9baa !important;
+}
+.latest-video-card .border-slate-100 {
+  border-color: #53617e !important;
+}
