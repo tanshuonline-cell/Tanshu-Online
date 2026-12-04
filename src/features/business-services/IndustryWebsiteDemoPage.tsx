@@ -39,7 +39,7 @@ export const IndustryWebsiteDemoPage: React.FC = () => {
  const [search,setSearch]=useState('');
  const selected=industries.find(x=>x.id===selectedId);
  const products=useMemo(()=>selected?selected.products.filter(p=>(activeCategory==='All'||p.category===activeCategory)&&p.name.toLowerCase().includes(search.toLowerCase())):[],[selected,activeCategory,search]);
- const go=(id:string)=>{setSelectedId(id);setActiveCategory('All');setCart([]);setNotice('');setBookingSent(false);window.history.pushState({},'',`/website-demo?industry=${id}`);window.scrollTo({top:0,behavior:'instant'});};
+ const go=(id:string)=>{setSelectedId(id);setActiveCategory('All');setCart([]);setNotice('');setBookingSent(false);window.history.pushState({},'',`/website-demo?industry=${id}`);const demoScroller=document.querySelector<HTMLElement>('[data-business-demo-scroll]');if(demoScroller)demoScroller.scrollTo({top:0,behavior:'instant'});else window.scrollTo({top:0,behavior:'instant'});};
  const action=(label:string)=>setNotice(`${label} — यह केवल डेमो है। कोई वास्तविक ऑर्डर या बुकिंग नहीं हुई है।`);
  const title=selected?.brand||'TANSHU ONLINE • WEBSITE SHOWCASE';
  const dark=selected?.style==='gym';
