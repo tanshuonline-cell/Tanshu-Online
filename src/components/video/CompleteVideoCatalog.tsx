@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, ArrowLeft, Lock, Clock, Sparkles, X } from 'lucide-react';
+import { Search, ArrowLeft, Lock, Clock, Sparkles, X, GraduationCap } from 'lucide-react';
 import { VideoGuide } from '../../types';
 import { LATEST_VIDEOS } from '../../data/videosData';
 import { useLanguage } from '../../context/LanguageContext';
@@ -107,15 +107,29 @@ export const CompleteVideoCatalog: React.FC<Props> = ({
                   {/* Thumbnail */}
                   <div className="relative aspect-video bg-slate-900 overflow-hidden">
                     <img
-                      src={
-                        video.thumbnailUrl ||
-                        `https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=640&q=80`
-                      }
+                      src={video.thumbnailUrl || `https://img.youtube.com/vi/${video.youtubeUrl?.match(/(?:youtu\\.be\\/|youtube\\.com\\/(?:embed\\/|watch\\?v=))([^?&/]+)/)?.[1] || ''}/hqdefault.jpg`}
                       alt={video.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       loading="lazy"
+                      onError={(event) => {
+                        const image = event.currentTarget;
+                        if (image.dataset.fallbackAttempted !== 'true') {
+                          image.dataset.fallbackAttempted = 'true';
+                          const youtubeId = video.youtubeUrl?.match(/(?:youtu\\.be\\/|youtube\\.com\\/(?:embed\\/|watch\\?v=))([^?&/]+)/)?.[1];
+                          if (youtubeId) {
+                            image.src = `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`;
+                            return;
+                          }
+                        }
+                        image.style.display = 'none';
+                        image.parentElement?.querySelector<HTMLElement>('[data-thumbnail-placeholder]')?.classList.remove('hidden');
+                      }}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
+                    <div data-thumbnail-placeholder className="absolute inset-0 hidden flex-col items-center justify-center gap-2 bg-[#252a34] text-white">
+                      <GraduationCap className="h-8 w-8 text-amber-300" />
+                      <span className="px-3 text-center text-[10px] font-bold tracking-wide text-slate-200">{video.category}</span>
+                    </div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20 pointer-events-none" />
 
                     {/* Duration */}
                     <div className="absolute bottom-2 right-2 px-1.5 py-0.5 bg-black/80 rounded text-[10px] font-mono text-white flex items-center gap-1">
