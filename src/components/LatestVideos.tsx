@@ -166,7 +166,7 @@ export const LatestVideos: React.FC<Props> = ({ selectedVideoModal, onCloseModal
               <div
                 key={video.id}
                 id={`video-${video.id}`}
-                className={`latest-video-card bg-white border rounded-2xl overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-1 active:scale-[0.99] transition-all duration-300 ease-out flex flex-col justify-between group select-none ${
+                className={`bg-white border rounded-2xl overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-1 active:scale-[0.99] transition-all duration-300 ease-out flex flex-col justify-between group select-none ${
                   isPurchased
                     ? 'border-emerald-300 ring-2 ring-emerald-500/10'
                     : isPremium
