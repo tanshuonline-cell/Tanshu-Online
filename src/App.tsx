@@ -190,7 +190,7 @@ function AppContent() {
     if (currentPage !== 'home' || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     const root = document.querySelector('main.tanshu-home-motion');
     if (!root) return;
-    const cardSelector = '.grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div';
+    const cardSelector = '.digital-seva-entry-card, .grid > :is(.group, article, .membership-card, a[class*="rounded-"], button[class*="rounded-"], div[class*="rounded-"][class*="border"]), [class*="lg:grid-cols-6"] > button, section[aria-label*="Academy"] > button, section#quick-aadhaar-pan > div.rounded-2xl, section#services > div > div:nth-child(2) > div';
     type WakePoint = { x: number; y: number; t: number };
     let activeCard: HTMLElement | null = null;
     let canvas: HTMLCanvasElement | null = null;
