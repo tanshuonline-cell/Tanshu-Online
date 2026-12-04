@@ -112,7 +112,7 @@ export const BusinessServicesShowcase: React.FC = () => {
           </article>
         </div>
       )}
-      {activeDemo && <div className="fixed inset-0 z-[10050] overflow-y-auto overscroll-contain bg-white" role="dialog" aria-modal="true" aria-label="Interactive service demo"><button type="button" onClick={() => setActiveDemo(null)} className="fixed right-4 top-4 z-[10060] inline-flex items-center gap-2 rounded-full bg-slate-950 px-4 py-3 text-xs font-black text-white shadow-2xl hover:bg-amber-600"><X size={16}/> {hi ? 'डेमो बंद करें' : 'Close Demo'}</button>{activeDemo === 'website' && <IndustryWebsiteDemoPage/>}{activeDemo === 'mobile' && <MobileApplicationDemoPage/>}{activeDemo === 'webapp' && <WebApplicationDemoPage/>}{activeDemo === 'software' && <CustomSoftwareStudioPage/>}{activeDemo === 'design' && <GraphicDesignStudioPage/>}</div>}
+      {activeDemo && <div data-business-demo-scroll className="fixed inset-0 z-[10050] overflow-y-auto overscroll-contain bg-white" role="dialog" aria-modal="true" aria-label="Interactive service demo"><button type="button" onClick={() => setActiveDemo(null)} className="fixed right-4 top-4 z-[10060] inline-flex items-center gap-2 rounded-full bg-slate-950 px-4 py-3 text-xs font-black text-white shadow-2xl hover:bg-amber-600"><X size={16}/> {hi ? 'डेमो बंद करें' : 'Close Demo'}</button>{activeDemo === 'website' && <IndustryWebsiteDemoPage/>}{activeDemo === 'mobile' && <MobileApplicationDemoPage/>}{activeDemo === 'webapp' && <WebApplicationDemoPage/>}{activeDemo === 'software' && <CustomSoftwareStudioPage/>}{activeDemo === 'design' && <GraphicDesignStudioPage/>}</div>}
     </section>
   );
 };
