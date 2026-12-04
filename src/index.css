@@ -75,3 +75,5 @@
 @media (prefers-reduced-motion: reduce) {
   .tanshu-home-motion .tanshu-scroll-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
+
+/* Premium theme stylesheet is scoped to public-facing site routes only. */
