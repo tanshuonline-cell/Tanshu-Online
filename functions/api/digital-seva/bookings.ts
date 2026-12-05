@@ -139,7 +139,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   if (quickRequest) {
     const quickPayEnabled = new Set(['aadhaar-address-doc', 'aadhaar-download', 'pan-correction', 'pan-photo-signature', 'certificate-income', 'certificate-caste', 'certificate-residence', 'state-income-certificate', 'state-caste-certificate', 'state-residence-certificate', 'state-ration-card', 'state-certificate-complex']);
     if (!quickPayEnabled.has(serviceId)) return json({ success: false, error: 'This service is not enabled for quick online payment yet. Please contact the service team before paying.' }, 400);
-    if (serviceId === 'pan-correction' && (corrections.length !== 1 || !['name', 'father-name', 'mobile', 'email', 'date-of-birth'].includes(corrections[0]))) {
+    if (serviceId === 'pan-correction' && (corrections.length !== 1 || !['name', 'father-name', 'mother-name', 'mobile', 'email', 'date-of-birth', 'address', 'gender', 'parent-print'].includes(corrections[0]))) {
       return json({ success: false, error: 'This PAN correction type is not enabled for quick online payment yet.' }, 400);
     }
     if (serviceId !== 'pan-correction' && corrections.length) {
