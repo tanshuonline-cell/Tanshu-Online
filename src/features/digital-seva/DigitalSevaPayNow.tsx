@@ -15,7 +15,7 @@ declare global {
 }
 
 function normalizeIndianMobile(value: string): string {
-  const digits = value.replace(/\\D/g, '');
+  const digits = value.replace(/\D/g, '');
   return digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits;
 }
 
@@ -141,7 +141,7 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
       quickRequest,
       quickTaskKey: quickRequest ? quickTaskKey : undefined,
       quickTaskLabel: quickRequest ? quickTaskLabel : undefined,
-      customerPhone: phone.replace(/\D/g, ''),
+      customerPhone: normalizeIndianMobile(phone),
       customerEmail: email.trim(),
       consent: true,
       termsAccepted: true,
@@ -162,9 +162,12 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
       setError(hi ? 'इस सेवा का निश्चित ऑनलाइन शुल्क अभी सक्रिय नहीं है।' : 'A fixed online price is not enabled for this service yet.');
       return;
     }
-    if (!name.trim() || (quickRequest && nameHindi.trim().length < 2) || !/^\d{10}$/.test(phone.replace(/\D/g, '')) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError(hi ? 'कृपया सही नाम, 10 अंकों का मोबाइल और ईमेल भरें।' : 'Enter your name, a valid 10-digit mobile number and email.');
-      return;
+    if (!name.trim()) { setError(hi ? 'English नाम खाली है। कृपया अपना नाम English में लिखें।' : 'Your English name is missing. Enter your name in English.'); return; }
+    if (!/^[\p{L}\p{M} .'-]{2,100}$/u.test(name.trim())) { setError(hi ? 'English नाम में केवल अक्षर, स्पेस, हाइफ़न या apostrophe इस्तेमाल करें।' : 'The English name contains unsupported characters. Use letters, spaces, hyphens or apostrophes only.'); return; }
+    if (quickRequest && nameHindi.trim().length < 2) { setError(hi ? 'हिंदी नाम खाली या अधूरा है। कृपया अपना नाम हिंदी में लिखें।' : 'Your Hindi name is missing or too short. Enter your name in Hindi.'); return; }
+    const normalizedPhone = normalizeIndianMobile(phone);
+    if (!/^\d{10}$/.test(normalizedPhone)) { setError(hi ? 'मोबाइल नंबर में 10 अंक होने चाहिए। यदि +91 लगाया है, तो +91 के बाद के 10 अंक दर्ज करें।' : 'Mobile number must contain exactly 10 digits. If you included +91, enter the 10 digits after the country code.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || email.trim().length > 120) { setError(hi ? 'ईमेल पता सही नहीं है। उदाहरण: name@example.com' : 'Email address is invalid. Use a format such as name@example.com.'); return; }
     }
     if (!contactConsent || !termsAccepted || !refundAccepted) {
       setError(hi ? 'आगे बढ़ने से पहले संपर्क सहमति, नियम और रिफंड नीति स्वीकार करें।' : 'Accept the contact consent, Terms & Conditions and Refund Policy before continuing.');
@@ -179,7 +182,7 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
         const response = await fetch('/api/digital-seva/checkout', {
           method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            serviceId: selected.id, customerName: name.trim(), customerPhone: phone.replace(/\D/g, ''),
+            serviceId: selected.id, customerName: name.trim(), customerPhone: normalizeIndianMobile(phone),
             customerEmail: email.trim(), idempotencyKey, quickTaskLabel: quickRequest ? quickTaskLabel : '', consent: contactConsent,
             termsAccepted, termsPolicyVersion: TERMS_POLICY_VERSION,
             refundPolicyAccepted: refundAccepted, refundPolicyVersion: REFUND_POLICY_VERSION
@@ -196,7 +199,7 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
       await loadCashfreeSdk();
       const sessionResponse = await fetch('/api/digital-seva/checkout', {
         method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ serviceId: selected.id, customerName: name.trim(), customerPhone: phone.replace(/\D/g, ''), customerEmail: email.trim(), quickTaskLabel: quickRequest ? quickTaskLabel : '', idempotencyKey: orderId.replace(/^ds_/, '').replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5'), consent: contactConsent, termsAccepted, termsPolicyVersion: TERMS_POLICY_VERSION, refundPolicyAccepted: refundAccepted, refundPolicyVersion: REFUND_POLICY_VERSION })
+        body: JSON.stringify({ serviceId: selected.id, customerName: name.trim(), customerPhone: normalizeIndianMobile(phone), customerEmail: email.trim(), quickTaskLabel: quickRequest ? quickTaskLabel : '', idempotencyKey: orderId.replace(/^ds_/, '').replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5'), consent: contactConsent, termsAccepted, termsPolicyVersion: TERMS_POLICY_VERSION, refundPolicyAccepted: refundAccepted, refundPolicyVersion: REFUND_POLICY_VERSION })
       });
       const session = await sessionResponse.json().catch(() => ({}));
       if (!sessionResponse.ok || !session.paymentSessionId) throw new Error(session.error || 'Could not restore the secure payment session. Please use payment recovery before retrying.');
