@@ -111,6 +111,12 @@ function detailCard(key: string, values: Record<string, unknown>): string {
 }
 
 export function buildDigitalSevaReceiptHtml(data: DigitalSevaReceiptView): string {
+  const rawGovernmentStatus = String(data.feeBreakdown?.governmentDepositStatus || '');
+  const governmentStatusLabel = rawGovernmentStatus === 'CUSTOMER_DIRECT'
+    ? 'CUSTOMER TO PAY DIRECTLY TO OFFICIAL PORTAL (NOT IN CASHFREE)'
+    : rawGovernmentStatus === 'CUSTOMER_DIRECT_PAID'
+      ? 'PAID DIRECTLY BY CUSTOMER — OFFICIAL RECEIPT RECORDED'
+      : rawGovernmentStatus;
   const values = { ...(data.fieldValues || {}), ...(data.serviceOptions || {}) };
   const keys = Array.from(new Set(Object.keys(values).map((key) => key.endsWith('Hindi') ? key.slice(0, -5) : key)))
     .filter((key) => String(values[key] ?? '').trim() || String(values[`${key}Hindi`] ?? '').trim());
@@ -136,7 +142,7 @@ export function buildDigitalSevaReceiptHtml(data: DigitalSevaReceiptView): strin
       ${data.feeBreakdown.estimatedCustomerTotal != null && Number(data.feeBreakdown.estimatedCustomerTotal) !== Number(data.feeBreakdown.totalAmount) ? `<div class="fee-item"><small>Total Customer Outlay (Cashfree + direct official fee) · ग्राहक का कुल खर्च</small><b>₹${escapeHtml(data.feeBreakdown.estimatedCustomerTotal)}</b></div>` : ''}
       <p class="fee-note">A zero or blank fixed official-fee amount does not mean every authority service is free. Any applicable fee not included above must be checked on the selected official portal and paid directly to that authority; keep its receipt. / सरकारी शुल्क की राशि शून्य या खाली होने का अर्थ यह नहीं कि हर विभागीय सेवा निःशुल्क है। लागू अतिरिक्त शुल्क संबंधित आधिकारिक पोर्टल पर जाँचकर सीधे जमा करें और उसकी रसीद रखें।</p>
       <div class="fee-item"><small>Payment Status · भुगतान स्थिति</small><b>${escapeHtml(data.feeBreakdown.paymentStatus)}</b></div>
-      <div class="fee-item"><small>Government Fee Payment Status · सरकारी शुल्क भुगतान स्थिति</small><b>${escapeHtml(data.feeBreakdown.governmentDepositStatus || ((data.feeBreakdown.governmentFeeIncludedInCashfree ?? (data.feeBreakdown.governmentFee > 0)) ? 'INCLUDED IN CASHFREE — TANSHU ONLINE TO DEPOSIT' : 'NOT COLLECTED BY TANSHU — CUSTOMER TO PAY DIRECTLY IF APPLICABLE'))}</b></div>
+      <div class="fee-item"><small>Government Fee Payment Status · सरकारी शुल्क भुगतान स्थिति</small><b>${escapeHtml(governmentStatusLabel || ((data.feeBreakdown.governmentFeeIncludedInCashfree ?? (data.feeBreakdown.governmentFee > 0)) ? 'INCLUDED IN CASHFREE — TANSHU ONLINE TO DEPOSIT' : 'NOT COLLECTED BY TANSHU — CUSTOMER TO PAY DIRECTLY IF APPLICABLE'))}</b></div>
       ${data.feeBreakdown.governmentPaymentReference ? `<div class="fee-item"><small>Official Payment Receipt / Reference · सरकारी भुगतान रसीद</small><b>${escapeHtml(data.feeBreakdown.governmentPaymentReference)}</b></div>` : ''}
       ${data.feeBreakdown.governmentPaidAt ? `<div class="fee-item"><small>Government Fee Payment Recorded At · सरकारी शुल्क भुगतान दर्ज दिनांक</small><b>${escapeHtml(formatDate(data.feeBreakdown.governmentPaidAt))}</b></div>` : ''}${data.paymentReference ? `<div class="fee-item"><small>Cashfree Order Reference · भुगतान संदर्भ</small><b>${escapeHtml(data.paymentReference)}</b></div>` : ''}
     </div></section>` : null;
