@@ -316,6 +316,7 @@ export function getServiceDocumentOptions(serviceId: string, selectedCorrections
     if (selected.has("name")) ["gazette", "passport", "voter-id", "driving-licence", "government-id", "other-proof"].forEach((x) => relevant.add(x));
     if (selected.has("father-name")) ["father-proof", "birth-certificate", "school-certificate", "other-proof"].forEach((x) => relevant.add(x));
     if (selected.has("mother-name")) ["mother-proof", "birth-certificate", "school-certificate", "other-proof"].forEach((x) => relevant.add(x));
+    if (selected.has("parent-print")) ["father-proof", "mother-proof", "birth-certificate", "school-certificate", "other-proof"].forEach((x) => relevant.add(x));
     if (selected.has("date-of-birth")) ["birth-certificate", "school-certificate", "passport", "driving-licence", "pension-order", "marriage-certificate", "magistrate-affidavit", "other-proof"].forEach((x) => relevant.add(x));
     if (selected.has("address")) ["passport", "voter-id", "driving-licence", "residence-certificate", "electricity", "water-bill", "phone-bill", "gas-bill", "bank-statement", "post-office", "property-record", "accommodation-letter", "other-proof"].forEach((x) => relevant.add(x));
     if (selected.has("gender") || selected.has("other")) ["government-id", "other-proof"].forEach((x) => relevant.add(x));
