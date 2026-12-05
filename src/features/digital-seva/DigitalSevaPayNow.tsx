@@ -14,6 +14,11 @@ declare global {
   }
 }
 
+function normalizeIndianMobile(value: string): string {
+  const digits = value.replace(/\\D/g, '');
+  return digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits;
+}
+
 async function loadCashfreeSdk(): Promise<void> {
   if (window.Cashfree) return;
   await new Promise<void>((resolve, reject) => {
@@ -82,6 +87,15 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
 
   useEffect(() => {
     try {
+      const draftRaw = window.localStorage.getItem('tanshu-ds-quick-checkout-draft-v1');
+      if (draftRaw) {
+        const draft = JSON.parse(draftRaw) as { serviceId?: string; name?: string; nameHindi?: string; phone?: string; email?: string; contactConsent?: boolean; termsAccepted?: boolean; refundAccepted?: boolean; termsAcceptedAt?: string; refundAcceptedAt?: string };
+        if ((!quickRequest || draft.serviceId === initialServiceId) && draft.serviceId && SEVA_SERVICES.some((service) => service.id === draft.serviceId)) {
+          setSelectedId(draft.serviceId); setName(draft.name || ''); setNameHindi(draft.nameHindi || ''); setPhone(draft.phone || ''); setEmail(draft.email || '');
+          setContactConsent(Boolean(draft.contactConsent)); setTermsAccepted(Boolean(draft.termsAccepted)); setRefundAccepted(Boolean(draft.refundAccepted));
+          setTermsAcceptedAt(draft.termsAcceptedAt || ''); setRefundAcceptedAt(draft.refundAcceptedAt || '');
+        }
+      }
       const saved = window.localStorage.getItem('tanshu-ds-pending-checkout-v1') || window.sessionStorage.getItem('tanshu-ds-pending-checkout-v1');
       if (!saved) return;
       const data = JSON.parse(saved) as { orderId?: string; serviceId?: string; name?: string; nameHindi?: string; phone?: string; email?: string; termsAcceptedAt?: string; refundAcceptedAt?: string; termsPolicyVersion?: string; refundPolicyVersion?: string };
@@ -101,6 +115,13 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
       setRefundAcceptedAt(currentPolicyVersions ? (data.refundAcceptedAt || new Date().toISOString()) : '');
     } catch { /* invalid recovery data is ignored */ }
   }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('tanshu-ds-quick-checkout-draft-v1', JSON.stringify({ serviceId: selectedId, name, nameHindi, phone, email, contactConsent, termsAccepted, refundAccepted, termsAcceptedAt, refundAcceptedAt }));
+    } catch { /* draft recovery is best-effort when browser storage is unavailable */ }
+  }, [selectedId, name, nameHindi, phone, email, contactConsent, termsAccepted, refundAccepted, termsAcceptedAt, refundAcceptedAt]);
+
   const verifyAndContinue = async (orderId: string) => {
     if (!termsAccepted || !refundAccepted) throw new Error(hi ? 'भुगतान आगे बढ़ाने से पहले अपडेटेड Terms & Conditions और Refund Policy पढ़कर दोनों बॉक्स टिक करें।' : 'Before continuing, read the updated Terms & Conditions and Refund Policy and accept both checkboxes.');
     const response = await fetch('/api/digital-seva/verify-checkout', {
@@ -204,8 +225,8 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
             <div className="ds-paynow-field">
               <span>{hi ? 'चुनी गई Document सर्विस' : 'Selected Document service'}</span>
               <div className="ds-booking-fee-summary">
-                <strong>{hi ? (selected?.hindi || selected?.name) : (selected?.name || selectedId)}</strong>
-                {quickTaskLabel && <p className="ds-booking-help">{quickTaskLabel}</p>}
+                <strong>{quickRequest && quickTaskLabel ? quickTaskLabel.split(' / ')[0] : (hi ? (selected?.hindi || selected?.name) : (selected?.name || selectedId))}</strong>
+                {quickRequest && <p className="ds-booking-help">{hi ? 'आपने Document सूची में यही सेवा चुनी है।' : 'This is the exact service selected in the Document list.'}</p>}
               </div>
             </div>
           ) : (
@@ -225,10 +246,10 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
             {quote && <p className="ds-important-note">{quote.governmentFee > 0 ? (hi ? 'Cashfree में सरकारी/प्रदाता शुल्क और TANSHU ONLINE सेवा शुल्क दोनों शामिल हैं।' : 'Cashfree includes both the government/provider fee and the TANSHU ONLINE service fee.') : (hi ? 'Cashfree में केवल TANSHU ONLINE सेवा शुल्क लिया जाएगा। कोई भी लागू सरकारी / प्रदाता / डॉक्यूमेंट शुल्क इसमें शामिल नहीं है; ग्राहक उसे संबंधित आधिकारिक पोर्टल या अधिकृत प्रदाता पर सीधे जमा करेगा। यदि वहाँ कोई शुल्क लागू नहीं है, तो अतिरिक्त भुगतान नहीं होगा।' : 'Cashfree collects only the TANSHU ONLINE service fee. Any applicable government / provider / document charge is excluded and must be paid directly by the customer to the official portal or authorised provider. If no official charge applies, no extra payment is due.')}</p>}
           </div>}
           <div className="ds-paynow-contact">
-            <label>{hi ? 'आपका नाम (English)' : 'Your name (English)'}<input value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" required /></label>
-            {quickRequest && <label>{hi ? 'आपका नाम (हिंदी)' : 'Your name (Hindi)'}<input value={nameHindi} onChange={(event) => setNameHindi(event.target.value)} autoComplete="off" required /></label>}
-            <label>{hi ? 'मोबाइल नंबर' : 'Mobile number'}<input value={phone} onChange={(event) => setPhone(event.target.value)} inputMode="numeric" maxLength={10} autoComplete="tel" required /></label>
-            <label>{hi ? 'ईमेल' : 'Email address'}<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required /></label>
+            <label>{hi ? 'आपका नाम (English)' : 'Your name (English)'}<input value={name} onChange={(event) => { setName(event.target.value); setError(''); }} autoComplete="name" required /></label>
+            {quickRequest && <label>{hi ? 'आपका नाम (हिंदी)' : 'Your name (Hindi)'}<input value={nameHindi} onChange={(event) => { setNameHindi(event.target.value); setError(''); }} autoComplete="off" required /></label>}
+            <label>{hi ? 'मोबाइल नंबर' : 'Mobile number'}<input value={phone} onChange={(event) => { setPhone(event.target.value); setError(''); }} inputMode="tel" autoComplete="tel" placeholder="9876543210" required /></label>
+            <label>{hi ? 'ईमेल' : 'Email address'}<input type="email" value={email} onChange={(event) => { setEmail(event.target.value); setError(''); }} autoComplete="email" required /></label>
           </div>
           <BookingPolicyConsent language={language} termsAccepted={termsAccepted} refundAccepted={refundAccepted} onTermsChange={(value) => { setTermsAccepted(value); setContactConsent(value); if (value) setTermsAcceptedAt(new Date().toISOString()); }} onRefundChange={(value) => { setRefundAccepted(value); if (value) setRefundAcceptedAt(new Date().toISOString()); }} />
           {quickRequest && <p className="ds-booking-help">{hi ? 'दोनों नीतियों को पढ़कर स्वीकार करने के बाद ही भुगतान / UPI QR का विकल्प खुलेगा।' : 'The payment / UPI QR option unlocks only after both policies are read and accepted.'}</p>}
