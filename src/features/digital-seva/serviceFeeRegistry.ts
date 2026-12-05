@@ -377,7 +377,7 @@ export function getServiceFeeDisclosure(service: SevaService): ServiceFeeDisclos
   const directOfficialFee = DIRECT_OFFICIAL_FEE_IDS.has(service.id);
   return {
     ...disclosure,
-    governmentStatus: directOfficialFee ? 'not-applicable' : disclosure.governmentStatus,
+    governmentStatus: directOfficialFee ? 'direct-pay' : disclosure.governmentStatus,
     governmentFee: directOfficialFee
       ? 'Any applicable government / provider / document charge is excluded from Cashfree and must be paid directly by the customer to the relevant official portal or authorised provider. If the selected official route has no charge, no extra government payment is due.'
       : disclosure.governmentFee,
