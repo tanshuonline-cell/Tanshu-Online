@@ -80,6 +80,7 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
   const [cashfreeMode, setCashfreeMode] = useState<'sandbox' | 'production'>('sandbox');
 
   const selected = useMemo(() => SEVA_SERVICES.find((service) => service.id === selectedId) || null, [selectedId]);
+  const quickTaskDisplayLabel = quickTaskLabel.split(' / ')[hi ? 1 : 0]?.trim() || quickTaskLabel;
   const quote = selected ? getAutoPaymentQuote(selected) : null;
   const disclosure = selected ? getServiceFeeDisclosure(selected) : null;
   const QUICK_AADHAAR_PAN_IDS = ['aadhaar-address-doc', 'aadhaar-co', 'aadhaar-lost', 'aadhaar-download', 'pan-correction', 'pan-photo-signature', 'certificate-income', 'certificate-caste', 'certificate-residence', 'state-income-certificate', 'state-caste-certificate', 'state-residence-certificate', 'state-ration-card', 'state-certificate-complex'];
@@ -225,7 +226,7 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
             <div className="ds-paynow-field">
               <span>{hi ? 'चुनी गई Document सर्विस' : 'Selected Document service'}</span>
               <div className="ds-booking-fee-summary">
-                <strong>{quickRequest && quickTaskLabel ? quickTaskLabel.split(' / ')[0] : (hi ? (selected?.hindi || selected?.name) : (selected?.name || selectedId))}</strong>
+                <strong>{quickRequest && quickTaskLabel ? quickTaskDisplayLabel : (hi ? (selected?.hindi || selected?.name) : (selected?.name || selectedId))}</strong>
                 {quickRequest && <p className="ds-booking-help">{hi ? 'आपने Document सूची में यही सेवा चुनी है।' : 'This is the exact service selected in the Document list.'}</p>}
               </div>
             </div>
@@ -237,8 +238,8 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
             </label>
           )}
           {selected && disclosure && <div className="ds-booking-fee-summary">
-            <strong>{hi ? selected.hindi : selected.name}</strong>
-            {quickRequest && quickTaskLabel && <p className="ds-booking-help">{hi ? `चुना गया Document / कार्य: ${quickTaskLabel}` : `Selected Document / work: ${quickTaskLabel}`}</p>}
+            <strong>{quickRequest && quickTaskLabel ? quickTaskDisplayLabel : (hi ? selected.hindi : selected.name)}</strong>
+            {quickRequest && quickTaskLabel && <p className="ds-booking-help">{hi ? 'Document सूची से चुनी गई सेवा और राज्य का यही रूट लागू होगा।' : 'The selected Document service and state route will be used for this request.'}</p>}
             <p><b>{quote && quote.governmentFee > 0 ? (hi ? 'सरकारी / प्रदाता शुल्क (Cashfree में शामिल):' : 'Government / provider fee (included in Cashfree):') : (hi ? 'सरकारी / प्रदाता शुल्क (Cashfree में शामिल नहीं):' : 'Government / provider fee (not included in Cashfree):')}</b> {quote && quote.governmentFee > 0 ? `₹${quote.governmentFee} — ${hi ? 'TANSHU ONLINE द्वारा लेकर संबंधित विभाग/प्रदाता में जमा किया जाएगा' : 'collected by TANSHU ONLINE and deposited with the relevant department/provider'}` : disclosure.governmentFee}</p>
             <p><b>{hi ? 'TANSHU ONLINE सेवा शुल्क:' : 'TANSHU ONLINE service fee:'}</b> {quote ? `₹${quote.tanshuFee}` : disclosure.serviceFee}</p>
             {quote ? <p className="ds-paynow-total"><b>{quote.governmentFee > 0 ? (hi ? 'TANSHU ONLINE को कुल भुगतान (सरकारी + सेवा शुल्क):' : 'Total payment to TANSHU ONLINE (government + service fee):') : (hi ? 'Cashfree में TANSHU ONLINE सेवा शुल्क:' : 'Cashfree payment (TANSHU ONLINE service fee only):')} ₹{quote.totalAmount}</b></p> : <p className="ds-booking-help">{hi ? 'इस सेवा का सरकारी शुल्क अभी सत्यापित नहीं है। सही सरकारी शुल्क जोड़कर कुल रकम तय होने के बाद ही भुगतान खुलेगा।' : 'The official fee for this route is not yet verified. Payment stays disabled until the exact government charge is confirmed and added to the total.'}</p>}
