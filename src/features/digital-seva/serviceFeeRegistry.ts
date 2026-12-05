@@ -1,6 +1,6 @@
 import type { SevaService } from './serviceCatalog';
 
-export type FeeVerification = 'official-fixed' | 'route-quote' | 'not-applicable' | 'verify-before-payment';
+export type FeeVerification = 'official-fixed' | 'route-quote' | 'not-applicable' | 'direct-pay' | 'verify-before-payment';
 
 export interface ServiceFeeDisclosure {
   governmentFee: string;
