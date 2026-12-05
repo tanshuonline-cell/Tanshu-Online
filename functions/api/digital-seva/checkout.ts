@@ -113,7 +113,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
           notify_url: `${origin}/api/digital-seva/cashfree-order-webhook`
         },
         order_note: `TANSHU ONLINE Digital Seva - ${serviceId}`.slice(0, 250),
-        order_tags: { service_id: serviceId, pricing_version: 'combined-government-plus-tanshu-2026-11-14', government_fee: String(quote.governmentFee), tanshu_fee: String(quote.tanshuFee) }
+        order_tags: { service_id: serviceId, pricing_version: 'tanshu-service-fee-direct-official-2026-12-05', government_fee: String(quote.governmentFee), tanshu_fee: String(quote.tanshuFee) }
       })
     });
     const result = await cashfreeResponse.json().catch(() => ({})) as any;
