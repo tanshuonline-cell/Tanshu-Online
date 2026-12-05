@@ -223,12 +223,11 @@ export function getAutoPaymentQuote(service: SevaService | string): AutoPaymentQ
 
   const explicitlyFree = /₹\s?0(?:\.00)?|no government fee|government fee is 0|free of charge|not applicable/i.test(disclosure.governmentFee);
   const approvedGovernmentFee =
-    status === 'not-applicable' ||
+    status === 'direct-pay' || status === 'not-applicable' ||
     (['official-fixed', 'route-quote'].includes(status) && governmentFee > 0) ||
     (status === 'official-fixed' && governmentFee === 0 && explicitlyFree);
 
-  // A zero in the base price table is not proof that the authority charges nothing.
-  // Do not collect until an exact route fee has been confirmed.
+  // Direct-pay routes explicitly exclude the authority fee from Cashfree. A zero in a route-quote is not proof that the authority charges nothing.
   if (!approvedGovernmentFee) return null;
 
   const totalAmount = governmentFee + tanshuFee;
