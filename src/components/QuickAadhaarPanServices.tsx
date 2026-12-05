@@ -69,7 +69,9 @@ const QUICK_SERVICES: QuickService[] = [
   { id: 'doc-complex-tn', serviceId: 'state-certificate-complex', group: 'document', title: 'Tamil Nadu — High-effort Certificate', hindi: 'तमिलनाडु — अधिक मेहनत वाला प्रमाणपत्र', keywords: ['tn complex certificate', 'tamil nadu higher level certificate'], documents: ['Exact Revenue Administration service and issuing level', 'Prior certificate / additional income, residence or community evidence as requested by e-Sevai'], feeLabel: 'TANSHU ONLINE ₹300; official charge, if any, is paid directly.' },
   { id: 'doc-complex-ap', serviceId: 'state-certificate-complex', group: 'document', title: 'Andhra Pradesh — High-effort Certificate', hindi: 'आंध्र प्रदेश — अधिक मेहनत वाला प्रमाणपत्र', keywords: ['ap complex certificate', 'andhra higher level certificate'], documents: ['Exact AP Seva service and Tahsildar / RDO route', 'Previous family certificate / SSC memo / TC / DOB extract and additional records as required'], feeLabel: 'TANSHU ONLINE ₹300; AP Seva official charge, if any, is paid directly.' },
 
-];\n\nconst PAN_DOCUMENTS_2026 = [
+];
+
+const PAN_DOCUMENTS_2026 = [
   'Existing PAN card / PAN allotment letter (copy; if lost, follow current CR-01 FIR instruction)',
   'Aadhaar number / copy, except exempt categories',
   'Proof of Identity options where accepted: Passport, Voter ID, Driving Licence, photo ration card, Government / PSU photo ID, Transgender Identity Card, pensioner photo ID, CGHS / ECHS card, bank certificate with attested photo',
