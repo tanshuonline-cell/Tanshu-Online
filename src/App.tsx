@@ -54,6 +54,43 @@ function AppContent() {
   const [adminCopyAllowed, setAdminCopyAllowed] = useState(false);
   const [paymentReturnNotice, setPaymentReturnNotice] = useState<{ type: 'success' | 'warning'; message: string } | null>(null);
 
+  // Homepage-only scroll motion. It never intercepts input, clicks, focus, or navigation.
+  useEffect(() => {
+    if (currentPage !== 'home' || window.location.pathname !== '/') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const main = document.querySelector<HTMLElement>('main.tanshu-home-motion');
+    if (!main || !('IntersectionObserver' in window)) return;
+
+    const sections = Array.from(main.children).filter((element): element is HTMLElement => element instanceof HTMLElement);
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const section = entry.target as HTMLElement;
+        section.classList.remove('tanshu-scroll-motion-pending');
+        section.classList.add('tanshu-scroll-motion-visible');
+        observer.unobserve(section);
+      });
+    }, { root: null, rootMargin: '0px 0px -8% 0px', threshold: 0.01 });
+
+    sections.forEach((section) => {
+      if (section.getBoundingClientRect().top > window.innerHeight * 0.9) {
+        section.classList.add('tanshu-scroll-motion-pending');
+      } else {
+        section.classList.add('tanshu-scroll-motion-visible');
+      }
+      observer.observe(section);
+    });
+
+    return () => {
+      observer.disconnect();
+      sections.forEach((section) => {
+        section.classList.remove('tanshu-scroll-motion-pending', 'tanshu-scroll-motion-visible');
+      });
+    };
+  }, [currentPage]);
+
   // Confirm the HttpOnly admin session with the server before allowing copy access.
   useEffect(() => {
     let active = true;
@@ -552,7 +589,7 @@ function AppContent() {
         onOpenCustomerAuth={() => setCustomerAuthOpen(true)}
       />
 
-      <main className="flex-1">
+      <main className="flex-1 tanshu-home-motion">
         {/* 4, 5, 6: Large Hero Banner with Digital India Panorama, Central Bilingual Branding, Search & Action Buttons */}
         <Hero
           onSearch={handleHeroSearch}
