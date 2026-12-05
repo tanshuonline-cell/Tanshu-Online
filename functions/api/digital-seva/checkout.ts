@@ -49,13 +49,13 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   const quickTaskLabel = String(body?.quickTaskLabel || '').trim();
   const stateCertificateIds = new Set(['state-income-certificate', 'state-caste-certificate', 'state-residence-certificate', 'state-certificate-complex']);
   const biharCertificateIds = new Set(['certificate-income', 'certificate-caste', 'certificate-residence']);
-  if (biharCertificateIds.has(serviceId) && !/Bihar/i.test(quickTaskLabel)) {
+  if (biharCertificateIds.has(serviceId) && !/(Bihar|बिहार)/i.test(quickTaskLabel)) {
     return json({ success: false, error: 'Please select the Bihar-specific certificate option so the correct service route and fee are applied.' }, 400);
   }
-  if (stateCertificateIds.has(serviceId) && !/(Uttar Pradesh|Chhattisgarh|Jharkhand|Odisha|Tamil Nadu|Andhra Pradesh)/i.test(quickTaskLabel)) {
+  if (stateCertificateIds.has(serviceId) && !/(Uttar Pradesh|उत्तर प्रदेश|Chhattisgarh|छत्तीसगढ़|Jharkhand|झारखंड|Odisha|ओडिशा|Tamil Nadu|तमिलनाडु|Andhra Pradesh|आंध्र प्रदेश)/i.test(quickTaskLabel)) {
     return json({ success: false, error: 'This state certificate route is not yet verified for online payment. Select a verified state-specific Document option.' }, 400);
   }
-  if (serviceId === 'state-ration-card' && !/(West Bengal|Rajasthan)/i.test(quickTaskLabel)) {
+  if (serviceId === 'state-ration-card' && !/(West Bengal|पश्चिम बंगाल|Rajasthan|राजस्थान)/i.test(quickTaskLabel)) {
     return json({ success: false, error: 'Ration-card online payment is currently enabled only for the verified West Bengal and Rajasthan options.' }, 400);
   }
   const quote = getAutoPaymentQuote(serviceId);
