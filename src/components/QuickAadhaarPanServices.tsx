@@ -114,7 +114,7 @@ export default function QuickAadhaarPanServices() {
                 aria-hidden={!showResults}
                 className={`absolute left-0 right-0 top-[calc(100%+7px)] z-50 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-2xl origin-top transition-[max-height,opacity,transform,visibility] duration-200 ease-out ${showResults ? 'visible max-h-72 translate-y-0 opacity-100' : 'invisible max-h-0 -translate-y-1 opacity-0 pointer-events-none'}`}>
                   {results.length ? results.map((item) => (
-                    <button key={item.id} type="button" onClick={() => { setSelectedId(item.id); setSearch(isHindi ? item.hindi : item.title); setShowResults(false); }} className="flex w-full items-start justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition hover:bg-amber-50 focus:bg-amber-50 focus:outline-none">
+                    <button key={item.id} type="button" tabIndex={showResults ? 0 : -1} onClick={() => { setSelectedId(item.id); setSearch(isHindi ? item.hindi : item.title); setShowResults(false); }} className="flex w-full items-start justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition hover:bg-amber-50 focus:bg-amber-50 focus:outline-none">
                       <span className="min-w-0"><strong className="block text-sm font-bold text-slate-800">{isHindi ? item.hindi : item.title}</strong><span className="mt-0.5 block text-[11px] text-slate-500">{item.group === 'aadhaar' ? 'Aadhaar' : 'PAN'} · {item.paymentEnabled === false ? (isHindi ? 'ऑनलाइन शुल्क पुष्टि बाकी' : 'Online fee confirmation pending') : (isHindi ? 'सेवा चुनें' : 'Select service')}</span></span>
                       <ArrowRight size={16} className="mt-1 shrink-0 text-amber-700" />
                     </button>
