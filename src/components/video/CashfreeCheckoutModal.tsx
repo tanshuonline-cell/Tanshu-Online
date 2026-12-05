@@ -407,7 +407,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                     className="w-full py-3 px-4 bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 hover:from-amber-600 hover:to-amber-800 disabled:opacity-50 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
                   >
                     <span>Pay ₹{videoPrice} Securely via Cashfree</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-4 h-4 tanshu-cta-arrow" />
                   </button>
                 </form>
               ) : (
@@ -430,7 +430,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                       <p className="text-[10px] text-slate-500 mt-1">Find this reference in your Cashfree payment confirmation or receipt.</p>
                     </div>
                     <button type="submit" disabled={!isPhoneValid || !restoreOrderId.trim()} className="w-full py-3 px-4 bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white font-bold text-xs rounded-xl shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed">
-                      <span>Verify Paid Order & Restore Access</span><ArrowRight className="w-4 h-4" />
+                      <span>Verify Paid Order & Restore Access</span><ArrowRight className="w-4 h-4 tanshu-cta-arrow" />
                     </button>
                   </form>
                 </div>
