@@ -3,9 +3,9 @@ import { getServiceFeeDisclosure } from './serviceFeeRegistry';
 
 export interface AutoPaymentQuote {
   serviceId: string;
-  /** Full amount collected by TANSHU ONLINE through Cashfree: official fee + TANSHU service fee. */
+  /** Amount collected by TANSHU ONLINE through Cashfree; direct official fees are excluded. */
   totalAmount: number;
-  /** Official/provider fee collected by TANSHU ONLINE and then deposited by the operator with the authority. */
+  /** Official/provider fee included in Cashfree; zero for customer-direct official-payment routes. */
   governmentFee: number;
   /** Total payable by the customer through Cashfree when the route is approved. */
   estimatedCustomerTotal?: number;
@@ -16,8 +16,8 @@ export interface AutoPaymentQuote {
   governmentFeeStatus?: 'official-fixed' | 'route-quote' | 'not-applicable' | 'direct-pay' | 'verify-before-payment';
 }
 
-// Base service quotes. getAutoPaymentQuote computes the full customer amount only when
-// the official fee is known/approved for the selected route. Unverified government routes stay disabled.
+// Base service quotes. getAutoPaymentQuote computes the Cashfree service amount only when
+// the selected route is approved. Unverified government routes stay disabled.
 // Cashfree collects the TANSHU service fee only for direct-pay routes; customers pay official fees to the authority separately.
 // PAN figures assume an Indian physical-card application route.
 // UIDAI figures assume a separate demographic address update, not a document-only refresh.
@@ -63,9 +63,9 @@ export const AUTO_PAYMENT_QUOTES: Record<string, AutoPaymentQuote> = {
     note: '₹50 covers basic retrieval guidance. The customer enters any OTP directly; no OTP is collected by TANSHU ONLINE.'
   },
   'aadhaar-pvc-assistance': {
-    serviceId: 'aadhaar-pvc-assistance', totalAmount: 100, governmentFee: 75, tanshuFee: 100, estimatedCustomerTotal: 175, currency: 'INR',
-    routeLabel: 'UIDAI PVC card order assistance',
-    note: 'The full ₹175 is collected by TANSHU ONLINE through Cashfree: ₹75 is reserved for the UIDAI PVC order fee and ₹100 is the TANSHU ONLINE service fee. TANSHU ONLINE deposits the official portion with UIDAI; the customer must personally confirm the UIDAI order and enter OTP.'
+    serviceId: 'aadhaar-pvc-assistance', totalAmount: 100, governmentFee: 0, tanshuFee: 100, currency: 'INR',
+    routeLabel: 'TANSHU ONLINE PVC-card assistance; UIDAI order fee paid directly by customer',
+    note: 'Cashfree collects only the ₹100 TANSHU ONLINE assistance fee. The UIDAI PVC-card order charge (currently listed as ₹75) is excluded and paid directly by the customer on UIDAI. The customer must personally confirm the UIDAI order and enter OTP.'
   },
   'voter-new': {
     serviceId: 'voter-new', totalAmount: 100, governmentFee: 0, tanshuFee: 100, currency: 'INR',
