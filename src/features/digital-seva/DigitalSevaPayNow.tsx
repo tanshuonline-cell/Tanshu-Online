@@ -77,7 +77,7 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
   const selected = useMemo(() => SEVA_SERVICES.find((service) => service.id === selectedId) || null, [selectedId]);
   const quote = selected ? getAutoPaymentQuote(selected) : null;
   const disclosure = selected ? getServiceFeeDisclosure(selected) : null;
-  const QUICK_AADHAAR_PAN_IDS = ['aadhaar-address-doc', 'aadhaar-co', 'aadhaar-lost', 'aadhaar-download', 'pan-correction', 'pan-photo-signature'];
+  const QUICK_AADHAAR_PAN_IDS = ['aadhaar-address-doc', 'aadhaar-co', 'aadhaar-lost', 'aadhaar-download', 'pan-correction', 'pan-photo-signature', 'certificate-income', 'certificate-caste', 'certificate-residence', 'state-income-certificate', 'state-caste-certificate', 'state-residence-certificate', 'state-ration-card', 'state-certificate-complex'];
   const enabledServices = serviceScope === 'aadhaar-pan' ? SEVA_SERVICES.filter((service) => QUICK_AADHAAR_PAN_IDS.includes(service.id)) : SEVA_SERVICES;
 
   useEffect(() => {
