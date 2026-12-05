@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Search, ShieldCheck, Fingerprint, CreditCard } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -34,6 +34,25 @@ export default function QuickAadhaarPanServices() {
   const [selectedId, setSelectedId] = useState('');
   const [showResults, setShowResults] = useState(false);
   const [copyStatus, setCopyStatus] = useState('');
+  const searchAreaRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!showResults) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !searchAreaRef.current?.contains(event.target)) {
+        setShowResults(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowResults(false);
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showResults]);
   const quickEntryUrl = typeof window !== 'undefined' ? `${window.location.origin}/#quick-aadhaar-pan` : 'https://tanshu-online.pages.dev/#quick-aadhaar-pan';
   const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&data=${encodeURIComponent(quickEntryUrl)}`;
 
@@ -66,19 +85,31 @@ export default function QuickAadhaarPanServices() {
               <button type="button" onClick={() => { setActiveGroup('aadhaar'); setShowResults(true); }} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${activeGroup === 'aadhaar' ? 'bg-emerald-700 text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-emerald-300'}`}><Fingerprint size={13} /> Aadhaar</button>
               <button type="button" onClick={() => { setActiveGroup('pan'); setShowResults(true); }} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${activeGroup === 'pan' ? 'bg-blue-700 text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-blue-300'}`}><CreditCard size={13} /> PAN</button>
             </div>
-            <div className="relative">
+            <div ref={searchAreaRef} className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 value={search}
                 onChange={(event) => { setSearch(event.target.value); setShowResults(true); setSelectedId(''); }}
                 onFocus={() => setShowResults(true)}
-                onKeyDown={(event) => { if (event.key === 'Escape') setShowResults(false); }}
                 placeholder={isHindi ? 'काम खोजें — जैसे आधार पता, पैन पिता का नाम…' : 'Search a service — e.g. Aadhaar address, PAN father name…'}
                 className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-800 shadow-inner outline-none transition focus:border-amber-400 focus:ring-4 focus:ring-amber-100"
                 aria-label={isHindi ? 'सेवा खोजें' : 'Search services'}
+                aria-expanded={showResults}
+                aria-controls="quick-aadhaar-pan-search-results"
+                role="combobox"
+                aria-autocomplete="list"
               />
+              <button
+                type="button"
+                onClick={() => setShowResults((open) => !open)}
+                aria-label={showResults ? (isHindi ? 'खोज परिणाम बंद करें' : 'Close search results') : (isHindi ? 'खोज परिणाम खोलें' : 'Open search results')}
+                aria-expanded={showResults}
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-500 transition-colors hover:bg-amber-50 hover:text-amber-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              >
+                <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${showResults ? 'rotate-180' : ''}`} />
+              </button>
               {showResults && (
-                <div className="absolute left-0 right-0 top-[calc(100%+7px)] z-50 max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-2xl">
+                <div id="quick-aadhaar-pan-search-results" role="listbox" className="absolute left-0 right-0 top-[calc(100%+7px)] z-50 max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-2xl origin-top animate-in fade-in slide-in-from-top-1 duration-200">
                   {results.length ? results.map((item) => (
                     <button key={item.id} type="button" onClick={() => { setSelectedId(item.id); setSearch(isHindi ? item.hindi : item.title); setShowResults(false); }} className="flex w-full items-start justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition hover:bg-amber-50 focus:bg-amber-50 focus:outline-none">
                       <span className="min-w-0"><strong className="block text-sm font-bold text-slate-800">{isHindi ? item.hindi : item.title}</strong><span className="mt-0.5 block text-[11px] text-slate-500">{item.group === 'aadhaar' ? 'Aadhaar' : 'PAN'} · {item.paymentEnabled === false ? (isHindi ? 'ऑनलाइन शुल्क पुष्टि बाकी' : 'Online fee confirmation pending') : (isHindi ? 'सेवा चुनें' : 'Select service')}</span></span>
