@@ -158,7 +158,7 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
           method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             serviceId: selected.id, customerName: name.trim(), customerPhone: phone.replace(/\D/g, ''),
-            customerEmail: email.trim(), idempotencyKey, consent: contactConsent,
+            customerEmail: email.trim(), idempotencyKey, quickTaskLabel: quickRequest ? quickTaskLabel : '', consent: contactConsent,
             termsAccepted, termsPolicyVersion: TERMS_POLICY_VERSION,
             refundPolicyAccepted: refundAccepted, refundPolicyVersion: REFUND_POLICY_VERSION
           })
@@ -174,7 +174,7 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
       await loadCashfreeSdk();
       const sessionResponse = await fetch('/api/digital-seva/checkout', {
         method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ serviceId: selected.id, customerName: name.trim(), customerPhone: phone.replace(/\D/g, ''), customerEmail: email.trim(), idempotencyKey: orderId.replace(/^ds_/, '').replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5'), consent: contactConsent, termsAccepted, termsPolicyVersion: TERMS_POLICY_VERSION, refundPolicyAccepted: refundAccepted, refundPolicyVersion: REFUND_POLICY_VERSION })
+        body: JSON.stringify({ serviceId: selected.id, customerName: name.trim(), customerPhone: phone.replace(/\D/g, ''), customerEmail: email.trim(), quickTaskLabel: quickRequest ? quickTaskLabel : '', idempotencyKey: orderId.replace(/^ds_/, '').replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5'), consent: contactConsent, termsAccepted, termsPolicyVersion: TERMS_POLICY_VERSION, refundPolicyAccepted: refundAccepted, refundPolicyVersion: REFUND_POLICY_VERSION })
       });
       const session = await sessionResponse.json().catch(() => ({}));
       if (!sessionResponse.ok || !session.paymentSessionId) throw new Error(session.error || 'Could not restore the secure payment session. Please use payment recovery before retrying.');
