@@ -301,7 +301,7 @@ export default function DigitalSevaPage() {
     const taskLabel = url.searchParams.get('quickTaskLabel') || '';
     if (!quickServiceId) return;
     const service = SEVA_SERVICES.find((item) => item.id === quickServiceId);
-    const quickTaskAllowed = service?.id !== 'pan-correction' || ['name', 'father-name', 'mobile', 'email', 'date-of-birth'].includes(taskKey);
+    const quickTaskAllowed = service?.id !== 'pan-correction' || ['name', 'father-name', 'mother-name', 'mobile', 'email', 'date-of-birth', 'address', 'gender', 'parent-print'].includes(taskKey);
     if (service && quickTaskAllowed && ['aadhaar-address-doc', 'aadhaar-download', 'pan-correction', 'pan-photo-signature', 'certificate-income', 'certificate-caste', 'certificate-residence', 'state-income-certificate', 'state-caste-certificate', 'state-residence-certificate', 'state-ration-card', 'state-certificate-complex'].includes(service.id)) {
       setQuickPayFlow(true);
       setQuickTaskKey(taskKey);
