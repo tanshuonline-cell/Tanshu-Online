@@ -83,7 +83,9 @@ const PAN_DOCUMENTS_2026 = [
   'Non-resident only, where applicable: Taxpayer Identification Number in country of residence and passport details',
   'Paper CR-01 photo/signature route: two recent colour photographs 4.5 cm × 3.5 cm; sign / left thumb impression across the left photo; keep the right photo clear',
   'Exact proof type depends on the correction field and current authorised PAN provider checklist; do not assume every document is accepted for every field'
-];\n\nexport default function QuickAadhaarPanServices() {
+];
+
+export default function QuickAadhaarPanServices() {
   const { isHindi } = useLanguage();
   const [search, setSearch] = useState('');
   const [activeGroup, setActiveGroup] = useState<'all' | 'aadhaar' | 'pan' | 'document'>('all');
