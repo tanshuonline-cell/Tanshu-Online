@@ -78,7 +78,7 @@ export const DigitalToolsFloatingBadge: React.FC = () => {
             <span className="mt-1 text-[8px] font-medium text-violet-100/85">Smart tools for your digital work</span>
           </span>
           <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-violet-300/25 bg-violet-400/15 px-2 py-1 text-[8px] font-bold tracking-wide text-violet-100">
-            EXPLORE <ArrowUpRight className="h-2.5 w-2.5" />
+            EXPLORE <ArrowUpRight className="h-2.5 w-2.5 tanshu-cta-arrow" />
           </span>
         </span>
         <span className="relative mr-[3px] flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-300 via-indigo-500 to-blue-700 text-white shadow-[0_0_13px_rgba(129,140,248,.32)]">
