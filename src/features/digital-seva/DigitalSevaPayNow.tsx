@@ -78,6 +78,7 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
   const [error, setError] = useState('');
   const [pendingOrderId, setPendingOrderId] = useState('');
   const [cashfreeMode, setCashfreeMode] = useState<'sandbox' | 'production'>('sandbox');
+  const [draftReady, setDraftReady] = useState(false);
 
   const selected = useMemo(() => SEVA_SERVICES.find((service) => service.id === selectedId) || null, [selectedId]);
   const quickTaskDisplayLabel = quickTaskLabel.split(' / ')[hi ? 1 : 0]?.trim() || quickTaskLabel;
@@ -98,6 +99,7 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
         }
       }
       const saved = window.localStorage.getItem('tanshu-ds-pending-checkout-v1') || window.sessionStorage.getItem('tanshu-ds-pending-checkout-v1');
+      setDraftReady(true);
       if (!saved) return;
       const data = JSON.parse(saved) as { orderId?: string; serviceId?: string; name?: string; nameHindi?: string; phone?: string; email?: string; termsAcceptedAt?: string; refundAcceptedAt?: string; termsPolicyVersion?: string; refundPolicyVersion?: string };
       if (!data.orderId || !data.serviceId || !SEVA_SERVICES.some((service) => service.id === data.serviceId)) return;
@@ -118,10 +120,11 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
   }, []);
 
   useEffect(() => {
+    if (!draftReady) return;
     try {
       window.localStorage.setItem('tanshu-ds-quick-checkout-draft-v1', JSON.stringify({ serviceId: selectedId, name, nameHindi, phone, email, contactConsent, termsAccepted, refundAccepted, termsAcceptedAt, refundAcceptedAt }));
     } catch { /* draft recovery is best-effort when browser storage is unavailable */ }
-  }, [selectedId, name, nameHindi, phone, email, contactConsent, termsAccepted, refundAccepted, termsAcceptedAt, refundAcceptedAt]);
+  }, [draftReady, selectedId, name, nameHindi, phone, email, contactConsent, termsAccepted, refundAccepted, termsAcceptedAt, refundAcceptedAt]);
 
   const verifyAndContinue = async (orderId: string) => {
     if (!termsAccepted || !refundAccepted) throw new Error(hi ? 'भुगतान आगे बढ़ाने से पहले अपडेटेड Terms & Conditions और Refund Policy पढ़कर दोनों बॉक्स टिक करें।' : 'Before continuing, read the updated Terms & Conditions and Refund Policy and accept both checkboxes.');
