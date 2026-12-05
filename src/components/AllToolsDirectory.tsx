@@ -263,7 +263,7 @@ export const AllToolsDirectory: React.FC<Props> = ({
           className="w-full flex items-center justify-center gap-1.5 py-2 px-3 bg-slate-900 hover:bg-blue-600 text-white rounded-xl text-xs font-semibold tracking-wide transition-colors cursor-pointer mt-auto shadow-2xs"
         >
           <span>{isHindi ? 'टूल खोलें' : 'Open Tool'}</span>
-          <ArrowUpRight className="w-3.5 h-3.5" />
+          <ArrowUpRight className="w-3.5 h-3.5 tanshu-cta-arrow" />
         </button>
       </div>
     );
@@ -315,7 +315,7 @@ export const AllToolsDirectory: React.FC<Props> = ({
           >
             <Grid className="w-4 h-4 text-blue-200 group-hover:scale-110 transition-transform" />
             <span>{isHindi ? 'सभी 89 टूल देखें' : 'View All 89 Tools'}</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform tanshu-cta-arrow" />
           </button>
           <span className="text-[11px] text-slate-500 font-medium">
             {isHindi ? '7 श्रेणियों में 90 ऑनलाइन उपयोगिताएँ' : 'Browse full directory with search & category filters'}
