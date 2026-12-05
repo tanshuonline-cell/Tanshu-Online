@@ -13,12 +13,12 @@ export interface AutoPaymentQuote {
   currency: 'INR';
   routeLabel: string;
   note: string;
-  governmentFeeStatus?: 'official-fixed' | 'route-quote' | 'not-applicable' | 'verify-before-payment';
+  governmentFeeStatus?: 'official-fixed' | 'route-quote' | 'not-applicable' | 'direct-pay' | 'verify-before-payment';
 }
 
 // Base service quotes. getAutoPaymentQuote computes the full customer amount only when
 // the official fee is known/approved for the selected route. Unverified government routes stay disabled.
-// Customer pays the combined amount to TANSHU ONLINE; the operator deposits the official part separately.
+// Cashfree collects the TANSHU service fee only for direct-pay routes; customers pay official fees to the authority separately.
 // PAN figures assume an Indian physical-card application route.
 // UIDAI figures assume a separate demographic address update, not a document-only refresh.
 export const AUTO_PAYMENT_QUOTES: Record<string, AutoPaymentQuote> = {
