@@ -129,7 +129,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   if (quickRequest && biharCertificateIds.has(serviceId) && !/Bihar/i.test(quickSelectedTaskLabel)) {
     return json({ success: false, error: 'The selected Bihar certificate type is missing from the service request. Please reopen the Document option.' }, 400);
   }
-  if (quickRequest && stateCertificateIds.has(serviceId) && !/(Uttar Pradesh|Chhattisgarh|Jharkhand)/i.test(quickSelectedTaskLabel)) {
+  if (quickRequest && stateCertificateIds.has(serviceId) && !/(Uttar Pradesh|Chhattisgarh|Jharkhand|Odisha|Tamil Nadu|Andhra Pradesh)/i.test(quickSelectedTaskLabel)) {
     return json({ success: false, error: 'The selected state certificate route is not verified for this request.' }, 400);
   }
   if (quickRequest && serviceId === 'state-ration-card' && !/(West Bengal|Rajasthan)/i.test(quickSelectedTaskLabel)) {
