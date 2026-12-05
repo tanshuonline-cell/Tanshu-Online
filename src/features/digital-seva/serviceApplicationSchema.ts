@@ -24,6 +24,11 @@ export const CORRECTION_OPTIONS: Record<string, ApplicantCorrection[]> = {
     { id: "date-of-birth", label: "Date of birth", hindi: "जन्मतिथि" },
     { id: "gender", label: "Gender", hindi: "लिंग" },
     { id: "address", label: "Communication address", hindi: "पत्राचार का पता" },
+    { id: "email", label: "Email ID", hindi: "ईमेल आईडी" },
+    { id: "parent-print", label: "Parent name to be printed (Father / Mother)", hindi: "कार्ड पर छपने वाला अभिभावक का नाम (पिता / माता)" },
+    { id: "passport-number", label: "Passport number", hindi: "पासपोर्ट नंबर" },
+    { id: "taxpayer-id", label: "Taxpayer Identification Number in country of residence (where applicable)", hindi: "निवास देश का Taxpayer Identification Number (जहाँ लागू)" },
+    { id: "landline", label: "Landline number with ISD / STD code", hindi: "ISD / STD कोड सहित लैंडलाइन नंबर" },
     { id: "other", label: "Other permitted correction", hindi: "अन्य अनुमत सुधार" }
   ],
   "pan-photo-signature": [
