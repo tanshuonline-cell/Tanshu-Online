@@ -133,7 +133,7 @@ export const AdminLogin: React.FC<Props> = ({ onLoginSuccess, onBackToSite }) =>
                 <>
                   <Lock className="w-3.5 h-3.5" />
                   <span>Sign In to Admin Console</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-3.5 h-3.5 tanshu-cta-arrow" />
                 </>
               )}
             </button>
