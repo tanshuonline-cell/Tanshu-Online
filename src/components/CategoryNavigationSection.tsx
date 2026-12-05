@@ -216,7 +216,7 @@ export const CategoryNavigationSection: React.FC<Props> = ({ onOpenAllTools, onS
 
               <div className="pt-3 border-t border-indigo-100/80 flex items-center justify-between text-xs font-bold text-indigo-700 group-hover:text-indigo-950">
                 <span>{isHindi ? 'बिहार सेवाएँ देखें' : 'Explore Bihar Services'}</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-200" />
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-200 tanshu-cta-arrow" />
               </div>
             </div>
 
@@ -248,7 +248,7 @@ export const CategoryNavigationSection: React.FC<Props> = ({ onOpenAllTools, onS
 
               <div className="pt-3 border-t border-blue-100/80 flex items-center justify-between text-xs font-bold text-blue-700 group-hover:text-blue-950">
                 <span>{isHindi ? 'केंद्रीय सेवाएँ देखें' : 'Explore Central Services'}</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-200" />
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-200 tanshu-cta-arrow" />
               </div>
             </div>
 
@@ -280,7 +280,7 @@ export const CategoryNavigationSection: React.FC<Props> = ({ onOpenAllTools, onS
 
               <div className="pt-3 border-t border-emerald-100/80 flex items-center justify-between text-xs font-bold text-emerald-700 group-hover:text-emerald-950">
                 <span>{isHindi ? 'बिहार योजनाएँ देखें' : 'Explore Bihar Schemes'}</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-200" />
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-200 tanshu-cta-arrow" />
               </div>
             </div>
 
@@ -312,7 +312,7 @@ export const CategoryNavigationSection: React.FC<Props> = ({ onOpenAllTools, onS
 
               <div className="pt-3 border-t border-amber-100/80 flex items-center justify-between text-xs font-bold text-amber-800 group-hover:text-amber-950">
                 <span>{isHindi ? 'केंद्रीय योजनाएँ देखें' : 'Explore Central Schemes'}</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-200" />
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-200 tanshu-cta-arrow" />
               </div>
             </div>
 
@@ -344,7 +344,7 @@ export const CategoryNavigationSection: React.FC<Props> = ({ onOpenAllTools, onS
 
               <div className="pt-3 border-t border-purple-100/80 flex items-center justify-between text-xs font-bold text-purple-700 group-hover:text-purple-950">
                 <span>{isHindi ? 'सभी 89 टूल्स देखें' : 'Explore All 89 Tools'}</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-200" />
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-200 tanshu-cta-arrow" />
               </div>
             </div>
 

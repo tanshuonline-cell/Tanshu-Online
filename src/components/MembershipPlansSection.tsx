@@ -195,7 +195,7 @@ export const MembershipPlansSection: React.FC = () => {
                 ))}
               </ul>
               <button type="button" onClick={() => setSelectedPlan(plan)} className={`membership-cta inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-extrabold text-white ${plan.button}`}>
-                Preview {plan.name} <ArrowRight className="h-4 w-4" />
+                Preview {plan.name} <ArrowRight className="h-4 w-4 tanshu-cta-arrow" />
               </button>
             </article>
           ))}

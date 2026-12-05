@@ -154,7 +154,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               className="hidden h-8 w-[132px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#C62828] px-3.5 py-1.5 text-xs font-bold tracking-wide text-white shadow-xs transition-colors hover:bg-[#A61F2A] whitespace-nowrap sm:inline-flex"
             >
               <span>{isHindi ? 'CSC टूल्स देखें' : 'Explore CSC Tools'}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 tanshu-cta-arrow" />
             </a>
 
             {/* Compact Sarkari Talk shortcut beside Explore CSC Tools. */}

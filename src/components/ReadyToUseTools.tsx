@@ -49,7 +49,7 @@ export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
             <p className="mt-1 text-sm text-slate-600">
               Essential digital service, cyber cafe and document tools — all in one place.
             </p>
-            <a href="/csc-cyber-cafe-toolkits" className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-rose-800 underline-offset-4 hover:underline">Explore all 7 CSC &amp; Cyber Cafe tools <ArrowUpRight className="h-3 w-3" /></a>
+            <a href="/csc-cyber-cafe-toolkits" className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-rose-800 underline-offset-4 hover:underline">Explore all 7 CSC &amp; Cyber Cafe tools <ArrowUpRight className="h-3 w-3 tanshu-cta-arrow" /></a>
           </div>
           <span className="inline-flex w-fit items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
             Available to Use
@@ -65,7 +65,7 @@ export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
               <div className="mb-2 flex items-center gap-2 text-rose-700"><Camera className="h-4 w-4" /><span className="text-[10px] font-bold uppercase tracking-wide">New Studio</span></div>
               <h3 className="mb-1 text-sm font-extrabold leading-snug text-slate-900">INSTANT PASSPORT PHOTO STUDIO</h3>
               <p className="mb-4 flex-1 text-xs leading-relaxed text-slate-600"><span className="block">Upload Photo · Smart Crop &amp; Adjust · Signature Edit · 4×6 / A4 Print Sheet</span><span className="mt-1 block text-[10px] leading-relaxed">फोटो अपलोड · स्मार्ट क्रॉप · सिग्नेचर एडिट · प्रिंट शीट</span></p>
-              <a href="/advanced-photo-studio-preview" className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-rose-800 px-3 py-2.5 text-xs font-bold text-white transition-colors hover:bg-rose-900">Open Studio <ArrowUpRight className="h-3.5 w-3.5" /></a>
+              <a href="/advanced-photo-studio-preview" className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-rose-800 px-3 py-2.5 text-xs font-bold text-white transition-colors hover:bg-rose-900">Open Studio <ArrowUpRight className="h-3.5 w-3.5 tanshu-cta-arrow" /></a>
             </div>
           </article>
           <article className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-amber-200 bg-gradient-to-b from-amber-50/70 via-white to-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-400 hover:shadow-xl">
@@ -74,7 +74,7 @@ export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
               <div className="mb-2 flex items-center gap-2 text-amber-700"><CreditCard className="h-4 w-4" /><span className="text-[10px] font-bold uppercase tracking-wide">New Studio</span></div>
               <h3 className="mb-1 text-sm font-extrabold leading-snug text-slate-900">INSTANT PVC CARD MAKER</h3>
               <p className="mb-4 flex-1 text-xs leading-relaxed text-slate-600"><span className="block">Smart Crop · Front &amp; Back · A4 Sheet · Print Setup</span><span className="mt-1 block text-[10px] leading-relaxed">स्मार्ट क्रॉप · फ्रंट और बैक · A4 शीट · प्रिंट सेटअप</span></p>
-              <a href="/id-pvc-studio/premium-desktop-preview.html" className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-amber-700 px-3 py-2.5 text-xs font-bold text-white transition-colors hover:bg-amber-800">Open Studio <ArrowUpRight className="h-3.5 w-3.5" /></a>
+              <a href="/id-pvc-studio/premium-desktop-preview.html" className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-amber-700 px-3 py-2.5 text-xs font-bold text-white transition-colors hover:bg-amber-800">Open Studio <ArrowUpRight className="h-3.5 w-3.5 tanshu-cta-arrow" /></a>
             </div>
           </article>
           <article className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-emerald-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-emerald-400 hover:shadow-xl">
@@ -83,7 +83,7 @@ export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
               <div className="mb-2 flex items-center gap-2 text-emerald-700"><Smartphone className="h-4 w-4" /><span className="text-[10px] font-bold uppercase tracking-wide">New Studio</span></div>
               <h3 className="mb-1 text-sm font-extrabold leading-snug text-slate-900">WHATSAPP SELFIE TO PASSPORT PHOTO</h3>
               <p className="mb-4 flex-1 text-xs leading-relaxed text-slate-600"><span className="block">Create a passport-style photo from a selfie with guided crop and face alignment.</span><span className="mt-1 block text-[10px] leading-relaxed">सेल्फी से पासपोर्ट फोटो बनाएँ · सही क्रॉप और फेस अलाइनमेंट</span></p>
-              <a href="/whatsapp-selfie-passport-photo" className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2.5 text-xs font-bold text-white transition-colors hover:bg-emerald-800">Open Studio <ArrowUpRight className="h-3.5 w-3.5" /></a>
+              <a href="/whatsapp-selfie-passport-photo" className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2.5 text-xs font-bold text-white transition-colors hover:bg-emerald-800">Open Studio <ArrowUpRight className="h-3.5 w-3.5 tanshu-cta-arrow" /></a>
             </div>
           </article>
           <article className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-400 hover:shadow-xl">
@@ -92,7 +92,7 @@ export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
               <div className="mb-2 flex items-center gap-2 text-sky-700"><Camera className="h-4 w-4" /><span className="text-[10px] font-bold uppercase tracking-wide">New Studio</span></div>
               <h3 className="mb-1 text-sm font-extrabold leading-snug text-slate-900">INSTANT MULTI CUSTOMER PHOTO MAKER</h3>
               <p className="mb-4 flex-1 text-xs leading-relaxed text-slate-600"><span className="block">Add Multiple Customers · Edit Photos in One Workspace · Batch Preparation · Print-Ready Layouts</span><span className="mt-1 block text-[10px] leading-relaxed">कई ग्राहक जोड़ें · एक जगह फोटो एडिट करें · बैच तैयारी · प्रिंट लेआउट</span></p>
-              <a href="/instant-multi-customer-photo-maker" className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-sky-700 px-3 py-2.5 text-xs font-bold text-white transition-colors hover:bg-sky-800">Open Studio <ArrowUpRight className="h-3.5 w-3.5" /></a>
+              <a href="/instant-multi-customer-photo-maker" className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-sky-700 px-3 py-2.5 text-xs font-bold text-white transition-colors hover:bg-sky-800">Open Studio <ArrowUpRight className="h-3.5 w-3.5 tanshu-cta-arrow" /></a>
             </div>
           </article>
           {activeTools.map((tool) => {
@@ -111,7 +111,7 @@ export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
                   <h3 className="mb-1 text-sm font-extrabold leading-snug text-slate-900">{details?.title || tool.name}</h3>
                   <p className="mb-4 flex-1 text-xs leading-relaxed text-slate-600"><span className="block">{details?.subtitle?.split(' | ')[0] || tool.description}</span>{details?.subtitle?.includes(' | ') && <span className="mt-1 block text-[10px] leading-relaxed">{details.subtitle.split(' | ')[1]}</span>}</p>
                   <button type="button" onClick={() => onOpenTool(tool)} className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-rose-800 px-3 py-2.5 text-xs font-bold text-white transition-colors hover:bg-rose-900">
-                    Open Tool <ArrowUpRight className="h-3.5 w-3.5" />
+                    Open Tool <ArrowUpRight className="h-3.5 w-3.5 tanshu-cta-arrow" />
                   </button>
                 </div>
               </article>

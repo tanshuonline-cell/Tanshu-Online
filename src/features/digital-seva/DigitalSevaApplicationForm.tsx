@@ -918,7 +918,7 @@ export default function DigitalSevaApplicationForm({ service, language, prepaidP
     </div>
     {error && <p className="ds-booking-error" role="alert">{error}</p>}
     <div className="ds-application-nav"><span>{hi ? 'अंतिम चरण' : 'Final step'}</span>
-      <button className="ds-modal-book" type="submit" disabled={submitting || !quickSelectedTasks.length}>{submitting ? (hi ? 'जमा हो रहा है…' : 'Submitting…') : (hi ? 'फॉर्म सबमिट करें' : 'Submit Request')} <ArrowRight size={16}/></button>
+      <button className="ds-modal-book" type="submit" disabled={submitting || !quickSelectedTasks.length}>{submitting ? (hi ? 'जमा हो रहा है…' : 'Submitting…') : (hi ? 'फॉर्म सबमिट करें' : 'Submit Request')} <ArrowRight className="tanshu-cta-arrow" size={16}/></button>
     </div>
   </form>;
 
@@ -1054,8 +1054,8 @@ export default function DigitalSevaApplicationForm({ service, language, prepaidP
     <div className="ds-application-nav">
       {step > 0 && <button type="button" className="ds-application-back" onClick={() => { setError(''); setStep((n) => n - 1); }} disabled={submitting}><ArrowLeft size={15} /> {hi ? 'पीछे' : 'Back'}</button>}
       <span>{hi ? 'चरण ' + (step + 1) + ' / 4' : 'Step ' + (step + 1) + ' of 4'}</span>
-      {step < 3 ? <button type="button" className="ds-modal-book" onClick={next}>{hi ? 'आगे बढ़ें' : 'Continue'} <ArrowRight size={16} /></button> :
-        <button className="ds-modal-book" type="submit" disabled={submitting || !getAutoPaymentQuote(service) || !pendingCheckoutOrderId}>{submitting ? (hi ? 'आवेदन जमा हो रहा है…' : 'Submitting application…') : (pendingCheckoutOrderId ? (hi ? 'आवेदन जमा करें' : 'Submit Application') : (hi ? 'पहले Pay Now करें' : 'Pay Now required'))} <ArrowRight size={16} /></button>}
+      {step < 3 ? <button type="button" className="ds-modal-book" onClick={next}>{hi ? 'आगे बढ़ें' : 'Continue'} <ArrowRight className="tanshu-cta-arrow" size={16} /></button> :
+        <button className="ds-modal-book" type="submit" disabled={submitting || !getAutoPaymentQuote(service) || !pendingCheckoutOrderId}>{submitting ? (hi ? 'आवेदन जमा हो रहा है…' : 'Submitting application…') : (pendingCheckoutOrderId ? (hi ? 'आवेदन जमा करें' : 'Submit Application') : (hi ? 'पहले Pay Now करें' : 'Pay Now required'))} <ArrowRight className="tanshu-cta-arrow" size={16} /></button>}
     </div>
   </form>;
 }

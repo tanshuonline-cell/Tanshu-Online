@@ -265,7 +265,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
           className="px-4 sm:px-5 py-2 sm:py-2.5 bg-[#0B1A3D] hover:bg-[#13285C] text-white rounded-lg text-xs font-bold tracking-wide transition-all cursor-pointer shadow-2xs flex items-center gap-1.5 shrink-0 hover:shadow-xs"
         >
           <span>{t('hero.searchBtn', 'Search')}</span>
-          <ArrowRight className="w-3.5 h-3.5" />
+          <ArrowRight className="w-3.5 h-3.5 tanshu-cta-arrow" />
         </button>
       </form>
 
@@ -317,7 +317,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                         </div>
 
                         <div className="shrink-0 flex items-center text-slate-400 group-hover:text-blue-600 transition-colors">
-                          <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                          <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform tanshu-cta-arrow" />
                         </div>
                       </div>
                     );
@@ -335,7 +335,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                   <span className="truncate">
                     {isHindi ? `"${query}" के लिए सभी 89 टूल्स में खोजें` : `Search all 89 tools for "${query}"`}
                   </span>
-                  <ArrowRight className="w-3.5 h-3.5 shrink-0 ml-2" />
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0 ml-2 tanshu-cta-arrow" />
                 </div>
               </div>
             ) : (
@@ -358,7 +358,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                   className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-1.5 shadow-xs"
                 >
                   <span>{isHindi ? 'सभी टूल्स में खोजें' : 'Search All Tools'}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-3.5 h-3.5 tanshu-cta-arrow" />
                 </button>
               </div>
             )

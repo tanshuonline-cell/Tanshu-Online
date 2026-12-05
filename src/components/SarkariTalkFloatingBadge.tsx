@@ -86,7 +86,7 @@ export const SarkariTalkFloatingBadge: React.FC = () => {
             <span className="mt-1 text-[8px] font-medium text-teal-100/80">सरकारी योजनाएँ और सेवाएँ</span>
           </span>
           <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-teal-300/25 bg-teal-400/15 px-2 py-1 text-[8px] font-bold tracking-wide text-teal-100">
-            EXPLORE <ArrowUpRight className="h-2.5 w-2.5" />
+            EXPLORE <ArrowUpRight className="h-2.5 w-2.5 tanshu-cta-arrow" />
           </span>
         </span>
       </a>

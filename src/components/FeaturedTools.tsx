@@ -130,7 +130,7 @@ export const FeaturedTools: React.FC<Props> = ({ onOpenTool }) => {
                   className="w-full flex items-center justify-center gap-1.5 py-2 px-3 bg-[#C62828] hover:bg-[#A61F2A] text-white rounded-xl text-xs font-semibold tracking-wide transition-colors cursor-pointer mt-auto shadow-2xs"
                 >
                   <span>{t('common.openTool', 'Open Tool')}</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  <ArrowUpRight className="w-3.5 h-3.5 tanshu-cta-arrow" />
                 </button>
               </div>
             );

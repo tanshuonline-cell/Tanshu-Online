@@ -57,3 +57,22 @@
   outline-offset: 4px;
   border-radius: 8px;
 }
+
+
+/* Subtle AI-inspired signal for actionable CTA arrows only. */
+@keyframes tanshuCtaArrowSignal {
+  0%, 100% { translate: 0 0; filter: drop-shadow(0 0 0 rgba(34, 211, 238, 0)); }
+  50% { translate: 3px 0; filter: drop-shadow(0 0 5px rgba(34, 211, 238, .55)); }
+}
+.tanshu-cta-arrow {
+  display: inline-block;
+  transform-origin: center;
+  animation: tanshuCtaArrowSignal 1.8s ease-in-out infinite;
+}
+:where(a, button):hover .tanshu-cta-arrow,
+:where(a, button):focus-visible .tanshu-cta-arrow {
+  animation-duration: .75s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tanshu-cta-arrow { animation: none !important; translate: none !important; }
+}

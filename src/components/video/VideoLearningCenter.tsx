@@ -52,7 +52,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
               className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 hover:text-blue-900 bg-white border border-slate-200 hover:border-blue-300 px-3 py-1.5 rounded-lg shadow-2xs hover:shadow-xs hover:-translate-y-0.5 transition-all cursor-pointer shrink-0"
             >
               <span>{t('vlc.viewAll', 'View All Videos')}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 tanshu-cta-arrow" />
             </button>
           </div>
         </div>
@@ -167,7 +167,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
             className="w-full py-2 bg-white border border-slate-300 text-xs font-bold text-blue-700 rounded-lg shadow-2xs flex items-center justify-center gap-1 hover:bg-slate-50 transition-colors"
           >
             <span>{isHindi ? 'सभी वीडियो देखें' : 'View All Videos'}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-3.5 h-3.5 tanshu-cta-arrow" />
           </button>
         </div>
       </div>

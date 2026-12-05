@@ -120,19 +120,21 @@ export const LatestVideos: React.FC<Props> = ({ selectedVideoModal, onCloseModal
   return (
     <section id="videos" className="py-16 bg-slate-50 border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-          <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-[#C62828] mb-1 flex items-center gap-1.5">
+        {/* Section Header — clear hierarchy with separated technical information */}
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)] lg:items-center gap-4 lg:gap-10 mb-7">
+          <div className="min-w-0">
+            <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-rose-100 bg-white px-3 py-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] text-[#B4232D] shadow-sm">
               <span>{t('videos.kicker', 'Practical Video Tutorials & Masterclasses')}</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#C62828]" />
-              <span className="text-amber-600 font-bold">{isHindi ? 'Cloudflare Stream सुरक्षित वीडियो प्लेबैक • डायनामिक वॉटरमार्क' : 'Cloudflare Stream Token-Signed Playback & Dynamic Watermarking'}</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#C62828] tracking-tight">
+            <h2 className="mt-3 text-2xl sm:text-3xl lg:text-[2rem] font-extrabold text-[#C62828] tracking-tight leading-tight">
               {t('videos.title', 'Latest Videos & Masterclasses')}
             </h2>
+            <div className="mt-3 inline-flex max-w-full items-start sm:items-center gap-2 rounded-lg bg-amber-50/80 px-3 py-2 text-[10px] sm:text-[11px] font-semibold leading-relaxed text-amber-700">
+              <span className="mt-1 sm:mt-0 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+              <span>{isHindi ? 'Cloudflare Stream सुरक्षित वीडियो प्लेबैक • डायनामिक वॉटरमार्क' : 'Cloudflare Stream Token-Signed Playback & Dynamic Watermarking'}</span>
+            </div>
           </div>
-          <p className="text-xs text-slate-500 max-w-lg leading-relaxed">
+          <p className="max-w-xl text-xs sm:text-sm text-slate-500 leading-6 lg:border-l lg:border-slate-200 lg:pl-7">
             {t(
               'videos.desc',
               'Master cyber cafe operations, PVC card tray calibrations, exam form dimension adjustments, and specialized high-earning CSC masterclasses.'
