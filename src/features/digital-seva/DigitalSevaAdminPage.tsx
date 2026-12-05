@@ -39,7 +39,7 @@ interface Booking {
   payment_paid_at?: string | null;
   government_fee?: number | null;
   tanshu_service_fee?: number | null;
-  government_payment_status?: 'UNVERIFIED' | 'NOT_REQUIRED' | 'PENDING' | 'PAID' | null;
+  government_payment_status?: 'UNVERIFIED' | 'NOT_REQUIRED' | 'PENDING' | 'PAID' | 'CUSTOMER_DIRECT' | 'CUSTOMER_DIRECT_PAID' | null;
   government_payment_reference?: string | null;
   government_paid_at?: string | null;
   government_evidence_id?: string | null;
@@ -222,7 +222,7 @@ function printBookingSlip(booking: Booking, serviceName: string) {
   );
   const feeQuote = getAutoPaymentQuote(booking.service_id);
   const feeBreakdown = feeQuote && booking.payment_amount != null && Number(booking.payment_amount) === feeQuote.totalAmount
-    ? { governmentFee: Number(booking.government_fee ?? feeQuote.governmentFee), tanshuFee: Number(booking.tanshu_service_fee ?? feeQuote.tanshuFee), totalAmount: feeQuote.totalAmount, paymentStatus: booking.payment_status === 'PAID' ? 'PAID — Cashfree verified / भुगतान सत्यापित' : 'PENDING / भुगतान बाकी', governmentDepositStatus: booking.government_payment_status || (feeQuote.governmentFee > 0 ? 'PENDING' : 'NOT_REQUIRED'), governmentPaymentReference: booking.government_payment_reference || null, governmentPaidAt: booking.government_paid_at || null }
+    ? { governmentFee: Number(booking.government_fee ?? feeQuote.governmentFee), tanshuFee: Number(booking.tanshu_service_fee ?? feeQuote.tanshuFee), totalAmount: feeQuote.totalAmount, paymentStatus: booking.payment_status === 'PAID' ? 'PAID — Cashfree verified / भुगतान सत्यापित' : 'PENDING / भुगतान बाकी', governmentDepositStatus: booking.government_payment_status || (feeQuote.governmentFee > 0 ? 'PENDING' : 'CUSTOMER_DIRECT'), governmentFeeIncludedInCashfree: !['CUSTOMER_DIRECT','CUSTOMER_DIRECT_PAID'].includes(String(booking.government_payment_status || '')) && feeQuote.governmentFee > 0, estimatedCustomerTotal: feeQuote.totalAmount + (['CUSTOMER_DIRECT','CUSTOMER_DIRECT_PAID'].includes(String(booking.government_payment_status || '')) ? Number(booking.government_fee || 0) : 0), governmentPaymentReference: booking.government_payment_reference || null, governmentPaidAt: booking.government_paid_at || null }
     : null;
   const html = buildDigitalSevaReceiptHtml({
     bookingReference: booking.booking_reference,
@@ -299,6 +299,7 @@ export default function DigitalSevaAdminPage() {
   const [draftNotes, setDraftNotes] = useState<Record<string, string>>({});
   const [draftPaymentAmounts, setDraftPaymentAmounts] = useState<Record<string, string>>({});
   const [draftGovernmentReferences, setDraftGovernmentReferences] = useState<Record<string, string>>({});
+  const [draftGovernmentAmounts, setDraftGovernmentAmounts] = useState<Record<string, string>>({});
   const [draftGovernmentEvidence, setDraftGovernmentEvidence] = useState<Record<string, File | null>>({});
   const [paymentSavingId, setPaymentSavingId] = useState('');
   const [paymentMessage, setPaymentMessage] = useState('');
@@ -406,6 +407,9 @@ export default function DigitalSevaAdminPage() {
   const markGovernmentFeePaid = async (booking: Booking) => {
     const reference = (draftGovernmentReferences[booking.id] || '').trim();
     const receipt = draftGovernmentEvidence[booking.id];
+    const directAmount = Number(draftGovernmentAmounts[booking.id] || 0);
+    const isDirectPayment = booking.government_payment_status === 'CUSTOMER_DIRECT';
+    if (isDirectPayment && (!Number.isFinite(directAmount) || directAmount <= 0 || directAmount > 100000)) { setError('Enter the exact official amount paid directly by the customer.'); return; }
     if (!reference || reference.length < 6) { setError('Enter the official receipt/reference (at least 6 characters).'); return; }
     if (!receipt) { setError('Attach the actual government department receipt (PDF, JPG or PNG, maximum 5 MB).'); return; }
     setSavingId(booking.id);
@@ -414,6 +418,7 @@ export default function DigitalSevaAdminPage() {
       const form = new FormData();
       form.append('bookingId', booking.id);
       form.append('governmentPaymentReference', reference);
+      if (isDirectPayment) form.append('governmentFeePaidAmount', String(directAmount));
       form.append('receipt', receipt);
       const response = await fetch('/api/digital-seva/admin/government-deposit-evidence', {
         method: 'POST', credentials: 'same-origin', body: form
@@ -421,6 +426,7 @@ export default function DigitalSevaAdminPage() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.error || 'Could not securely record the government receipt.');
       setDraftGovernmentReferences((old) => ({ ...old, [booking.id]: '' }));
+      setDraftGovernmentAmounts((old) => ({ ...old, [booking.id]: '' }));
       setDraftGovernmentEvidence((old) => ({ ...old, [booking.id]: null }));
       setPaymentMessage(`Official receipt evidence securely stored for ${booking.booking_reference}. The upload is recorded; the department payment itself is not independently verified by TANSHU ONLINE.`);
       await loadBookings();
@@ -558,9 +564,9 @@ export default function DigitalSevaAdminPage() {
     <button type="button" onClick={() => void createPaymentLink(booking)} disabled={paymentSavingId === booking.id || booking.payment_status === 'PAID' || !booking.consent_at || !booking.terms_accepted_at || booking.terms_policy_version !== 'terms-2026-11-14-v1' || !booking.refund_policy_accepted_at || booking.refund_policy_version !== 'refund-2026-11-14-v1'}>{paymentSavingId === booking.id ? 'Creating link…' : 'Create Cashfree Pay Link'}</button>{booking.payment_status === 'PAID' ? <small className="dsa-payment-policy-warning">This booking is already PAID. A new payment link is disabled.</small> : (!booking.consent_at || !booking.terms_accepted_at || booking.terms_policy_version !== 'terms-2026-11-14-v1' || !booking.refund_policy_accepted_at || booking.refund_policy_version !== 'refund-2026-11-14-v1') ? <small className="dsa-payment-policy-warning">Payment link locked: current Terms &amp; Conditions and Refund Policy consent must be recorded first.</small> : null}
   </div>
   <div className="dsa-payment-status"><span><b>Customer payment status:</b> {booking.payment_status || 'AWAITING PRICE'}</span>{booking.payment_amount != null && <span><b>Total collected:</b> ₹{Number(booking.payment_amount).toFixed(2)}</span>}{booking.payment_paid_at && <span><b>Customer paid at:</b> {formatSlipTime(booking.payment_paid_at)} IST</span>}</div>
-  <div className="dsa-payment-status"><span><b>Government/provider fee collected:</b> ₹{Number(booking.government_fee || 0).toFixed(2)}</span><span><b>TANSHU ONLINE service fee:</b> ₹{Number(booking.tanshu_service_fee || 0).toFixed(2)}</span><span><b>Official deposit status:</b> {booking.government_payment_status || 'UNVERIFIED'}</span></div>
-  {Number(booking.government_fee || 0) > 0 && (booking.government_payment_status !== 'PAID'
-    ? <div className="dsa-payment-link"><input aria-label="Official government payment receipt reference" placeholder="Official receipt / transaction reference" minLength={6} maxLength={120} value={draftGovernmentReferences[booking.id] || ''} onChange={(e) => setDraftGovernmentReferences((old) => ({ ...old, [booking.id]: e.target.value }))} /><input aria-label="Upload official government receipt" type="file" accept="application/pdf,image/jpeg,image/png" onChange={(e) => setDraftGovernmentEvidence((old) => ({ ...old, [booking.id]: e.target.files?.[0] || null }))} /><button type="button" onClick={() => void markGovernmentFeePaid(booking)} disabled={savingId === booking.id || booking.payment_status !== 'PAID' || !draftGovernmentEvidence[booking.id]}>Upload receipt &amp; record deposit</button><small>{booking.payment_status !== 'PAID' ? 'Customer payment must be confirmed first.' : 'Required: genuine department receipt (PDF/JPG/PNG, max 5 MB) plus its official reference. Stored privately; upload records operator evidence, it does not independently verify the department payment.'}</small></div>
+  <div className="dsa-payment-status"><span><b>Official government/provider fee recorded (separate when direct):</b> ₹{Number(booking.government_fee || 0).toFixed(2)}</span><span><b>TANSHU ONLINE service fee:</b> ₹{Number(booking.tanshu_service_fee || 0).toFixed(2)}</span><span><b>Official deposit status:</b> {booking.government_payment_status || 'UNVERIFIED'}</span></div>
+  {(booking.government_payment_status === 'CUSTOMER_DIRECT' || (Number(booking.government_fee || 0) > 0 && booking.government_payment_status !== 'PAID')) && (booking.government_payment_status !== 'PAID' && booking.government_payment_status !== 'CUSTOMER_DIRECT_PAID')
+    ? <div className="dsa-payment-link">{booking.government_payment_status === 'CUSTOMER_DIRECT' && <input aria-label="Official government fee amount paid directly" type="number" min="0.01" max="100000" step="0.01" placeholder="Official fee paid directly (₹)" value={draftGovernmentAmounts[booking.id] || ''} onChange={(e) => setDraftGovernmentAmounts((old) => ({ ...old, [booking.id]: e.target.value }))} />}<input aria-label="Official government payment receipt reference" placeholder="Official receipt / transaction reference" minLength={6} maxLength={120} value={draftGovernmentReferences[booking.id] || ''} onChange={(e) => setDraftGovernmentReferences((old) => ({ ...old, [booking.id]: e.target.value }))} /><input aria-label="Upload official government receipt" type="file" accept="application/pdf,image/jpeg,image/png" onChange={(e) => setDraftGovernmentEvidence((old) => ({ ...old, [booking.id]: e.target.files?.[0] || null }))} /><button type="button" onClick={() => void markGovernmentFeePaid(booking)} disabled={savingId === booking.id || booking.payment_status !== 'PAID' || !draftGovernmentEvidence[booking.id]}>Upload official receipt &amp; record direct payment / deposit</button><small>{booking.payment_status !== 'PAID' ? 'Customer payment must be confirmed first.' : 'Required: genuine department receipt (PDF/JPG/PNG, max 5 MB) plus its official reference. Stored privately; upload records operator evidence, it does not independently verify the department payment.'}</small></div>
     : booking.government_evidence_id ? <div className="dsa-payment-status"><span><b>Official payment reference:</b> {booking.government_payment_reference || 'Recorded'}</span>{booking.government_paid_at && <span><b>Evidence uploaded:</b> {formatSlipTime(booking.government_paid_at)} IST</span>}<button type="button" onClick={() => void openGovernmentEvidence(booking)}>View official receipt evidence</button></div> : <div className="dsa-payment-policy-warning">Legacy reference-only record. No receipt evidence is on file; re-upload the official receipt to verify the record.</div>)} 
   {booking.payment_link_url && <div className="dsa-payment-link"><a href={booking.payment_link_url} target="_blank" rel="noreferrer">Open payment link</a><button type="button" onClick={() => void copyPaymentLink(String(booking.payment_link_url))}>Copy link to share</button></div>}
 </section><div className="dsa-status-row"><label>Status<select value={draftStatuses[booking.id] || booking.status} onChange={(e) => setDraftStatuses((old) => ({ ...old, [booking.id]: e.target.value as BookingStatus }))}>{STATUS_OPTIONS.map((status) => <option value={status} key={status}>{status.replaceAll('_', ' ')}</option>)}</select></label><label>Estimated completion (local time)<input type="datetime-local" value={draftEstimates[booking.id] || ''} onChange={(e) => setDraftEstimates((old) => ({ ...old, [booking.id]: e.target.value }))} /></label><label>Customer update note<input value={draftNotes[booking.id] || ''} maxLength={500} placeholder="Visible to customer — short progress update" onChange={(e) => setDraftNotes((old) => ({ ...old, [booking.id]: e.target.value }))} /></label><button onClick={() => void updateStatus(booking)} disabled={savingId === booking.id || ((draftStatuses[booking.id] || booking.status) === booking.status && (draftEstimates[booking.id] || '') === toLocalDateTimeInput(booking.estimated_completion_at) && !(draftNotes[booking.id] || '').trim())}>{savingId === booking.id ? 'Saving…' : 'Save update'}</button></div></article>)}</div><footer className="dsa-footer"><a href="/digital-seva">← Back to Digital Seva</a><span>Booking records are private. Do not share customer contact details.</span></footer></div>;
