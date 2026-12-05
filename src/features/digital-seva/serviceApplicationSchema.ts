@@ -97,8 +97,9 @@ export const CORRECTION_OPTIONS: Record<string, ApplicantCorrection[]> = {
   ]
 };
 
-const doc = (id: string, label: string, hindi: string, purpose: string, purposeHindi: string, required = false): ServiceDocumentOption =>
-  ({ id, label, hindi, purpose, purposeHindi, required });
+function doc(id: string, label: string, hindi: string, purpose: string, purposeHindi: string, required = false): ServiceDocumentOption {
+  return { id, label, hindi, purpose, purposeHindi, required };
+}
 
 const COMMON_IDENTITY = [
   doc("aadhaar", "Aadhaar card / e-Aadhaar", "आधार कार्ड / ई-आधार", "Identity and/or address proof only where the selected official route accepts it.", "पहचान/पते का प्रमाण — केवल जहाँ चुना गया आधिकारिक माध्यम इसे स्वीकार करता हो।"),
