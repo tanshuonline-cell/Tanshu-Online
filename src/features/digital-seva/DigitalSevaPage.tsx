@@ -256,7 +256,7 @@ export default function DigitalSevaPage() {
           consent: payment.consent, termsAccepted: payment.termsAccepted, termsAcceptedAt: payment.termsAcceptedAt,
           termsPolicyVersion: payment.termsPolicyVersion, refundPolicyAccepted: payment.refundPolicyAccepted,
           refundAcceptedAt: payment.refundAcceptedAt, refundPolicyVersion: payment.refundPolicyVersion,
-          idempotencyKey: window.crypto.randomUUID(), paymentMode: 'AUTO_PAY',
+          idempotencyKey: payment.orderId.replace(/^ds_/, '').replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5'), paymentMode: 'AUTO_PAY',
           paymentOrderId: payment.orderId, paymentContactPhone: payment.customerPhone,
           corrections: selectedTaskKey ? [selectedTaskKey] : [], selectedDocuments: [], fieldValues: { customerNameHindi: payment.customerNameHindi || '' },
           serviceOptions: { quickSelectedTaskLabels: selectedWork }, taskDetails
