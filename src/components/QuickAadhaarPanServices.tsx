@@ -69,9 +69,19 @@ const QUICK_SERVICES: QuickService[] = [
   { id: 'doc-complex-tn', serviceId: 'state-certificate-complex', group: 'document', title: 'Tamil Nadu — High-effort Certificate', hindi: 'तमिलनाडु — अधिक मेहनत वाला प्रमाणपत्र', keywords: ['tn complex certificate', 'tamil nadu higher level certificate'], documents: ['Exact Revenue Administration service and issuing level', 'Prior certificate / additional income, residence or community evidence as requested by e-Sevai'], feeLabel: 'TANSHU ONLINE ₹300; official charge, if any, is paid directly.' },
   { id: 'doc-complex-ap', serviceId: 'state-certificate-complex', group: 'document', title: 'Andhra Pradesh — High-effort Certificate', hindi: 'आंध्र प्रदेश — अधिक मेहनत वाला प्रमाणपत्र', keywords: ['ap complex certificate', 'andhra higher level certificate'], documents: ['Exact AP Seva service and Tahsildar / RDO route', 'Previous family certificate / SSC memo / TC / DOB extract and additional records as required'], feeLabel: 'TANSHU ONLINE ₹300; AP Seva official charge, if any, is paid directly.' },
 
-];
-
-export default function QuickAadhaarPanServices() {
+];\n\nconst PAN_DOCUMENTS_2026 = [
+  'Existing PAN card / PAN allotment letter (copy; if lost, follow current CR-01 FIR instruction)',
+  'Aadhaar number / copy, except exempt categories',
+  'Proof of Identity options where accepted: Passport, Voter ID, Driving Licence, photo ration card, Government / PSU photo ID, Transgender Identity Card, pensioner photo ID, CGHS / ECHS card, bank certificate with attested photo',
+  'Proof of Address options where accepted: Passport, Voter ID, Driving Licence, Aadhaar, photo ration card, Government accommodation allotment, employer certificate, MP / MLA / Municipal Councillor / Gazetted Officer address certificate',
+  'Additional address records where accepted: electricity / water / landline / broadband / gas bill, bank statement, Post Office passbook, property tax / registration record, rent / lease agreement',
+  'Date of Birth proof where accepted: Birth Certificate, recognised Board matriculation certificate / marksheet, Passport, Driving Licence, Voter ID, Pension Payment Order, Marriage Certificate, Magistrate affidavit',
+  'Documentary proof supporting the exact field being changed (name, parent name, DOB, address, gender or other permitted field)',
+  'Name change where applicable: Gazette notification / marriage or court record as prescribed',
+  'Non-resident only, where applicable: Taxpayer Identification Number in country of residence and passport details',
+  'Paper CR-01 photo/signature route: two recent colour photographs 4.5 cm × 3.5 cm; sign / left thumb impression across the left photo; keep the right photo clear',
+  'Exact proof type depends on the correction field and current authorised PAN provider checklist; do not assume every document is accepted for every field'
+];\n\nexport default function QuickAadhaarPanServices() {
   const { isHindi } = useLanguage();
   const [search, setSearch] = useState('');
   const [activeGroup, setActiveGroup] = useState<'all' | 'aadhaar' | 'pan' | 'document'>('all');
@@ -107,9 +117,10 @@ export default function QuickAadhaarPanServices() {
   }, [search, activeGroup]);
 
   const selected = QUICK_SERVICES.find((item) => item.id === selectedId);
+  const selectedDocuments = selected?.group === 'pan' ? Array.from(new Set([...PAN_DOCUMENTS_2026, ...(selected.documents || [])])) : (selected?.documents || []);
 
   return (
-    <section id="quick-aadhaar-pan" className="relative z-20 mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 lg:px-8" aria-label="Quick Aadhaar and PAN services">
+    <section id="quick-aadhaar-pan" className="relative z-20 mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 lg:px-8" aria-label="Quick Aadhaar, PAN and Document services">
       <div className="overflow-visible rounded-2xl border border-amber-200/80 bg-gradient-to-br from-white via-amber-50/70 to-blue-50/70 p-4 shadow-[0_14px_34px_-24px_rgba(15,23,42,.5)] sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
@@ -117,7 +128,7 @@ export default function QuickAadhaarPanServices() {
               <ShieldCheck size={14} /> {isHindi ? 'त्वरित सरकारी सेवा' : 'QUICK GOVERNMENT SERVICES'}
             </div>
             <h2 className="text-lg font-black tracking-tight text-slate-900 sm:text-xl">
-              {isHindi ? 'Aadhaar और PAN सेवाएँ' : 'Aadhaar & PAN Services'}
+              {isHindi ? 'Aadhaar, PAN और Document सेवाएँ' : 'Aadhaar, PAN & Document Services'}
             </h2>
             <p className="mt-0.5 text-xs leading-5 text-slate-600">
               {isHindi ? 'अपना काम खोजें और सेवा चुनें।' : 'Search and select the service you need.'}
@@ -136,7 +147,7 @@ export default function QuickAadhaarPanServices() {
                 value={search}
                 onChange={(event) => { setSearch(event.target.value); setShowResults(true); setSelectedId(''); }}
                 onFocus={() => setShowResults(true)}
-                placeholder={isHindi ? 'काम खोजें — जैसे आधार पता, पैन पिता का नाम…' : 'Search a service — e.g. Aadhaar address, PAN father name…'}
+                placeholder={isHindi ? 'काम खोजें — जैसे आधार पता, PAN DOB, बिहार जाति प्रमाण पत्र…' : 'Search Aadhaar, PAN or a state document — e.g. Bihar caste certificate…'}
                 className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-800 shadow-inner outline-none transition focus:border-amber-400 focus:ring-4 focus:ring-amber-100"
                 aria-label={isHindi ? 'सेवा खोजें' : 'Search services'}
                 aria-expanded={showResults}
@@ -172,7 +183,7 @@ export default function QuickAadhaarPanServices() {
           <div className="min-w-0 text-[11px] leading-5 text-slate-600">
             <p>{selected ? (selected.paymentEnabled === false ? (isHindi ? `${selected.hindi} — ऑनलाइन भुगतान अभी उपलब्ध नहीं; आधिकारिक सेवा मार्ग की पुष्टि बाकी है।` : `${selected.title} — online payment remains disabled until the official service route is verified.`) : (isHindi ? `चुनी गई सेवा: ${selected.hindi}` : `Selected: ${selected.title}`)) : (isHindi ? 'आधार, PAN और राज्यवार Document सेवाएँ खोजकर चुनें।' : 'Search Aadhaar, PAN and state-wise Document services.')}</p>
             {selected?.feeLabel && <p className="mt-1 font-bold text-amber-800">{selected.feeLabel}</p>}
-            {selected?.documents?.length ? <ul className="mt-1 list-disc space-y-0.5 pl-4">{selected.documents.map((document) => <li key={document}>{document}</li>)}</ul> : null}
+            {selectedDocuments.length ? <><p className="mt-2 font-extrabold text-slate-700">{selected?.group === 'pan' ? 'PAN CR-01 / 2026 document options' : 'Document checklist'}</p><ul className="mt-1 list-disc space-y-0.5 pl-4">{selectedDocuments.map((document) => <li key={document}>{document}</li>)}</ul></> : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {selected?.paymentEnabled === false ? <span aria-disabled="true" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-800">{isHindi ? 'भुगतान पुष्टि बाकी' : 'Payment confirmation pending'}</span> : <a href={selected ? `/digital-seva?quickService=${encodeURIComponent(selected.serviceId)}${selected.taskKey ? `&quickTask=${encodeURIComponent(selected.taskKey)}&quickTaskLabel=${encodeURIComponent(`${selected.title} / ${selected.hindi}`)}` : ''}` : '/digital-seva'} className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-extrabold transition ${selected ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white shadow-md hover:from-amber-700 hover:to-amber-800' : 'border border-slate-200 bg-white text-slate-700 hover:border-amber-300 hover:text-amber-800'}`}>
