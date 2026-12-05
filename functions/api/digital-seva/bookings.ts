@@ -325,7 +325,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
           requesterType, applicationFor, operatorName || null, operatorPhone || null, operatorEmail || null,
           centerName || null, centerAddress || null, agencyName || null, agencyAddress || null, applicationDetails,
           paymentMode === 'AUTO_PAY' ? paymentOrderId : null, approvedQuote.governmentFee, approvedQuote.tanshuFee,
-           approvedQuote.governmentFee > 0 ? 'PENDING' : 'NOT_REQUIRED', termsAcceptedAt, termsPolicyVersion, refundPolicyAcceptedAt, refundPolicyVersion),
+           approvedQuote.governmentFee > 0 ? 'PENDING' : (new Set(['pan-new','pan-correction','pan-photo-signature','aadhaar-address-doc','aadhaar-address-hof','aadhaar-co','certificate-income','certificate-caste','certificate-residence','state-income-certificate','state-caste-certificate','state-residence-certificate','state-ration-card','state-certificate-complex']).has(serviceId) ? 'CUSTOMER_DIRECT' : 'NOT_REQUIRED'), termsAcceptedAt, termsPolicyVersion, refundPolicyAcceptedAt, refundPolicyVersion),
         env.DIGITAL_SEVA_DB.prepare(
           `INSERT INTO digital_seva_booking_events (id, booking_id, old_status, new_status, actor, note)
            VALUES (?, ?, NULL, 'RECEIVED', 'customer', 'Booking request submitted')`
