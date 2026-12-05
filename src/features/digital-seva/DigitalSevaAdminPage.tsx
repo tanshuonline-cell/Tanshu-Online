@@ -216,7 +216,8 @@ function printBookingSlip(booking: Booking, serviceName: string) {
   const details = parseApplicationDetails(booking.application_details_json);
   const correctionOptions = CORRECTION_OPTIONS[booking.service_id] || [];
   const correctionLabels = (details.corrections || []).map((id) => correctionOptions.find((item) => item.id === id)?.label || id);
-  const documentOptions = getServiceDocumentOptions(booking.service_id, details.corrections || [], details.serviceOptions?.quickSelectedTaskLabels || details.taskDetails || '');
+  const quickSelectedTaskLabels = typeof details.serviceOptions?.quickSelectedTaskLabels === 'string' ? details.serviceOptions.quickSelectedTaskLabels : '';
+  const documentOptions = getServiceDocumentOptions(booking.service_id, details.corrections || [], quickSelectedTaskLabels || details.taskDetails || '');
   const documentLabels = (details.selectedDocuments || []).map((id) =>
     id === 'other' ? details.otherDocumentName || 'Other document' : documentOptions.find((item) => item.id === id)?.label || id
   );
