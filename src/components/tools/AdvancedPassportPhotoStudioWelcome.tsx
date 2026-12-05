@@ -131,7 +131,7 @@ export const AdvancedPassportPhotoStudioWelcome: React.FC<Props> = ({ onStart })
                 ))}
               </div>
               <button onClick={onStart} className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-amber-400 px-6 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-amber-300 focus:outline-none focus:ring-4 focus:ring-amber-200/40">
-                {tx("Start Creating Photos")} <ArrowRight className="h-5 w-5" />
+                {tx("Start Creating Photos")} <ArrowRight className="h-5 w-5 tanshu-cta-arrow" />
               </button>
               <p className="mt-3 text-xs text-blue-100/70">{tx("फीचर्स का डेमो देखें और फिर अपनी फोटो बनाना शुरू करें।")}</p>
             </div>
@@ -420,7 +420,7 @@ export const AdvancedPassportPhotoStudioWelcome: React.FC<Props> = ({ onStart })
             <h2 className="mt-4 text-2xl font-black sm:text-3xl">{tx("अब अपनी फोटो बनाना शुरू करें!")}</h2>
             <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-300">{tx("अपनी फोटो अपलोड करें, एडिट करें, शीट पर सेट करें और प्रिंट के लिए डाउनलोड करें।")}</p>
             <button onClick={onStart} className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-amber-400 px-7 py-3 text-sm font-extrabold text-slate-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-amber-300 focus:outline-none focus:ring-4 focus:ring-amber-200/40">
-              {tx("Open Photo Studio")} <ArrowRight className="h-5 w-5" />
+              {tx("Open Photo Studio")} <ArrowRight className="h-5 w-5 tanshu-cta-arrow" />
             </button>
           </div>
         </div>
