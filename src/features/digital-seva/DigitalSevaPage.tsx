@@ -415,7 +415,7 @@ export default function DigitalSevaPage() {
         totalAmount: getAutoPaymentQuote(selected)!.totalAmount,
         estimatedCustomerTotal: getAutoPaymentQuote(selected)!.estimatedCustomerTotal,
         paymentStatus: bookingReceipt.paymentMode === 'AUTO_PAY' ? 'PAID — Cashfree payment verified / भुगतान सत्यापित' : 'PAYMENT PENDING / भुगतान बाकी',
-        governmentDepositStatus: getAutoPaymentQuote(selected)!.governmentFee > 0 ? 'PENDING — TANSHU ONLINE to deposit' : 'CUSTOMER_DIRECT — NOT INCLUDED IN CASHFREE', governmentFeeIncludedInCashfree: getAutoPaymentQuote(selected)!.governmentFee > 0, estimatedCustomerTotal: getAutoPaymentQuote(selected)!.totalAmount
+        governmentDepositStatus: getAutoPaymentQuote(selected)!.governmentFee > 0 ? 'PENDING — TANSHU ONLINE to deposit' : 'CUSTOMER_DIRECT — NOT INCLUDED IN CASHFREE', governmentFeeIncludedInCashfree: getAutoPaymentQuote(selected)!.governmentFee > 0
       } : null
     });
     const popup = window.open('', '_blank');
