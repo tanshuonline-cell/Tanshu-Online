@@ -242,7 +242,7 @@ export default function DigitalSevaPage() {
     setQuickReceiptError('');
     setShowPayNowCenter(false);
     const submittedAt = new Date().toISOString();
-    const taskDetails = `Customer requested ${service.name} / ${service.hindi} through the quick Aadhaar and PAN service.`;
+    const taskDetails = `Customer requested ${service.name} / ${service.hindi} through the quick Aadhaar, PAN and Document service.`;
     const selectedTaskKey = payment.quickTaskKey || quickTaskKey;
     const selectedWork = payment.quickTaskLabel || quickTaskLabel || `${service.name} / ${service.hindi}`;
     try {
@@ -301,8 +301,8 @@ export default function DigitalSevaPage() {
     const taskLabel = url.searchParams.get('quickTaskLabel') || '';
     if (!quickServiceId) return;
     const service = SEVA_SERVICES.find((item) => item.id === quickServiceId);
-    const quickTaskAllowed = service?.id !== 'pan-correction' || ['name', 'father-name', 'mobile'].includes(taskKey);
-    if (service && quickTaskAllowed && ['aadhaar-address-doc', 'aadhaar-download', 'pan-correction', 'pan-photo-signature'].includes(service.id)) {
+    const quickTaskAllowed = service?.id !== 'pan-correction' || ['name', 'father-name', 'mobile', 'email', 'date-of-birth'].includes(taskKey);
+    if (service && quickTaskAllowed && ['aadhaar-address-doc', 'aadhaar-download', 'pan-correction', 'pan-photo-signature', 'certificate-income', 'certificate-caste', 'certificate-residence', 'state-income-certificate', 'state-caste-certificate', 'state-residence-certificate', 'state-ration-card', 'state-certificate-complex'].includes(service.id)) {
       setQuickPayFlow(true);
       setQuickTaskKey(taskKey);
       setQuickTaskLabel(taskLabel);
