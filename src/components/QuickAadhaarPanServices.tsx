@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Search, ShieldCheck, Fingerprint, CreditCard } from 'lucide-react';
+import { ArrowRight, Search, ShieldCheck, Fingerprint, CreditCard, ChevronDown } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 type QuickService = {
