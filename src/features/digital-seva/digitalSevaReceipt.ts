@@ -18,7 +18,7 @@ export interface DigitalSevaReceiptView {
   documents?: string[];
   customerInstructions?: string;
   paymentReference?: string | null;
-  feeBreakdown?: { governmentFee: number; tanshuFee: number; totalAmount: number; estimatedCustomerTotal?: number; paymentStatus: string; governmentDepositStatus?: string; governmentPaymentReference?: string | null; governmentPaidAt?: string | null } | null;
+  feeBreakdown?: { governmentFee: number; tanshuFee: number; totalAmount: number; estimatedCustomerTotal?: number; governmentFeeIncludedInCashfree?: boolean; paymentStatus: string; governmentDepositStatus?: string; governmentPaymentReference?: string | null; governmentPaidAt?: string | null } | null;
 }
 
 const ENGLISH_LABELS: Record<string, string> = {
@@ -130,14 +130,15 @@ export function buildDigitalSevaReceiptHtml(data: DigitalSevaReceiptView): strin
     ? `<section class="compact-section"><h2>Customer Instructions / ग्राहक के निर्देश</h2><p class="preserve">${escapeHtml(data.customerInstructions)}</p></section>` : '';
   const feeHtml = data.feeBreakdown
     ? `<section><h2>03. Fee &amp; Payment Details / शुल्क और भुगतान विवरण</h2><div class="fee-grid">
-      <div class="fee-item"><small>${data.feeBreakdown.governmentFee > 0 ? 'Government / Provider Fee (included in Cashfree) · सरकारी शुल्क (Cashfree में शामिल)' : 'Government / Provider Fee (not included in Cashfree; customer pays directly if applicable) · सरकारी शुल्क (Cashfree में शामिल नहीं; लागू होने पर ग्राहक सीधे जमा करेगा)'}</small><b>₹${escapeHtml(data.feeBreakdown.governmentFee)}</b></div>
+      <div class="fee-item"><small>${(data.feeBreakdown.governmentFeeIncludedInCashfree ?? (data.feeBreakdown.governmentFee > 0)) ? 'Government / Provider Fee (included in Cashfree) · सरकारी शुल्क (Cashfree में शामिल)' : 'Government / Provider Fee (separate; customer pays directly if applicable) · सरकारी शुल्क (अलग; लागू होने पर ग्राहक सीधे जमा करेगा)'}</small><b>₹${escapeHtml(data.feeBreakdown.governmentFee)}</b></div>
       <div class="fee-item"><small>TANSHU ONLINE Service Fee · सेवा शुल्क</small><b>₹${escapeHtml(data.feeBreakdown.tanshuFee)}</b></div>
       <div class="fee-item fee-total"><small>Cashfree Payment to TANSHU ONLINE · Cashfree भुगतान</small><b>₹${escapeHtml(data.feeBreakdown.totalAmount)}</b></div>
+      ${data.feeBreakdown.estimatedCustomerTotal != null && Number(data.feeBreakdown.estimatedCustomerTotal) !== Number(data.feeBreakdown.totalAmount) ? `<div class="fee-item"><small>Total Customer Outlay (Cashfree + direct official fee) · ग्राहक का कुल खर्च</small><b>₹${escapeHtml(data.feeBreakdown.estimatedCustomerTotal)}</b></div>` : ''}
       <p class="fee-note">A zero or blank fixed official-fee amount does not mean every authority service is free. Any applicable fee not included above must be checked on the selected official portal and paid directly to that authority; keep its receipt. / सरकारी शुल्क की राशि शून्य या खाली होने का अर्थ यह नहीं कि हर विभागीय सेवा निःशुल्क है। लागू अतिरिक्त शुल्क संबंधित आधिकारिक पोर्टल पर जाँचकर सीधे जमा करें और उसकी रसीद रखें।</p>
       <div class="fee-item"><small>Payment Status · भुगतान स्थिति</small><b>${escapeHtml(data.feeBreakdown.paymentStatus)}</b></div>
-      <div class="fee-item"><small>Government Fee Payment Status · सरकारी शुल्क भुगतान स्थिति</small><b>${escapeHtml(data.feeBreakdown.governmentDepositStatus || (data.feeBreakdown.governmentFee > 0 ? 'INCLUDED IN CASHFREE — TANSHU ONLINE TO DEPOSIT' : 'NOT COLLECTED BY TANSHU — CUSTOMER TO PAY DIRECTLY IF APPLICABLE'))}</b></div>
+      <div class="fee-item"><small>Government Fee Payment Status · सरकारी शुल्क भुगतान स्थिति</small><b>${escapeHtml(data.feeBreakdown.governmentDepositStatus || ((data.feeBreakdown.governmentFeeIncludedInCashfree ?? (data.feeBreakdown.governmentFee > 0)) ? 'INCLUDED IN CASHFREE — TANSHU ONLINE TO DEPOSIT' : 'NOT COLLECTED BY TANSHU — CUSTOMER TO PAY DIRECTLY IF APPLICABLE'))}</b></div>
       ${data.feeBreakdown.governmentPaymentReference ? `<div class="fee-item"><small>Official Payment Receipt / Reference · सरकारी भुगतान रसीद</small><b>${escapeHtml(data.feeBreakdown.governmentPaymentReference)}</b></div>` : ''}
-      ${data.feeBreakdown.governmentPaidAt ? `<div class="fee-item"><small>Government Fee Deposited At · सरकारी शुल्क जमा दिनांक</small><b>${escapeHtml(formatDate(data.feeBreakdown.governmentPaidAt))}</b></div>` : ''}${data.paymentReference ? `<div class="fee-item"><small>Cashfree Order Reference · भुगतान संदर्भ</small><b>${escapeHtml(data.paymentReference)}</b></div>` : ''}
+      ${data.feeBreakdown.governmentPaidAt ? `<div class="fee-item"><small>Government Fee Payment Recorded At · सरकारी शुल्क भुगतान दर्ज दिनांक</small><b>${escapeHtml(formatDate(data.feeBreakdown.governmentPaidAt))}</b></div>` : ''}${data.paymentReference ? `<div class="fee-item"><small>Cashfree Order Reference · भुगतान संदर्भ</small><b>${escapeHtml(data.paymentReference)}</b></div>` : ''}
     </div></section>` : null;
   const mobileDigits = String(data.customerPhone || '').replace(/\D/g, '');
   const mobile = mobileDigits.length >= 4 ? `${mobileDigits.slice(0, 2)}XXXXXX${mobileDigits.slice(-2)}` : '—';
