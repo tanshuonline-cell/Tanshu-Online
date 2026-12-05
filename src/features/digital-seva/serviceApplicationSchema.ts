@@ -314,7 +314,84 @@ export const SERVICE_DOCUMENTS: Record<string, ServiceDocumentOption[]> = {
   "colour-print": [doc("print-file", "PDF / image to print", "प्रिंट करने की PDF / फोटो", "Confirm page range, copies and paper type.", "पेज रेंज, कॉपी और पेपर की पुष्टि करें।", true)]
 };
 
-export function getServiceDocumentOptions(serviceId: string, selectedCorrections: string[] = []): ServiceDocumentOption[] {
+export function getServiceDocumentOptions(serviceId: string, selectedCorrections: string[] = [], quickTaskLabel = ''): ServiceDocumentOption[] {
+  const route = quickTaskLabel.toLocaleLowerCase();
+  if (serviceId === 'state-caste-certificate' && route.includes('uttar pradesh')) return [
+    doc('identity', 'Applicant identity proof', 'आवेदक का पहचान प्रमाण', 'Use a currently accepted identity proof for the applicant.', 'आवेदक का वर्तमान में स्वीकार्य पहचान प्रमाण दें।', true),
+    doc('self-declaration', 'Self-declaration form', 'स्व-घोषणा फॉर्म', 'Complete the declaration prescribed by UP e-District.', 'UP e-District द्वारा निर्धारित घोषणा भरें।', true),
+    doc('local-body-caste-report', 'Ward Councillor / Gram Pradhan caste or residence report', 'वार्ड सभासद / ग्राम प्रधान की जाति या निवास रिपोर्ट', 'Attach the report required for the applicant’s category and locality.', 'आवेदक की श्रेणी और क्षेत्र के अनुसार आवश्यक रिपोर्ट लगाएँ।', true),
+    doc('residence-proof', 'Residence certificate / ration card / accepted address proof', 'निवास प्रमाणपत्र / राशन कार्ड / स्वीकार्य पता प्रमाण', 'Use the current UP e-District checklist for the selected district.', 'चुने जिले की वर्तमान UP e-District सूची देखें।', true),
+    doc('caste-evidence', 'Caste / family lineage supporting record', 'जाति / पारिवारिक वंशावली का सहायक रिकॉर्ड', 'Attach the record specifically accepted for the applicant’s category.', 'आवेदक की श्रेणी के लिए स्वीकार्य रिकॉर्ड लगाएँ।')
+  ];
+  if (serviceId === 'state-caste-certificate' && route.includes('chhattisgarh')) return [
+    doc('identity', 'Applicant identity proof', 'आवेदक का पहचान प्रमाण', 'Aadhaar / Voter ID / ration card or another accepted ID.', 'आधार / वोटर आईडी / राशन कार्ड या अन्य स्वीकार्य पहचान प्रमाण।', true),
+    doc('patwari-report', 'Patwari and Sarpanch / Parshad report', 'पटवारी और सरपंच / पार्षद की रिपोर्ट', 'As required by the district / category route.', 'जिला / श्रेणी के अनुसार आवश्यक।', true),
+    doc('self-declaration', 'Self-declaration / affidavit', 'स्व-घोषणा / शपथपत्र', 'Complete the prescribed declaration.', 'निर्धारित घोषणा भरें।', true),
+    doc('ancestral-records', 'Ancestral caste / revenue record (P-6, Jamabandi, Misal, B-1 or equivalent)', 'पूर्वजों का जाति / राजस्व रिकॉर्ड (P-6, जमाबंदी, मिसल, B-1 आदि)', 'Exact historical record depends on SC/ST/OBC category and local rules.', 'सटीक पुराना रिकॉर्ड SC/ST/OBC श्रेणी और स्थानीय नियमों पर निर्भर है।', true),
+    doc('education-proof', 'Class 5 / 8 certificate or affidavit if not educated', 'कक्षा 5 / 8 का प्रमाणपत्र या अशिक्षित होने पर शपथपत्र', 'Provide where required by the district checklist.', 'जिला सूची में माँगे जाने पर दें।')
+  ];
+  if (serviceId === 'state-caste-certificate' && route.includes('jharkhand')) return [
+    doc('identity', 'Applicant identity proof', 'आवेदक का पहचान प्रमाण', 'Current JharSewa accepted identity proof.', 'वर्तमान JharSewa द्वारा स्वीकार्य पहचान प्रमाण।', true),
+    doc('citizenship-proof', 'Proof of Indian citizenship', 'भारतीय नागरिकता का प्रमाण', 'Attach the proof prescribed for the selected caste category.', 'चुनी जाति श्रेणी के लिए निर्धारित प्रमाण लगाएँ।', true),
+    doc('residence-proof', 'Proof of ordinary and permanent residence', 'सामान्य और स्थायी निवास का प्रमाण', 'Use the current JharSewa service checklist.', 'वर्तमान JharSewa सेवा सूची देखें।', true),
+    doc('caste-evidence', 'Caste / community proof', 'जाति / समुदाय का प्रमाण', 'Attach family or community evidence accepted by the Circle Officer.', 'अंचल अधिकारी द्वारा स्वीकार पारिवारिक / समुदाय प्रमाण लगाएँ।', true),
+    doc('self-declaration', 'Self-declaration by applicant / parents for a minor', 'आवेदक / नाबालिग के माता-पिता की स्व-घोषणा', 'Use the prescribed declaration.', 'निर्धारित घोषणा दें।', true),
+    doc('previous-certificate', 'Circle Officer certificate reference for SDO / DC level', 'SDO / DC स्तर के लिए अंचल अधिकारी प्रमाणपत्र संदर्भ', 'Required only for the higher issuing level.', 'केवल उच्च जारीकर्ता स्तर पर आवश्यक।')
+  ];
+  if (serviceId === 'state-residence-certificate' && route.includes('uttar pradesh')) return [
+    doc('identity', 'Applicant identity proof', 'आवेदक का पहचान प्रमाण', 'Use current UP e-District accepted identity proof.', 'वर्तमान UP e-District पहचान प्रमाण दें।', true),
+    doc('address-proof', 'Ration card / electricity bill / current address proof', 'राशन कार्ड / बिजली बिल / वर्तमान पता प्रमाण', 'The document should support the declared residence.', 'दस्तावेज़ घोषित निवास का समर्थन करे।', true),
+    doc('voter-id', 'Voter ID proof', 'वोटर आईडी प्रमाण', 'Attach where available / required by the district route.', 'उपलब्ध हो या जिला मार्ग में माँगा जाए तो लगाएँ।'),
+    doc('self-declaration', 'Self-declaration form', 'स्व-घोषणा फॉर्म', 'Complete the prescribed declaration.', 'निर्धारित घोषणा भरें।', true),
+    doc('education-proof', 'Educational certificate', 'शैक्षणिक प्रमाणपत्र', 'Only where the current form asks for it.', 'केवल वर्तमान फॉर्म में माँगे जाने पर।')
+  ];
+  if (serviceId === 'state-residence-certificate' && route.includes('chhattisgarh')) return [
+    doc('self-declaration', 'Affidavit / self-declaration', 'शपथपत्र / स्व-घोषणा', 'Use the prescribed Sewa Setu form.', 'निर्धारित सेवा सेतु फॉर्म दें।', true),
+    doc('photo', 'Applicant photograph', 'आवेदक की फोटो', 'Recent photograph as required by the portal.', 'पोर्टल के अनुसार हाल की फोटो।', true),
+    doc('residence-15-years', 'Proof of at least 15 years’ residence', 'कम-से-कम 15 वर्ष के निवास का प्रमाण', 'Examples include parent/guardian residence, voter ID, land/house records, birth record, ration card or electricity bill.', 'उदाहरण: माता-पिता का निवास, वोटर आईडी, भूमि/मकान रिकॉर्ड, जन्म रिकॉर्ड, राशन कार्ड या बिजली बिल।', true),
+    doc('education-proof', 'School / educational certificate', 'स्कूल / शैक्षणिक प्रमाणपत्र', 'Provide the applicable school or education record.', 'लागू स्कूल या शिक्षा रिकॉर्ड दें।', true),
+    doc('local-body-report', 'Ward / Sarpanch / local representative certificate', 'वार्ड / सरपंच / स्थानीय प्रतिनिधि प्रमाणपत्र', 'Attach where the official route requires it.', 'आधिकारिक मार्ग में माँगे जाने पर लगाएँ।')
+  ];
+  if (serviceId === 'state-residence-certificate' && route.includes('jharkhand')) return [
+    doc('residence-proof', 'Residential proof', 'निवास प्रमाण', 'Current JharSewa accepted residential proof.', 'वर्तमान JharSewa द्वारा स्वीकार्य निवास प्रमाण।', true),
+    doc('self-declaration', 'Self-declaration by applicant / parents for a minor', 'आवेदक / नाबालिग के माता-पिता की स्व-घोषणा', 'Use the prescribed declaration.', 'निर्धारित घोषणा दें।', true),
+    doc('letter-of-pledge', 'Letter of pledge', 'प्रतिज्ञा पत्र', 'Use the JharSewa prescribed format.', 'JharSewa का निर्धारित प्रारूप दें।', true),
+    doc('local-resident-evidence', 'Documents supporting the local-resident claim', 'स्थानीय निवासी दावे के समर्थन में दस्तावेज़', 'Attach the evidence relevant to the applicant’s claim.', 'आवेदक के दावे से संबंधित प्रमाण लगाएँ।', true)
+  ];
+  if (serviceId === 'state-income-certificate' && route.includes('uttar pradesh')) return [
+    doc('identity', 'Applicant identity proof', 'आवेदक का पहचान प्रमाण', 'Use current UP e-District accepted identity proof.', 'वर्तमान UP e-District पहचान प्रमाण दें।', true),
+    doc('address-proof', 'Residence proof', 'निवास प्रमाण', 'Use the accepted document for the applicant’s address.', 'आवेदक के पते का स्वीकार्य दस्तावेज़ दें।', true),
+    doc('self-declaration', 'Self-certified declaration', 'स्व-प्रमाणित घोषणा', 'Complete the current e-District declaration.', 'वर्तमान e-District घोषणा भरें।', true),
+    doc('income-proof', 'Salary slip / pension / other income evidence', 'वेतन पर्ची / पेंशन / अन्य आय प्रमाण', 'Provide income evidence for the actual source, if applicable.', 'वास्तविक आय स्रोत का प्रमाण दें।')
+  ];
+  if (serviceId === 'state-income-certificate' && route.includes('chhattisgarh')) return [
+    doc('income-affidavit', 'Income-related affidavit', 'आय संबंधी शपथपत्र', 'Use the current Sewa Setu declaration.', 'वर्तमान सेवा सेतु घोषणा दें।', true),
+    doc('income-proof', 'Salary slip / Form 16 / agricultural or other income evidence', 'वेतन पर्ची / Form 16 / कृषि या अन्य आय प्रमाण', 'Choose the evidence for the applicant’s actual income source.', 'आवेदक के वास्तविक आय स्रोत का प्रमाण दें।', true),
+    doc('local-income-report', 'Patwari / Sarpanch / Councillor income report', 'पटवारी / सरपंच / पार्षद की आय रिपोर्ट', 'Attach where the selected Sewa Setu route asks for it.', 'चुने सेवा सेतु मार्ग में माँगे जाने पर लगाएँ।', true),
+    doc('ration-card', 'Ration card / family record', 'राशन कार्ड / परिवार रिकॉर्ड', 'Attach where required by the district form.', 'जिला फॉर्म में माँगे जाने पर लगाएँ।')
+  ];
+  if (serviceId === 'state-income-certificate' && route.includes('jharkhand')) return [
+    doc('salary-slip', 'Salary slip', 'वेतन पर्ची', 'Original / scan as specified by JharSewa.', 'JharSewa के अनुसार मूल / स्कैन।'),
+    doc('income-affidavit', 'Income-related affidavit', 'आय संबंधी शपथपत्र', 'Required for the income certificate route.', 'आय प्रमाणपत्र मार्ग के लिए आवश्यक।', true),
+    doc('parent-affidavit', 'Affidavit from parent', 'माता-पिता का शपथपत्र', 'Attach where applicable to the applicant.', 'आवेदक पर लागू होने पर लगाएँ।'),
+    doc('previous-income-certificate', 'Previous income certificate', 'पिछला आय प्रमाणपत्र', 'Attach if requested by the current service form.', 'वर्तमान सेवा फॉर्म में माँगे जाने पर लगाएँ।'),
+    doc('tatkal-proof', 'Justified document for Tatkal', 'तत्काल आवेदन का औचित्य दस्तावेज़', 'Only for Tatkal applications.', 'केवल तत्काल आवेदन के लिए।')
+  ];
+  if (serviceId === 'state-ration-card' && route.includes('west bengal')) return [
+    doc('family-aadhaar', 'Aadhaar copy of every applicant / family member', 'हर आवेदक / परिवार सदस्य का आधार', 'Except a child below 5 years who does not have Aadhaar.', '5 वर्ष से कम बच्चे के पास आधार न हो तो अपवाद।', true),
+    doc('address-proof', 'Family address / residence details', 'परिवार के पते / निवास का विवरण', 'Enter the address and locality details matching the current WB Food & Supplies form.', 'वर्तमान WB खाद्य विभाग फॉर्म के अनुसार पता भरें।', true),
+    doc('child-birth-certificate', 'Birth certificate for a child below 5 without Aadhaar', '5 वर्ष से कम आधार-विहीन बच्चे का जन्म प्रमाणपत्र', 'Attach only where applicable.', 'केवल लागू होने पर।'),
+    doc('existing-drc', 'Existing family member Aadhaar and Digital Ration Card (DRC)', 'परिवार के मौजूदा सदस्य का आधार और डिजिटल राशन कार्ड', 'Required when joining an existing family.', 'मौजूदा परिवार में जुड़ने पर आवश्यक।'),
+    doc('death-certificate', 'Death certificate', 'मृत्यु प्रमाणपत्र', 'Required only when surrender is due to death.', 'केवल मृत्यु के कारण समर्पण पर आवश्यक।')
+  ];
+  if (serviceId === 'state-ration-card' && route.includes('rajasthan')) return [
+    doc('family-details', 'Applicant and all family-member details', 'आवेदक और परिवार के सभी सदस्यों का विवरण', 'Keep names, relations, date of birth and identity details ready.', 'नाम, संबंध, जन्मतिथि और पहचान विवरण तैयार रखें।', true),
+    doc('address-proof', 'Present and permanent address details / residence proof', 'वर्तमान और स्थायी पता / निवास प्रमाण', 'District, block/municipality, panchayat/village and PIN details.', 'जिला, ब्लॉक/नगरपालिका, पंचायत/गाँव और PIN विवरण।', true),
+    doc('voter-id', 'Voter ID number / identity proof', 'वोटर आईडी नंबर / पहचान प्रमाण', 'Provide where the current e-Mitra form asks for it.', 'वर्तमान ई-मित्र फॉर्म में माँगे जाने पर दें।'),
+    doc('jan-aadhaar', 'Jan Aadhaar / family mapping details', 'जन आधार / परिवार मैपिंग विवरण', 'Use the official Rajasthan portal where required.', 'जहाँ आवश्यक हो आधिकारिक राजस्थान पोर्टल पर दें।'),
+    doc('income-eligibility', 'Family income and eligibility / exclusion details', 'परिवार की आय और पात्रता / अपवर्जन विवरण', 'Answer the official eligibility questions accurately.', 'आधिकारिक पात्रता प्रश्नों के सही उत्तर दें।'),
+    doc('head-photo-signature', 'Head of family photograph and signature', 'परिवार के मुखिया की फोटो और हस्ताक्षर', 'Use the current portal format and upload limit.', 'वर्तमान पोर्टल प्रारूप और अपलोड सीमा के अनुसार दें。')
+  ];
   const all = SERVICE_DOCUMENTS[serviceId] || [
     doc("service-instructions", "Service-specific instructions / supporting documents", "सेवा के निर्देश / सहायक दस्तावेज़", "The exact checklist must be confirmed against the selected official route.", "सटीक सूची चुने गए आधिकारिक माध्यम से सत्यापित होगी।")
   ];
