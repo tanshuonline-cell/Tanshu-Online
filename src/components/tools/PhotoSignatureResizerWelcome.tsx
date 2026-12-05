@@ -107,7 +107,7 @@ export const PhotoSignatureResizerWelcome: React.FC<Props> = ({ onStart, onBack 
             <button type="button" onClick={() => setLanguage('hi')} aria-pressed={hi} className={`rounded-md px-2.5 py-1.5 text-[10px] font-extrabold ${hi ? 'bg-white text-slate-900' : 'text-blue-100 hover:bg-white/10'}`}>हिंदी</button>
             <button type="button" onClick={() => setLanguage('en')} aria-pressed={!hi} className={`rounded-md px-2.5 py-1.5 text-[10px] font-extrabold ${!hi ? 'bg-white text-slate-900' : 'text-blue-100 hover:bg-white/10'}`}>EN</button>
           </div>
-          <button type="button" onClick={onStart} className="ml-1 inline-flex min-h-8 shrink-0 items-center justify-center gap-1 rounded-lg border border-amber-200/30 bg-gradient-to-r from-amber-400 to-yellow-300 px-2.5 py-1.5 text-[10px] font-black text-slate-950 shadow-md transition hover:-translate-y-0.5 hover:from-amber-300 hover:to-yellow-200 sm:px-3 sm:text-xs">{tx('आगे', 'NEXT')} <ArrowRight className="h-3.5 w-3.5" /></button>
+          <button type="button" onClick={onStart} className="ml-1 inline-flex min-h-8 shrink-0 items-center justify-center gap-1 rounded-lg border border-amber-200/30 bg-gradient-to-r from-amber-400 to-yellow-300 px-2.5 py-1.5 text-[10px] font-black text-slate-950 shadow-md transition hover:-translate-y-0.5 hover:from-amber-300 hover:to-yellow-200 sm:px-3 sm:text-xs">{tx('आगे', 'NEXT')} <ArrowRight className="h-3.5 w-3.5 tanshu-cta-arrow" /></button>
         </div>
       </header>
 
@@ -126,7 +126,7 @@ export const PhotoSignatureResizerWelcome: React.FC<Props> = ({ onStart, onBack 
               {['📷 Photo Resize', '✍️ Signature', '🎯 KB Target', '🖨️ Print DPI'].map((item) => <span key={item} className="rounded-full border border-white/15 bg-white/10 px-3 py-2 text-[10px] font-bold text-blue-50">{item}</span>)}
             </div>
             <button type="button" onClick={onStart} className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-amber-400 px-7 py-3 text-sm font-black text-slate-950 shadow-xl shadow-amber-950/20 transition hover:-translate-y-0.5 hover:bg-amber-300 focus:outline-none focus:ring-4 focus:ring-amber-200/40">
-              {tx('Start Editing', 'Start Editing')} <ArrowRight className="h-5 w-5" />
+              {tx('Start Editing', 'Start Editing')} <ArrowRight className="h-5 w-5 tanshu-cta-arrow" />
             </button>
             <p className="mt-3 text-[10px] text-blue-100/70">{tx('नमूने केवल फीचर समझाने के लिए हैं। असली काम अगले एडिटर पेज पर होगा।', 'Samples are illustrative. Your actual editing happens on the next screen.')}</p>
           </div>
@@ -255,7 +255,7 @@ export const PhotoSignatureResizerWelcome: React.FC<Props> = ({ onStart, onBack 
           <h2 className="mt-4 text-2xl font-black sm:text-3xl">{tx('अब अपनी फोटो और सिग्नेचर तैयार करें!', 'Ready to prepare your photo and signature?')}</h2>
           <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-blue-100/80">{tx('अगले पेज पर एडिटर खुलेगा। वहाँ अपनी फाइल अपलोड करके सभी सेटिंग इस्तेमाल कर सकते हैं।', 'Open the editor on the next screen, upload your files and use the available settings.')}</p>
           <button type="button" onClick={onStart} className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-amber-400 px-8 py-3 text-sm font-black text-slate-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-amber-300">
-            {tx('Start Editing', 'Start Editing')} <ArrowRight className="h-5 w-5" />
+            {tx('Start Editing', 'Start Editing')} <ArrowRight className="h-5 w-5 tanshu-cta-arrow" />
           </button>
           <p className="mt-4 text-[10px] text-blue-100/60">{tx('TANSHU ONLINE · Photo & Signature Resizer', 'TANSHU ONLINE · Photo & Signature Resizer')}</p>
         </div>
