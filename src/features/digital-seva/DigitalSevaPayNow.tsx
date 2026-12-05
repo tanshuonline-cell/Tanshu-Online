@@ -171,7 +171,6 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
     const normalizedPhone = normalizeIndianMobile(phone);
     if (!/^\d{10}$/.test(normalizedPhone)) { setError(hi ? 'मोबाइल नंबर में 10 अंक होने चाहिए। यदि +91 लगाया है, तो +91 के बाद के 10 अंक दर्ज करें।' : 'Mobile number must contain exactly 10 digits. If you included +91, enter the 10 digits after the country code.'); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || email.trim().length > 120) { setError(hi ? 'ईमेल पता सही नहीं है। उदाहरण: name@example.com' : 'Email address is invalid. Use a format such as name@example.com.'); return; }
-    }
     if (!contactConsent || !termsAccepted || !refundAccepted) {
       setError(hi ? 'आगे बढ़ने से पहले संपर्क सहमति, नियम और रिफंड नीति स्वीकार करें।' : 'Accept the contact consent, Terms & Conditions and Refund Policy before continuing.');
       return;
