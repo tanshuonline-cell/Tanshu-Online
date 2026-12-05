@@ -355,7 +355,7 @@ const PRIVATE_DIGITAL_SERVICE_IDS = new Set([
 
 const DIRECT_OFFICIAL_FEE_IDS = new Set([
   'pan-new', 'pan-correction', 'pan-photo-signature',
-  'aadhaar-address-doc', 'aadhaar-address-hof', 'aadhaar-co', 'aadhaar-mobile', 'aadhaar-email',
+  'aadhaar-address-doc', 'aadhaar-address-hof', 'aadhaar-co', 'aadhaar-mobile', 'aadhaar-email', 'aadhaar-pvc-assistance',
   'certificate-income', 'certificate-caste', 'certificate-residence',
   'state-income-certificate', 'state-caste-certificate', 'state-residence-certificate',
   'state-ration-card', 'state-certificate-complex'
