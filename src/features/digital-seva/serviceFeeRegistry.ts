@@ -233,7 +233,7 @@ disclosures['website-services'] = {
 };
 
 const TANSHU_SERVICE_FEES: Record<string, string> = {
-  'pan-new': '₹193 TANSHU ONLINE assistance fee. Standard Indian physical-card provider fee ₹107 is paid separately to Protean (estimated combined outlay ₹300). Paperless physical-card and e-PAN routes have different official fees and must be re-quoted.',
+  'pan-new': '₹193 TANSHU ONLINE assistance fee. Any applicable PAN provider fee is excluded from Cashfree and paid directly by the customer to the authorised provider; confirm the live route fee separately.',
   'aadhaar-address-doc': '₹200 TANSHU ONLINE assistance fee. Pay the ₹75 UIDAI demographic address-update fee directly to UIDAI if this route applies (estimated combined outlay ₹275). Free document-only update is a different service.',
   'aadhaar-address-hof': '₹100 TANSHU ONLINE assistance fee. Pay the UIDAI demographic fee directly if it applies to the selected HoF route; confirm the live amount before submission.',
   'aadhaar-co': '₹200 TANSHU ONLINE assistance fee. Pay the ₹75 UIDAI demographic address-update fee directly if this route applies; C/O is part of the address, not a separate father-name update.',
@@ -292,9 +292,6 @@ const TANSHU_SERVICE_FEES: Record<string, string> = {
   'quotation': '₹50 for one basic quotation document.',
   'letter-doc': '₹50 for one standard letter/document formatting task.',
   'presentation': '₹250 for a basic short presentation; additional slides/complex design quoted first.',
-  'state-income-certificate': '₹100 TANSHU ONLINE assistance fee for standard application preparation; official fee, if any, paid separately to the authority.',
-  'state-caste-certificate': '₹100 TANSHU ONLINE assistance fee for standard application preparation; official fee, if any, paid separately to the authority.',
-  'state-residence-certificate': '₹100 TANSHU ONLINE assistance fee for standard application preparation; official fee, if any, paid separately to the authority.',
   'birth-certificate-copy': '₹150 assistance fee for a standard record/copy request; official charges paid separately.',
   'marriage-certificate': '₹200 assistance fee for application preparation; registrar/stamp/official charges paid separately.',
   'land-record-copy': '₹100 assistance fee for a standard record search/copy guidance; certified-copy charges paid separately.',
