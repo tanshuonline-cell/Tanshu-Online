@@ -156,7 +156,7 @@ export const SERVICE_DOCUMENTS: Record<string, ServiceDocumentOption[]> = {
   "pan-photo-signature": [
     doc("existing-pan", "Existing PAN card / PAN allotment letter", "मौजूदा PAN कार्ड / PAN आवंटन पत्र", "PAN CR-01 supporting PAN copy.", "PAN CR-01 के अनुसार PAN की कॉपी।", true),
     doc("aadhaar", "Aadhaar (mandatory except exempt categories)", "आधार (छूट वाली श्रेणी को छोड़कर अनिवार्य)", "Quote Aadhaar except exempt categories.", "छूट वाली श्रेणी छोड़कर आधार देना आवश्यक है।", true),
-    doc("photo", "New recent colour photograph", "नई हाल की रंगीन फोटो", "Use the current provider's image size, format and file-size rules.", "वर्तमान प्रदाता के फोटो आकार, फॉर्मेट और फ़ाइल-साइज नियम लागू होंगे।"),
+    doc("photo", "Two recent colour photographs (4.5 cm × 3.5 cm)", "दो हाल की रंगीन फोटो (4.5 सेमी × 3.5 सेमी)", "PAN CR-01: sign / left thumb impression across the left photograph; keep the right photograph clear. Digital provider upload rules may differ.", "PAN CR-01: बाईं फोटो पर हस्ताक्षर / बाएँ अंगूठे का निशान फोटो पर और फॉर्म पर दोनों जगह हो; दाईं फोटो साफ रखें। डिजिटल प्रदाता के अपलोड नियम अलग हो सकते हैं।"),
     doc("signature", "New signature image", "नया हस्ताक्षर", "Use the current provider's image size, format and file-size rules.", "वर्तमान प्रदाता के आकार, फॉर्मेट और फ़ाइल-साइज नियम लागू होंगे।"),
     doc("change-proof", "Other proof requested by PAN provider", "PAN प्रदाता द्वारा माँगा गया अन्य प्रमाण", "The provider may require supporting proof for the requested change.", "माँगे गए बदलाव के लिए प्रदाता सहायक प्रमाण माँग सकता है।")
   ],
