@@ -258,7 +258,7 @@ export default function DigitalSevaPage() {
           refundAcceptedAt: payment.refundAcceptedAt, refundPolicyVersion: payment.refundPolicyVersion,
           idempotencyKey: payment.orderId.replace(/^ds_/, '').replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5'), paymentMode: 'AUTO_PAY',
           paymentOrderId: payment.orderId, paymentContactPhone: payment.customerPhone,
-          corrections: selectedTaskKey ? [selectedTaskKey] : [], selectedDocuments: [], fieldValues: { customerNameHindi: payment.customerNameHindi || '' },
+          corrections: service.id === 'pan-correction' && selectedTaskKey ? [selectedTaskKey] : [], selectedDocuments: [], fieldValues: { customerNameHindi: payment.customerNameHindi || '' },
           serviceOptions: { quickSelectedTaskLabels: selectedWork }, taskDetails
         })
       });
@@ -270,7 +270,7 @@ export default function DigitalSevaPage() {
         paymentMode: 'AUTO_PAY', paymentOrderId: payment.orderId,
         customerName: payment.customerName, customerPhone: payment.customerPhone, customerEmail: payment.customerEmail,
         fieldValues: { customerNameHindi: payment.customerNameHindi || '' }, serviceOptions: { quickSelectedTaskLabels: selectedWork },
-        corrections: selectedTaskKey ? [selectedTaskKey] : [], selectedDocuments: [], otherDocumentName: '', taskDetails, submittedAt,
+        corrections: service.id === 'pan-correction' && selectedTaskKey ? [selectedTaskKey] : [], selectedDocuments: [], otherDocumentName: '', taskDetails, submittedAt,
         termsAccepted: true, termsAcceptedAt: payment.termsAcceptedAt, termsPolicyVersion: payment.termsPolicyVersion,
         refundAccepted: true, refundAcceptedAt: payment.refundAcceptedAt, refundPolicyVersion: payment.refundPolicyVersion
       };
