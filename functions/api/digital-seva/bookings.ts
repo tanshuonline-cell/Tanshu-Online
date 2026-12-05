@@ -123,6 +123,18 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   const agencyName = operator ? String(operator.agencyName || '').trim() : '';
   const agencyAddress = operator ? String(operator.agencyAddress || '').trim() : '';
   const taskDetails = String(body.taskDetails || '').trim();
+  const quickSelectedTaskLabel = String((body.serviceOptions && body.serviceOptions.quickSelectedTaskLabels) || '').trim();
+  const stateCertificateIds = new Set(['state-income-certificate', 'state-caste-certificate', 'state-residence-certificate', 'state-certificate-complex']);
+  const biharCertificateIds = new Set(['certificate-income', 'certificate-caste', 'certificate-residence']);
+  if (quickRequest && biharCertificateIds.has(serviceId) && !/Bihar/i.test(quickSelectedTaskLabel)) {
+    return json({ success: false, error: 'The selected Bihar certificate type is missing from the service request. Please reopen the Document option.' }, 400);
+  }
+  if (quickRequest && stateCertificateIds.has(serviceId) && !/(Uttar Pradesh|Chhattisgarh|Jharkhand)/i.test(quickSelectedTaskLabel)) {
+    return json({ success: false, error: 'The selected state certificate route is not verified for this request.' }, 400);
+  }
+  if (quickRequest && serviceId === 'state-ration-card' && !/(West Bengal|Rajasthan)/i.test(quickSelectedTaskLabel)) {
+    return json({ success: false, error: 'The selected ration-card state is not enabled for this request.' }, 400);
+  }
   const corrections = Array.isArray(body.corrections) ? body.corrections.filter((x: unknown) => typeof x === 'string').slice(0, 20) : [];
   if (quickRequest) {
     const quickPayEnabled = new Set(['aadhaar-address-doc', 'aadhaar-download', 'pan-correction', 'pan-photo-signature', 'certificate-income', 'certificate-caste', 'certificate-residence', 'state-income-certificate', 'state-caste-certificate', 'state-residence-certificate', 'state-ration-card', 'state-certificate-complex']);
