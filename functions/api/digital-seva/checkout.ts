@@ -52,7 +52,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   if (biharCertificateIds.has(serviceId) && !/Bihar/i.test(quickTaskLabel)) {
     return json({ success: false, error: 'Please select the Bihar-specific certificate option so the correct service route and fee are applied.' }, 400);
   }
-  if (stateCertificateIds.has(serviceId) && !/(Uttar Pradesh|Chhattisgarh|Jharkhand)/i.test(quickTaskLabel)) {
+  if (stateCertificateIds.has(serviceId) && !/(Uttar Pradesh|Chhattisgarh|Jharkhand|Odisha|Tamil Nadu|Andhra Pradesh)/i.test(quickTaskLabel)) {
     return json({ success: false, error: 'This state certificate route is not yet verified for online payment. Select a verified state-specific Document option.' }, 400);
   }
   if (serviceId === 'state-ration-card' && !/(West Bengal|Rajasthan)/i.test(quickTaskLabel)) {
