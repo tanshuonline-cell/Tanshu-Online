@@ -224,7 +224,7 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
         <form onSubmit={(event) => void pay(event)}>
           {quickRequest ? (
             <div className="ds-paynow-field">
-              <span>{hi ? 'चुनी गई Document सर्विस' : 'Selected Document service'}</span>
+              <span>{hi ? 'आपकी चुनी हुई सेवा' : 'Select your service'}</span>
               <div className="ds-booking-fee-summary">
                 <strong>{quickRequest && quickTaskLabel ? quickTaskDisplayLabel : (hi ? (selected?.hindi || selected?.name) : (selected?.name || selectedId))}</strong>
                 {quickRequest && <p className="ds-booking-help">{hi ? 'आपने Document सूची में यही सेवा चुनी है।' : 'This is the exact service selected in the Document list.'}</p>}
