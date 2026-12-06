@@ -1,8 +1,8 @@
 // Cloudflare Pages Function: /api/digital-seva/admin
 // Admin-only booking and private document operations. Uses the existing signed superadmin session cookie.
-import { createPrivateDocumentUrl, deletePrivateDocument } from './_storage';
+import { createPrivateDocumentUrl, deletePrivateDocument, uploadPrivateDocument } from './_storage';
 import { cashfreeApiBase } from './_cashfree';
-interface Env { DIGITAL_SEVA_DB?: any; ADMIN_SECRET_TOKEN?: string; DIGITAL_SEVA_PII_SECRET?: string; SUPABASE_URL?: string; SUPABASE_SECRET_KEY?: string; CASHFREE_APP_ID?: string; CASHFREE_SECRET_KEY?: string; CASHFREE_ENVIRONMENT?: string; }
+interface Env { DIGITAL_SEVA_DB?: any; ADMIN_SECRET_TOKEN?: string; DIGITAL_SEVA_PII_SECRET?: string; SUPABASE_URL?: string; SUPABASE_SECRET_KEY?: string; DIGITAL_SEVA_STORAGE_BUCI?: string; DIGITAL_SEVA_STORAGE_BUCKET?: string; CF_PAGES_BRANCH?: string; CASHFREE_APP_ID?: string; CASHFREE_SECRET_KEY?: string; CASHFREE_ENVIRONMENT?: string; }
 const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
 const ALLOWED_STATUSES = new Set(['RECEIVED', 'IN_REVIEW', 'WAITING_FOR_CUSTOMER', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED']);
 
@@ -101,7 +101,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
     try {
       result = await env.DIGITAL_SEVA_DB.prepare(
         `SELECT b.id, b.booking_reference, b.service_id, b.customer_name, b.customer_phone, b.customer_email, b.requester_type, b.application_for, b.operator_name, b.operator_phone, b.operator_email, b.centre_name, b.centre_address, b.agency_name, b.agency_address, b.application_details_json, b.status, b.estimated_completion_at, b.consent_at, b.terms_accepted_at, b.terms_policy_version, b.refund_policy_accepted_at, b.refund_policy_version,
-          b.government_fee, b.tanshu_service_fee, b.government_payment_status, b.government_payment_reference, b.government_paid_at, b.created_at, b.updated_at,
+          b.government_fee, b.tanshu_service_fee, b.government_payment_status, b.government_payment_reference, b.government_paid_at, b.completion_date, b.completion_time, b.completion_document_id, b.created_at, b.updated_at,
           COALESCE(
             (SELECT p.amount FROM digital_seva_payments p WHERE p.booking_id = b.id ORDER BY p.created_at DESC LIMIT 1),
             (SELECT o.amount FROM digital_seva_checkout_orders o WHERE o.order_id = b.checkout_order_id)
@@ -417,6 +417,9 @@ export async function onRequestPatch({ request, env }: { request: Request; env: 
   }
   const id = String(body?.bookingId || '');
   const nextStatus = String(body?.status || '');
+  const completionDate = String(body?.completionDate || '').trim();
+  const completionTime = String(body?.completionTime || '').trim();
+  const completionDocumentId = String(body?.completionDocumentId || '').trim();
   const note = String(body?.note || '').trim().slice(0, 500);
   const estimateInput = String(body?.estimatedCompletionAt || '').trim();
   let estimatedCompletionAt: string | null = null;
@@ -431,9 +434,14 @@ export async function onRequestPatch({ request, env }: { request: Request; env: 
   try {
     const current = await env.DIGITAL_SEVA_DB.prepare('SELECT status, estimated_completion_at FROM digital_seva_bookings WHERE id = ?').bind(id).first();
     if (!current) return json({ success: false, error: 'Booking not found.' }, 404);
-    if (current.status === nextStatus && (current.estimated_completion_at || null) === estimatedCompletionAt && !note) return json({ success: true, unchanged: true });
+    if (nextStatus === 'COMPLETED') {
+      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(completionDate) || !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(completionTime) || !completionDocumentId || completionDocumentId.length > 64) return json({ success: false, error: 'Select the completion date and time, then upload the completed customer document before marking this request complete.' }, 400);
+      const completionDoc = await env.DIGITAL_SEVA_DB.prepare("SELECT id FROM digital_seva_documents WHERE id = ? AND booking_id = ? AND document_type = 'COMPLETION_RESULT'").bind(completionDocumentId, id).first();
+      if (!completionDoc) return json({ success: false, error: 'The uploaded completion document does not belong to this booking. Upload it again.' }, 409);
+    }
+    if (current.status === nextStatus && (current.estimated_completion_at || null) === estimatedCompletionAt && !note && nextStatus !== 'COMPLETED') return json({ success: true, unchanged: true });
     await env.DIGITAL_SEVA_DB.batch([
-      env.DIGITAL_SEVA_DB.prepare('UPDATE digital_seva_bookings SET status = ?, estimated_completion_at = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?').bind(nextStatus, estimatedCompletionAt, id),
+      env.DIGITAL_SEVA_DB.prepare('UPDATE digital_seva_bookings SET status = ?, estimated_completion_at = ?, completion_date = ?, completion_time = ?, completion_document_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?').bind(nextStatus, estimatedCompletionAt, nextStatus === 'COMPLETED' ? completionDate : null, nextStatus === 'COMPLETED' ? completionTime : null, nextStatus === 'COMPLETED' ? completionDocumentId : null, id),
       env.DIGITAL_SEVA_DB.prepare(
         'INSERT INTO digital_seva_booking_events (id, booking_id, old_status, new_status, actor, note) VALUES (?, ?, ?, ?, ?, ?)'
       ).bind(crypto.randomUUID(), id, current.status, nextStatus, actor, note || null),
@@ -447,24 +455,56 @@ export async function onRequestPatch({ request, env }: { request: Request; env: 
 
 export async function onRequestPost({ request, env }: { request: Request; env: Env }): Promise<Response> {
   if (!validOrigin(request)) return json({ success: false, error: 'Request origin was not accepted.' }, 403);
-  if (!(request.headers.get('Content-Type') || '').toLowerCase().includes('application/json')) return json({ success: false, error: 'A JSON request is required.' }, 415);
   const actor = await adminUser(request, env);
   if (!actor) return json({ success: false, error: 'Admin login required.' }, 401);
   if (!env.DIGITAL_SEVA_DB) return json({ success: false, error: 'The dedicated Digital Seva Preview database is not connected.' }, 503);
-  const rawBody = await request.text();
-  if (rawBody.length > 2048) return json({ success: false, error: 'The document request is too large.' }, 413);
-  const body = (() => { try { return JSON.parse(rawBody); } catch { return null; } })() as any;
-  const documentId = String(body?.documentId || '');
-  if (!documentId || documentId.length > 64) return json({ success: false, error: 'Invalid document.' }, 400);
+  const contentType = (request.headers.get('Content-Type') || '').toLowerCase();
   try {
+    if (contentType.includes('multipart/form-data')) {
+      const form = await request.formData();
+      const bookingId = String(form.get('bookingId') || '');
+      const file = form.get('file');
+      if (!bookingId || bookingId.length > 64 || !file || typeof file !== 'object' || typeof (file as File).arrayBuffer !== 'function') return json({ success: false, error: 'Choose a completed document and a valid booking.' }, 400);
+      const upload = file as File;
+      if (upload.size <= 0 || upload.size > 10 * 1024 * 1024) return json({ success: false, error: 'The completed document must be smaller than 10 MB.' }, 413);
+      const allowed = new Set(['application/pdf', 'image/jpeg', 'image/png']);
+      const mime = String(upload.type || '').toLowerCase();
+      if (!allowed.has(mime)) return json({ success: false, error: 'Only PDF, JPG or PNG files are supported.' }, 415);
+      const booking = await env.DIGITAL_SEVA_DB.prepare('SELECT id FROM digital_seva_bookings WHERE id = ?').bind(bookingId).first();
+      if (!booking) return json({ success: false, error: 'Booking not found.' }, 404);
+      const bytes = await upload.arrayBuffer();
+      const digest = await crypto.subtle.digest('SHA-256', bytes);
+      const sha256 = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      const extension = mime === 'application/pdf' ? 'pdf' : mime === 'image/jpeg' ? 'jpg' : 'png';
+      const id = crypto.randomUUID();
+      const objectKey = `digital-seva/${bookingId}/completion/${id}.${extension}`;
+      const originalFileName = upload.name.split(/[\\\\/]/).pop()?.replace(/[\\u0000-\\u001f]/g, '').slice(0, 120) || `completed-document.${extension}`;
+      await uploadPrivateDocument(env, objectKey, bytes, mime);
+      try {
+        await env.DIGITAL_SEVA_DB.prepare(
+          `INSERT INTO digital_seva_documents (id, booking_id, document_type, object_key, original_file_name, content_type, size_bytes, sha256)
+           VALUES (?, ?, 'COMPLETION_RESULT', ?, ?, ?, ?, ?)`
+        ).bind(id, bookingId, objectKey, originalFileName, mime, upload.size, sha256).run();
+      } catch (error) {
+        await deletePrivateDocument(env, objectKey).catch(() => undefined);
+        throw error;
+      }
+      return json({ success: true, documentId: id, fileName: originalFileName, contentType: mime, sizeBytes: upload.size }, 201);
+    }
+    if (!contentType.includes('application/json')) return json({ success: false, error: 'A JSON or multipart upload is required.' }, 415);
+    const rawBody = await request.text();
+    if (rawBody.length > 2048) return json({ success: false, error: 'The document request is too large.' }, 413);
+    const body = (() => { try { return JSON.parse(rawBody); } catch { return null; } })() as any;
+    const documentId = String(body?.documentId || '');
+    if (!documentId || documentId.length > 64) return json({ success: false, error: 'Invalid document.' }, 400);
     const doc = await env.DIGITAL_SEVA_DB.prepare('SELECT object_key FROM digital_seva_documents WHERE id = ?').bind(documentId).first();
     if (!doc?.object_key) return json({ success: false, error: 'Document not found.' }, 404);
     const downloadName = typeof body?.download === 'string' ? body.download.slice(0, 120) : undefined;
-    const url = await createPrivateDocumentUrl(env, String(doc.object_key), 60, downloadName);
-    return json({ success: true, url, expiresIn: 60 });
+    const url = await createPrivateDocumentUrl(env, String(doc.object_key), 300, downloadName);
+    return json({ success: true, url, expiresIn: 300 });
   } catch (error) {
-    console.error('Digital Seva secure document link failed:', error);
-    return json({ success: false, error: 'Could not create a secure document link.' }, 503);
+    console.error('Digital Seva admin document operation failed:', error);
+    return json({ success: false, error: 'Could not securely store or open this document. Check the Preview storage configuration.' }, 503);
   }
 }
 
