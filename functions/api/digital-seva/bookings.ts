@@ -114,6 +114,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   const agencyName = operator ? String(operator.agencyName || '').trim() : '';
   const agencyAddress = operator ? String(operator.agencyAddress || '').trim() : '';
   const taskDetails = String(body.taskDetails || '').trim();
+  const quickSelectedTaskLabel = String(body.serviceOptions?.quickSelectedTaskLabels || body.taskDetails || '').trim();
   const stateCertificateIds = new Set(['state-income-certificate', 'state-caste-certificate', 'state-residence-certificate', 'state-certificate-complex']);
   const biharCertificateIds = new Set(['certificate-income', 'certificate-caste', 'certificate-residence']);
   if (quickRequest && stateCertificateIds.has(serviceId) && !/(Uttar Pradesh|उत्तर प्रदेश|Chhattisgarh|छत्तीसगढ़|Jharkhand|झारखंड|Odisha|ओडिशा|Tamil Nadu|तमिलनाडु|Andhra Pradesh|आंध्र प्रदेश)/i.test(quickSelectedTaskLabel)) {
