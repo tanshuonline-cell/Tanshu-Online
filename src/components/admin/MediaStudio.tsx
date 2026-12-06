@@ -110,7 +110,8 @@ export const MediaStudio: React.FC = () => {
     for(const token of queryTokens){if(candidateTokens.some(candidate=>candidate.startsWith(token)||candidate.includes(token))){score+=20;continue;}if(token.length>=4&&candidateTokens.some(candidate=>mediaSearchDistance(token,candidate)<=1)){score+=10;continue;}return 0;}
     return score;
   };
-  const filtered = catalog.filter(item => (category === 'all' || item.category === category) && searchScore(item,query)>0);
+  const hasQuery = Boolean(normalizeMediaSearch(query));
+  const filtered = catalog.filter(item => (category === 'all' || item.category === category) && (!hasQuery || searchScore(item,query)>0));
   const searchSuggestions = query.trim().length>=1 ? catalog.map(item=>({item,score:searchScore(item,query)})).filter(result=>result.score>0).sort((a,b)=>b.score-a.score).slice(0,7).map(result=>result.item) : [];
   const valueFor = (key:string): Value => values[key] || assets[key]?.draft || assets[key]?.published || {};
   const imageFor = (item:Asset) => localPreviews[item.key] || valueFor(item.key).imageUrl || assets[item.key]?.published?.imageUrl || item.current;
