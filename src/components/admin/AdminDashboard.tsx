@@ -33,6 +33,7 @@ import { HomepageEditor } from './HomepageEditor';
 import { MediaStudio } from './MediaStudio';
 import { AcademyFinancePreview } from './AcademyFinancePreview';
 import { ContactAccessManager } from './ContactAccessManager';
+import { useSiteMedia } from '../../context/SiteMediaContext';
 
 interface Props {
   adminUser: AdminUser;
@@ -41,6 +42,7 @@ interface Props {
 }
 
 export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToSite }) => {
+  const { media } = useSiteMedia();
   const [activeTab, setActiveTab] = useState<'overview' | 'manage' | 'add' | 'purchases' | 'csp-customers' | 'homepage' | 'media' | 'academy-finance' | 'contact-access'>('overview');
   const [videos, setVideos] = useState<VideoGuide[]>(LATEST_VIDEOS);
   const [purchases, setPurchases] = useState<CustomerPurchaseRecord[]>([]);
@@ -424,9 +426,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
           {/* Logo / Header */}
           <div className="p-5 border-b border-slate-800">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black shadow-md shadow-blue-900/30">
-                T
-              </div>
+              <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black shadow-md shadow-blue-900/30 overflow-hidden">{media['logo.admin.dashboard']?.imageUrl ? <img src={media['logo.admin.dashboard'].imageUrl} alt="Admin logo" className="h-full w-full object-contain bg-white p-1" /> : 'T'}</div>
               <div>
                 <h1 className="text-sm font-extrabold text-white">Tanshu Admin</h1>
                 <div className="text-[10px] text-emerald-400 font-mono font-medium flex items-center gap-1">

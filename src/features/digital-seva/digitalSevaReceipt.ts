@@ -1,5 +1,6 @@
 export interface DigitalSevaReceiptView {
   bookingReference: string;
+  logoUrl?: string | null;
   customerName: string;
   customerPhone: string;
   customerEmail?: string | null;
@@ -160,7 +161,7 @@ export function buildDigitalSevaReceiptHtml(data: DigitalSevaReceiptView): strin
     : 'Not recorded / अभी तय नहीं';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(data.bookingReference)} - TANSHU ONLINE</title><style>
     *{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;color:#202124;font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,Arial,sans-serif;font-size:9px;line-height:1.35;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    .sheet{width:100%;max-width:190mm;margin:0 auto;padding:0}.brand{text-align:center;border-bottom:2px solid #a51f32;padding:0 0 5px;position:relative}.brand-mark{position:absolute;right:0;top:0;width:38px;height:38px;border:1px solid #d9b7bc;border-radius:7px;display:grid;place-items:center;color:#922331;font-size:8px;font-weight:900}.brand h1{margin:0;color:#a51f32;font-size:19px;letter-spacing:1.2px;line-height:1.2}.brand p{margin:2px 0 0;color:#555;font-size:8px;letter-spacing:.35px}
+    .sheet{width:100%;max-width:190mm;margin:0 auto;padding:0} .brand-mark img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}.brand{text-align:center;border-bottom:2px solid #a51f32;padding:0 0 5px;position:relative}.brand-mark{position:absolute;right:0;top:0;width:38px;height:38px;border:1px solid #d9b7bc;border-radius:7px;display:grid;place-items:center;color:#922331;font-size:8px;font-weight:900}.brand h1{margin:0;color:#a51f32;font-size:19px;letter-spacing:1.2px;line-height:1.2}.brand p{margin:2px 0 0;color:#555;font-size:8px;letter-spacing:.35px}
     .heading{text-align:center;margin:7px 0 6px}.heading h2{margin:0;font-size:12px;letter-spacing:.25px}.heading p{margin:2px 0 0;color:#555;font-size:9px}
     .ref{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 7px;margin-bottom:6px;background:#fff7f7;border:1px solid #eadada}.ref b{color:#a51f32;font-size:10px;letter-spacing:.25px}
     section{margin-top:6px;break-inside:auto}.section-title,section h2{margin:0 0 4px;padding:4px 6px;background:#f8eeee;border-left:3px solid #a51f32;color:#84202e;font-size:9px;line-height:1.25}
@@ -172,7 +173,7 @@ export function buildDigitalSevaReceiptHtml(data: DigitalSevaReceiptView): strin
     .foot{text-align:center;border-top:1px solid #ddd;margin-top:6px;padding-top:4px;color:#555;font-size:7px;line-height:1.35}.actions{display:flex;justify-content:center;margin:9px auto}.actions button{border:0;border-radius:6px;padding:7px 12px;background:#922331;color:#fff;font-weight:700;cursor:pointer}
     @page{size:A4 portrait;margin:7mm}@media print{html,body{width:auto;background:#fff}.sheet{max-width:none;margin:0}.actions{display:none}section{break-inside:auto}.detail-item,.customer-cell,.audit-item{break-inside:avoid}}
     @media screen{body{background:#f2f2f2;padding:12px}.sheet{max-width:190mm;background:#fff;padding:8mm;box-shadow:0 2px 16px #00000012}.actions button{font-size:12px}}
-  </style></head><body><main class="sheet"><header class="brand"><h1>TANSHU ONLINE</h1><p>RELIABLE • SECURE • PROFESSIONAL SERVICE</p><div class="brand-mark">LOGO</div></header>
+  </style></head><body><main class="sheet"><header class="brand"><h1>TANSHU ONLINE</h1><p>RELIABLE • SECURE • PROFESSIONAL SERVICE</p><div class="brand-mark">${data.logoUrl ? `<img src="${escapeHtml(data.logoUrl)}" alt="TANSHU ONLINE logo">` : 'LOGO'}</div></header>
     <div class="heading"><h2>DIGITAL SEVA SERVICE REQUEST RECEIPT</h2><p>डिजिटल सेवा अनुरोध रसीद</p></div>
     <div class="ref"><span>Booking Reference / बुकिंग संदर्भ</span><b>${escapeHtml(data.bookingReference)}</b></div>
     <section><h2>01. Customer Details / ग्राहक की जानकारी</h2><div class="customer-grid">
@@ -201,6 +202,7 @@ export interface DigitalSevaCompletionReceiptView {
   documentUrl: string;
   documentName: string;
   contentType: string;
+  logoUrl?: string | null;
   applicationDetails?: Record<string, unknown>;
 }
 
@@ -216,7 +218,7 @@ export function buildDigitalSevaCompletionReceiptHtml(data: DigitalSevaCompletio
     *{box-sizing:border-box}body{margin:0;padding:18px;background:#f3f4f6;color:#202938;font:14px/1.5 Arial,"Noto Sans Devanagari",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     .sheet{max-width:820px;margin:0 auto;background:#fff;border:1px solid #e3e6eb;border-radius:16px;overflow:hidden;box-shadow:0 14px 40px #17203312}
     .brand{padding:25px 30px;background:linear-gradient(115deg,#741b2b,#a62b3b);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:16px}
-    .brand h1{margin:0;font-size:22px;letter-spacing:1px}.brand p{margin:4px 0 0;color:#f7dfe2;font-size:10px;letter-spacing:2px}.brand-mark{width:58px;height:58px;border:1px solid #ffffff75;border-radius:13px;display:grid;place-items:center;font-weight:900;font-size:12px;color:#fff}
+    .brand-mark img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}.brand h1{margin:0;font-size:22px;letter-spacing:1px}.brand p{margin:4px 0 0;color:#f7dfe2;font-size:10px;letter-spacing:2px}.brand-mark{width:58px;height:58px;border:1px solid #ffffff75;border-radius:13px;display:grid;place-items:center;font-weight:900;font-size:12px;color:#fff}
     .content{padding:26px 30px}.eyebrow{color:#9b2638;font-size:10px;font-weight:800;letter-spacing:2px}.title{margin:5px 0 18px;font-size:25px;line-height:1.2;color:#182235}.title small{display:block;margin-top:6px;color:#657084;font-size:13px;font-weight:500}
     .ref{padding:13px 15px;border:1px solid #ead7da;border-radius:10px;background:#fff8f8;display:flex;justify-content:space-between;gap:12px;align-items:center}.ref span{font-size:11px;color:#6b7280}.ref b{color:#962538;letter-spacing:.6px}
     .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:17px 0}.cell{padding:13px;border:1px solid #e8ebef;border-radius:9px;min-width:0}.cell small{display:block;color:#788294;font-size:9px;font-weight:800;letter-spacing:.7px}.cell b{display:block;margin-top:5px;overflow-wrap:anywhere;font-size:13px}
@@ -226,7 +228,7 @@ export function buildDigitalSevaCompletionReceiptHtml(data: DigitalSevaCompletio
     .actions{max-width:820px;margin:12px auto;text-align:right}.actions button{border:0;border-radius:8px;padding:11px 18px;background:#962538;color:#fff;font-weight:800;cursor:pointer}
     @page{size:A4 portrait;margin:10mm}@media print{body{padding:0;background:#fff}.sheet{max-width:none;border:0;border-radius:0;box-shadow:none}.brand{border-radius:0}.actions{display:none}.result-preview{height:640px;break-inside:avoid}}
     @media(max-width:600px){body{padding:8px}.brand,.content{padding:19px 16px}.title{font-size:21px}.grid{grid-template-columns:1fr}.ref{align-items:flex-start;flex-direction:column}.result-preview{height:560px}}
-  </style></head><body><main class="sheet"><header class="brand"><div><h1>TANSHU ONLINE</h1><p>RELIABLE • SECURE • PROFESSIONAL SERVICE</p></div><div class="brand-mark">LOGO</div></header><div class="content">
+  </style></head><body><main class="sheet"><header class="brand"><div><h1>TANSHU ONLINE</h1><p>RELIABLE • SECURE • PROFESSIONAL SERVICE</p></div><div class="brand-mark">${data.logoUrl ? `<img src="${escapeHtml(data.logoUrl)}" alt="TANSHU ONLINE logo">` : 'LOGO'}</div></header><div class="content">
     <div class="eyebrow">DIGITAL SEVA • SERVICE RECORD</div><h2 class="title">SERVICE COMPLETION RECEIPT<small>सेवा पूर्णता रसीद</small></h2>
     <div class="ref"><span>Booking Reference / बुकिंग संदर्भ</span><b>${escapeHtml(data.bookingReference)}</b></div>
     <div class="grid"><div class="cell"><small>CUSTOMER NAME / ग्राहक का नाम</small><b>${escapeHtml(data.customerName)}</b></div><div class="cell"><small>MOBILE NUMBER / मोबाइल नंबर</small><b>${escapeHtml(data.customerPhone)}</b></div><div class="cell"><small>SERVICE / सेवा</small><b>${escapeHtml(data.serviceName)}</b></div><div class="cell"><small>COMPLETION DATE &amp; TIME / कार्य पूरा होने की तारीख और समय</small><b>${escapeHtml(dateLabel)} • ${escapeHtml(data.completionTime)} IST</b></div></div>

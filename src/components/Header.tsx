@@ -50,6 +50,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
 
             {/* Brand symbol is an optional image; the official name is always kept as text. */}
             <div className="flex items-center gap-2 font-sans tracking-tight">
+              {media['logo.homepage.header']?.imageUrl && <img src={media['logo.homepage.header'].imageUrl} alt="TANSHU ONLINE logo" className="h-7 w-7 shrink-0 object-contain" />}
               <span className="whitespace-nowrap text-sm font-black tracking-wide text-white sm:text-base">
                 TANSHU <span className="text-blue-400">ONLINE</span>
               </span>
