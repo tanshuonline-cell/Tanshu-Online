@@ -1043,3 +1043,9 @@
 .dsa-completion-download{border:1px solid #b68a36!important;background:#fff8e8!important;color:#76551d!important}
 @media(max-width:900px){.dsa-completion-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.dsa-completion-file{grid-column:1/-1}.dsa-completion-controls>button{width:100%}}
 @media(max-width:560px){.dsa-completion-controls{grid-template-columns:1fr}.dsa-completion-file{grid-column:auto}.dsa-completion-controls>button{white-space:normal}}
+
+/* Completion receipt hand-off: explicit operator acknowledgement before archiving. */
+.dsa-request-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dsa-completion-next-step{grid-column:1/-1;align-self:center;color:#687386;font-size:11px;line-height:1.45}
+.dsa-completion-done{border:1px solid #16734a!important;background:#eaf7ef!important;color:#145b3d!important;font-weight:800}
+@media(max-width:700px){.dsa-request-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
