@@ -1032,3 +1032,14 @@
   .dsa-request-tabs>button{gap:3px;padding:7px 3px;font-size:8px}
   .dsa-request-tabs>button>span{flex-basis:16px;height:16px}
 }
+
+
+/* Digital Seva admin completion workflow */
+.dsa-completion-controls{align-items:end;grid-template-columns:minmax(150px,.8fr) repeat(2,minmax(140px,.7fr)) minmax(220px,1.4fr) auto;gap:10px}
+.dsa-completion-controls>label{min-width:0}
+.dsa-completion-controls input[type="date"],.dsa-completion-controls input[type="time"],.dsa-completion-controls input[type="file"]{width:100%;min-width:0}
+.dsa-completion-file small{display:block;margin-top:5px;color:#647084;font-size:10px;overflow-wrap:anywhere}
+.dsa-completion-controls>button{min-height:40px;white-space:nowrap}
+.dsa-completion-download{border:1px solid #b68a36!important;background:#fff8e8!important;color:#76551d!important}
+@media(max-width:900px){.dsa-completion-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.dsa-completion-file{grid-column:1/-1}.dsa-completion-controls>button{width:100%}}
+@media(max-width:560px){.dsa-completion-controls{grid-template-columns:1fr}.dsa-completion-file{grid-column:auto}.dsa-completion-controls>button{white-space:normal}}
