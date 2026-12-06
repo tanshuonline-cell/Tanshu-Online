@@ -5,6 +5,7 @@ import { GOVERNMENT_SCHEMES } from '../../data/schemesData';
 import { getToolPreviewImage } from '../../data/toolPreviewImages';
 import { LATEST_VIDEOS } from '../../data/videosData';
 import { ACADEMY_COURSES } from '../academy/AcademyExperience';
+import { CSC_TOOLKIT_ENTRIES } from '../CscToolkitSeoPage';
 
 type Asset = { key: string; title: string; location: string; category: string; current: string; aspect: string };
 type Value = { imageUrl?: string; title?: string; hindiTitle?: string; description?: string; hindiDescription?: string; videoUrl?: string; coursePrices?: Record<string, number | null>; comboPrices?: Record<string, number | null>; allCoursesPrice?: number | null; courseMrpPrices?: Record<string, number | null>; comboMrpPrices?: Record<string, number | null>; allCoursesMrpPrice?: number | null; offerEndsAt?: string; ratingAverage?: number | null; ratingCount?: number | null };
@@ -54,7 +55,14 @@ export const MediaStudio: React.FC = () => {
       { key:'brand.header', title:'Header Profile Photo', location:'Top sticky header · circular profile', category:'Logos', current:'/assets/aistudio/WhatsApp_Image_2026-10-31_at_4.17.05_PM_d70d41a1.jpeg', aspect:'1:1' },
       { key:'brand.footer', title:'Footer Profile Photo', location:'Website footer · circular profile', category:'Logos', current:'/assets/aistudio/WhatsApp_Image_2026-10-31_at_4.17.05_PM_d70d41a1.jpeg', aspect:'1:1' },
       { key:'brand.footer-logo', title:'Footer Brand Logo', location:'Website footer · wordmark area', category:'Logos', current:'', aspect:'3:1' },
-      { key:'brand.digital-seva', title:'Digital Seva Center Profile', location:'Homepage · Digital Seva entry card', category:'Logos', current:'/assets/aistudio/WhatsApp_Image_2026-10-31_at_4.17.05_PM_d70d41a1.jpeg', aspect:'1:1' },
+      { key:'brand.digital-seva', title:'Digital Seva Center Profile Photo', location:'Main Homepage · Digital Seva entry card · circular profile photo', category:'Brand Photos', current:'/assets/aistudio/WhatsApp_Image_2026-10-31_at_4.17.05_PM_d70d41a1.jpeg', aspect:'1:1' },
+      { key:'logo.homepage.header', title:'Main Homepage Header Logo', location:'Main Homepage · Top header · beside TANSHU ONLINE wordmark', category:'Logos', current:'', aspect:'1:1' },
+      { key:'brand.footer-logo', title:'Main Homepage Footer Logo', location:'Main Homepage · Footer · TANSHU ONLINE brand mark', category:'Logos', current:'', aspect:'1:1' },
+      { key:'logo.digital-seva.header', title:'Digital Seva Homepage Logo', location:'Digital Seva Homepage · Top navigation brand area', category:'Logos', current:'', aspect:'1:1' },
+      { key:'logo.digital-seva.receipt', title:'Digital Seva Customer & Admin Form Receipt Logo', location:'Digital Seva · Customer submission receipt + Admin downloaded application slip', category:'Logos', current:'', aspect:'1:1' },
+      { key:'logo.digital-seva.completion', title:'Digital Seva Completion Receipt Logo', location:'Digital Seva Admin · Customer completion receipt PDF', category:'Logos', current:'', aspect:'1:1' },
+      { key:'logo.digital-seva.admin', title:'Digital Seva Admin Page Logo', location:'Digital Seva Admin · Booking Admin header', category:'Logos', current:'', aspect:'1:1' },
+      { key:'logo.admin.dashboard', title:'Main Admin Dashboard Logo', location:'Main Admin Dashboard · Left sidebar brand tile', category:'Logos', current:'', aspect:'1:1' },
       { key:'homepage.hero', title:'Homepage Hero Banner', location:'Homepage · main hero banner', category:'Homepage', current:'https://i.ibb.co/GfvxN8Dm/Tanshu-Online-Digital-Studio-Hero.jpg', aspect:'16:9' },
       { key:'about.story', title:'About TANSHU ONLINE Image', location:'Homepage · About section · main image', category:'Homepage', current:'/assets/images/cyber_services_center_1793209558824.jpg', aspect:'16:9' },
       { key:'showcase.website', title:'Website Design Service Thumbnail', location:'Homepage Showcase · Website Design card', category:'Homepage', current:'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?w=1200&q=85', aspect:'16:9' },
@@ -73,13 +81,35 @@ export const MediaStudio: React.FC = () => {
       { key:'academy.presenter', title:'सीखो और कमाओ · Main Presenter Image', location:'Homepage Academy banners · Academy page hero', category:'Academy', current:'/images/academy-presenters.jpg', aspect:'16:9' }
     ];
     for (const course of ACADEMY_COURSES) base.push({ key:'academy:'+course.id, title:course.title+' · Course Thumbnail', location:'सीखो और कमाओ · '+course.category+' · '+course.id, category:'Academy', current:'', aspect:'16:9' });
+    for (const entry of CSC_TOOLKIT_ENTRIES) {
+      const tool = entry.toolId ? CONFIRMED_TOOLS.find(item => item.id === entry.toolId) : undefined;
+      const current = tool ? getToolPreviewImage(tool.id, tool.name, tool.categoryLabel) : '';
+      base.push({ key:'csc-toolkit:'+entry.slug, title:entry.title+' · Thumbnail', location:'CSC & Cyber Cafe Toolkit · Seven-tool directory card', category:'CSC & Cyber Cafe Toolkit', current, aspect:'4:3' });
+      base.push({ key:'csc-toolkit:'+entry.slug+'.poster', title:entry.title+' · Detail Poster', location:'CSC & Cyber Cafe Toolkit · Individual tool detail page', category:'CSC & Cyber Cafe Toolkit', current, aspect:'16:9' });
+    }
     for (const section of homepageSections) base.push({ key:'section:'+section.id, title:section.title || 'Homepage Custom Section', location:'Homepage · Custom Homepage Sections · '+section.id, category:'Homepage', current:section.image || '', aspect:'16:9' });
-    for (const tool of CONFIRMED_TOOLS) base.push({ key:'tool:'+tool.id, title:tool.name, location:'Ready-to-Use / Featured / All Tools · tool card thumbnail', category:'Tools', current:getToolPreviewImage(tool.id,tool.name,tool.categoryLabel), aspect:'4:3' });
+    for (const tool of CONFIRMED_TOOLS) base.push({ key:'tool:'+tool.id, title:tool.name, location:tool.isFeatured ? 'Homepage · Featured Tools card + All Tools directory' : 'Ready-to-Use / All Tools directory · tool card thumbnail', category:tool.isFeatured ? 'Featured Tools' : 'Tools', current:getToolPreviewImage(tool.id,tool.name,tool.categoryLabel), aspect:'4:3' });
     for (const service of GOVERNMENT_SERVICES.filter(item => SERVICES[item.id])) base.push({ key:'service:'+service.id, title:SERVICES[service.id], location:'Government Services / Browse by Category · service card', category:'Government Services', current:({ 'aadhaar-services':'/assets/images/srv_aadhaar_card_1793213335581.jpg','pan-card-services':'/assets/images/srv_pan_card_1793213337829.jpg','voter-services':'/assets/images/srv_voter_id_evm_1793213338449.jpg','parivahan-services':'/assets/images/srv_driving_license_1793213339233.jpg','passport-seva':'/assets/images/srv_passport_travel_1793213340053.jpg','edistrict-certificates':'/assets/images/srv_edistrict_portal_1793213339753.jpg' } as Record<string,string>)[service.id], aspect:'4:3' });
     for (const scheme of GOVERNMENT_SCHEMES.filter(item => SCHEMES[item.id])) base.push({ key:'scheme:'+scheme.id, title:SCHEMES[scheme.id], location:'Government Schemes / Browse by Category · scheme card', category:'Government Schemes', current:({ 'pm-kisan':'/assets/images/scheme_pm_kisan_1793213628614.jpg','ayushman-bharat':'/assets/images/scheme_ayushman_bharat_1793213629585.jpg','pm-awas-yojana':'/assets/images/scheme_pm_awas_1793213630372.jpg','pm-vishwakarma':'/assets/images/scheme_pm_vishwakarma_1793213630511.jpg','e-shram-card':'/assets/images/scheme_eshram_worker_1793213631564.jpg','sukanya-samriddhi':'/assets/images/scheme_sukanya_samriddhi_1793213631693.jpg' } as Record<string,string>)[scheme.id], aspect:'4:3' });
     return base;
   }, [homepageSections]);
-  const filtered = catalog.filter(item => (category === 'all' || item.category === category) && (item.title+' '+item.location+' '+item.key+' '+item.category).toLowerCase().includes(query.trim().toLowerCase()));
+  const normalizeMediaSearch = (value:string) => value.normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('en-IN').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim().replace(/\\s+/g,' ');
+  const mediaSearchDistance = (left:string,right:string) => {
+    if (Math.abs(left.length-right.length)>1) return 2;
+    let previous=Array.from({length:right.length+1},(_,i)=>i);
+    for(let i=1;i<=left.length;i++){const row=[i];let min=i;for(let j=1;j<=right.length;j++){row[j]=Math.min(row[j-1]+1,previous[j]+1,previous[j-1]+(left[i-1]===right[j-1]?0:1));min=Math.min(min,row[j]);}if(min>1)return 2;previous=row;}
+    return previous[right.length];
+  };
+  const searchCorpus = (item:Asset) => normalizeMediaSearch([item.title,item.location,item.key,item.category].join(' '));
+  const searchScore = (item:Asset, raw:string) => {
+    const needle=normalizeMediaSearch(raw); if(!needle)return 0;
+    const corpus=searchCorpus(item); if(corpus.includes(needle))return 100;
+    const queryTokens=needle.split(' ').filter(Boolean); const candidateTokens=corpus.split(' ').filter(Boolean); let score=0;
+    for(const token of queryTokens){if(candidateTokens.some(candidate=>candidate.startsWith(token)||candidate.includes(token))){score+=20;continue;}if(token.length>=4&&candidateTokens.some(candidate=>mediaSearchDistance(token,candidate)<=1)){score+=10;continue;}return 0;}
+    return score;
+  };
+  const filtered = catalog.filter(item => (category === 'all' || item.category === category) && searchScore(item,query)>0);
+  const searchSuggestions = query.trim().length>=1 ? catalog.map(item=>({item,score:searchScore(item,query)})).filter(result=>result.score>0).sort((a,b)=>b.score-a.score).slice(0,7).map(result=>result.item) : [];
   const valueFor = (key:string): Value => values[key] || assets[key]?.draft || assets[key]?.published || {};
   const imageFor = (item:Asset) => localPreviews[item.key] || valueFor(item.key).imageUrl || assets[item.key]?.published?.imageUrl || item.current;
   const upload = async (key:string, file?:File) => {
@@ -142,7 +172,10 @@ export const MediaStudio: React.FC = () => {
   };
   return <div className="space-y-5">
     <header><h2 className="text-xl font-extrabold text-white">Media Studio</h2><p className="mt-1 text-xs text-slate-400">YouTube Studio की तरह हर मीडिया आइटम की जगह पहचानें, एडिट करें और पहले Preview draft सेव करें।</p></header>
-    <div className="flex flex-wrap gap-2"><input className={field+' max-w-sm'} value={query} onChange={e=>setQuery(e.target.value)} placeholder="जगह का नाम खोजें: Header, Footer, Hero, Tool, Service…"/><select className={field+' max-w-[220px]'} value={category} onChange={e=>setCategory(e.target.value)}><option value="all">सभी मीडिया</option>{['Logos','Homepage','Academy','Tools','Government Services','Government Schemes'].map(c=><option key={c}>{c}</option>)}</select></div>
+    <form className="flex flex-col gap-2 rounded-xl border border-slate-700 bg-slate-950/70 p-3 sm:flex-row" onSubmit={e=>{e.preventDefault();setEditingKey('');}}><input className={field+' min-w-0 flex-1'} value={query} autoComplete="off" onChange={e=>setQuery(e.target.value)} placeholder="Search: Logo, Admin Form, Digital Seva, Academy, CSC Tool, Thumbnail…" aria-label="Search all website media locations"/><button type="submit" className="rounded-lg bg-violet-700 px-5 py-2 text-xs font-extrabold text-white hover:bg-violet-600">⌕ Search</button><button type="button" onClick={()=>{setQuery('');setCategory('all');setEditingKey('');}} className="rounded-lg border border-slate-600 px-4 py-2 text-xs font-bold text-slate-200">Clear</button></form>
+    {searchSuggestions.length>0 && query.trim() && <div className="rounded-xl border border-cyan-800 bg-slate-950 p-3"><p className="mb-2 text-[10px] font-extrabold uppercase tracking-wide text-cyan-200">Smart suggestions · चुनें और सीधे उस मीडिया पर जाएँ</p><div className="flex flex-wrap gap-2">{searchSuggestions.map(item=><button key={item.key} type="button" onClick={()=>{setCategory(item.category);setQuery(item.title);setEditingKey(item.key);}} className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-left text-[10px] text-slate-100 hover:border-cyan-400"><strong className="block">{item.title}</strong><span className="mt-0.5 block text-[9px] text-slate-400">{item.category} · {item.location}</span></button>)}</div></div>}
+    <div className="flex flex-wrap gap-2">{['all','Logos','Brand Photos','Homepage','Digital Seva','Academy','Featured Tools','CSC & Cyber Cafe Toolkit','Tools','Government Services','Government Schemes'].map(c=><button key={c} type="button" onClick={()=>{setCategory(c);setEditingKey('');}} className={`rounded-full border px-3 py-1.5 text-[10px] font-bold transition-colors ${category===c?'border-violet-400 bg-violet-700 text-white':'border-slate-700 bg-slate-900 text-slate-300 hover:border-violet-400'}`}>{c==='all'?'All Media':c}</button>)}</div>
+    <p className="text-[10px] text-slate-400">{filtered.length} media item(s) {query.trim()?'matching your search':''} · चुनी गई श्रेणी: {category==='all'?'All Media':category}</p>
     {status && <p role="status" className="rounded-lg border border-cyan-900 bg-cyan-950/40 p-3 text-xs text-cyan-200">{status}</p>}
     <section className="space-y-4 rounded-2xl border border-violet-700/60 bg-violet-950/20 p-4">
       <div><h3 className="text-sm font-extrabold text-white">Academy · Course Pricing Draft</h3><p className="mt-1 text-[11px] leading-5 text-slate-300">हर Single Course, अलग Combo Course और All Courses Pass की कीमत यहाँ अलग-अलग Draft में सेव करें। सभी कीमतें खाली रखी गई हैं—कोई प्रस्तावित कीमत अपने-आप लागू नहीं होगी। Checkout अभी बंद रहेगा।</p></div>
