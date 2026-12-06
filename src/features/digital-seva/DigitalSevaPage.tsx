@@ -177,6 +177,15 @@ export default function DigitalSevaPage() {
         pendingSaved = window.localStorage.getItem('tanshu-ds-pending-checkout-v1') ||
           window.sessionStorage.getItem('tanshu-ds-pending-checkout-v1') || '';
       } catch { return; }
+      // If Cashfree returned a newer order, do not let an older paid marker hide it.
+      const returnedOrderId = new URL(window.location.href).searchParams.get('cashfree_order_id') || '';
+      if (pendingSaved && returnedOrderId) {
+        try {
+          const pendingOrderId = String(JSON.parse(pendingSaved)?.orderId || '');
+          const savedOrderId = String(JSON.parse(saved || '{}')?.payment?.orderId || '');
+          if (pendingOrderId === returnedOrderId && savedOrderId !== returnedOrderId) saved = '';
+        } catch { /* the verification block below will leave invalid recovery data untouched */ }
+      }
 
       // Cashfree can return through its hosted page before the checkout SDK promise
       // resolves. In that case the pending order exists, but the paid marker was never
@@ -207,7 +216,7 @@ export default function DigitalSevaPage() {
                 quickRequest: pending.quickRequest === true,
                 quickTaskKey: String(pending.quickTaskKey || ''),
                 quickTaskLabel: String(pending.quickTaskLabel || ''),
-                customerPhone: String(pending.phone || '').replace(/\\D/g, '').replace(/^91(?=\\d{10}$)/, ''),
+                customerPhone: String(pending.phone || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, ''),
                 customerEmail: String(pending.email || ''),
                 consent: true,
                 termsAccepted: true,
