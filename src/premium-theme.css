@@ -1,0 +1,98 @@
+/* TANSHU ONLINE — premium warm-neutral + charcoal + red/gold theme.
+   Scoped to public-facing routes only; functional flows and isolated workspaces stay untouched. */
+.tanshu-premium-theme {
+  --tanshu-canvas: #f5f3ef;
+  --tanshu-paper: #fffefa;
+  --tanshu-soft: #efede7;
+  --tanshu-raised: #e7e4dc;
+  --tanshu-ink: #20232b;
+  --tanshu-muted: #626773;
+  --tanshu-charcoal: #191c23;
+  --tanshu-charcoal-raised: #252a34;
+  --tanshu-red: #b42336;
+  --tanshu-red-dark: #8f1d2d;
+  --tanshu-gold: #c99a2e;
+  --tanshu-border: #dedbd3;
+  --color-blue-50: #fff1f2;
+  --color-blue-100: #ffe4e6;
+  --color-blue-200: #fecdd3;
+  --color-blue-300: #fda4af;
+  --color-blue-400: #fb7185;
+  --color-blue-500: #d93650;
+  --color-blue-600: #b42336;
+  --color-blue-700: #981f31;
+  --color-blue-800: #7f1d2d;
+  --color-blue-900: #581522;
+  --color-blue-950: #350d16;
+  min-height: 100vh;
+  background: var(--tanshu-canvas);
+  color: var(--tanshu-ink);
+}
+
+/* Warm, readable content surfaces — keep the site from becoming one flat dark canvas. */
+.tanshu-premium-theme.bg-white,
+.tanshu-premium-theme [class~="bg-white"] { background-color: var(--tanshu-paper); }
+.tanshu-premium-theme [class~="bg-slate-50"],
+.tanshu-premium-theme [class~="bg-gray-50"],
+.tanshu-premium-theme [class~="bg-neutral-50"],
+.tanshu-premium-theme [class~="bg-zinc-50"],
+.tanshu-premium-theme [class~="bg-stone-50"] { background-color: var(--tanshu-canvas); }
+.tanshu-premium-theme [class~="bg-slate-100"],
+.tanshu-premium-theme [class~="bg-gray-100"],
+.tanshu-premium-theme [class~="bg-neutral-100"],
+.tanshu-premium-theme [class~="bg-zinc-100"],
+.tanshu-premium-theme [class~="bg-stone-100"] { background-color: var(--tanshu-soft); }
+.tanshu-premium-theme [class~="bg-slate-200"],
+.tanshu-premium-theme [class~="bg-gray-200"],
+.tanshu-premium-theme [class~="bg-neutral-200"],
+.tanshu-premium-theme [class~="bg-zinc-200"],
+.tanshu-premium-theme [class~="bg-stone-200"] { background-color: var(--tanshu-raised); }
+
+/* Brand blue becomes a restrained premium red; semantic success/warning colours are retained. */
+.tanshu-premium-theme [class~="text-blue-500"] { color: #d93650; }
+.tanshu-premium-theme [class~="text-blue-600"] { color: #b42336; }
+.tanshu-premium-theme [class~="text-blue-700"] { color: #981f31; }
+.tanshu-premium-theme [class~="text-blue-800"] { color: #7f1d2d; }
+.tanshu-premium-theme [class~="text-blue-900"] { color: #581522; }
+.tanshu-premium-theme [class~="bg-blue-50"] { background-color: #fff1f2; }
+.tanshu-premium-theme [class~="bg-blue-100"] { background-color: #ffe4e6; }
+.tanshu-premium-theme [class~="bg-blue-200"] { background-color: #fecdd3; }
+.tanshu-premium-theme [class~="bg-blue-500"] { background-color: #d93650; }
+.tanshu-premium-theme [class~="bg-blue-600"] { background-color: #b42336; }
+.tanshu-premium-theme [class~="bg-blue-700"] { background-color: #981f31; }
+.tanshu-premium-theme [class~="bg-blue-800"] { background-color: #7f1d2d; }
+.tanshu-premium-theme [class~="bg-blue-900"] { background-color: #581522; }
+.tanshu-premium-theme [class~="hover:bg-blue-700"]:hover { background-color: #8f1d2d; }
+.tanshu-premium-theme [class~="hover:text-blue-900"]:hover { color: #7f1d2d; }
+.tanshu-premium-theme [class~="hover:border-blue-300"]:hover,
+.tanshu-premium-theme [class~="hover:border-blue-400"]:hover,
+.tanshu-premium-theme [class~="hover:border-blue-500"]:hover { border-color: #d66b7b; }
+.tanshu-premium-theme [class~="ring-blue-500"],
+.tanshu-premium-theme [class~="focus:ring-blue-500"]:focus { --tw-ring-color: #b42336; }
+.tanshu-premium-theme [class~="focus:border-blue-600"]:focus { border-color: #b42336; }
+
+/* Warm borders and quiet elevation make cards distinct without excessive glow. */
+.tanshu-premium-theme [class*="border-slate-"],
+.tanshu-premium-theme [class*="border-gray-"],
+.tanshu-premium-theme [class*="border-neutral-"],
+.tanshu-premium-theme [class*="border-zinc-"],
+.tanshu-premium-theme [class*="border-stone-"] { border-color: var(--tanshu-border); }
+.tanshu-premium-theme [class~="text-amber-500"],
+.tanshu-premium-theme [class~="text-amber-600"],
+.tanshu-premium-theme [class~="text-yellow-500"],
+.tanshu-premium-theme [class~="text-yellow-600"] { color: var(--tanshu-gold); }
+.tanshu-premium-theme [class~="bg-amber-50"],
+.tanshu-premium-theme [class~="bg-yellow-50"] { background-color: #fbf4df; }
+
+/* Existing deep brand sections retain their dark identity and gain a consistent charcoal tone. */
+.tanshu-premium-theme [class~="bg-[#0A1324]"] { background-color: var(--tanshu-charcoal); }
+.tanshu-premium-theme ::selection { background: #f2d98f; color: #20232b; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tanshu-premium-theme *, .tanshu-premium-theme *::before, .tanshu-premium-theme *::after {
+    scroll-behavior: auto;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

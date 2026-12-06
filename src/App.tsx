@@ -416,7 +416,7 @@ function AppContent() {
 
   // Dedicated legal and transparency pages; homepage and tool routes remain unchanged.
   if (LEGAL_PAGE_PATHS.includes(window.location.pathname)) {
-    return <LegalInformationPage />;
+    return <div className="tanshu-premium-theme min-h-screen"><LegalInformationPage /></div>;
   }
 
   // ISOLATED DIGITAL SEVA ADMIN — separate route; uses the existing signed superadmin session.
@@ -437,7 +437,7 @@ function AppContent() {
     window.location.pathname === '/csc-cyber-cafe-toolkits' ||
     ['instant-passport-photo-studio', 'instant-pvc-card-maker', 'whatsapp-selfie-to-passport-photo', 'instant-multi-customer-photo-maker', 'photo-signature-resizer', 'auto-document-cropper', 'photo-background-remover'].includes(cscToolkitSlug)
   ) {
-    return <CscToolkitSeoPage slug={cscToolkitSlug} />;
+    return <div className="tanshu-premium-theme min-h-screen"><CscToolkitSeoPage slug={cscToolkitSlug} /></div>;
   }
 
   // Dedicated customer workspace route and protected PVC iframe workspace.
@@ -484,13 +484,13 @@ function AppContent() {
 
   // ROUTE: ISOLATED LEARNING ACADEMY PREVIEW
   if (currentPage === 'academy') {
-    return <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans antialiased"><Header onNavigate={scrollToSection} activeSection="academy" onOpenCustomerAuth={() => setCustomerAuthOpen(true)} /><main className="flex-1"><AcademyPage onBackToHome={() => navigateTo('home', '/')} /></main><Footer onNavigate={scrollToSection} /><CustomerAuthModal isOpen={customerAuthOpen} onClose={() => setCustomerAuthOpen(false)} onAdminNavigate={() => navigateTo('admin', '/admin')} /></div>;
+    return <div className="tanshu-premium-theme min-h-screen bg-white text-slate-900 flex flex-col font-sans antialiased"><Header onNavigate={scrollToSection} activeSection="academy" onOpenCustomerAuth={() => setCustomerAuthOpen(true)} /><main className="flex-1"><AcademyPage onBackToHome={() => navigateTo('home', '/')} /></main><Footer onNavigate={scrollToSection} /><CustomerAuthModal isOpen={customerAuthOpen} onClose={() => setCustomerAuthOpen(false)} onAdminNavigate={() => navigateTo('admin', '/admin')} /></div>;
   }
 
   // ROUTE 2: DEDICATED COMPLETE VIDEO CATALOG
   if (currentPage === 'videos') {
     return (
-      <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans antialiased">
+      <div className="tanshu-premium-theme min-h-screen bg-white text-slate-900 flex flex-col font-sans antialiased">
         <Header
           onNavigate={scrollToSection}
           activeSection="videos"
@@ -516,7 +516,7 @@ function AppContent() {
   // ROUTE 3: INDIVIDUAL VIDEO DETAIL PAGE
   if (currentPage === 'video-detail' && selectedDetailVideo) {
     return (
-      <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans antialiased">
+      <div className="tanshu-premium-theme min-h-screen bg-white text-slate-900 flex flex-col font-sans antialiased">
         <Header
           onNavigate={scrollToSection}
           activeSection="videos"
@@ -542,7 +542,7 @@ function AppContent() {
 
   // ROUTE 4: STANDARD HOMEPAGE
   return (
-    <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
+    <div className="tanshu-premium-theme min-h-screen bg-white text-slate-900 flex flex-col font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
       <HomepageOpeningExperience />
       {/* Social links are grouped with About and Digital Seva Center in the footer. */}
       {/* Existing profile photo, brand row, navigation actions and tricolor strip remain. */}
