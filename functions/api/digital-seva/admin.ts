@@ -466,7 +466,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       const file = form.get('file');
       if (!bookingId || bookingId.length > 64 || !file || typeof file !== 'object' || typeof (file as File).arrayBuffer !== 'function') return json({ success: false, error: 'Choose a completed document and a valid booking.' }, 400);
       const upload = file as File;
-      if (upload.size <= 0 || upload.size > 10 * 1024 * 1024) return json({ success: false, error: 'The completed document must be smaller than 10 MB.' }, 413);
+      if (upload.size <= 0 || upload.size > 5 * 1024 * 1024) return json({ success: false, error: 'The completed document must be 5 MB or smaller.' }, 413);
       const allowed = new Set(['application/pdf', 'image/jpeg', 'image/png']);
       const mime = String(upload.type || '').toLowerCase();
       if (!allowed.has(mime)) return json({ success: false, error: 'Only PDF, JPG or PNG files are supported.' }, 415);
