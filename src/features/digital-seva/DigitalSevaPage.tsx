@@ -199,7 +199,7 @@ export default function DigitalSevaPage() {
           };
           const pendingOrderId = String(pending.orderId || '');
           const pendingService = SEVA_SERVICES.find((item) => item.id === pending.serviceId);
-          if (pendingOrderId && pendingService) {
+          if (pendingOrderId && pendingService && (!returnedOrderId || pendingOrderId === returnedOrderId)) {
             const verifyResponse = await fetch('/api/digital-seva/verify-checkout', {
               method: 'POST', credentials: 'same-origin',
               headers: { 'Content-Type': 'application/json' },
