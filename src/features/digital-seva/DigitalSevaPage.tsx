@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { TANSHU_PROFILE_PHOTO } from '../../components/Header';
+import { useSiteMedia } from '../../context/SiteMediaContext';
 import { ArrowRight, ArrowUpRight, BadgeCheck, BookOpenCheck, CalendarClock, CheckCircle2, ChevronDown, Clock3, FileCheck2, FileText, Fingerprint, Landmark, LifeBuoy, Search, ShieldCheck, Sparkles, WalletCards, X, Globe, Droplets, Code2, Smartphone, Palette } from 'lucide-react';
 import { SEVA_CATEGORIES, SEVA_SERVICES, searchSevaServices, type SevaCategory, type SevaService } from './serviceCatalog';
 import { SEVA_SERVICE_HINDI } from './serviceCatalogHindi';
@@ -89,7 +90,7 @@ function highlightServiceName(name: string, query: string) {
 }
 
 export default function DigitalSevaPage() {
-
+  const { media } = useSiteMedia();
   const [language, setLanguage] = useState<'en' | 'hi'>('en');
   const hindi = language === 'hi';
   const [query, setQuery] = useState('');
@@ -492,6 +493,7 @@ export default function DigitalSevaPage() {
     if (!bookingReference || !selected || !bookingReceipt) return;
     const html = buildDigitalSevaReceiptHtml({
       bookingReference,
+      logoUrl: media['logo.digital-seva.receipt']?.imageUrl || null,
       customerName: bookingReceipt.customerName,
       customerPhone: bookingReceipt.customerPhone,
       customerEmail: bookingReceipt.customerEmail,
@@ -543,7 +545,7 @@ export default function DigitalSevaPage() {
     <div className="ds-page" lang={language === 'hi' ? 'hi' : 'en'}>
       <div className="ds-topline"><span>{hindi ? 'स्वतंत्र डिजिटल सहायता' : 'INDEPENDENT DIGITAL ASSISTANCE'}</span><span><ShieldCheck size={14} /> {hindi ? 'गोपनीयता • स्पष्ट शुल्क • पारदर्शी प्रक्रिया' : 'Privacy-first • Clear fees • Transparent process'}</span></div>
       <header className="ds-header">
-        <a href="/" className="ds-brand" aria-label="TANSHU ONLINE home"><img className="ds-brand-photo" src="/assets/aistudio/WhatsApp_Image_2026-10-31_at_4.17.05_PM_d70d41a1.jpeg" alt="TANSHU ONLINE" /><span><strong><span className="ds-brand-name-dark">TANSHU</span> <span className="ds-brand-name-accent">ONLINE</span></strong><small>{hindi ? 'डिजिटल सेवा केंद्र' : 'Digital Seva Center'}</small></span></a>
+        <a href="/" className="ds-brand" aria-label="TANSHU ONLINE home"><img className="ds-brand-photo" src={media['logo.digital-seva.header']?.imageUrl || TANSHU_PROFILE_PHOTO} alt="TANSHU ONLINE" style={media['logo.digital-seva.header']?.imageUrl ? { objectFit: 'contain', borderRadius: 8, background: '#fff', padding: 3 } : undefined} /><span><strong><span className="ds-brand-name-dark">TANSHU</span> <span className="ds-brand-name-accent">ONLINE</span></strong><small>{hindi ? 'डिजिटल सेवा केंद्र' : 'Digital Seva Center'}</small></span></a>
         <nav><a href="/">{hindi ? 'होम' : 'Home'}</a><a href="#ds-government-services">{hindi ? 'सेवाएँ' : 'Services'}</a><a href="#ds-document-services">{hindi ? 'PDF और दस्तावेज़' : 'PDF & Documents'}</a><button onClick={() => paidCheckout ? (setShowPaymentSuccess(false), setShowBookingForm(true)) : openPayNowCenter()}>{paidCheckout ? (hindi ? 'आवेदन जारी रखें' : 'Continue application') : (hindi ? 'अभी भुगतान करें' : 'Pay Now')}</button><button onClick={() => setShowTrackingInfo(true)}>{hindi ? 'अनुरोध ट्रैक करें' : 'Track Request'}</button><button onClick={() => setShowSlipRecovery(true)}>{hindi ? 'अनुरोध वापस पाएँ' : 'Recover Request'}</button><a className="ds-admin-login" href="/digital-seva-admin">{hindi ? 'एडमिन लॉगिन' : 'Admin Login'}</a><a className="ds-back-home" href="/" aria-label="Back to TANSHU ONLINE homepage">{hindi ? '← मुख्य पृष्ठ' : '← Back to Home'}</a><div className="ds-language-switch" role="group" aria-label="Choose language"><button type="button" className={!hindi ? "active" : ""} aria-pressed={!hindi} onClick={() => setLanguage("en")}>English</button><button type="button" className={hindi ? "active" : ""} aria-pressed={hindi} onClick={() => setLanguage("hi")}>हिंदी</button></div></nav>
       </header>
 
