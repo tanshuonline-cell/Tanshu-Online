@@ -1049,3 +1049,18 @@
 .dsa-completion-next-step{grid-column:1/-1;align-self:center;color:#687386;font-size:11px;line-height:1.45}
 .dsa-completion-done{border:1px solid #16734a!important;background:#eaf7ef!important;color:#145b3d!important;font-weight:800}
 @media(max-width:700px){.dsa-request-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+/* Smart admin search: live fuzzy suggestions across customer and submitted application fields. */
+.dsa-admin-search{position:relative;z-index:5}
+.dsa-admin-search-field{position:relative}
+.dsa-search-suggestions{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:30;display:grid;gap:4px;max-height:340px;overflow:auto;padding:7px;border:1px solid #e4d7bd;border-radius:12px;background:#fff;box-shadow:0 16px 36px #18223520}
+.dsa-search-suggestions>button{display:grid;gap:3px;width:100%;padding:10px 12px;border:0;border-radius:8px;background:#fff;text-align:left;cursor:pointer}
+.dsa-search-suggestions>button:hover,.dsa-search-suggestions>button:focus-visible{background:#f7f2e7;outline:2px solid #d7b66f}
+.dsa-search-suggestions strong{color:#263247;font-size:13px}
+.dsa-search-suggestions span{color:#4e5b70;font-size:12px}
+.dsa-search-suggestions small{color:#858991;font-size:10px}
+.dsa-request-card-heading.is-completed{background:linear-gradient(100deg,#e9f8ee,#f5fbf6);border-color:#a9ddba}
+.dsa-request-card-heading>small.dsa-status-completed{background:#16834b;color:#fff;padding:6px 10px;border-radius:20px;font-size:10px;font-weight:900;letter-spacing:.04em}
+.dsa-booking-card:has(.dsa-status-completed){border-color:#b6dfc3;box-shadow:inset 4px 0 0 #1b9657,0 8px 24px #24181806}
+@media(max-width:640px){.dsa-search-suggestions{max-height:280px}.dsa-search-suggestions>button{padding:12px}}
