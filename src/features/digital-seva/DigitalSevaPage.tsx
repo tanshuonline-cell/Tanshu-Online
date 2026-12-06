@@ -179,12 +179,11 @@ export default function DigitalSevaPage() {
       } catch { return; }
       // If Cashfree returned a newer order, do not let an older paid marker hide it.
       const returnedOrderId = new URL(window.location.href).searchParams.get('cashfree_order_id') || '';
-      if (pendingSaved && returnedOrderId) {
+      if (returnedOrderId) {
         try {
-          const pendingOrderId = String(JSON.parse(pendingSaved)?.orderId || '');
           const savedOrderId = String(JSON.parse(saved || '{}')?.payment?.orderId || '');
-          if (pendingOrderId === returnedOrderId && savedOrderId !== returnedOrderId) saved = '';
-        } catch { /* the verification block below will leave invalid recovery data untouched */ }
+          if (savedOrderId !== returnedOrderId) saved = '';
+        } catch { saved = ''; }
       }
 
       // Cashfree can return through its hosted page before the checkout SDK promise
@@ -241,20 +240,58 @@ export default function DigitalSevaPage() {
       }
 
       if (!saved) {
-        const queryOrderId = new URL(window.location.href).searchParams.get('cashfree_order_id') || '';
+        const queryOrderId = returnedOrderId;
         if (!queryOrderId) return;
+        // The browser may have returned to a different deployment origin, so its
+        // localStorage marker may be unavailable. Cashfree's return URL carries the
+        // order ID; verify it and recover customer details from Cashfree itself.
         try {
-          const response = await fetch('/api/digital-seva/request-draft', {
+          const verifyResponse = await fetch('/api/digital-seva/verify-checkout', {
             method: 'POST', credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'status', orderId: queryOrderId })
+            body: JSON.stringify({ orderId: queryOrderId })
           });
-          const result = await response.json().catch(() => ({}));
-          if (!cancelled && response.ok && result.success && ['SUBMITTED', 'CLOSED'].includes(result.state)) {
-            clearDigitalSevaRecoveryMarkers();
+          const verified = await verifyResponse.json().catch(() => ({}));
+          if (!cancelled && verifyResponse.ok && verified.success && verified.paid) {
+            const service = SEVA_SERVICES.find((item) => item.id === verified.serviceId);
+            if (service) {
+              const payment: PrepaidDigitalSevaPayment = {
+                orderId: queryOrderId,
+                customerName: String(verified.customerName || ''),
+                customerPhone: String(verified.customerPhone || ''),
+                customerEmail: String(verified.customerEmail || ''),
+                consent: true,
+                termsAccepted: true,
+                termsAcceptedAt: new Date().toISOString(),
+                refundPolicyAccepted: true,
+                refundAcceptedAt: new Date().toISOString(),
+                termsPolicyVersion: 'terms-2026-11-15-v2',
+                refundPolicyVersion: 'refund-2026-11-15-v2'
+              };
+              saved = JSON.stringify({ serviceId: service.id, payment, quickRequest: false });
+              try {
+                window.localStorage.setItem('tanshu-ds-paid-checkout-v1', saved);
+                window.sessionStorage.setItem('tanshu-ds-paid-checkout-v1', saved);
+              } catch { /* verified payment remains available in this page session */ }
+            }
           }
-        } catch { /* keep URL untouched if the status service is temporarily unavailable */ }
-        return;
+        } catch {
+          // A network failure must not discard the Cashfree return order reference.
+        }
+        if (!saved) {
+          try {
+            const response = await fetch('/api/digital-seva/request-draft', {
+              method: 'POST', credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'status', orderId: queryOrderId })
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!cancelled && response.ok && result.success && ['SUBMITTED', 'CLOSED'].includes(result.state)) {
+              clearDigitalSevaRecoveryMarkers();
+            }
+          } catch { /* keep URL untouched if the status service is temporarily unavailable */ }
+          return;
+        }
       }
       let parsed: { serviceId?: string; payment?: PrepaidDigitalSevaPayment; quickRequest?: boolean };
       try { parsed = JSON.parse(saved); } catch {
