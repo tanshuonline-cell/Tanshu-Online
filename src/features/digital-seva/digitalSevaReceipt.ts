@@ -160,7 +160,7 @@ export function buildDigitalSevaReceiptHtml(data: DigitalSevaReceiptView): strin
     : 'Not recorded / अभी तय नहीं';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(data.bookingReference)} - TANSHU ONLINE</title><style>
     *{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;color:#202124;font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,Arial,sans-serif;font-size:9px;line-height:1.35;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    .sheet{width:100%;max-width:190mm;margin:0 auto;padding:0}.brand{text-align:center;border-bottom:2px solid #a51f32;padding:0 0 5px}.brand h1{margin:0;color:#a51f32;font-size:19px;letter-spacing:1.2px;line-height:1.2}.brand p{margin:2px 0 0;color:#555;font-size:8px;letter-spacing:.35px}
+    .sheet{width:100%;max-width:190mm;margin:0 auto;padding:0}.brand{text-align:center;border-bottom:2px solid #a51f32;padding:0 0 5px;position:relative}.brand-mark{position:absolute;right:0;top:0;width:38px;height:38px;border:1px solid #d9b7bc;border-radius:7px;display:grid;place-items:center;color:#922331;font-size:8px;font-weight:900}.brand h1{margin:0;color:#a51f32;font-size:19px;letter-spacing:1.2px;line-height:1.2}.brand p{margin:2px 0 0;color:#555;font-size:8px;letter-spacing:.35px}
     .heading{text-align:center;margin:7px 0 6px}.heading h2{margin:0;font-size:12px;letter-spacing:.25px}.heading p{margin:2px 0 0;color:#555;font-size:9px}
     .ref{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 7px;margin-bottom:6px;background:#fff7f7;border:1px solid #eadada}.ref b{color:#a51f32;font-size:10px;letter-spacing:.25px}
     section{margin-top:6px;break-inside:auto}.section-title,section h2{margin:0 0 4px;padding:4px 6px;background:#f8eeee;border-left:3px solid #a51f32;color:#84202e;font-size:9px;line-height:1.25}
@@ -172,7 +172,7 @@ export function buildDigitalSevaReceiptHtml(data: DigitalSevaReceiptView): strin
     .foot{text-align:center;border-top:1px solid #ddd;margin-top:6px;padding-top:4px;color:#555;font-size:7px;line-height:1.35}.actions{display:flex;justify-content:center;margin:9px auto}.actions button{border:0;border-radius:6px;padding:7px 12px;background:#922331;color:#fff;font-weight:700;cursor:pointer}
     @page{size:A4 portrait;margin:7mm}@media print{html,body{width:auto;background:#fff}.sheet{max-width:none;margin:0}.actions{display:none}section{break-inside:auto}.detail-item,.customer-cell,.audit-item{break-inside:avoid}}
     @media screen{body{background:#f2f2f2;padding:12px}.sheet{max-width:190mm;background:#fff;padding:8mm;box-shadow:0 2px 16px #00000012}.actions button{font-size:12px}}
-  </style></head><body><main class="sheet"><header class="brand"><h1>TANSHU ONLINE</h1><p>RELIABLE • SECURE • PROFESSIONAL SERVICE</p></header>
+  </style></head><body><main class="sheet"><header class="brand"><h1>TANSHU ONLINE</h1><p>RELIABLE • SECURE • PROFESSIONAL SERVICE</p><div class="brand-mark">LOGO</div></header>
     <div class="heading"><h2>DIGITAL SEVA SERVICE REQUEST RECEIPT</h2><p>डिजिटल सेवा अनुरोध रसीद</p></div>
     <div class="ref"><span>Booking Reference / बुकिंग संदर्भ</span><b>${escapeHtml(data.bookingReference)}</b></div>
     <section><h2>01. Customer Details / ग्राहक की जानकारी</h2><div class="customer-grid">
