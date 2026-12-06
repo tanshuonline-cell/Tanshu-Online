@@ -64,17 +64,8 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   if (contentLength > 22 * 1024 * 1024) return json({ success: false, error: 'The total upload is too large. Please upload fewer or smaller files.' }, 413);
   if (!env.DIGITAL_SEVA_DB) return json({ success: false, error: 'Digital Seva booking is not enabled yet. The dedicated Preview database must be connected first.' }, 503);
 
-  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-  const now = Date.now();
-  const current = attempts.get(ip);
-  if (attempts.size > 1000) {
-    for (const [key, value] of attempts) if (value.resetAt <= now) attempts.delete(key);
-  }
-  if (current && current.resetAt > now && current.count >= 5) {
-    return json({ success: false, error: 'Too many requests. Please wait a few minutes and try again.' }, 429);
-  }
-  if (!current || current.resetAt <= now) attempts.set(ip, { count: 1, resetAt: now + 10 * 60 * 1000 });
-  else attempts.set(ip, { count: current.count + 1, resetAt: current.resetAt });
+  // Rate-limit only after the paid order is identified below. A shared IP limit here
+  // blocks unrelated customers and even legitimate retries of an already-paid order.
 
   let body: any = null;
   let uploadInputs: Array<{ documentType: string; file: File }> = [];
@@ -272,6 +263,23 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
           Math.round(Number(checkoutOrder.amount) * 100) !== quote.totalAmount * 100) {
         return json({ success: false, error: 'The payment order does not match this service, customer or approved total.' }, 409);
       }
+
+      // Scope retry protection to this verified checkout order, not the visitor's IP.
+      // This avoids blocking multiple customers behind the same network and lets an
+      // existing paid request recover independently. A completed idempotent booking
+      // returns above before consuming another attempt.
+      const attemptKey = `paid-order:${paymentOrderId}`;
+      const now = Date.now();
+      const current = attempts.get(attemptKey);
+      if (attempts.size > 1000) {
+        for (const [key, value] of attempts) if (value.resetAt <= now) attempts.delete(key);
+      }
+      if (current && current.resetAt > now && current.count >= 10) {
+        return json({ success: false, error: 'This paid request has reached its retry limit. Please contact support; do not pay again.' }, 429);
+      }
+      if (!current || current.resetAt <= now) attempts.set(attemptKey, { count: 1, resetAt: now + 10 * 60 * 1000 });
+      else attempts.set(attemptKey, { count: current.count + 1, resetAt: current.resetAt });
+
       const cashfreeResponse = await fetch(`${cashfreeApiBase(env)}/orders/${encodeURIComponent(paymentOrderId)}`, {
         headers: { 'x-client-id': env.CASHFREE_APP_ID, 'x-client-secret': env.CASHFREE_SECRET_KEY, 'x-api-version': '2022-09-01' }
       });
