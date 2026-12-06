@@ -409,8 +409,11 @@ export default function DigitalSevaAdminPage() {
     let completionDocumentId = draftCompletionDocumentIds[booking.id] || booking.completion_document_id || '';
     const completionFile = draftCompletionFiles[booking.id] || null;
     let uploadedFileName = draftCompletionFileNames[booking.id] || '';
+    let receiptPopup: Window | null = null;
     if (status === 'COMPLETED') {
       if (!completionDate || !completionTime) { setError('Please select the actual completion date and time.'); return; }
+      if (!completionDocumentId && !completionFile) { setError('Please choose and upload the completed customer document before saving Completed.'); return; }
+      receiptPopup = window.open('', '_blank');
       if (completionFile) {
         const form = new FormData();
         form.append('bookingId', booking.id);
@@ -426,7 +429,6 @@ export default function DigitalSevaAdminPage() {
       }
       if (!completionDocumentId) { setError('Please choose and upload the completed customer document before saving Completed.'); return; }
     }
-    const receiptPopup = status === 'COMPLETED' ? window.open('', '_blank') : null;
     setSavingId(booking.id);
     setError('');
     try {
