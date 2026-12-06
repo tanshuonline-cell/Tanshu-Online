@@ -3,6 +3,8 @@ import { ArrowLeft, ArrowUpRight, CheckCircle2, ShieldCheck } from 'lucide-react
 import { CONFIRMED_TOOLS } from '../data/toolsData';
 import { ToolItem } from '../types';
 import { UniversalToolModal } from './tools/UniversalToolModal';
+import { useSiteMedia } from '../context/SiteMediaContext';
+import { getToolPreviewImage } from '../data/toolPreviewImages';
 
 type ToolkitEntry = {
   slug: string; title: string; hindi: string; summary: string; summaryHi: string;
@@ -73,12 +75,14 @@ const hub = {
 };
 
 export const CscToolkitSeoPage: React.FC<{ slug: string }> = ({ slug }) => {
+  const { media } = useSiteMedia();
   const entry = CSC_TOOLKIT_ENTRIES.find(item => item.slug === slug);
   const [activeTool, setActiveTool] = useState<ToolItem | null>(null);
   const tool = useMemo(() => entry?.toolId ? CONFIRMED_TOOLS.find(item => item.id === entry.toolId) || null : null, [entry]);
   const isHub = slug === hub.slug;
   const title = isHub ? hub.title : entry?.title || hub.title;
   const guide = entry ? TOOL_GUIDES[entry.slug] : undefined;
+  const imageForEntry = (item: ToolkitEntry, poster = false) => media['csc-toolkit:' + item.slug + (poster ? '.poster' : '')]?.imageUrl || (item.toolId ? getToolPreviewImage(item.toolId, item.title, 'CSC & Cyber Cafe Toolkit') : getToolPreviewImage(item.slug, item.title, 'CSC & Cyber Cafe Toolkit'));
   const launch = () => { if (tool) setActiveTool(tool); };
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -102,12 +106,13 @@ export const CscToolkitSeoPage: React.FC<{ slug: string }> = ({ slug }) => {
           <section className="mt-10">
             <h2 className="text-2xl font-extrabold">Explore the 7 CSC &amp; Cyber Cafe Tools</h2>
             <p className="mt-2 text-slate-600">Choose a tool to read how it works and open its actual workspace.</p>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{CSC_TOOLKIT_ENTRIES.map(item => <a key={item.slug} href={'/'+item.slug} className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-rose-300 hover:shadow-md"><h3 className="font-extrabold text-slate-900 group-hover:text-rose-800">{item.title}</h3><p className="mt-1 text-sm font-semibold text-slate-600">{item.hindi}</p><p className="mt-3 text-sm leading-6 text-slate-600">{item.summary}</p><span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-rose-800">Explore tool <ArrowUpRight className="h-4 w-4 tanshu-cta-arrow"/></span></a>)}</div>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{CSC_TOOLKIT_ENTRIES.map(item => <a key={item.slug} href={'/'+item.slug} className="group overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:border-rose-300 hover:shadow-md"><div className="mb-4 aspect-[4/3] overflow-hidden rounded-xl bg-slate-100"><img src={imageForEntry(item)} alt={item.title+' thumbnail'} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" /></div><h3 className="font-extrabold text-slate-900 group-hover:text-rose-800">{item.title}</h3><p className="mt-1 text-sm font-semibold text-slate-600">{item.hindi}</p><p className="mt-3 text-sm leading-6 text-slate-600">{item.summary}</p><span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-rose-800">Explore tool <ArrowUpRight className="h-4 w-4 tanshu-cta-arrow"/></span></a>)}</div>
           </section>
         ) : entry && (
           <>
             <section className="mt-9 grid gap-8 lg:grid-cols-[1.5fr_1fr]">
               <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+                <div className="mb-6 aspect-video overflow-hidden rounded-xl border border-slate-200 bg-slate-100"><img src={imageForEntry(entry, true)} alt={entry.title+' poster'} className="h-full w-full object-cover" /></div>
                 <h2 className="text-2xl font-extrabold">About this tool</h2><p className="mt-3 leading-7 text-slate-700">{entry.description}</p><p className="mt-2 leading-7 text-slate-600">{entry.descriptionHi}</p>
                 <h2 className="mt-7 text-xl font-extrabold">Key features</h2><ul className="mt-3 grid gap-3 sm:grid-cols-2">{entry.features.map(feature => <li key={feature} className="flex gap-2 text-sm leading-6 text-slate-700"><CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-700"/>{feature}</li>)}</ul>
                 <h3 className="mt-6 text-lg font-bold">मुख्य सुविधाएं</h3><ul className="mt-2 grid gap-2 sm:grid-cols-2">{entry.featuresHi.map(feature => <li key={feature} className="text-sm leading-6 text-slate-600">• {feature}</li>)}</ul>
