@@ -6,7 +6,7 @@ import { getAutoPaymentQuote } from './autoPaymentPricing';
 import { CORRECTION_OPTIONS, getServiceDocumentOptions } from './serviceApplicationSchema';
 import './digitalSeva.css';
 
-type BookingStatus = 'RECEIVED' | 'IN_REVIEW' | 'WAITING_FOR_CUSTOMER' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+type BookingStatus = 'RECEIVED' | 'IN_REVIEW' | 'IN_PROGRESS' | 'COMPLETED' | 'WAITING_FOR_CUSTOMER' | 'CANCELLED';
 interface BookingDocument { id: string; documentType: string; fileName: string; contentType: string; sizeBytes: number; createdAt: string; }
 interface Booking {
   id: string;
@@ -32,6 +32,9 @@ interface Booking {
   refund_policy_version?: string | null;
   status: BookingStatus;
   estimated_completion_at?: string | null;
+  completion_date?: string | null;
+  completion_time?: string | null;
+  completion_document_id?: string | null;
   payment_amount?: number | null;
   payment_status?: string | null;
   payment_link_url?: string | null;
@@ -82,7 +85,7 @@ interface PaymentHistoryOrder {
   events: PaymentHistoryEvent[];
   refunds?: PaymentHistoryRefund[];
 }
-const STATUS_OPTIONS: BookingStatus[] = ['RECEIVED', 'IN_REVIEW', 'WAITING_FOR_CUSTOMER', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'];
+const STATUS_OPTIONS: BookingStatus[] = ['RECEIVED', 'IN_REVIEW', 'IN_PROGRESS', 'COMPLETED'];
 
 interface ApplicationDetails {
   corrections?: string[];
@@ -299,7 +302,11 @@ export default function DigitalSevaAdminPage() {
   const [requestCategory, setRequestCategory] = useState<'new' | 'pending' | 'completed' | 'test' | 'search'>('new');
   const [draftStatuses, setDraftStatuses] = useState<Record<string, BookingStatus>>({});
   const [draftEstimates, setDraftEstimates] = useState<Record<string, string>>({});
-  const [draftNotes, setDraftNotes] = useState<Record<string, string>>({});
+  const [draftCompletionDates, setDraftCompletionDates] = useState<Record<string, string>>({});
+  const [draftCompletionTimes, setDraftCompletionTimes] = useState<Record<string, string>>({});
+  const [draftCompletionFiles, setDraftCompletionFiles] = useState<Record<string, File | null>>({});
+  const [draftCompletionDocumentIds, setDraftCompletionDocumentIds] = useState<Record<string, string>>({});
+  const [draftCompletionFileNames, setDraftCompletionFileNames] = useState<Record<string, string>>({});
   const [draftPaymentAmounts, setDraftPaymentAmounts] = useState<Record<string, string>>({});
   const [draftGovernmentReferences, setDraftGovernmentReferences] = useState<Record<string, string>>({});
   const [draftGovernmentAmounts, setDraftGovernmentAmounts] = useState<Record<string, string>>({});
@@ -323,7 +330,11 @@ export default function DigitalSevaAdminPage() {
       setDraftStatuses(Object.fromEntries(rows.map((row) => [row.id, row.status])));
       setDraftEstimates(Object.fromEntries(rows.map((row) => [row.id, toLocalDateTimeInput(row.estimated_completion_at)])));
       setDraftPaymentAmounts(Object.fromEntries(rows.map((row) => [row.id, row.payment_amount != null ? String(row.payment_amount) : ''])));
-      setDraftNotes({});
+      setDraftCompletionDates(Object.fromEntries(rows.map((row) => [row.id, row.completion_date || ''])));
+      setDraftCompletionTimes(Object.fromEntries(rows.map((row) => [row.id, row.completion_time || ''])));
+      setDraftCompletionDocumentIds(Object.fromEntries(rows.map((row) => [row.id, row.completion_document_id || ''])));
+      setDraftCompletionFileNames(Object.fromEntries(rows.map((row) => [row.id, row.documents?.find((doc) => doc.id === row.completion_document_id)?.fileName || ''])));
+      setDraftCompletionFiles({});
     } catch (e: any) { setError(e?.message || 'Could not load booking requests.'); }
     finally { setLoading(false); }
   }, []);
@@ -393,16 +404,47 @@ export default function DigitalSevaAdminPage() {
 
   const updateStatus = async (booking: Booking) => {
     const status = draftStatuses[booking.id] || booking.status;
-    const estimateChanged = (draftEstimates[booking.id] || '') !== toLocalDateTimeInput(booking.estimated_completion_at);
-    const note = (draftNotes[booking.id] || '').trim();
-    if (!status || (status === booking.status && !estimateChanged && !note)) return;
+    const completionDate = draftCompletionDates[booking.id] || '';
+    const completionTime = draftCompletionTimes[booking.id] || '';
+    let completionDocumentId = draftCompletionDocumentIds[booking.id] || booking.completion_document_id || '';
+    const completionFile = draftCompletionFiles[booking.id] || null;
+    if (status === 'COMPLETED') {
+      if (!completionDate || !completionTime) { setError('Please select the actual completion date and time.'); return; }
+      if (completionFile) {
+        const form = new FormData();
+        form.append('bookingId', booking.id);
+        form.append('file', completionFile);
+        const uploadResponse = await fetch('/api/digital-seva/admin', { method: 'POST', credentials: 'same-origin', body: form });
+        const uploadData = await uploadResponse.json().catch(() => ({}));
+        if (!uploadResponse.ok || !uploadData.success) { setError(uploadData.error || 'Could not securely upload the completed document.'); return; }
+        completionDocumentId = String(uploadData.documentId || '');
+        setDraftCompletionDocumentIds((old) => ({ ...old, [booking.id]: completionDocumentId }));
+        setDraftCompletionFileNames((old) => ({ ...old, [booking.id]: String(uploadData.fileName || completionFile.name) }));
+        setDraftCompletionFiles((old) => ({ ...old, [booking.id]: null }));
+      }
+      if (!completionDocumentId) { setError('Please choose and upload the completed customer document before saving Completed.'); return; }
+    }
     setSavingId(booking.id);
     setError('');
     try {
-      const response = await fetch('/api/digital-seva/admin', { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bookingId: booking.id, status, estimatedCompletionAt: draftEstimates[booking.id] ? new Date(draftEstimates[booking.id]).toISOString() : '', note }) });
+      const response = await fetch('/api/digital-seva/admin', { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bookingId: booking.id, status, completionDate: status === 'COMPLETED' ? completionDate : '', completionTime: status === 'COMPLETED' ? completionTime : '', completionDocumentId: status === 'COMPLETED' ? completionDocumentId : '' }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.error || 'Status update failed.');
       await loadBookings();
+      if (status === 'COMPLETED') {
+        const fresh = { ...booking, status: 'COMPLETED' as BookingStatus, completion_date: completionDate, completion_time: completionTime, completion_document_id: completionDocumentId };
+        const document = booking.documents?.find((item) => item.id === completionDocumentId);
+        const popup = window.open('', '_blank');
+        if (popup) {
+          const linkResponse = await fetch('/api/digital-seva/admin', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ documentId: completionDocumentId, download: document?.fileName || 'completed-document' }) });
+          const linkData = await linkResponse.json().catch(() => ({}));
+          if (linkResponse.ok && linkData.success && linkData.url) {
+            const details = parseApplicationDetails(fresh.application_details_json);
+            const html = buildDigitalSevaCompletionReceiptHtml({ bookingReference: fresh.booking_reference, customerName: fresh.customer_name, customerPhone: fresh.customer_phone, serviceName: serviceNames.get(fresh.service_id) || fresh.service_id, completionDate, completionTime, documentUrl: String(linkData.url), documentName: draftCompletionFileNames[booking.id] || document?.fileName || 'Completed document', contentType: document?.contentType || completionFile?.type || 'application/pdf', applicationDetails: details.fieldValues || {} });
+            popup.document.open(); popup.document.write(html); popup.document.close(); popup.focus();
+          } else { popup.close(); setError('Work was saved, but the completion receipt could not be opened. Use the Download Receipt action after refresh.'); }
+        } else { setError('Work was saved. Allow pop-ups to open the Completion Receipt.'); }
+      }
     } catch (e: any) { setError(e?.message || 'Status update failed.'); }
     finally { setSavingId(''); }
   };
@@ -601,5 +643,5 @@ export default function DigitalSevaAdminPage() {
     ? <div className="dsa-payment-link">{booking.government_payment_status === 'CUSTOMER_DIRECT' && <input aria-label="Official government fee amount paid directly" type="number" min="0.01" max="100000" step="0.01" placeholder="Official fee paid directly (₹)" value={draftGovernmentAmounts[booking.id] || ''} onChange={(e) => setDraftGovernmentAmounts((old) => ({ ...old, [booking.id]: e.target.value }))} />}<input aria-label="Official government payment receipt reference" placeholder="Official receipt / transaction reference" minLength={6} maxLength={120} value={draftGovernmentReferences[booking.id] || ''} onChange={(e) => setDraftGovernmentReferences((old) => ({ ...old, [booking.id]: e.target.value }))} /><input aria-label="Upload official government receipt" type="file" accept="application/pdf,image/jpeg,image/png" onChange={(e) => setDraftGovernmentEvidence((old) => ({ ...old, [booking.id]: e.target.files?.[0] || null }))} /><button type="button" onClick={() => void markGovernmentFeePaid(booking)} disabled={savingId === booking.id || booking.payment_status !== 'PAID' || !draftGovernmentEvidence[booking.id]}>Upload official receipt &amp; record direct payment / deposit</button><small>{booking.payment_status !== 'PAID' ? 'Customer payment must be confirmed first.' : 'Required: genuine department receipt (PDF/JPG/PNG, max 5 MB) plus its official reference. Stored privately; upload records operator evidence, it does not independently verify the department payment.'}</small></div>
     : booking.government_evidence_id ? <div className="dsa-payment-status"><span><b>Official payment reference:</b> {booking.government_payment_reference || 'Recorded'}</span>{booking.government_paid_at && <span><b>Evidence uploaded:</b> {formatSlipTime(booking.government_paid_at)} IST</span>}<button type="button" onClick={() => void openGovernmentEvidence(booking)}>View official receipt evidence</button></div> : <div className="dsa-payment-policy-warning">Legacy reference-only record. No receipt evidence is on file; re-upload the official receipt to verify the record.</div>} 
   {booking.payment_link_url && <div className="dsa-payment-link"><a href={booking.payment_link_url} target="_blank" rel="noreferrer">Open payment link</a><button type="button" onClick={() => void copyPaymentLink(String(booking.payment_link_url))}>Copy link to share</button></div>}
-</section><div className="dsa-status-row"><label>Status<select value={draftStatuses[booking.id] || booking.status} onChange={(e) => setDraftStatuses((old) => ({ ...old, [booking.id]: e.target.value as BookingStatus }))}>{STATUS_OPTIONS.map((status) => <option value={status} key={status}>{status.replaceAll('_', ' ')}</option>)}</select></label><label>Estimated completion (local time)<input type="datetime-local" value={draftEstimates[booking.id] || ''} onChange={(e) => setDraftEstimates((old) => ({ ...old, [booking.id]: e.target.value }))} /></label><label>Customer update note<input value={draftNotes[booking.id] || ''} maxLength={500} placeholder="Visible to customer — short progress update" onChange={(e) => setDraftNotes((old) => ({ ...old, [booking.id]: e.target.value }))} /></label><button onClick={() => void updateStatus(booking)} disabled={savingId === booking.id || ((draftStatuses[booking.id] || booking.status) === booking.status && (draftEstimates[booking.id] || '') === toLocalDateTimeInput(booking.estimated_completion_at) && !(draftNotes[booking.id] || '').trim())}>{savingId === booking.id ? 'Saving…' : 'Save update'}</button></div></article>)}</div><footer className="dsa-footer"><a href="/digital-seva">← Back to Digital Seva</a><span>Booking records are private. Do not share customer contact details.</span></footer></div>;
+</section><div className="dsa-status-row dsa-completion-controls"><label>Status<select value={draftStatuses[booking.id] || booking.status} onChange={(e) => setDraftStatuses((old) => ({ ...old, [booking.id]: e.target.value as BookingStatus }))}>{STATUS_OPTIONS.map((status) => <option value={status} key={status}>{status.replaceAll('_', ' ')}</option>)}</select></label>{(draftStatuses[booking.id] || booking.status) === 'COMPLETED' ? <><label>Work completion date<input type="date" value={draftCompletionDates[booking.id] || ''} onChange={(e) => setDraftCompletionDates((old) => ({ ...old, [booking.id]: e.target.value }))} /></label><label>Work completion time<input type="time" value={draftCompletionTimes[booking.id] || ''} onChange={(e) => setDraftCompletionTimes((old) => ({ ...old, [booking.id]: e.target.value }))} /></label><label className="dsa-completion-file">Completed customer document (PDF / JPG / PNG)<input type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onChange={(e) => setDraftCompletionFiles((old) => ({ ...old, [booking.id]: e.target.files?.[0] || null }))} /><small>{draftCompletionFiles[booking.id]?.name || draftCompletionFileNames[booking.id] || 'Choose the final slip / document you are sending to the customer'}</small></label></> : <label>Estimated completion (local time)<input type="datetime-local" value={draftEstimates[booking.id] || ''} onChange={(e) => setDraftEstimates((old) => ({ ...old, [booking.id]: e.target.value }))} /></label>}<button onClick={() => void updateStatus(booking)} disabled={savingId === booking.id}>{savingId === booking.id ? 'Saving…' : 'Save & Update'}</button></div></article>)}</div><footer className="dsa-footer"><a href="/digital-seva">← Back to Digital Seva</a><span>Booking records are private. Do not share customer contact details.</span></footer></div>;
 }
