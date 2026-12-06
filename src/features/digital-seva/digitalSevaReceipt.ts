@@ -189,3 +189,48 @@ export function buildDigitalSevaReceiptHtml(data: DigitalSevaReceiptView): strin
     <footer class="foot">This is a TANSHU ONLINE service request receipt, not proof that any government application has been submitted or filed.<br>यह TANSHU ONLINE की सेवा अनुरोध रसीद है, किसी भी सरकारी आवेदन के जमा होने का प्रमाण नहीं।</footer>
   </main><div class="actions"><button onclick="window.print()">Download / Save as PDF / Print</button></div></body></html>`;
 }
+
+
+export interface DigitalSevaCompletionReceiptView {
+  bookingReference: string;
+  customerName: string;
+  customerPhone: string;
+  serviceName: string;
+  completionDate: string;
+  completionTime: string;
+  documentUrl: string;
+  documentName: string;
+  contentType: string;
+  applicationDetails?: Record<string, unknown>;
+}
+
+export function buildDigitalSevaCompletionReceiptHtml(data: DigitalSevaCompletionReceiptView): string {
+  const dateLabel = new Date(`${data.completionDate}T${data.completionTime}:00+05:30`).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'long' });
+  const safeUrl = escapeHtml(data.documentUrl);
+  const documentPreview = data.contentType === 'application/pdf'
+    ? `<object class="result-preview" data="${safeUrl}" type="application/pdf"><a href="${safeUrl}" target="_blank" rel="noreferrer">Open completed document</a></object>`
+    : data.contentType.startsWith('image/')
+      ? `<img class="result-preview" src="${safeUrl}" alt="Completed customer document">`
+      : `<a href="${safeUrl}" target="_blank" rel="noreferrer">Open completed document</a>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Service Completion Receipt - ${escapeHtml(data.bookingReference)}</title><style>
+    *{box-sizing:border-box}body{margin:0;padding:18px;background:#f3f4f6;color:#202938;font:14px/1.5 Arial,"Noto Sans Devanagari",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .sheet{max-width:820px;margin:0 auto;background:#fff;border:1px solid #e3e6eb;border-radius:16px;overflow:hidden;box-shadow:0 14px 40px #17203312}
+    .brand{padding:25px 30px;background:linear-gradient(115deg,#741b2b,#a62b3b);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:16px}
+    .brand h1{margin:0;font-size:22px;letter-spacing:1px}.brand p{margin:4px 0 0;color:#f7dfe2;font-size:10px;letter-spacing:2px}.brand-mark{width:58px;height:58px;border:1px solid #ffffff75;border-radius:13px;display:grid;place-items:center;font-weight:900;font-size:12px;color:#fff}
+    .content{padding:26px 30px}.eyebrow{color:#9b2638;font-size:10px;font-weight:800;letter-spacing:2px}.title{margin:5px 0 18px;font-size:25px;line-height:1.2;color:#182235}.title small{display:block;margin-top:6px;color:#657084;font-size:13px;font-weight:500}
+    .ref{padding:13px 15px;border:1px solid #ead7da;border-radius:10px;background:#fff8f8;display:flex;justify-content:space-between;gap:12px;align-items:center}.ref span{font-size:11px;color:#6b7280}.ref b{color:#962538;letter-spacing:.6px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:17px 0}.cell{padding:13px;border:1px solid #e8ebef;border-radius:9px;min-width:0}.cell small{display:block;color:#788294;font-size:9px;font-weight:800;letter-spacing:.7px}.cell b{display:block;margin-top:5px;overflow-wrap:anywhere;font-size:13px}
+    .complete{padding:14px 16px;border-radius:10px;background:#edf8f1;border:1px solid #cde8d6;margin:16px 0}.complete b{color:#17643a}.complete p{margin:4px 0 0;color:#4e6959;font-size:12px}
+    .document{margin-top:20px}.document h2{margin:0 0 9px;font-size:15px}.document-name{margin:0 0 10px;color:#657084;font-size:11px}.result-preview{display:block;width:100%;height:760px;border:1px solid #e5e7eb;border-radius:8px;background:#fafafa;object-fit:contain}
+    .foot{padding:15px 30px;border-top:1px solid #e8ebef;text-align:center;color:#778195;font-size:10px}
+    .actions{max-width:820px;margin:12px auto;text-align:right}.actions button{border:0;border-radius:8px;padding:11px 18px;background:#962538;color:#fff;font-weight:800;cursor:pointer}
+    @page{size:A4 portrait;margin:10mm}@media print{body{padding:0;background:#fff}.sheet{max-width:none;border:0;border-radius:0;box-shadow:none}.brand{border-radius:0}.actions{display:none}.result-preview{height:640px;break-inside:avoid}}
+    @media(max-width:600px){body{padding:8px}.brand,.content{padding:19px 16px}.title{font-size:21px}.grid{grid-template-columns:1fr}.ref{align-items:flex-start;flex-direction:column}.result-preview{height:560px}}
+  </style></head><body><main class="sheet"><header class="brand"><div><h1>TANSHU ONLINE</h1><p>RELIABLE • SECURE • PROFESSIONAL SERVICE</p></div><div class="brand-mark">LOGO</div></header><div class="content">
+    <div class="eyebrow">DIGITAL SEVA • SERVICE RECORD</div><h2 class="title">SERVICE COMPLETION RECEIPT<small>सेवा पूर्णता रसीद</small></h2>
+    <div class="ref"><span>Booking Reference / बुकिंग संदर्भ</span><b>${escapeHtml(data.bookingReference)}</b></div>
+    <div class="grid"><div class="cell"><small>CUSTOMER NAME / ग्राहक का नाम</small><b>${escapeHtml(data.customerName)}</b></div><div class="cell"><small>MOBILE NUMBER / मोबाइल नंबर</small><b>${escapeHtml(data.customerPhone)}</b></div><div class="cell"><small>SERVICE / सेवा</small><b>${escapeHtml(data.serviceName)}</b></div><div class="cell"><small>COMPLETION DATE &amp; TIME / कार्य पूरा होने की तारीख और समय</small><b>${escapeHtml(data.completionDate)} • ${escapeHtml(data.completionTime)} IST</b></div></div>
+    <div class="complete"><b>✓ SERVICE COMPLETED / सेवा पूरी हो गई</b><p>Your requested work has been completed by TANSHU ONLINE. Please keep this receipt and the attached completed document for your records.</p></div>
+    <section class="document"><h2>Completed Work Document / पूरा किया गया कार्य</h2><p class="document-name">${escapeHtml(data.documentName)}</p>${documentPreview}</section>
+  </div><footer class="foot">TANSHU ONLINE • Digital Seva • This receipt confirms completion of the service work recorded against the booking reference above.</footer></main><div class="actions"><button onclick="window.print()">Download / Save as PDF</button></div></body></html>`;
+}
