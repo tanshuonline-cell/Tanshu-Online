@@ -81,7 +81,7 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
   const [draftReady, setDraftReady] = useState(false);
 
   const selected = useMemo(() => SEVA_SERVICES.find((service) => service.id === selectedId) || null, [selectedId]);
-  const quickTaskDisplayLabel = quickTaskLabel.split(' / ')[hi ? 1 : 0]?.trim() || quickTaskLabel;
+  const quickTaskDisplayLabel = (quickTaskLabel || '').split(' / ')[hi ? 1 : 0]?.trim() || quickTaskLabel || '';
   const quote = selected ? getAutoPaymentQuote(selected) : null;
   const disclosure = selected ? getServiceFeeDisclosure(selected) : null;
   const QUICK_AADHAAR_PAN_IDS = ['aadhaar-address-doc', 'aadhaar-co', 'aadhaar-lost', 'aadhaar-download', 'pan-correction', 'pan-photo-signature', 'certificate-income', 'certificate-caste', 'certificate-residence', 'state-income-certificate', 'state-caste-certificate', 'state-residence-certificate', 'state-ration-card', 'state-certificate-complex'];
