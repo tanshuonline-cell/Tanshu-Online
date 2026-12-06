@@ -46,6 +46,16 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   }
 
   const serviceId = String(body?.serviceId || '');
+  const quickTaskLabel = String(body?.quickTaskLabel || '').trim();
+  const stateCertificateIds = new Set(['state-income-certificate', 'state-caste-certificate', 'state-residence-certificate', 'state-certificate-complex']);
+  // certificate-income / certificate-caste / certificate-residence are Bihar-only
+  // service IDs. The selected service ID is the authoritative Bihar route.
+  if (stateCertificateIds.has(serviceId) && !/(Uttar Pradesh|उत्तर प्रदेश|Chhattisgarh|छत्तीसगढ़|Jharkhand|झारखंड|Odisha|ओडिशा|Tamil Nadu|तमिलनाडु|Andhra Pradesh|आंध्र प्रदेश)/i.test(quickTaskLabel)) {
+    return json({ success: false, error: 'This state certificate route is not yet verified for online payment. Select a verified state-specific Document option.' }, 400);
+  }
+  if (serviceId === 'state-ration-card' && !/(West Bengal|पश्चिम बंगाल|Rajasthan|राजस्थान)/i.test(quickTaskLabel)) {
+    return json({ success: false, error: 'Ration-card online payment is currently enabled only for the verified West Bengal and Rajasthan options.' }, 400);
+  }
   const quote = getAutoPaymentQuote(serviceId);
   const customerName = String(body?.customerName || '').trim().replace(/\s+/g, ' ');
   const customerPhone = normalizePhone(body?.customerPhone);
@@ -101,7 +111,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
           notify_url: `${origin}/api/digital-seva/cashfree-order-webhook`
         },
         order_note: `TANSHU ONLINE Digital Seva - ${serviceId}`.slice(0, 250),
-        order_tags: { service_id: serviceId, pricing_version: 'combined-government-plus-tanshu-2026-11-14', government_fee: String(quote.governmentFee), tanshu_fee: String(quote.tanshuFee) }
+        order_tags: { service_id: serviceId, pricing_version: 'tanshu-service-fee-direct-official-2026-12-05', government_fee: String(quote.governmentFee), tanshu_fee: String(quote.tanshuFee) }
       })
     });
     const result = await cashfreeResponse.json().catch(() => ({})) as any;

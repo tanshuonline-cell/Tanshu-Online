@@ -244,9 +244,9 @@ export default function DigitalSevaApplicationForm({ service, language, prepaidP
   }, [service.id, draftReady, pendingCheckoutOrderId, step, requesterType, applicationFor, operator, centerName, centerAddress, agencyName, agencyAddress, applicant, corrections, selectedDocuments, otherDocumentName, taskDetails, fieldValues, serviceOptions, bookingConsent, termsAccepted, termsAcceptedAt, refundAccepted, refundAcceptedAt, prepaidPayment?.customerPhone]);
 
   const correctionsForService = CORRECTION_OPTIONS[service.id] || [];
-  const documents = useMemo(() => getServiceDocumentOptions(service.id, corrections)
+  const documents = useMemo(() => getServiceDocumentOptions(service.id, corrections, prepaidPayment?.quickTaskLabel || '')
     .filter((item) => item.id !== 'previous-certificate' || ['SDO', 'DM'].includes(serviceOptions.level)),
-    [service.id, corrections, serviceOptions.level]);
+    [service.id, corrections, serviceOptions.level, prepaidPayment?.quickTaskLabel]);
   const intermediary = requesterType !== '' && requesterType !== 'DIRECT_CUSTOMER';
   const isOwnWork = !intermediary || applicationFor === 'SELF';
   const requesterOptions = [
@@ -323,7 +323,7 @@ export default function DigitalSevaApplicationForm({ service, language, prepaidP
   const changeCorrection = (id: string, checked: boolean) => {
     const next = checked ? [...corrections, id] : corrections.filter((value) => value !== id);
     setCorrections(next);
-    const validDocuments = new Set(getServiceDocumentOptions(service.id, next).map((item) => item.id));
+    const validDocuments = new Set(getServiceDocumentOptions(service.id, next, prepaidPayment?.quickTaskLabel || '').map((item) => item.id));
     setSelectedDocuments((old) => old.filter((value) => value === 'other' || validDocuments.has(value)));
     setDocumentFiles((old) => Object.fromEntries(Object.entries(old).filter(([key]) => key === 'other' || validDocuments.has(key))));
   };

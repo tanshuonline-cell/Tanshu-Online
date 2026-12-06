@@ -170,25 +170,128 @@ export default function DigitalSevaPage() {
       // A QR entry is a fresh quick request; do not overlay an unrelated old paid-order modal.
       if (new URL(window.location.href).searchParams.has('quickService')) return;
       let saved = '';
+      let pendingSaved = '';
       try {
         saved = window.localStorage.getItem('tanshu-ds-paid-checkout-v1') ||
           window.sessionStorage.getItem('tanshu-ds-paid-checkout-v1') || '';
+        pendingSaved = window.localStorage.getItem('tanshu-ds-pending-checkout-v1') ||
+          window.sessionStorage.getItem('tanshu-ds-pending-checkout-v1') || '';
       } catch { return; }
-      if (!saved) {
-        const queryOrderId = new URL(window.location.href).searchParams.get('cashfree_order_id') || '';
-        if (!queryOrderId) return;
+      // If Cashfree returned a newer order, do not let an older paid marker hide it.
+      const returnedOrderId = new URL(window.location.href).searchParams.get('cashfree_order_id') || '';
+      if (returnedOrderId) {
         try {
-          const response = await fetch('/api/digital-seva/request-draft', {
+          const savedOrderId = String(JSON.parse(saved || '{}')?.payment?.orderId || '');
+          if (savedOrderId !== returnedOrderId) saved = '';
+        } catch { saved = ''; }
+      }
+
+      // Cashfree can return through its hosted page before the checkout SDK promise
+      // resolves. In that case the pending order exists, but the paid marker was never
+      // written. Verify that exact order server-to-server before restoring the UI.
+      if (!saved && pendingSaved) {
+        try {
+          const pending = JSON.parse(pendingSaved) as {
+            orderId?: string; serviceId?: string; name?: string; nameHindi?: string;
+            phone?: string; email?: string; quickRequest?: boolean; quickTaskKey?: string;
+            quickTaskLabel?: string; termsAcceptedAt?: string; refundAcceptedAt?: string;
+            termsPolicyVersion?: string; refundPolicyVersion?: string;
+          };
+          const pendingOrderId = String(pending.orderId || '');
+          const pendingService = SEVA_SERVICES.find((item) => item.id === pending.serviceId);
+          if (pendingOrderId && pendingService && (!returnedOrderId || pendingOrderId === returnedOrderId)) {
+            const verifyResponse = await fetch('/api/digital-seva/verify-checkout', {
+              method: 'POST', credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ orderId: pendingOrderId })
+            });
+            const verified = await verifyResponse.json().catch(() => ({}));
+            if (!cancelled && verifyResponse.ok && verified.success && verified.paid &&
+                verified.serviceId === pendingService.id) {
+              const payment: PrepaidDigitalSevaPayment = {
+                orderId: pendingOrderId,
+                customerName: String(pending.name || ''),
+                customerNameHindi: String(pending.nameHindi || ''),
+                quickRequest: pending.quickRequest === true,
+                quickTaskKey: String(pending.quickTaskKey || ''),
+                quickTaskLabel: String(pending.quickTaskLabel || ''),
+                customerPhone: String(pending.phone || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, ''),
+                customerEmail: String(pending.email || ''),
+                consent: true,
+                termsAccepted: true,
+                termsAcceptedAt: String(pending.termsAcceptedAt || new Date().toISOString()),
+                refundPolicyAccepted: true,
+                refundAcceptedAt: String(pending.refundAcceptedAt || new Date().toISOString()),
+                termsPolicyVersion: String(pending.termsPolicyVersion || 'terms-2026-11-15-v2'),
+                refundPolicyVersion: String(pending.refundPolicyVersion || 'refund-2026-11-15-v2')
+              };
+              saved = JSON.stringify({ serviceId: pendingService.id, payment, quickRequest: payment.quickRequest });
+              try {
+                window.localStorage.setItem('tanshu-ds-paid-checkout-v1', saved);
+                window.sessionStorage.setItem('tanshu-ds-paid-checkout-v1', saved);
+                window.localStorage.removeItem('tanshu-ds-pending-checkout-v1');
+                window.sessionStorage.removeItem('tanshu-ds-pending-checkout-v1');
+              } catch { /* the current page still has the verified payment in memory */ }
+            }
+          }
+        } catch {
+          // Keep the pending marker; a failed verification must never trigger a new payment.
+        }
+      }
+
+      if (!saved) {
+        const queryOrderId = returnedOrderId;
+        if (!queryOrderId) return;
+        // The browser may have returned to a different deployment origin, so its
+        // localStorage marker may be unavailable. Cashfree's return URL carries the
+        // order ID; verify it and recover customer details from Cashfree itself.
+        try {
+          const verifyResponse = await fetch('/api/digital-seva/verify-checkout', {
             method: 'POST', credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'status', orderId: queryOrderId })
+            body: JSON.stringify({ orderId: queryOrderId })
           });
-          const result = await response.json().catch(() => ({}));
-          if (!cancelled && response.ok && result.success && ['SUBMITTED', 'CLOSED'].includes(result.state)) {
-            clearDigitalSevaRecoveryMarkers();
+          const verified = await verifyResponse.json().catch(() => ({}));
+          if (!cancelled && verifyResponse.ok && verified.success && verified.paid) {
+            const service = SEVA_SERVICES.find((item) => item.id === verified.serviceId);
+            if (service) {
+              const payment: PrepaidDigitalSevaPayment = {
+                orderId: queryOrderId,
+                customerName: String(verified.customerName || ''),
+                customerPhone: String(verified.customerPhone || ''),
+                customerEmail: String(verified.customerEmail || ''),
+                consent: true,
+                termsAccepted: true,
+                termsAcceptedAt: new Date().toISOString(),
+                refundPolicyAccepted: true,
+                refundAcceptedAt: new Date().toISOString(),
+                termsPolicyVersion: 'terms-2026-11-15-v2',
+                refundPolicyVersion: 'refund-2026-11-15-v2'
+              };
+              saved = JSON.stringify({ serviceId: service.id, payment, quickRequest: false });
+              try {
+                window.localStorage.setItem('tanshu-ds-paid-checkout-v1', saved);
+                window.sessionStorage.setItem('tanshu-ds-paid-checkout-v1', saved);
+              } catch { /* verified payment remains available in this page session */ }
+            }
           }
-        } catch { /* keep URL untouched if the status service is temporarily unavailable */ }
-        return;
+        } catch {
+          // A network failure must not discard the Cashfree return order reference.
+        }
+        if (!saved) {
+          try {
+            const response = await fetch('/api/digital-seva/request-draft', {
+              method: 'POST', credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'status', orderId: queryOrderId })
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!cancelled && response.ok && result.success && ['SUBMITTED', 'CLOSED'].includes(result.state)) {
+              clearDigitalSevaRecoveryMarkers();
+            }
+          } catch { /* keep URL untouched if the status service is temporarily unavailable */ }
+          return;
+        }
       }
       let parsed: { serviceId?: string; payment?: PrepaidDigitalSevaPayment; quickRequest?: boolean };
       try { parsed = JSON.parse(saved); } catch {
@@ -225,8 +328,7 @@ export default function DigitalSevaPage() {
             setShowPaymentSuccess(true);
           }
         }
-        // PENDING / VERIFYING is deliberately not auto-opened. The customer can
-        // use Pay Now or Recover Request without being shown a stale submit form.
+        // PENDING / VERIFYING remains saved and can be checked again without paying.
       } catch {
         // Keep the marker for explicit recovery; never show an unverified stale form.
       }
@@ -242,7 +344,7 @@ export default function DigitalSevaPage() {
     setQuickReceiptError('');
     setShowPayNowCenter(false);
     const submittedAt = new Date().toISOString();
-    const taskDetails = `Customer requested ${service.name} / ${service.hindi} through the quick Aadhaar and PAN service.`;
+    const taskDetails = `Customer requested ${service.name} / ${service.hindi} through the quick Aadhaar, PAN and Document service.`;
     const selectedTaskKey = payment.quickTaskKey || quickTaskKey;
     const selectedWork = payment.quickTaskLabel || quickTaskLabel || `${service.name} / ${service.hindi}`;
     try {
@@ -256,9 +358,9 @@ export default function DigitalSevaPage() {
           consent: payment.consent, termsAccepted: payment.termsAccepted, termsAcceptedAt: payment.termsAcceptedAt,
           termsPolicyVersion: payment.termsPolicyVersion, refundPolicyAccepted: payment.refundPolicyAccepted,
           refundAcceptedAt: payment.refundAcceptedAt, refundPolicyVersion: payment.refundPolicyVersion,
-          idempotencyKey: window.crypto.randomUUID(), paymentMode: 'AUTO_PAY',
+          idempotencyKey: payment.orderId.replace(/^ds_/, '').replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5'), paymentMode: 'AUTO_PAY',
           paymentOrderId: payment.orderId, paymentContactPhone: payment.customerPhone,
-          corrections: selectedTaskKey ? [selectedTaskKey] : [], selectedDocuments: [], fieldValues: { customerNameHindi: payment.customerNameHindi || '' },
+          corrections: service.id === 'pan-correction' && selectedTaskKey ? [selectedTaskKey] : [], selectedDocuments: [], fieldValues: { customerNameHindi: payment.customerNameHindi || '' },
           serviceOptions: { quickSelectedTaskLabels: selectedWork }, taskDetails
         })
       });
@@ -270,7 +372,7 @@ export default function DigitalSevaPage() {
         paymentMode: 'AUTO_PAY', paymentOrderId: payment.orderId,
         customerName: payment.customerName, customerPhone: payment.customerPhone, customerEmail: payment.customerEmail,
         fieldValues: { customerNameHindi: payment.customerNameHindi || '' }, serviceOptions: { quickSelectedTaskLabels: selectedWork },
-        corrections: selectedTaskKey ? [selectedTaskKey] : [], selectedDocuments: [], otherDocumentName: '', taskDetails, submittedAt,
+        corrections: service.id === 'pan-correction' && selectedTaskKey ? [selectedTaskKey] : [], selectedDocuments: [], otherDocumentName: '', taskDetails, submittedAt,
         termsAccepted: true, termsAcceptedAt: payment.termsAcceptedAt, termsPolicyVersion: payment.termsPolicyVersion,
         refundAccepted: true, refundAcceptedAt: payment.refundAcceptedAt, refundPolicyVersion: payment.refundPolicyVersion
       };
@@ -301,8 +403,8 @@ export default function DigitalSevaPage() {
     const taskLabel = url.searchParams.get('quickTaskLabel') || '';
     if (!quickServiceId) return;
     const service = SEVA_SERVICES.find((item) => item.id === quickServiceId);
-    const quickTaskAllowed = service?.id !== 'pan-correction' || ['name', 'father-name', 'mobile'].includes(taskKey);
-    if (service && quickTaskAllowed && ['aadhaar-address-doc', 'aadhaar-download', 'pan-correction', 'pan-photo-signature'].includes(service.id)) {
+    const quickTaskAllowed = service?.id !== 'pan-correction' || ['name', 'father-name', 'mother-name', 'mobile', 'email', 'date-of-birth', 'address', 'gender', 'parent-print', 'passport-number', 'taxpayer-id', 'landline'].includes(taskKey);
+    if (service && quickTaskAllowed && ['aadhaar-address-doc', 'aadhaar-download', 'pan-correction', 'pan-photo-signature', 'certificate-income', 'certificate-caste', 'certificate-residence', 'state-income-certificate', 'state-caste-certificate', 'state-residence-certificate', 'state-ration-card', 'state-certificate-complex'].includes(service.id)) {
       setQuickPayFlow(true);
       setQuickTaskKey(taskKey);
       setQuickTaskLabel(taskLabel);
@@ -415,7 +517,7 @@ export default function DigitalSevaPage() {
         totalAmount: getAutoPaymentQuote(selected)!.totalAmount,
         estimatedCustomerTotal: getAutoPaymentQuote(selected)!.estimatedCustomerTotal,
         paymentStatus: bookingReceipt.paymentMode === 'AUTO_PAY' ? 'PAID — Cashfree payment verified / भुगतान सत्यापित' : 'PAYMENT PENDING / भुगतान बाकी',
-        governmentDepositStatus: getAutoPaymentQuote(selected)!.governmentFee > 0 ? 'PENDING — TANSHU ONLINE to deposit' : 'NOT REQUIRED'
+        governmentDepositStatus: getAutoPaymentQuote(selected)!.governmentFee > 0 ? 'PENDING — TANSHU ONLINE to deposit' : 'CUSTOMER_DIRECT — NOT INCLUDED IN CASHFREE', governmentFeeIncludedInCashfree: getAutoPaymentQuote(selected)!.governmentFee > 0
       } : null
     });
     const popup = window.open('', '_blank');

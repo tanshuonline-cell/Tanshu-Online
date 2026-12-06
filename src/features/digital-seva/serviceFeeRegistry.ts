@@ -1,6 +1,6 @@
 import type { SevaService } from './serviceCatalog';
 
-export type FeeVerification = 'official-fixed' | 'route-quote' | 'not-applicable' | 'verify-before-payment';
+export type FeeVerification = 'official-fixed' | 'route-quote' | 'not-applicable' | 'direct-pay' | 'verify-before-payment';
 
 export interface ServiceFeeDisclosure {
   governmentFee: string;
@@ -233,7 +233,7 @@ disclosures['website-services'] = {
 };
 
 const TANSHU_SERVICE_FEES: Record<string, string> = {
-  'pan-new': '₹193 TANSHU ONLINE assistance fee. Standard Indian physical-card provider fee ₹107 is paid separately to Protean (estimated combined outlay ₹300). Paperless physical-card and e-PAN routes have different official fees and must be re-quoted.',
+  'pan-new': '₹193 TANSHU ONLINE assistance fee. Any applicable PAN provider fee is excluded from Cashfree and paid directly by the customer to the authorised provider; confirm the live route fee separately.',
   'aadhaar-address-doc': '₹200 TANSHU ONLINE assistance fee. Pay the ₹75 UIDAI demographic address-update fee directly to UIDAI if this route applies (estimated combined outlay ₹275). Free document-only update is a different service.',
   'aadhaar-address-hof': '₹100 TANSHU ONLINE assistance fee. Pay the UIDAI demographic fee directly if it applies to the selected HoF route; confirm the live amount before submission.',
   'aadhaar-co': '₹200 TANSHU ONLINE assistance fee. Pay the ₹75 UIDAI demographic address-update fee directly if this route applies; C/O is part of the address, not a separate father-name update.',
@@ -241,9 +241,9 @@ const TANSHU_SERVICE_FEES: Record<string, string> = {
   'pan-correction': '₹193 TANSHU ONLINE assistance fee. Standard Indian physical-card provider fee ₹107 is paid separately to Protean (estimated combined outlay ₹300). Paperless physical-card/e-PAN routes differ; confirm the exact route.',
   'pan-photo-signature': '₹250 TANSHU ONLINE assistance fee. Standard Indian physical-card provider fee ₹107 is paid separately (estimated combined outlay ₹357); confirm the selected provider route before submission.',
   'aadhaar-download': '₹50 TANSHU ONLINE e-Aadhaar download assistance. Optional local printing is charged separately at the displayed TANSHU print rate (currently B/W ₹5 or colour ₹10 per page). UIDAI centre search/colour print is a separate official service.',
-  'certificate-income': 'Bihar only — TANSHU ONLINE service fee per certificate: CO/Circle level ₹50; SDO/Sub-Division level ₹100; DM/District level ₹150. Any applicable Bihar government/portal fee must be checked on the exact selected application route and shown separately.',
-  'certificate-caste': 'Bihar only — TANSHU ONLINE service fee per certificate: CO/Circle level ₹50; SDO/Sub-Division level ₹100; DM/District level ₹150. Any applicable Bihar government/portal fee must be checked on the exact selected application route and shown separately.',
-  'certificate-residence': 'Bihar only — TANSHU ONLINE service fee per certificate: CO/Circle level ₹50; SDO/Sub-Division level ₹100; DM/District level ₹150. Any applicable Bihar government/portal fee must be checked on the exact selected application route and shown separately.',
+  'certificate-income': 'Bihar only — ₹150 TANSHU ONLINE service fee per income-certificate application, irrespective of CO/SDO/DM selection. Any applicable government/portal fee is excluded and paid directly by the customer.',
+  'certificate-caste': 'Bihar only — ₹150 TANSHU ONLINE service fee per caste-certificate application, irrespective of CO/SDO/DM selection. Any applicable government/portal fee is excluded and paid directly by the customer.',
+  'certificate-residence': 'Bihar only — ₹150 TANSHU ONLINE service fee per residence-certificate application, irrespective of CO/SDO/DM selection. Any applicable government/portal fee is excluded and paid directly by the customer.',
   'voter-new': '₹100 TANSHU ONLINE assistance fee. ECI Form 6 government fee is ₹0.',
   'voter-correction': '₹100 TANSHU ONLINE assistance fee + any applicable official replacement/provider fee.',
   'ration-new': '₹300 TANSHU ONLINE assistance fee + any applicable Bihar department fee, which must be checked on the exact official application route and shown separately.',
@@ -292,13 +292,14 @@ const TANSHU_SERVICE_FEES: Record<string, string> = {
   'quotation': '₹50 for one basic quotation document.',
   'letter-doc': '₹50 for one standard letter/document formatting task.',
   'presentation': '₹250 for a basic short presentation; additional slides/complex design quoted first.',
-  'state-income-certificate': '₹100 TANSHU ONLINE assistance fee for standard application preparation; official fee, if any, paid separately to the authority.',
-  'state-caste-certificate': '₹100 TANSHU ONLINE assistance fee for standard application preparation; official fee, if any, paid separately to the authority.',
-  'state-residence-certificate': '₹100 TANSHU ONLINE assistance fee for standard application preparation; official fee, if any, paid separately to the authority.',
   'birth-certificate-copy': '₹150 assistance fee for a standard record/copy request; official charges paid separately.',
   'marriage-certificate': '₹200 assistance fee for application preparation; registrar/stamp/official charges paid separately.',
   'land-record-copy': '₹100 assistance fee for a standard record search/copy guidance; certified-copy charges paid separately.',
-  'state-ration-card': '₹200 assistance fee for a new application; official department charges paid separately.',
+  'state-income-certificate': '₹200 TANSHU ONLINE service fee for a verified Uttar Pradesh, Chhattisgarh, Jharkhand, Odisha, Tamil Nadu or Andhra Pradesh income-certificate application; official charge paid directly by the customer.',
+  'state-caste-certificate': '₹200 TANSHU ONLINE service fee for a verified Uttar Pradesh, Chhattisgarh, Jharkhand, Odisha, Tamil Nadu or Andhra Pradesh caste-certificate application; official charge paid directly by the customer.',
+  'state-residence-certificate': '₹200 TANSHU ONLINE service fee for a verified Uttar Pradesh, Chhattisgarh, Jharkhand, Odisha, Tamil Nadu or Andhra Pradesh residence-certificate application; official charge paid directly by the customer.',
+  'state-certificate-complex': '₹300 TANSHU ONLINE service fee for a verified higher-effort certificate application; official charge paid directly by the customer.',
+  'state-ration-card': '₹300 TANSHU ONLINE service fee for a West Bengal or Rajasthan ration-card application. Any government / document charge is excluded and paid directly by the customer.',
   'death-certificate-copy': '₹150 assistance fee for a standard record/copy request; official charges paid separately.',
   'ews-certificate': '₹100 assistance fee for standard application preparation; official charges paid separately.',
   'obc-ncl-certificate': '₹100 assistance fee for standard application preparation; official charges paid separately.',
@@ -352,6 +353,14 @@ const PRIVATE_DIGITAL_SERVICE_IDS = new Set([
   'resume-professional','job-application-pack'
 ]);
 
+const DIRECT_OFFICIAL_FEE_IDS = new Set([
+  'pan-new', 'pan-correction', 'pan-photo-signature',
+  'aadhaar-address-doc', 'aadhaar-address-hof', 'aadhaar-co', 'aadhaar-mobile', 'aadhaar-email', 'aadhaar-pvc-assistance',
+  'certificate-income', 'certificate-caste', 'certificate-residence',
+  'state-income-certificate', 'state-caste-certificate', 'state-residence-certificate',
+  'state-ration-card', 'state-certificate-complex'
+]);
+
 export function getServiceFeeDisclosure(service: SevaService): ServiceFeeDisclosure {
   const privateService = PRIVATE_DIGITAL_SERVICE_IDS.has(service.id);
   const disclosure = disclosures[service.id] || (privateService ? {
@@ -365,5 +374,16 @@ export function getServiceFeeDisclosure(service: SevaService): ServiceFeeDisclos
     serviceRefund: DEFAULT_DISCLOSURE.serviceRefund,
     note: 'The stated service fee covers only the described digital deliverable. Extra pages, revisions, media, third-party or legal work are quoted and accepted before they begin.'
   } : routeQuote('Relevant official department/provider portal', 'https://www.india.gov.in/', 'The exact authority, route, fee and refund rule have not yet been verified for this service.'));
-  return { ...disclosure, serviceFee: TANSHU_SERVICE_FEES[service.id] || disclosure.serviceFee };
+  const directOfficialFee = DIRECT_OFFICIAL_FEE_IDS.has(service.id);
+  return {
+    ...disclosure,
+    governmentStatus: directOfficialFee ? 'direct-pay' : disclosure.governmentStatus,
+    governmentFee: directOfficialFee
+      ? 'Any applicable government / provider / document charge is excluded from Cashfree and must be paid directly by the customer to the relevant official portal or authorised provider. If the selected official route has no charge, no extra government payment is due.'
+      : disclosure.governmentFee,
+    governmentRefund: directOfficialFee
+      ? 'Any amount paid directly to a government department or authorised provider follows that authority/provider receipt and refund rules. TANSHU ONLINE does not collect or retain that amount.'
+      : disclosure.governmentRefund,
+    serviceFee: TANSHU_SERVICE_FEES[service.id] || disclosure.serviceFee
+  };
 }

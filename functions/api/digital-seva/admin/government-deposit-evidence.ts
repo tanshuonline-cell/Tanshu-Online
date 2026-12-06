@@ -58,6 +58,8 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   try { form = await request.formData(); } catch { return json({ success: false, error: 'Invalid receipt upload.' }, 400); }
   const bookingId = String(form.get('bookingId') || '');
   const reference = String(form.get('governmentPaymentReference') || '').trim().slice(0, 120);
+  const directAmountInput = String(form.get('governmentFeePaidAmount') || '').trim();
+  const directAmount = Number(directAmountInput);
   const file = form.get('receipt');
   if (!bookingId || bookingId.length > 64 || reference.length < 6) return json({ success: false, error: 'Enter the official receipt/reference (at least 6 characters).' }, 400);
   if (!(file instanceof File) || file.size < 1 || file.size > 5 * 1024 * 1024) return json({ success: false, error: 'Attach a PDF, JPG or PNG receipt up to 5 MB.' }, 400);
@@ -78,7 +80,9 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
      FROM digital_seva_bookings b WHERE b.id = ?`
   ).bind(bookingId).first();
   if (!booking) return json({ success: false, error: 'Booking not found.' }, 404);
-  if (Number(booking.government_fee || 0) <= 0) return json({ success: false, error: 'This booking has no government fee.' }, 409);
+  const directPayment = booking.government_payment_status === 'CUSTOMER_DIRECT';
+  if (directPayment && (!directAmountInput || !Number.isFinite(directAmount) || directAmount <= 0 || directAmount > 100000)) return json({ success: false, error: 'Enter the exact official fee amount paid directly by the customer.' }, 400);
+  if (!directPayment && Number(booking.government_fee || 0) <= 0) return json({ success: false, error: 'This booking has no government fee recorded for a TANSHU deposit.' }, 409);
   if (booking.checkout_status !== 'CLAIMED' && booking.link_status !== 'PAID') return json({ success: false, error: 'Customer payment must be confirmed before recording the government deposit.' }, 409);
   const id = crypto.randomUUID();
   const objectKey = `government-deposits/${bookingId}/${id}-${safeName(file.name)}`;
@@ -93,16 +97,18 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
         ).bind(id, bookingId, reference, objectKey, safeName(file.name), file.type, file.size, digest, actor),
         env.DIGITAL_SEVA_DB.prepare(
-          `UPDATE digital_seva_bookings SET government_payment_status = 'PAID',
+          `UPDATE digital_seva_bookings SET
+           government_fee = CASE WHEN ? = 1 THEN ? ELSE government_fee END,
+           government_payment_status = CASE WHEN ? = 1 THEN 'CUSTOMER_DIRECT_PAID' ELSE 'PAID' END,
            government_payment_reference = ?, government_paid_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
-           WHERE id = ? AND government_payment_status IN ('PENDING','UNVERIFIED','PAID')`
-        ).bind(reference, bookingId)
+           WHERE id = ? AND government_payment_status IN ('PENDING','UNVERIFIED','PAID','CUSTOMER_DIRECT')`
+        ).bind(directPayment ? 1 : 0, directPayment ? directAmount : Number(booking.government_fee || 0), directPayment ? 1 : 0, reference, bookingId)
       ]);
     } catch (error) {
       await deletePrivateDocument(env, objectKey).catch(() => {});
       throw error;
     }
-    return json({ success: true, bookingId, evidenceId: id, governmentPaymentStatus: 'PAID', sha256: digest });
+    return json({ success: true, bookingId, evidenceId: id, governmentPaymentStatus: directPayment ? 'CUSTOMER_DIRECT_PAID' : 'PAID', sha256: digest });
   } catch (error) {
     console.error('Government deposit evidence upload failed:', error);
     return json({ success: false, error: 'Could not securely store the government receipt. Confirm Production migration 0002 and private storage configuration.' }, 503);

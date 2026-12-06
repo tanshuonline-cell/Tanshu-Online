@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ClipboardList, Copy, LogOut, RefreshCw, ShieldCheck } from 'lucide-react';
 import { SEVA_SERVICES } from './serviceCatalog';
-import { buildDigitalSevaReceiptHtml } from './digitalSevaReceipt';
+import { buildDigitalSevaReceiptHtml, buildDigitalSevaCompletionReceiptHtml } from './digitalSevaReceipt';
 import { getAutoPaymentQuote } from './autoPaymentPricing';
 import { CORRECTION_OPTIONS, getServiceDocumentOptions } from './serviceApplicationSchema';
 import './digitalSeva.css';
 
-type BookingStatus = 'RECEIVED' | 'IN_REVIEW' | 'WAITING_FOR_CUSTOMER' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+type BookingStatus = 'RECEIVED' | 'IN_REVIEW' | 'IN_PROGRESS' | 'COMPLETED' | 'WAITING_FOR_CUSTOMER' | 'CANCELLED';
 interface BookingDocument { id: string; documentType: string; fileName: string; contentType: string; sizeBytes: number; createdAt: string; }
 interface Booking {
   id: string;
@@ -32,6 +32,10 @@ interface Booking {
   refund_policy_version?: string | null;
   status: BookingStatus;
   estimated_completion_at?: string | null;
+  completion_date?: string | null;
+  completion_time?: string | null;
+  completion_document_id?: string | null;
+  completion_confirmed_at?: string | null;
   payment_amount?: number | null;
   payment_status?: string | null;
   payment_link_url?: string | null;
@@ -39,7 +43,7 @@ interface Booking {
   payment_paid_at?: string | null;
   government_fee?: number | null;
   tanshu_service_fee?: number | null;
-  government_payment_status?: 'UNVERIFIED' | 'NOT_REQUIRED' | 'PENDING' | 'PAID' | null;
+  government_payment_status?: 'UNVERIFIED' | 'NOT_REQUIRED' | 'PENDING' | 'PAID' | 'CUSTOMER_DIRECT' | 'CUSTOMER_DIRECT_PAID' | null;
   government_payment_reference?: string | null;
   government_paid_at?: string | null;
   government_evidence_id?: string | null;
@@ -82,7 +86,7 @@ interface PaymentHistoryOrder {
   events: PaymentHistoryEvent[];
   refunds?: PaymentHistoryRefund[];
 }
-const STATUS_OPTIONS: BookingStatus[] = ['RECEIVED', 'IN_REVIEW', 'WAITING_FOR_CUSTOMER', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'];
+const STATUS_OPTIONS: BookingStatus[] = ['RECEIVED', 'IN_REVIEW', 'IN_PROGRESS', 'COMPLETED'];
 
 interface ApplicationDetails {
   corrections?: string[];
@@ -216,13 +220,14 @@ function printBookingSlip(booking: Booking, serviceName: string) {
   const details = parseApplicationDetails(booking.application_details_json);
   const correctionOptions = CORRECTION_OPTIONS[booking.service_id] || [];
   const correctionLabels = (details.corrections || []).map((id) => correctionOptions.find((item) => item.id === id)?.label || id);
-  const documentOptions = getServiceDocumentOptions(booking.service_id, details.corrections || []);
+  const quickSelectedTaskLabels = typeof details.serviceOptions?.quickSelectedTaskLabels === 'string' ? details.serviceOptions.quickSelectedTaskLabels : '';
+  const documentOptions = getServiceDocumentOptions(booking.service_id, details.corrections || [], quickSelectedTaskLabels || details.taskDetails || '');
   const documentLabels = (details.selectedDocuments || []).map((id) =>
     id === 'other' ? details.otherDocumentName || 'Other document' : documentOptions.find((item) => item.id === id)?.label || id
   );
   const feeQuote = getAutoPaymentQuote(booking.service_id);
   const feeBreakdown = feeQuote && booking.payment_amount != null && Number(booking.payment_amount) === feeQuote.totalAmount
-    ? { governmentFee: Number(booking.government_fee ?? feeQuote.governmentFee), tanshuFee: Number(booking.tanshu_service_fee ?? feeQuote.tanshuFee), totalAmount: feeQuote.totalAmount, paymentStatus: booking.payment_status === 'PAID' ? 'PAID — Cashfree verified / भुगतान सत्यापित' : 'PENDING / भुगतान बाकी', governmentDepositStatus: booking.government_payment_status || (feeQuote.governmentFee > 0 ? 'PENDING' : 'NOT_REQUIRED'), governmentPaymentReference: booking.government_payment_reference || null, governmentPaidAt: booking.government_paid_at || null }
+    ? { governmentFee: Number(booking.government_fee ?? feeQuote.governmentFee), tanshuFee: Number(booking.tanshu_service_fee ?? feeQuote.tanshuFee), totalAmount: feeQuote.totalAmount, paymentStatus: booking.payment_status === 'PAID' ? 'PAID — Cashfree verified / भुगतान सत्यापित' : 'PENDING / भुगतान बाकी', governmentDepositStatus: booking.government_payment_status === 'CUSTOMER_DIRECT' ? 'CUSTOMER TO PAY DIRECTLY (NOT IN CASHFREE)' : booking.government_payment_status === 'CUSTOMER_DIRECT_PAID' ? 'PAID DIRECTLY — OFFICIAL RECEIPT RECORDED' : booking.government_payment_status || (feeQuote.governmentFee > 0 ? 'PENDING' : 'CUSTOMER_DIRECT'), governmentFeeIncludedInCashfree: !['CUSTOMER_DIRECT','CUSTOMER_DIRECT_PAID'].includes(String(booking.government_payment_status || '')) && feeQuote.governmentFee > 0, estimatedCustomerTotal: feeQuote.totalAmount + (['CUSTOMER_DIRECT','CUSTOMER_DIRECT_PAID'].includes(String(booking.government_payment_status || '')) ? Number(booking.government_fee || 0) : 0), governmentPaymentReference: booking.government_payment_reference || null, governmentPaidAt: booking.government_paid_at || null }
     : null;
   const html = buildDigitalSevaReceiptHtml({
     bookingReference: booking.booking_reference,
@@ -294,11 +299,18 @@ export default function DigitalSevaAdminPage() {
   const [savingId, setSavingId] = useState('');
   const [documentActionId, setDocumentActionId] = useState('');
   const [search, setSearch] = useState('');
+  const [searchSubmitted, setSearchSubmitted] = useState(false);
+  const [requestCategory, setRequestCategory] = useState<'new' | 'completed' | 'test' | 'search'>('new');
   const [draftStatuses, setDraftStatuses] = useState<Record<string, BookingStatus>>({});
   const [draftEstimates, setDraftEstimates] = useState<Record<string, string>>({});
-  const [draftNotes, setDraftNotes] = useState<Record<string, string>>({});
+  const [draftCompletionDates, setDraftCompletionDates] = useState<Record<string, string>>({});
+  const [draftCompletionTimes, setDraftCompletionTimes] = useState<Record<string, string>>({});
+  const [draftCompletionFiles, setDraftCompletionFiles] = useState<Record<string, File | null>>({});
+  const [draftCompletionDocumentIds, setDraftCompletionDocumentIds] = useState<Record<string, string>>({});
+  const [draftCompletionFileNames, setDraftCompletionFileNames] = useState<Record<string, string>>({});
   const [draftPaymentAmounts, setDraftPaymentAmounts] = useState<Record<string, string>>({});
   const [draftGovernmentReferences, setDraftGovernmentReferences] = useState<Record<string, string>>({});
+  const [draftGovernmentAmounts, setDraftGovernmentAmounts] = useState<Record<string, string>>({});
   const [draftGovernmentEvidence, setDraftGovernmentEvidence] = useState<Record<string, File | null>>({});
   const [paymentSavingId, setPaymentSavingId] = useState('');
   const [paymentMessage, setPaymentMessage] = useState('');
@@ -319,7 +331,11 @@ export default function DigitalSevaAdminPage() {
       setDraftStatuses(Object.fromEntries(rows.map((row) => [row.id, row.status])));
       setDraftEstimates(Object.fromEntries(rows.map((row) => [row.id, toLocalDateTimeInput(row.estimated_completion_at)])));
       setDraftPaymentAmounts(Object.fromEntries(rows.map((row) => [row.id, row.payment_amount != null ? String(row.payment_amount) : ''])));
-      setDraftNotes({});
+      setDraftCompletionDates(Object.fromEntries(rows.map((row) => [row.id, row.completion_date || ''])));
+      setDraftCompletionTimes(Object.fromEntries(rows.map((row) => [row.id, row.completion_time || ''])));
+      setDraftCompletionDocumentIds(Object.fromEntries(rows.map((row) => [row.id, row.completion_document_id || ''])));
+      setDraftCompletionFileNames(Object.fromEntries(rows.map((row) => [row.id, row.documents?.find((doc) => doc.id === row.completion_document_id)?.fileName || ''])));
+      setDraftCompletionFiles({});
     } catch (e: any) { setError(e?.message || 'Could not load booking requests.'); }
     finally { setLoading(false); }
   }, []);
@@ -389,23 +405,91 @@ export default function DigitalSevaAdminPage() {
 
   const updateStatus = async (booking: Booking) => {
     const status = draftStatuses[booking.id] || booking.status;
-    const estimateChanged = (draftEstimates[booking.id] || '') !== toLocalDateTimeInput(booking.estimated_completion_at);
-    const note = (draftNotes[booking.id] || '').trim();
-    if (!status || (status === booking.status && !estimateChanged && !note)) return;
+    const completionDate = draftCompletionDates[booking.id] || '';
+    const completionTime = draftCompletionTimes[booking.id] || '';
+    let completionDocumentId = draftCompletionDocumentIds[booking.id] || booking.completion_document_id || '';
+    const completionFile = draftCompletionFiles[booking.id] || null;
+    let uploadedFileName = draftCompletionFileNames[booking.id] || '';
+    let receiptPopup: Window | null = null;
+    if (status === 'COMPLETED') {
+      if (!completionDate || !completionTime) { setError('Please select the actual completion date and time.'); return; }
+      if (!completionDocumentId && !completionFile) { setError('Please choose and upload the completed customer document before saving Completed.'); return; }
+      receiptPopup = window.open('', '_blank');
+      if (completionFile) {
+        const form = new FormData();
+        form.append('bookingId', booking.id);
+        form.append('file', completionFile);
+        const uploadResponse = await fetch('/api/digital-seva/admin', { method: 'POST', credentials: 'same-origin', body: form });
+        const uploadData = await uploadResponse.json().catch(() => ({}));
+        if (!uploadResponse.ok || !uploadData.success) { setError(uploadData.error || 'Could not securely upload the completed document.'); return; }
+        completionDocumentId = String(uploadData.documentId || '');
+        uploadedFileName = String(uploadData.fileName || completionFile.name);
+        setDraftCompletionDocumentIds((old) => ({ ...old, [booking.id]: completionDocumentId }));
+        setDraftCompletionFileNames((old) => ({ ...old, [booking.id]: uploadedFileName }));
+        setDraftCompletionFiles((old) => ({ ...old, [booking.id]: null }));
+      }
+      if (!completionDocumentId) { setError('Please choose and upload the completed customer document before saving Completed.'); return; }
+    }
     setSavingId(booking.id);
     setError('');
     try {
-      const response = await fetch('/api/digital-seva/admin', { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bookingId: booking.id, status, estimatedCompletionAt: draftEstimates[booking.id] ? new Date(draftEstimates[booking.id]).toISOString() : '', note }) });
+      const response = await fetch('/api/digital-seva/admin', { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bookingId: booking.id, status, completionDate: status === 'COMPLETED' ? completionDate : '', completionTime: status === 'COMPLETED' ? completionTime : '', completionDocumentId: status === 'COMPLETED' ? completionDocumentId : '' }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.error || 'Status update failed.');
       await loadBookings();
+      if (status === 'COMPLETED') {
+        const completedBooking = { ...booking, status: 'COMPLETED' as BookingStatus, completion_date: completionDate, completion_time: completionTime, completion_document_id: completionDocumentId, documents: [...(booking.documents || []), ...(completionFile ? [{ id: completionDocumentId, documentType: 'COMPLETION_RESULT', fileName: uploadedFileName || completionFile.name, contentType: completionFile.type, sizeBytes: completionFile.size, createdAt: new Date().toISOString() }] : [])] };
+        await openCompletionReceipt(completedBooking, receiptPopup);
+      }
     } catch (e: any) { setError(e?.message || 'Status update failed.'); }
     finally { setSavingId(''); }
+  };
+
+  const openCompletionReceipt = async (booking: Booking, existingPopup?: Window | null) => {
+    if (!booking.completion_document_id || !booking.completion_date || !booking.completion_time) { setError('Completion receipt details are not available for this request.'); return; }
+    const popup = existingPopup || window.open('', '_blank');
+    if (!popup) { setError('Please allow pop-ups to open the completion receipt.'); return; }
+    try {
+      const response = await fetch('/api/digital-seva/admin', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ documentId: booking.completion_document_id, download: 'completed-document' }) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success || !data.url) throw new Error(data.error || 'Could not open the completed document.');
+      const document = booking.documents?.find((item) => item.id === booking.completion_document_id);
+      const html = buildDigitalSevaCompletionReceiptHtml({ bookingReference: booking.booking_reference, customerName: booking.customer_name, customerPhone: booking.customer_phone, serviceName: serviceNames.get(booking.service_id) || booking.service_id, completionDate: booking.completion_date, completionTime: booking.completion_time, documentUrl: String(data.url), documentName: document?.fileName || 'Completed document', contentType: document?.contentType || 'application/pdf' });
+      popup.document.open(); popup.document.write(html); popup.document.close(); popup.focus();
+    } catch (e: any) { popup.close(); setError(e?.message || 'Could not open the completion receipt.'); }
+  };
+
+  const markCompletionDone = async (booking: Booking) => {
+    if (booking.status !== 'COMPLETED' || !booking.completion_document_id) {
+      setError('Save the completed work and generate its customer receipt before marking Done.');
+      return;
+    }
+    if (!window.confirm('Have you downloaded the Completion Receipt PDF and sent the completed document to the customer on WhatsApp? Only then move this request to Completed / Old Requests.')) return;
+    setSavingId(booking.id);
+    setError('');
+    try {
+      const response = await fetch('/api/digital-seva/admin', {
+        method: 'PATCH', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'CONFIRM_COMPLETION_DELIVERY', bookingId: booking.id })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) throw new Error(data.error || 'Could not mark this request Done.');
+      await loadBookings();
+      setRequestCategory('new');
+    } catch (e: any) {
+      setError(e?.message || 'Could not mark this request Done.');
+    } finally {
+      setSavingId('');
+    }
   };
 
   const markGovernmentFeePaid = async (booking: Booking) => {
     const reference = (draftGovernmentReferences[booking.id] || '').trim();
     const receipt = draftGovernmentEvidence[booking.id];
+    const directAmount = Number(draftGovernmentAmounts[booking.id] || 0);
+    const isDirectPayment = booking.government_payment_status === 'CUSTOMER_DIRECT';
+    if (isDirectPayment && (!Number.isFinite(directAmount) || directAmount <= 0 || directAmount > 100000)) { setError('Enter the exact official amount paid directly by the customer.'); return; }
     if (!reference || reference.length < 6) { setError('Enter the official receipt/reference (at least 6 characters).'); return; }
     if (!receipt) { setError('Attach the actual government department receipt (PDF, JPG or PNG, maximum 5 MB).'); return; }
     setSavingId(booking.id);
@@ -414,6 +498,7 @@ export default function DigitalSevaAdminPage() {
       const form = new FormData();
       form.append('bookingId', booking.id);
       form.append('governmentPaymentReference', reference);
+      if (isDirectPayment) form.append('governmentFeePaidAmount', String(directAmount));
       form.append('receipt', receipt);
       const response = await fetch('/api/digital-seva/admin/government-deposit-evidence', {
         method: 'POST', credentials: 'same-origin', body: form
@@ -421,6 +506,7 @@ export default function DigitalSevaAdminPage() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.error || 'Could not securely record the government receipt.');
       setDraftGovernmentReferences((old) => ({ ...old, [booking.id]: '' }));
+      setDraftGovernmentAmounts((old) => ({ ...old, [booking.id]: '' }));
       setDraftGovernmentEvidence((old) => ({ ...old, [booking.id]: null }));
       setPaymentMessage(`Official receipt evidence securely stored for ${booking.booking_reference}. The upload is recorded; the department payment itself is not independently verified by TANSHU ONLINE.`);
       await loadBookings();
@@ -519,15 +605,43 @@ export default function DigitalSevaAdminPage() {
     setPaymentHistory([]);
   };
 
-  const filtered = bookings.filter((booking) => {
-    const needle = search.trim().toLowerCase();
-    return !needle || [booking.booking_reference, booking.customer_name, booking.customer_phone, booking.service_id].some((value) => String(value || '').toLowerCase().includes(needle));
-  });
+  const normalizeSearchText = (value: unknown) => String(value ?? '').trim().toLocaleLowerCase('en-IN').replace(/\s+/g, ' ');
+  const normalizeSearchPhone = (value: unknown) => String(value ?? '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
+  const searchNeedle = normalizeSearchText(search);
+  const searchDigits = normalizeSearchPhone(search);
+  const exactSearchMatches = searchSubmitted && searchNeedle ? bookings.filter((booking) => {
+    const exactName = normalizeSearchText(booking.customer_name) === searchNeedle;
+    const exactEmail = normalizeSearchText(booking.customer_email) === searchNeedle;
+    const exactReference = normalizeSearchText(booking.booking_reference) === searchNeedle;
+    const exactPhone = searchDigits.length >= 10 && normalizeSearchPhone(booking.customer_phone) === searchDigits;
+    return exactName || exactEmail || exactReference || exactPhone;
+  }) : [];
+  // Keep test/review submissions out of the real customer workflow.
+  // These markers cover the admin-created test records used during review.
+  const isTestRequest = (booking: Booking) => /test|testing|review|demo|sample/i.test([
+    booking.requester_type, booking.application_for, booking.booking_reference,
+    booking.customer_name, booking.customer_email
+  ].filter(Boolean).join(' '));
+  // New Requests are only freshly submitted applications awaiting operator review.
+  // Keep every active request in the same New Requests list, including IN_REVIEW, IN_PROGRESS,
+  // and COMPLETED items whose receipt has not yet been acknowledged with Done.
+  const isNewRequest = (booking: Booking) => !isTestRequest(booking) && booking.status !== 'CANCELLED' && !booking.completion_confirmed_at;
+  // Only move a request to the archive after the operator explicitly confirms delivery.
+  const isCompletedRequest = (booking: Booking) => !isTestRequest(booking) && (booking.status === 'CANCELLED' || Boolean(booking.completion_confirmed_at));
+  const testRequests = bookings.filter(isTestRequest);
+  const newRequests = bookings.filter(isNewRequest);
+  const completedRequests = bookings.filter(isCompletedRequest);
+  const filtered = searchSubmitted
+    ? exactSearchMatches
+    : requestCategory === 'new' ? newRequests
+    : requestCategory === 'completed' ? completedRequests
+    : requestCategory === 'test' ? testRequests
+    : [];
 
   if (checking) return <div className="dsa-shell"><p>Checking admin session…</p></div>;
   if (!authenticated) return <div className="dsa-shell"><div className="dsa-login"><a href="/digital-seva"><ArrowLeft size={16} /> Back to Digital Seva</a><span className="ds-kicker">RESTRICTED ADMIN AREA</span><h1>Digital Seva Admin</h1><p>Sign in with your existing TANSHU ONLINE administrator credentials.</p><form onSubmit={login}><label>Username<input autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required /></label><label>Password<input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>{error && <p className="dsa-error" role="alert">{error}</p>}<button type="submit">Sign in securely</button></form></div></div>;
 
-  return <div className="dsa-shell"><header className="dsa-header"><div><span className="ds-kicker">TANSHU ONLINE • DIGITAL SEVA</span><h1><ClipboardList size={25} /> Booking Admin</h1><p><ShieldCheck size={15} /> Private administrator workspace</p></div><div className="dsa-header-actions"><button onClick={() => void loadBookings()} disabled={loading}><RefreshCw size={15} /> Refresh</button><button onClick={() => void logout()}><LogOut size={15} /> Sign out</button></div></header><div className="dsa-toolbar"><input aria-label="Search bookings" placeholder="Search reference, name, mobile or service…" value={search} onChange={(e) => setSearch(e.target.value)} /><span>{filtered.length} of {bookings.length} requests</span></div>{orphanedPayments.length > 0 && <section className="dsa-payment-panel" style={{ marginBottom: 20, border: '1px solid #d97706' }}>
+  return <div className="dsa-shell"><header className="dsa-header"><div><span className="ds-kicker">TANSHU ONLINE • DIGITAL SEVA</span><h1><ClipboardList size={25} /> Booking Admin</h1><p><ShieldCheck size={15} /> Private administrator workspace</p></div><div className="dsa-header-actions"><button onClick={() => void loadBookings()} disabled={loading}><RefreshCw size={15} /> Refresh</button><button onClick={() => void logout()}><LogOut size={15} /> Sign out</button></div></header><form className="dsa-toolbar dsa-admin-search" onSubmit={(event) => { event.preventDefault(); setSearchSubmitted(true); setRequestCategory('search'); }}><label className="dsa-admin-search-field"><span className="sr-only">Search exact customer name, mobile number, Gmail or service reference</span><input aria-label="Search exact customer name, mobile number, Gmail or service reference" placeholder="Enter exact customer name, mobile number, Gmail or service reference…" value={search} onChange={(e) => { setSearch(e.target.value); setSearchSubmitted(false); if (requestCategory === 'search') setRequestCategory('new'); }} /></label><button type="submit" disabled={!search.trim()}>⌕ Search</button><button type="button" className="dsa-search-clear" onClick={() => { setSearch(''); setSearchSubmitted(false); setRequestCategory('new'); }}>Clear</button><span>{searchSubmitted ? `${filtered.length} exact match(es)` : `${bookings.length} total requests`}</span></form><nav className="dsa-request-tabs" aria-label="Request categories"><button type="button" className={requestCategory === 'new' ? 'active' : ''} onClick={() => { setRequestCategory('new'); setSearchSubmitted(false); setSearch(''); }}><span>01</span> New Requests <b>{newRequests.length}</b></button><button type="button" className={requestCategory === 'completed' ? 'active' : ''} onClick={() => { setRequestCategory('completed'); setSearchSubmitted(false); setSearch(''); }}><span>02</span> Completed / Old Requests <b>{completedRequests.length}</b></button><button type="button" className={requestCategory === 'test' ? 'active' : ''} onClick={() => { setRequestCategory('test'); setSearchSubmitted(false); setSearch(''); }}><span>03</span> Test / Review Requests <b>{testRequests.length}</b></button></nav><details className="dsa-admin-payment-archive"><summary>Payment recovery &amp; history / भुगतान रिकॉर्ड ({orphanedPayments.length + paymentHistory.length})</summary>{orphanedPayments.length > 0 && <section className="dsa-payment-panel" style={{ marginBottom: 20, border: '1px solid #d97706' }}>
   <div className="dsa-payment-panel-heading"><strong>Paid but Booking Missing / भुगतान हुआ, बुकिंग बाकी ({orphanedPayments.length})</strong><small>These Cashfree orders are verified as PAID in the local checkout register but are not attached to a booking. No new payment is needed.</small></div>
   <div className="dsa-booking-list">{orphanedPayments.map((order) => <article className="dsa-booking-card" key={order.order_id}>
     <div className="dsa-booking-card-top"><strong>{order.order_id}</strong><span>{formatSlipTime(order.paid_at || order.created_at)} IST</span></div>
@@ -551,17 +665,17 @@ export default function DigitalSevaAdminPage() {
     {(order.refunds || []).length > 0 && <div className="dsa-detail-panel"><strong>Refund history</strong>{order.refunds!.map((refund) => <p key={refund.refundId}><b>{refund.status}</b> · ₹{refund.amount.toFixed(2)} · {refund.refundId}{refund.cashfreeRefundId ? ` · Cashfree ID: ${refund.cashfreeRefundId}` : ''}<small> · {formatSlipTime(refund.createdAt)} IST</small>{!['SUCCESS','FAILED'].includes(refund.status) && <button type="button" onClick={() => void refreshCashfreeRefund(refund.refundId)}>Refresh from Cashfree</button>}</p>)}</div>}
     {['PAID','CLAIMED'].includes(order.status) && <div className="dsa-payment-link"><button type="button" onClick={() => void requestCashfreeRefund(order)} disabled={paymentSavingId === order.orderId}>{paymentSavingId === order.orderId ? 'Sending refund request…' : 'Request Cashfree refund'}</button><small>Only verified paid orders; refund amount is checked against the remaining balance. Reconcile any pending/unknown refund before retrying.</small></div>}
   </article>)}</div>
-</section>}{error && <p className="dsa-error" role="alert">{error}</p>}{paymentMessage && <p className="dsa-payment-message" role="status">{paymentMessage}</p>}{loading && <p>Loading booking requests…</p>}{!loading && filtered.length === 0 && <div className="dsa-empty"><ClipboardList size={30} /><h2>No booking requests found</h2><p>New customer requests will appear here once submitted.</p></div>}<div className="dsa-booking-list">{filtered.map((booking) => <article className="dsa-booking-card" key={booking.id}><div className="dsa-booking-card-top"><strong>{booking.booking_reference}</strong><span>{new Date(booking.created_at + (booking.created_at.endsWith('Z') ? '' : 'Z')).toLocaleString()}</span></div><h2>{serviceNames.get(booking.service_id) || booking.service_id}</h2><div className="dsa-slip-action"><div><strong>Service request receipt</strong><small>Customer details, complete address and submitted documents</small></div><button type="button" onClick={() => downloadSlip(booking)}>Download / Print Service Request PDF · रसीद</button></div><div className="dsa-customer-grid"><div><small>Applicant / Customer</small><b>{booking.customer_name}</b></div><div><small>Applicant mobile</small><b>{booking.customer_phone}</b></div>{booking.customer_email && <div><small>Applicant email</small><b>{booking.customer_email}</b></div>}<div><small>Submitted by</small><b>{booking.requester_type || 'Legacy request'} · {booking.application_for || '—'}</b></div>{booking.operator_name && <div><small>Operator / Agent</small><b>{booking.operator_name} · {booking.operator_phone} · {booking.operator_email}</b></div>}{booking.centre_name && <div><small>Centre</small><b>{booking.centre_name} · {booking.centre_address}</b></div>}{booking.agency_name && <div><small>Agency</small><b>{booking.agency_name} · {booking.agency_address}</b></div>}</div><details className="dsa-application-details" open><summary>Service details &amp; selected documents / सेवा विवरण और चुने गए दस्तावेज़</summary><BookingApplicationDetails booking={booking} /></details><section className="dsa-documents"><h3>Customer documents ({(booking.documents || []).length})</h3>{(booking.documents || []).length === 0 ? <p>No files uploaded.</p> : <div className="dsa-document-list">{booking.documents!.map((document) => <div className="dsa-document-row" key={document.id}><div><b>{document.fileName}</b><small>{document.documentType} · {document.contentType} · {(document.sizeBytes / 1024 / 1024).toFixed(2)} MB</small></div><div><button type="button" onClick={() => void openDocument(document, false)} disabled={documentActionId === document.id}>View</button><button type="button" onClick={() => void openDocument(document, true)} disabled={documentActionId === document.id}>Download</button><button type="button" onClick={() => void openDocument(document, false)} disabled={documentActionId === document.id}>Print</button><button type="button" className="dsa-document-delete" onClick={() => void removeDocument(document)} disabled={documentActionId === document.id}>Delete</button></div></div>)}</div>}</section><div className="dsa-policy-audit"><span><b>Terms &amp; Conditions:</b> {booking.terms_accepted_at ? `Accepted / स्वीकार किया · ${formatSlipTime(booking.terms_accepted_at)} IST · ${booking.terms_policy_version || 'version missing'}` : 'Not recorded / दर्ज नहीं'}</span><span><b>Refund Policy:</b> {booking.refund_policy_accepted_at ? `Accepted / स्वीकार किया · ${formatSlipTime(booking.refund_policy_accepted_at)} IST · ${booking.refund_policy_version || 'version missing'}` : 'Not recorded'}</span></div><section className="dsa-payment-panel">
+</section>}</details>{error && <p className="dsa-error" role="alert">{error}</p>}{paymentMessage && <p className="dsa-payment-message" role="status">{paymentMessage}</p>}{loading && <p>Loading booking requests…</p>}{!loading && filtered.length === 0 && <div className="dsa-empty"><ClipboardList size={30} /><h2>{searchSubmitted ? 'No exact customer match found' : requestCategory === 'new' ? 'No new requests' : requestCategory === 'completed' ? 'No completed / old requests' : 'No test / review requests'}</h2><p>{searchSubmitted ? 'Check the full customer name, mobile number, Gmail address or service reference. No unrelated customer suggestions are shown.' : 'Requests appear here according to their work status. Test/review entries are kept separate.'}</p></div>}{filtered.length > 0 && <div className="dsa-request-section-heading"><span>{searchSubmitted ? 'SEARCH RESULTS' : requestCategory === 'new' ? '01 · NEW REQUESTS' : requestCategory === 'completed' ? '03 · COMPLETED / OLD REQUESTS' : '04 · TEST / REVIEW REQUESTS'}</span><strong>{filtered.length} {searchSubmitted ? 'exact match(es)' : 'application(s)'}</strong></div>}<div className="dsa-booking-list">{filtered.map((booking, index) => <article className="dsa-booking-card" key={booking.id}><div className="dsa-request-card-heading"><span>FORM {String(index + 1).padStart(2, '0')}</span><strong>{serviceNames.get(booking.service_id) || booking.service_id}</strong><small>{booking.status.replaceAll('_', ' ')}</small></div><div className="dsa-booking-card-top"><strong>{booking.booking_reference}</strong><span>{new Date(booking.created_at + (booking.created_at.endsWith('Z') ? '' : 'Z')).toLocaleString()}</span></div><h2>{serviceNames.get(booking.service_id) || booking.service_id}</h2><div className="dsa-slip-action"><div><strong>Service request receipt</strong><small>Customer details, complete address and submitted documents</small></div><button type="button" onClick={() => downloadSlip(booking)}>Download / Print Service Request PDF · रसीद</button></div><div className="dsa-customer-grid"><div><small>Applicant / Customer</small><b>{booking.customer_name}</b></div><div><small>Applicant mobile</small><b>{booking.customer_phone}</b></div>{booking.customer_email && <div><small>Applicant email</small><b>{booking.customer_email}</b></div>}<div><small>Submitted by</small><b>{booking.requester_type || 'Legacy request'} · {booking.application_for || '—'}</b></div>{booking.operator_name && <div><small>Operator / Agent</small><b>{booking.operator_name} · {booking.operator_phone} · {booking.operator_email}</b></div>}{booking.centre_name && <div><small>Centre</small><b>{booking.centre_name} · {booking.centre_address}</b></div>}{booking.agency_name && <div><small>Agency</small><b>{booking.agency_name} · {booking.agency_address}</b></div>}</div><details className="dsa-application-details" open><summary>Service details &amp; selected documents / सेवा विवरण और चुने गए दस्तावेज़</summary><BookingApplicationDetails booking={booking} /></details><section className="dsa-documents"><h3>Customer documents ({(booking.documents || []).length})</h3>{(booking.documents || []).length === 0 ? <p>No files uploaded.</p> : <div className="dsa-document-list">{booking.documents!.map((document) => <div className="dsa-document-row" key={document.id}><div><b>{document.fileName}</b><small>{document.documentType} · {document.contentType} · {(document.sizeBytes / 1024 / 1024).toFixed(2)} MB</small></div><div><button type="button" onClick={() => void openDocument(document, false)} disabled={documentActionId === document.id}>View</button><button type="button" onClick={() => void openDocument(document, true)} disabled={documentActionId === document.id}>Download</button><button type="button" onClick={() => void openDocument(document, false)} disabled={documentActionId === document.id}>Print</button><button type="button" className="dsa-document-delete" onClick={() => void removeDocument(document)} disabled={documentActionId === document.id}>Delete</button></div></div>)}</div>}</section><div className="dsa-policy-audit"><span><b>Terms &amp; Conditions:</b> {booking.terms_accepted_at ? `Accepted / स्वीकार किया · ${formatSlipTime(booking.terms_accepted_at)} IST · ${booking.terms_policy_version || 'version missing'}` : 'Not recorded / दर्ज नहीं'}</span><span><b>Refund Policy:</b> {booking.refund_policy_accepted_at ? `Accepted / स्वीकार किया · ${formatSlipTime(booking.refund_policy_accepted_at)} IST · ${booking.refund_policy_version || 'version missing'}` : 'Not recorded'}</span></div><section className="dsa-payment-panel">
   <div className="dsa-payment-panel-heading"><strong>Payment &amp; Service Fee</strong><small>Review the request, set the final amount manually, then create a one-time Cashfree payment link.</small></div>
   <div className="dsa-payment-controls">
     <label>Final fee (₹)<input type="number" min="1" max="100000" step="0.01" inputMode="decimal" value={draftPaymentAmounts[booking.id] || ''} onChange={(e) => setDraftPaymentAmounts((old) => ({ ...old, [booking.id]: e.target.value }))} placeholder="Enter service fee" /></label>
     <button type="button" onClick={() => void createPaymentLink(booking)} disabled={paymentSavingId === booking.id || booking.payment_status === 'PAID' || !booking.consent_at || !booking.terms_accepted_at || booking.terms_policy_version !== 'terms-2026-11-14-v1' || !booking.refund_policy_accepted_at || booking.refund_policy_version !== 'refund-2026-11-14-v1'}>{paymentSavingId === booking.id ? 'Creating link…' : 'Create Cashfree Pay Link'}</button>{booking.payment_status === 'PAID' ? <small className="dsa-payment-policy-warning">This booking is already PAID. A new payment link is disabled.</small> : (!booking.consent_at || !booking.terms_accepted_at || booking.terms_policy_version !== 'terms-2026-11-14-v1' || !booking.refund_policy_accepted_at || booking.refund_policy_version !== 'refund-2026-11-14-v1') ? <small className="dsa-payment-policy-warning">Payment link locked: current Terms &amp; Conditions and Refund Policy consent must be recorded first.</small> : null}
   </div>
   <div className="dsa-payment-status"><span><b>Customer payment status:</b> {booking.payment_status || 'AWAITING PRICE'}</span>{booking.payment_amount != null && <span><b>Total collected:</b> ₹{Number(booking.payment_amount).toFixed(2)}</span>}{booking.payment_paid_at && <span><b>Customer paid at:</b> {formatSlipTime(booking.payment_paid_at)} IST</span>}</div>
-  <div className="dsa-payment-status"><span><b>Government/provider fee collected:</b> ₹{Number(booking.government_fee || 0).toFixed(2)}</span><span><b>TANSHU ONLINE service fee:</b> ₹{Number(booking.tanshu_service_fee || 0).toFixed(2)}</span><span><b>Official deposit status:</b> {booking.government_payment_status || 'UNVERIFIED'}</span></div>
-  {Number(booking.government_fee || 0) > 0 && (booking.government_payment_status !== 'PAID'
-    ? <div className="dsa-payment-link"><input aria-label="Official government payment receipt reference" placeholder="Official receipt / transaction reference" minLength={6} maxLength={120} value={draftGovernmentReferences[booking.id] || ''} onChange={(e) => setDraftGovernmentReferences((old) => ({ ...old, [booking.id]: e.target.value }))} /><input aria-label="Upload official government receipt" type="file" accept="application/pdf,image/jpeg,image/png" onChange={(e) => setDraftGovernmentEvidence((old) => ({ ...old, [booking.id]: e.target.files?.[0] || null }))} /><button type="button" onClick={() => void markGovernmentFeePaid(booking)} disabled={savingId === booking.id || booking.payment_status !== 'PAID' || !draftGovernmentEvidence[booking.id]}>Upload receipt &amp; record deposit</button><small>{booking.payment_status !== 'PAID' ? 'Customer payment must be confirmed first.' : 'Required: genuine department receipt (PDF/JPG/PNG, max 5 MB) plus its official reference. Stored privately; upload records operator evidence, it does not independently verify the department payment.'}</small></div>
-    : booking.government_evidence_id ? <div className="dsa-payment-status"><span><b>Official payment reference:</b> {booking.government_payment_reference || 'Recorded'}</span>{booking.government_paid_at && <span><b>Evidence uploaded:</b> {formatSlipTime(booking.government_paid_at)} IST</span>}<button type="button" onClick={() => void openGovernmentEvidence(booking)}>View official receipt evidence</button></div> : <div className="dsa-payment-policy-warning">Legacy reference-only record. No receipt evidence is on file; re-upload the official receipt to verify the record.</div>)} 
+  <div className="dsa-payment-status"><span><b>Official government/provider fee recorded (separate when direct):</b> ₹{Number(booking.government_fee || 0).toFixed(2)}</span><span><b>TANSHU ONLINE service fee:</b> ₹{Number(booking.tanshu_service_fee || 0).toFixed(2)}</span><span><b>Official fee payment status:</b> {booking.government_payment_status === 'CUSTOMER_DIRECT' ? 'CUSTOMER TO PAY DIRECTLY (NOT IN CASHFREE)' : booking.government_payment_status === 'CUSTOMER_DIRECT_PAID' ? 'PAID DIRECTLY — OFFICIAL RECEIPT RECORDED' : booking.government_payment_status || 'UNVERIFIED'}</span></div>
+  {(booking.government_payment_status === 'CUSTOMER_DIRECT' || (Number(booking.government_fee || 0) > 0 && booking.government_payment_status !== 'PAID')) && booking.government_payment_status !== 'CUSTOMER_DIRECT_PAID'
+    ? <div className="dsa-payment-link">{booking.government_payment_status === 'CUSTOMER_DIRECT' && <input aria-label="Official government fee amount paid directly" type="number" min="0.01" max="100000" step="0.01" placeholder="Official fee paid directly (₹)" value={draftGovernmentAmounts[booking.id] || ''} onChange={(e) => setDraftGovernmentAmounts((old) => ({ ...old, [booking.id]: e.target.value }))} />}<input aria-label="Official government payment receipt reference" placeholder="Official receipt / transaction reference" minLength={6} maxLength={120} value={draftGovernmentReferences[booking.id] || ''} onChange={(e) => setDraftGovernmentReferences((old) => ({ ...old, [booking.id]: e.target.value }))} /><input aria-label="Upload official government receipt" type="file" accept="application/pdf,image/jpeg,image/png" onChange={(e) => setDraftGovernmentEvidence((old) => ({ ...old, [booking.id]: e.target.files?.[0] || null }))} /><button type="button" onClick={() => void markGovernmentFeePaid(booking)} disabled={savingId === booking.id || booking.payment_status !== 'PAID' || !draftGovernmentEvidence[booking.id]}>Upload official receipt &amp; record direct payment / deposit</button><small>{booking.payment_status !== 'PAID' ? 'Customer payment must be confirmed first.' : 'Required: genuine department receipt (PDF/JPG/PNG, max 5 MB) plus its official reference. Stored privately; upload records operator evidence, it does not independently verify the department payment.'}</small></div>
+    : booking.government_evidence_id ? <div className="dsa-payment-status"><span><b>Official payment reference:</b> {booking.government_payment_reference || 'Recorded'}</span>{booking.government_paid_at && <span><b>Evidence uploaded:</b> {formatSlipTime(booking.government_paid_at)} IST</span>}<button type="button" onClick={() => void openGovernmentEvidence(booking)}>View official receipt evidence</button></div> : <div className="dsa-payment-policy-warning">Legacy reference-only record. No receipt evidence is on file; re-upload the official receipt to verify the record.</div>} 
   {booking.payment_link_url && <div className="dsa-payment-link"><a href={booking.payment_link_url} target="_blank" rel="noreferrer">Open payment link</a><button type="button" onClick={() => void copyPaymentLink(String(booking.payment_link_url))}>Copy link to share</button></div>}
-</section><div className="dsa-status-row"><label>Status<select value={draftStatuses[booking.id] || booking.status} onChange={(e) => setDraftStatuses((old) => ({ ...old, [booking.id]: e.target.value as BookingStatus }))}>{STATUS_OPTIONS.map((status) => <option value={status} key={status}>{status.replaceAll('_', ' ')}</option>)}</select></label><label>Estimated completion (local time)<input type="datetime-local" value={draftEstimates[booking.id] || ''} onChange={(e) => setDraftEstimates((old) => ({ ...old, [booking.id]: e.target.value }))} /></label><label>Customer update note<input value={draftNotes[booking.id] || ''} maxLength={500} placeholder="Visible to customer — short progress update" onChange={(e) => setDraftNotes((old) => ({ ...old, [booking.id]: e.target.value }))} /></label><button onClick={() => void updateStatus(booking)} disabled={savingId === booking.id || ((draftStatuses[booking.id] || booking.status) === booking.status && (draftEstimates[booking.id] || '') === toLocalDateTimeInput(booking.estimated_completion_at) && !(draftNotes[booking.id] || '').trim())}>{savingId === booking.id ? 'Saving…' : 'Save update'}</button></div></article>)}</div><footer className="dsa-footer"><a href="/digital-seva">← Back to Digital Seva</a><span>Booking records are private. Do not share customer contact details.</span></footer></div>;
+</section><div className="dsa-status-row dsa-completion-controls"><label>Status<select disabled={booking.status === 'COMPLETED' || Boolean(booking.completion_confirmed_at)} value={draftStatuses[booking.id] || booking.status} onChange={(e) => setDraftStatuses((old) => ({ ...old, [booking.id]: e.target.value as BookingStatus }))}>{STATUS_OPTIONS.map((status) => <option value={status} key={status}>{status.replaceAll('_', ' ')}</option>)}</select></label>{(draftStatuses[booking.id] || booking.status) === 'COMPLETED' ? <><label>Work completion date<input type="date" value={draftCompletionDates[booking.id] || ''} onChange={(e) => setDraftCompletionDates((old) => ({ ...old, [booking.id]: e.target.value }))} /></label><label>Work completion time<input type="time" value={draftCompletionTimes[booking.id] || ''} onChange={(e) => setDraftCompletionTimes((old) => ({ ...old, [booking.id]: e.target.value }))} /></label><label className="dsa-completion-file">Completed customer document (PDF / JPG / PNG)<input type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onChange={(e) => setDraftCompletionFiles((old) => ({ ...old, [booking.id]: e.target.files?.[0] || null }))} /><small>{draftCompletionFiles[booking.id]?.name || draftCompletionFileNames[booking.id] || 'Choose the final slip / document you are sending to the customer'}</small></label></> : null}<button onClick={() => void updateStatus(booking)} disabled={savingId === booking.id || Boolean(booking.completion_confirmed_at)}>{savingId === booking.id ? 'Saving…' : 'Save & Update'}</button>{booking.status === 'COMPLETED' && booking.completion_document_id && !booking.completion_confirmed_at && <><button type="button" className="dsa-completion-download" onClick={() => void openCompletionReceipt(booking)}>Open / Download Completion Receipt PDF</button><small className="dsa-completion-next-step">Download the PDF, send the completed document to the customer on WhatsApp, then click Done.</small><button type="button" className="dsa-completion-done" onClick={() => void markCompletionDone(booking)} disabled={savingId === booking.id}>{savingId === booking.id ? 'Saving…' : 'Done – Move to Old Requests'}</button></>}</div></article>)}</div><footer className="dsa-footer"><a href="/digital-seva">← Back to Digital Seva</a><span>Booking records are private. Do not share customer contact details.</span></footer></div>;
 }

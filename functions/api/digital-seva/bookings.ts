@@ -7,7 +7,7 @@ import { getServiceDocumentOptions } from '../../../src/features/digital-seva/se
 import { cashfreeApiBase } from './_cashfree';
 interface Env { DIGITAL_SEVA_DB?: any; SUPABASE_URL?: string; SUPABASE_SECRET_KEY?: string; DIGITAL_SEVA_PII_SECRET?: string; ADMIN_SECRET_TOKEN?: string; CASHFREE_APP_ID?: string; CASHFREE_SECRET_KEY?: string; CASHFREE_ENVIRONMENT?: string; }
 
-const ALLOWED_SERVICE_IDS = new Set(["pan-new","pan-retrieve","pan-correction","pan-photo-signature","aadhaar-address-doc","aadhaar-address-hof","aadhaar-co","aadhaar-mobile","aadhaar-mobile-check","aadhaar-email","aadhaar-lost","aadhaar-download","certificate-income","certificate-caste","certificate-residence","certificate-correction","voter-new","voter-correction","ration-new","driving-licence","ration-update","scheme-check","online-form","website-services","pdf-text-edit","pdf-compress","pdf-merge","pdf-split","pdf-jpg","pdf-word","pdf-edit","image-compress","signature-resize","scan-clean","typing-format","aadhaar-pvc-assistance","bw-print","colour-print","passport-photo","photo-background","photo-enhance","photo-edit","image-format","signature-clean","thumbnail","poster-banner","social-post","logo-brand","reel-edit","long-video-edit","video-subtitles","video-convert","resume","cover-letter","biodata","invoice","receipt","quotation","letter-doc","presentation","state-income-certificate","state-caste-certificate","state-residence-certificate","birth-certificate-copy","marriage-certificate","land-record-copy","state-ration-card","death-certificate-copy","ews-certificate","obc-ncl-certificate","website-app-brief","pension-old-age","pension-widow","pension-disability","state-scholarship","employment-exchange","labour-card","construction-worker-benefits","land-mutation","land-revenue-payment","legal-heir-certificate","character-certificate","senior-citizen-certificate","trade-license","shop-establishment","rti-application","public-grievance","family-register-copy","marriage-assistance-scheme","water-utility-grievance","electricity-utility","marksheet-cleanup","document-restoration","handwritten-to-digital","affidavit-draft-format","photo-print-sheet","id-card-print-layout","resume-professional","job-application-pack","up-family-register-copy","up-land-record-copy","mp-samagra-id-assistance","rajasthan-jan-aadhaar-update","odisha-legal-heir-certificate","odisha-ror-certified-copy","jharkhand-local-resident-certificate"]);
+const ALLOWED_SERVICE_IDS = new Set(["pan-new","pan-retrieve","pan-correction","pan-photo-signature","aadhaar-address-doc","aadhaar-address-hof","aadhaar-co","aadhaar-mobile","aadhaar-mobile-check","aadhaar-email","aadhaar-lost","aadhaar-download","certificate-income","certificate-caste","certificate-residence","certificate-correction","voter-new","voter-correction","ration-new","driving-licence","ration-update","scheme-check","online-form","website-services","pdf-text-edit","pdf-compress","pdf-merge","pdf-split","pdf-jpg","pdf-word","pdf-edit","image-compress","signature-resize","scan-clean","typing-format","aadhaar-pvc-assistance","bw-print","colour-print","passport-photo","photo-background","photo-enhance","photo-edit","image-format","signature-clean","thumbnail","poster-banner","social-post","logo-brand","reel-edit","long-video-edit","video-subtitles","video-convert","resume","cover-letter","biodata","invoice","receipt","quotation","letter-doc","presentation","state-income-certificate","state-caste-certificate","state-residence-certificate","birth-certificate-copy","marriage-certificate","land-record-copy","state-ration-card","state-certificate-complex","death-certificate-copy","ews-certificate","obc-ncl-certificate","website-app-brief","pension-old-age","pension-widow","pension-disability","state-scholarship","employment-exchange","labour-card","construction-worker-benefits","land-mutation","land-revenue-payment","legal-heir-certificate","character-certificate","senior-citizen-certificate","trade-license","shop-establishment","rti-application","public-grievance","family-register-copy","marriage-assistance-scheme","water-utility-grievance","electricity-utility","marksheet-cleanup","document-restoration","handwritten-to-digital","affidavit-draft-format","photo-print-sheet","id-card-print-layout","resume-professional","job-application-pack","up-family-register-copy","up-land-record-copy","mp-samagra-id-assistance","rajasthan-jan-aadhaar-update","odisha-legal-heir-certificate","odisha-ror-certified-copy","jharkhand-local-resident-certificate"]);
 const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
 const attempts = new Map<string, { count: number; resetAt: number }>();
 
@@ -64,17 +64,8 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   if (contentLength > 22 * 1024 * 1024) return json({ success: false, error: 'The total upload is too large. Please upload fewer or smaller files.' }, 413);
   if (!env.DIGITAL_SEVA_DB) return json({ success: false, error: 'Digital Seva booking is not enabled yet. The dedicated Preview database must be connected first.' }, 503);
 
-  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
-  const now = Date.now();
-  const current = attempts.get(ip);
-  if (attempts.size > 1000) {
-    for (const [key, value] of attempts) if (value.resetAt <= now) attempts.delete(key);
-  }
-  if (current && current.resetAt > now && current.count >= 5) {
-    return json({ success: false, error: 'Too many requests. Please wait a few minutes and try again.' }, 429);
-  }
-  if (!current || current.resetAt <= now) attempts.set(ip, { count: 1, resetAt: now + 10 * 60 * 1000 });
-  else attempts.set(ip, { count: current.count + 1, resetAt: current.resetAt });
+  // Rate-limit only after the paid order is identified below. A shared IP limit here
+  // blocks unrelated customers and legitimate retries of an already-paid order.
 
   let body: any = null;
   let uploadInputs: Array<{ documentType: string; file: File }> = [];
@@ -123,11 +114,20 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   const agencyName = operator ? String(operator.agencyName || '').trim() : '';
   const agencyAddress = operator ? String(operator.agencyAddress || '').trim() : '';
   const taskDetails = String(body.taskDetails || '').trim();
+  const quickSelectedTaskLabel = String(body.serviceOptions?.quickSelectedTaskLabels || body.taskDetails || '').trim();
+  const stateCertificateIds = new Set(['state-income-certificate', 'state-caste-certificate', 'state-residence-certificate', 'state-certificate-complex']);
+  const biharCertificateIds = new Set(['certificate-income', 'certificate-caste', 'certificate-residence']);
+  if (quickRequest && stateCertificateIds.has(serviceId) && !/(Uttar Pradesh|उत्तर प्रदेश|Chhattisgarh|छत्तीसगढ़|Jharkhand|झारखंड|Odisha|ओडिशा|Tamil Nadu|तमिलनाडु|Andhra Pradesh|आंध्र प्रदेश)/i.test(quickSelectedTaskLabel)) {
+    return json({ success: false, error: 'The selected state certificate route is not verified for this request.' }, 400);
+  }
+  if (quickRequest && serviceId === 'state-ration-card' && !/(West Bengal|पश्चिम बंगाल|Rajasthan|राजस्थान)/i.test(quickSelectedTaskLabel)) {
+    return json({ success: false, error: 'The selected ration-card state is not enabled for this request.' }, 400);
+  }
   const corrections = Array.isArray(body.corrections) ? body.corrections.filter((x: unknown) => typeof x === 'string').slice(0, 20) : [];
   if (quickRequest) {
-    const quickPayEnabled = new Set(['aadhaar-address-doc', 'aadhaar-download', 'pan-correction', 'pan-photo-signature']);
+    const quickPayEnabled = new Set(['aadhaar-address-doc', 'aadhaar-download', 'pan-correction', 'pan-photo-signature', 'certificate-income', 'certificate-caste', 'certificate-residence', 'state-income-certificate', 'state-caste-certificate', 'state-residence-certificate', 'state-ration-card', 'state-certificate-complex']);
     if (!quickPayEnabled.has(serviceId)) return json({ success: false, error: 'This service is not enabled for quick online payment yet. Please contact the service team before paying.' }, 400);
-    if (serviceId === 'pan-correction' && (corrections.length !== 1 || !['name', 'father-name', 'mobile'].includes(corrections[0]))) {
+    if (serviceId === 'pan-correction' && (corrections.length !== 1 || !['name', 'father-name', 'mother-name', 'mobile', 'email', 'date-of-birth', 'address', 'gender', 'parent-print', 'passport-number', 'taxpayer-id', 'landline'].includes(corrections[0]))) {
       return json({ success: false, error: 'This PAN correction type is not enabled for quick online payment yet.' }, 400);
     }
     if (serviceId !== 'pan-correction' && corrections.length) {
@@ -136,7 +136,16 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   }
   const selectedDocuments = Array.isArray(body.selectedDocuments) ? body.selectedDocuments.filter((x: unknown) => typeof x === 'string').slice(0, 40) : [];
   const fieldValues = body.fieldValues && typeof body.fieldValues === 'object' && !Array.isArray(body.fieldValues) ? body.fieldValues : {};
-  const serviceOptions = body.serviceOptions && typeof body.serviceOptions === 'object' && !Array.isArray(body.serviceOptions) ? body.serviceOptions : {};
+  const serviceOptions = body.serviceOptions && typeof body.serviceOptions === 'object' && !Array.isArray(body.serviceOptions) ? { ...body.serviceOptions } : {};
+  // These three legacy certificate service IDs are Bihar-only routes. Record that
+  // route explicitly instead of rejecting an otherwise valid paid request because
+  // the customer-facing task label omitted the state name.
+  if (quickRequest && biharCertificateIds.has(serviceId)) {
+    const selectedLabel = String(serviceOptions.quickSelectedTaskLabels || '').trim();
+    serviceOptions.quickSelectedTaskLabels = selectedLabel
+      ? (/(Bihar|बिहार)/i.test(selectedLabel) ? selectedLabel : `${selectedLabel} / Bihar`)
+      : 'Bihar certificate service';
+  }
   const otherDocumentName = String(body.otherDocumentName || '').trim();
   const requiredForRequest = quickRequest
     ? []
@@ -260,6 +269,23 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
           Math.round(Number(checkoutOrder.amount) * 100) !== quote.totalAmount * 100) {
         return json({ success: false, error: 'The payment order does not match this service, customer or approved total.' }, 409);
       }
+
+      // Scope retry protection to this checkout order, not the visitor's IP.
+      // This avoids blocking multiple customers behind the same network and lets an
+      // existing paid request recover independently. A completed idempotent booking
+      // returns above before consuming another attempt.
+      const attemptKey = `paid-order:${paymentOrderId}`;
+      const now = Date.now();
+      const current = attempts.get(attemptKey);
+      if (attempts.size > 1000) {
+        for (const [key, value] of attempts) if (value.resetAt <= now) attempts.delete(key);
+      }
+      if (current && current.resetAt > now && current.count >= 10) {
+        return json({ success: false, error: 'This paid request has reached its retry limit. Please contact support; do not pay again.' }, 429);
+      }
+      if (!current || current.resetAt <= now) attempts.set(attemptKey, { count: 1, resetAt: now + 10 * 60 * 1000 });
+      else attempts.set(attemptKey, { count: current.count + 1, resetAt: current.resetAt });
+
       const cashfreeResponse = await fetch(`${cashfreeApiBase(env)}/orders/${encodeURIComponent(paymentOrderId)}`, {
         headers: { 'x-client-id': env.CASHFREE_APP_ID, 'x-client-secret': env.CASHFREE_SECRET_KEY, 'x-api-version': '2022-09-01' }
       });

@@ -990,3 +990,62 @@
 
 .ds-service-picker-results>button.ds-service-picker-best-match{border-color:#c39a4a;background:linear-gradient(120deg,#fff8e6,#fff);box-shadow:0 4px 14px rgba(143,112,53,.12);font-weight:750}
 .ds-service-picker-results>button.ds-service-picker-best-match>svg{color:#8b641c}
+
+/* Digital Seva admin: request categories, numbered application headings and exact-match customer search */
+.dsa-admin-search{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.dsa-admin-search-field{display:block;flex:1 1 320px;min-width:220px}
+.dsa-admin-search-field input{width:100%;min-width:0}
+.dsa-admin-search>button{min-height:40px;padding:0 16px;border:1px solid #b68a36;border-radius:9px;background:linear-gradient(135deg,#fff7e5,#fff);color:#654916;font-weight:800;cursor:pointer}
+.dsa-admin-search>button:disabled{opacity:.45;cursor:not-allowed}
+.dsa-admin-search>button.dsa-search-clear{border-color:#d8dde6;background:#fff;color:#647084}
+.dsa-request-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.dsa-request-tabs>button{display:flex;align-items:center;gap:9px;min-width:0;padding:13px 14px;border:1px solid #e2e7ef;border-radius:12px;background:#fff;color:#344154;text-align:left;font-size:12px;font-weight:750;cursor:pointer;box-shadow:0 3px 12px rgba(20,34,58,.035)}
+.dsa-request-tabs>button>span{display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:8px;background:#f2f4f8;color:#788397;font-size:10px;font-weight:850}
+.dsa-request-tabs>button>b{margin-left:auto;display:grid;place-items:center;min-width:25px;height:25px;padding:0 6px;border-radius:20px;background:#f2f4f8;color:#46536a;font-size:11px}
+.dsa-request-tabs>button.active{border-color:#c49b4d;background:linear-gradient(135deg,#fffaf0,#fff);color:#654916;box-shadow:0 5px 16px rgba(143,112,53,.10)}
+.dsa-request-tabs>button.active>span,.dsa-request-tabs>button.active>b{background:#f4e6c5;color:#755316}
+.dsa-request-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 12px;padding:12px 15px;border:1px solid #e9e1d2;border-radius:10px;background:#fffdf8}
+.dsa-request-section-heading>span{color:#8b641c;font-size:11px;font-weight:900;letter-spacing:.07em}
+.dsa-request-section-heading>strong{color:#687386;font-size:11px}
+.dsa-request-card-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 0 12px;padding:10px 12px;border-radius:9px;background:linear-gradient(100deg,#f8f4e9,#f7f8fb);border:1px solid #ece6d9}
+.dsa-request-card-heading>span{display:grid;place-items:center;min-width:56px;padding:5px 7px;border-radius:6px;background:#253047;color:#fff;font-size:9px;font-weight:900;letter-spacing:.08em}
+.dsa-request-card-heading>strong{flex:1 1 180px;color:#263247;font-size:13px}
+.dsa-request-card-heading>small{padding:5px 8px;border-radius:20px;background:#fff;color:#6c7585;font-size:9px;font-weight:800}
+@media(max-width:700px){.dsa-request-tabs{grid-template-columns:1fr}.dsa-request-tabs>button{padding:11px 12px}.dsa-admin-search-field{flex-basis:100%}.dsa-admin-search>button{flex:1}.dsa-request-section-heading{align-items:flex-start;flex-direction:column}}
+
+/* Digital Seva admin request filters: keep all four categories on one compact row. */
+.dsa-request-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 14px}
+.dsa-request-tabs>button{gap:6px;padding:9px 8px;border-radius:10px;font-size:10px;line-height:1.25;white-space:normal}
+.dsa-request-tabs>button>span{flex:0 0 21px;height:21px;border-radius:6px;font-size:9px}
+.dsa-request-tabs>button>b{flex:0 0 auto;min-width:20px;height:20px;padding:0 5px;font-size:10px}
+.dsa-admin-payment-archive{margin:0 0 14px;border:1px solid #eadfc9;border-radius:10px;background:#fffdf8}
+.dsa-admin-payment-archive>summary{padding:9px 12px;color:#76551d;font-size:11px;font-weight:800;cursor:pointer;list-style-position:inside}
+.dsa-admin-payment-archive[open]>summary{border-bottom:1px solid #eadfc9}
+.dsa-admin-payment-archive>.dsa-payment-panel{margin:10px!important}
+@media(max-width:700px){
+  .dsa-request-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .dsa-request-tabs>button{justify-content:center;gap:4px;padding:8px 5px;font-size:9px}
+  .dsa-request-tabs>button>span{flex-basis:18px;height:18px;font-size:8px}
+  .dsa-request-tabs>button>b{min-width:18px;height:18px;padding:0 4px;font-size:9px}
+}
+@media(max-width:380px){
+  .dsa-request-tabs>button{gap:3px;padding:7px 3px;font-size:8px}
+  .dsa-request-tabs>button>span{flex-basis:16px;height:16px}
+}
+
+
+/* Digital Seva admin completion workflow */
+.dsa-completion-controls{align-items:end;grid-template-columns:minmax(150px,.8fr) repeat(2,minmax(140px,.7fr)) minmax(220px,1.4fr) auto;gap:10px}
+.dsa-completion-controls>label{min-width:0}
+.dsa-completion-controls input[type="date"],.dsa-completion-controls input[type="time"],.dsa-completion-controls input[type="file"]{width:100%;min-width:0}
+.dsa-completion-file small{display:block;margin-top:5px;color:#647084;font-size:10px;overflow-wrap:anywhere}
+.dsa-completion-controls>button{min-height:40px;white-space:nowrap}
+.dsa-completion-download{border:1px solid #b68a36!important;background:#fff8e8!important;color:#76551d!important}
+@media(max-width:900px){.dsa-completion-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.dsa-completion-file{grid-column:1/-1}.dsa-completion-controls>button{width:100%}}
+@media(max-width:560px){.dsa-completion-controls{grid-template-columns:1fr}.dsa-completion-file{grid-column:auto}.dsa-completion-controls>button{white-space:normal}}
+
+/* Completion receipt hand-off: explicit operator acknowledgement before archiving. */
+.dsa-request-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dsa-completion-next-step{grid-column:1/-1;align-self:center;color:#687386;font-size:11px;line-height:1.45}
+.dsa-completion-done{border:1px solid #16734a!important;background:#eaf7ef!important;color:#145b3d!important;font-weight:800}
+@media(max-width:700px){.dsa-request-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
