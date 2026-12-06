@@ -18,6 +18,10 @@ function toPaise(value: unknown): number {
   const amount = Number(value);
   return Number.isFinite(amount) ? Math.round(amount * 100) : -1;
 }
+function normalizePhone(value: unknown): string {
+  const digits = String(value || '').replace(/\D/g, '');
+  return digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits;
+}
 
 export async function onRequestPost({ request, env }: { request: Request; env: Env }): Promise<Response> {
   if (!validOrigin(request)) return json({ success: false, error: 'Request origin was not accepted.' }, 403);
