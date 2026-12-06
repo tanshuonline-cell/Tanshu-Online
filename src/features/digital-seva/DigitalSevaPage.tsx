@@ -170,10 +170,67 @@ export default function DigitalSevaPage() {
       // A QR entry is a fresh quick request; do not overlay an unrelated old paid-order modal.
       if (new URL(window.location.href).searchParams.has('quickService')) return;
       let saved = '';
+      let pendingSaved = '';
       try {
         saved = window.localStorage.getItem('tanshu-ds-paid-checkout-v1') ||
           window.sessionStorage.getItem('tanshu-ds-paid-checkout-v1') || '';
+        pendingSaved = window.localStorage.getItem('tanshu-ds-pending-checkout-v1') ||
+          window.sessionStorage.getItem('tanshu-ds-pending-checkout-v1') || '';
       } catch { return; }
+
+      // Cashfree can return through its hosted page before the checkout SDK promise
+      // resolves. In that case the pending order exists, but the paid marker was never
+      // written. Verify that exact order server-to-server before restoring the UI.
+      if (!saved && pendingSaved) {
+        try {
+          const pending = JSON.parse(pendingSaved) as {
+            orderId?: string; serviceId?: string; name?: string; nameHindi?: string;
+            phone?: string; email?: string; quickRequest?: boolean; quickTaskKey?: string;
+            quickTaskLabel?: string; termsAcceptedAt?: string; refundAcceptedAt?: string;
+            termsPolicyVersion?: string; refundPolicyVersion?: string;
+          };
+          const pendingOrderId = String(pending.orderId || '');
+          const pendingService = SEVA_SERVICES.find((item) => item.id === pending.serviceId);
+          if (pendingOrderId && pendingService) {
+            const verifyResponse = await fetch('/api/digital-seva/verify-checkout', {
+              method: 'POST', credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ orderId: pendingOrderId })
+            });
+            const verified = await verifyResponse.json().catch(() => ({}));
+            if (!cancelled && verifyResponse.ok && verified.success && verified.paid &&
+                verified.serviceId === pendingService.id) {
+              const payment: PrepaidDigitalSevaPayment = {
+                orderId: pendingOrderId,
+                customerName: String(pending.name || ''),
+                customerNameHindi: String(pending.nameHindi || ''),
+                quickRequest: pending.quickRequest === true,
+                quickTaskKey: String(pending.quickTaskKey || ''),
+                quickTaskLabel: String(pending.quickTaskLabel || ''),
+                customerPhone: String(pending.phone || '').replace(/\\D/g, '').replace(/^91(?=\\d{10}$)/, ''),
+                customerEmail: String(pending.email || ''),
+                consent: true,
+                termsAccepted: true,
+                termsAcceptedAt: String(pending.termsAcceptedAt || new Date().toISOString()),
+                refundPolicyAccepted: true,
+                refundAcceptedAt: String(pending.refundAcceptedAt || new Date().toISOString()),
+                termsPolicyVersion: String(pending.termsPolicyVersion || 'terms-2026-11-15-v2'),
+                refundPolicyVersion: String(pending.refundPolicyVersion || 'refund-2026-11-15-v2')
+              };
+              saved = JSON.stringify({ serviceId: pendingService.id, payment, quickRequest: payment.quickRequest });
+              try {
+                window.localStorage.setItem('tanshu-ds-paid-checkout-v1', saved);
+                window.sessionStorage.setItem('tanshu-ds-paid-checkout-v1', saved);
+                window.localStorage.removeItem('tanshu-ds-pending-checkout-v1');
+                window.sessionStorage.removeItem('tanshu-ds-pending-checkout-v1');
+              } catch { /* the current page still has the verified payment in memory */ }
+            }
+          }
+        } catch {
+          // Keep the pending marker; a failed verification must never trigger a new payment.
+        }
+      }
+
       if (!saved) {
         const queryOrderId = new URL(window.location.href).searchParams.get('cashfree_order_id') || '';
         if (!queryOrderId) return;
@@ -225,8 +282,7 @@ export default function DigitalSevaPage() {
             setShowPaymentSuccess(true);
           }
         }
-        // PENDING / VERIFYING is deliberately not auto-opened. The customer can
-        // use Pay Now or Recover Request without being shown a stale submit form.
+        // PENDING / VERIFYING remains saved and can be checked again without paying.
       } catch {
         // Keep the marker for explicit recovery; never show an unverified stale form.
       }
