@@ -54,7 +54,14 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     await env.DIGITAL_SEVA_DB.prepare(
       "UPDATE digital_seva_checkout_orders SET status = 'PAID', paid_at = COALESCE(paid_at, CURRENT_TIMESTAMP), updated_at = CURRENT_TIMESTAMP WHERE order_id = ? AND status = 'PENDING'"
     ).bind(orderId).run();
-    return json({ success: true, paid: true, orderId, serviceId: String(local.service_id), amount: quote.totalAmount, currency: 'INR' });
+    const customer = verified.customer_details && typeof verified.customer_details === 'object' ? verified.customer_details : {};
+    return json({
+      success: true, paid: true, orderId, serviceId: String(local.service_id),
+      amount: quote.totalAmount, currency: 'INR',
+      customerName: String(customer.customer_name || ''),
+      customerPhone: normalizePhone(customer.customer_phone),
+      customerEmail: String(customer.customer_email || '')
+    });
   } catch (error) {
     console.error('Digital Seva verify-checkout failed:', error);
     return json({ success: false, error: 'Payment verification could not be completed. Do not pay again; retry verification shortly.' }, 503);
