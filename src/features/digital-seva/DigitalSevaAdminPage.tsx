@@ -596,10 +596,12 @@ export default function DigitalSevaAdminPage() {
     booking.requester_type, booking.application_for, booking.booking_reference,
     booking.customer_name, booking.customer_email
   ].filter(Boolean).join(' '));
-  // RECEIVED means the customer submitted the paid request but operator work has not started.
-  const isPendingRequest = (booking: Booking) => !isTestRequest(booking) && booking.status === 'RECEIVED';
-  // Once the operator starts checking/working, the request moves out of Pending.
-  const isNewRequest = (booking: Booking) => !isTestRequest(booking) && ['IN_REVIEW', 'WAITING_FOR_CUSTOMER', 'IN_PROGRESS'].includes(booking.status);
+  // New Requests are only freshly submitted applications awaiting operator review.
+  const isNewRequest = (booking: Booking) => !isTestRequest(booking) && booking.status === 'RECEIVED';
+  // Once review/work starts, keep the request in Pending until it is completed.
+  // WAITING_FOR_CUSTOMER is retained here only for visibility of any legacy records.
+  const isPendingRequest = (booking: Booking) => !isTestRequest(booking) && ['IN_REVIEW', 'IN_PROGRESS', 'WAITING_FOR_CUSTOMER'].includes(booking.status);
+  // Keep legacy cancelled records visible in the archive so no historical request is lost.
   const isCompletedRequest = (booking: Booking) => !isTestRequest(booking) && ['COMPLETED', 'CANCELLED'].includes(booking.status);
   const testRequests = bookings.filter(isTestRequest);
   const newRequests = bookings.filter(isNewRequest);
