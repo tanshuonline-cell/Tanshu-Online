@@ -154,7 +154,13 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
       termsPolicyVersion: TERMS_POLICY_VERSION,
       refundPolicyVersion: REFUND_POLICY_VERSION
     };
-    try { window.localStorage.setItem('tanshu-ds-paid-checkout-v1', JSON.stringify({ serviceId: selected.id, payment, quickRequest })); window.localStorage.removeItem('tanshu-ds-pending-checkout-v1'); } catch { /* session storage is optional */ }
+    const paidMarker = JSON.stringify({ serviceId: selected.id, payment, quickRequest });
+    try {
+      window.localStorage.setItem('tanshu-ds-paid-checkout-v1', paidMarker);
+      window.sessionStorage.setItem('tanshu-ds-paid-checkout-v1', paidMarker);
+      window.localStorage.removeItem('tanshu-ds-pending-checkout-v1');
+      window.sessionStorage.removeItem('tanshu-ds-pending-checkout-v1');
+    } catch { /* the verified payment remains in memory for this session */ }
     onPaid(selected, payment);
   };
 
@@ -196,7 +202,16 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
         setPendingOrderId(orderId);
         checkoutMode = data.cashfreeMode === 'production' ? 'production' : 'sandbox';
         setCashfreeMode(checkoutMode);
-        try { window.localStorage.setItem('tanshu-ds-pending-checkout-v1', JSON.stringify({ orderId, serviceId: selected.id, name: name.trim(), nameHindi: nameHindi.trim(), phone, email: email.trim(), termsAcceptedAt, refundAcceptedAt, termsPolicyVersion: TERMS_POLICY_VERSION, refundPolicyVersion: REFUND_POLICY_VERSION })); } catch { /* session storage is optional */ }
+        const pendingMarker = JSON.stringify({
+          orderId, serviceId: selected.id, name: name.trim(), nameHindi: nameHindi.trim(),
+          phone, email: email.trim(), quickRequest, quickTaskKey, quickTaskLabel,
+          termsAcceptedAt, refundAcceptedAt, termsPolicyVersion: TERMS_POLICY_VERSION,
+          refundPolicyVersion: REFUND_POLICY_VERSION
+        });
+        try {
+          window.localStorage.setItem('tanshu-ds-pending-checkout-v1', pendingMarker);
+          window.sessionStorage.setItem('tanshu-ds-pending-checkout-v1', pendingMarker);
+        } catch { /* preserve the in-memory checkout if browser storage is unavailable */ }
       }
       await loadCashfreeSdk();
       const sessionResponse = await fetch('/api/digital-seva/checkout', {
