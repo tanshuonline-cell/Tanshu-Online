@@ -1012,3 +1012,23 @@
 .dsa-request-card-heading>strong{flex:1 1 180px;color:#263247;font-size:13px}
 .dsa-request-card-heading>small{padding:5px 8px;border-radius:20px;background:#fff;color:#6c7585;font-size:9px;font-weight:800}
 @media(max-width:700px){.dsa-request-tabs{grid-template-columns:1fr}.dsa-request-tabs>button{padding:11px 12px}.dsa-admin-search-field{flex-basis:100%}.dsa-admin-search>button{flex:1}.dsa-request-section-heading{align-items:flex-start;flex-direction:column}}
+
+/* Digital Seva admin request filters: keep all four categories on one compact row. */
+.dsa-request-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 14px}
+.dsa-request-tabs>button{gap:6px;padding:9px 8px;border-radius:10px;font-size:10px;line-height:1.25;white-space:normal}
+.dsa-request-tabs>button>span{flex:0 0 21px;height:21px;border-radius:6px;font-size:9px}
+.dsa-request-tabs>button>b{flex:0 0 auto;min-width:20px;height:20px;padding:0 5px;font-size:10px}
+.dsa-admin-payment-archive{margin:0 0 14px;border:1px solid #eadfc9;border-radius:10px;background:#fffdf8}
+.dsa-admin-payment-archive>summary{padding:9px 12px;color:#76551d;font-size:11px;font-weight:800;cursor:pointer;list-style-position:inside}
+.dsa-admin-payment-archive[open]>summary{border-bottom:1px solid #eadfc9}
+.dsa-admin-payment-archive>.dsa-payment-panel{margin:10px!important}
+@media(max-width:700px){
+  .dsa-request-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .dsa-request-tabs>button{justify-content:center;gap:4px;padding:8px 5px;font-size:9px}
+  .dsa-request-tabs>button>span{flex-basis:18px;height:18px;font-size:8px}
+  .dsa-request-tabs>button>b{min-width:18px;height:18px;padding:0 4px;font-size:9px}
+}
+@media(max-width:380px){
+  .dsa-request-tabs>button{gap:3px;padding:7px 3px;font-size:8px}
+  .dsa-request-tabs>button>span{flex-basis:16px;height:16px}
+}
