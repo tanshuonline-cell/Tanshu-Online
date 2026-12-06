@@ -101,7 +101,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
     try {
       result = await env.DIGITAL_SEVA_DB.prepare(
         `SELECT b.id, b.booking_reference, b.service_id, b.customer_name, b.customer_phone, b.customer_email, b.requester_type, b.application_for, b.operator_name, b.operator_phone, b.operator_email, b.centre_name, b.centre_address, b.agency_name, b.agency_address, b.application_details_json, b.status, b.estimated_completion_at, b.consent_at, b.terms_accepted_at, b.terms_policy_version, b.refund_policy_accepted_at, b.refund_policy_version,
-          b.government_fee, b.tanshu_service_fee, b.government_payment_status, b.government_payment_reference, b.government_paid_at, b.completion_date, b.completion_time, b.completion_document_id, b.created_at, b.updated_at,
+          b.government_fee, b.tanshu_service_fee, b.government_payment_status, b.government_payment_reference, b.government_paid_at, b.completion_date, b.completion_time, b.completion_document_id, b.completion_confirmed_at, b.created_at, b.updated_at,
           COALESCE(
             (SELECT p.amount FROM digital_seva_payments p WHERE p.booking_id = b.id ORDER BY p.created_at DESC LIMIT 1),
             (SELECT o.amount FROM digital_seva_checkout_orders o WHERE o.order_id = b.checkout_order_id)
@@ -309,6 +309,30 @@ export async function onRequestPatch({ request, env }: { request: Request; env: 
   const rawBody = await request.text();
   if (rawBody.length > 4096) return json({ success: false, error: 'The status update is too large.' }, 413);
   const body = (() => { try { return JSON.parse(rawBody); } catch { return null; } })() as any;
+  if (body?.action === 'CONFIRM_COMPLETION_DELIVERY') {
+    const bookingId = String(body?.bookingId || '');
+    if (!bookingId || bookingId.length > 64) return json({ success: false, error: 'Invalid booking reference.' }, 400);
+    try {
+      const booking = await env.DIGITAL_SEVA_DB.prepare(
+        'SELECT status, completion_document_id, completion_confirmed_at FROM digital_seva_bookings WHERE id = ?'
+      ).bind(bookingId).first();
+      if (!booking) return json({ success: false, error: 'Booking not found.' }, 404);
+      if (booking.status !== 'COMPLETED' || !booking.completion_document_id) return json({ success: false, error: 'Generate and save the completion receipt before marking this request Done.' }, 409);
+      if (booking.completion_confirmed_at) return json({ success: true, alreadyConfirmed: true, bookingId });
+      await env.DIGITAL_SEVA_DB.batch([
+        env.DIGITAL_SEVA_DB.prepare(
+          'UPDATE digital_seva_bookings SET completion_confirmed_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = ? AND completion_confirmed_at IS NULL'
+        ).bind(bookingId, 'COMPLETED'),
+        env.DIGITAL_SEVA_DB.prepare(
+          "INSERT INTO digital_seva_booking_events (id, booking_id, old_status, new_status, actor, note) VALUES (?, ?, 'COMPLETED', 'COMPLETED', ?, ?)"
+        ).bind(crypto.randomUUID(), bookingId, actor, 'Operator confirmed completion receipt download and customer delivery.'),
+      ]);
+      return json({ success: true, bookingId, completionConfirmed: true });
+    } catch (error) {
+      console.error('Digital Seva completion confirmation failed:', error);
+      return json({ success: false, error: 'Could not confirm completion delivery. Please refresh and retry.' }, 503);
+    }
+  }
   if (body?.action === 'REFRESH_CASHFREE_REFUND') {
     const refundId = String(body?.refundId || '');
     if (!/^DSR[0-9a-f]{32}$/i.test(refundId)) return json({ success: false, error: 'Invalid refund reference.' }, 400);
@@ -435,7 +459,7 @@ export async function onRequestPatch({ request, env }: { request: Request; env: 
     const current = await env.DIGITAL_SEVA_DB.prepare('SELECT status, estimated_completion_at FROM digital_seva_bookings WHERE id = ?').bind(id).first();
     if (!current) return json({ success: false, error: 'Booking not found.' }, 404);
     if (nextStatus === 'COMPLETED') {
-      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(completionDate) || !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(completionTime) || !completionDocumentId || completionDocumentId.length > 64) return json({ success: false, error: 'Select the completion date and time, then upload the completed customer document before marking this request complete.' }, 400);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(completionDate) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(completionTime) || !completionDocumentId || completionDocumentId.length > 64) return json({ success: false, error: 'Select the completion date and time, then upload the completed customer document before marking this request complete.' }, 400);
       const completionDoc = await env.DIGITAL_SEVA_DB.prepare("SELECT id FROM digital_seva_documents WHERE id = ? AND booking_id = ? AND document_type = 'COMPLETION_RESULT'").bind(completionDocumentId, id).first();
       if (!completionDoc) return json({ success: false, error: 'The uploaded completion document does not belong to this booking. Upload it again.' }, 409);
     }
