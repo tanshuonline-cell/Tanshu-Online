@@ -156,27 +156,30 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       },
     };
 
-    // Only explicitly approved premium catalog entries can be purchased.
+    // Existing explicitly approved entries retain their current server-side prices.
+    // The two new offers are also server-controlled: only active premium D1 records
+    // whose stored catalogue price is exactly ₹599 or ₹499 qualify for ₹549 / ₹449.
     // Never accept an arbitrary video ID or a client-supplied amount.
     const trustedVideo = TRUSTED_PREMIUM_CATALOG[videoId];
-    if (!trustedVideo) {
-      return new Response(JSON.stringify({ success: false, error: 'This video is not available for online purchase.' }), { status: 400, headers: corsHeaders });
-    }
+    let videoPrice = trustedVideo?.price || 0;
+    let videoTitle = trustedVideo?.title || '';
 
-    let videoPrice = trustedVideo.price;
-    let videoTitle = trustedVideo.title;
-
-    // D1 is the source of the active/premium entitlement record. The price remains
-    // server-controlled by the trusted catalog, not by request data or a DB override.
     try {
       const videoRecord = await env.DB.prepare(
-        'SELECT title, access_type, is_premium, is_active FROM videos WHERE id = ?'
+        'SELECT title, access_type, is_premium, is_active, price FROM videos WHERE id = ?'
       ).bind(videoId).first();
 
       const isPremiumRecord = videoRecord &&
         (videoRecord.access_type === 'premium' || Number(videoRecord.is_premium) === 1);
       if (!videoRecord || Number(videoRecord.is_active) !== 1 || !isPremiumRecord) {
         return new Response(JSON.stringify({ success: false, error: 'This premium video is not active for purchase yet. Please contact support.' }), { status: 404, headers: corsHeaders });
+      }
+
+      if (!trustedVideo) {
+        const storedPrice = Number(videoRecord.price);
+        if (storedPrice === 599) videoPrice = 549;
+        else if (storedPrice === 499) videoPrice = 449;
+        else return new Response(JSON.stringify({ success: false, error: 'This video is not available for online purchase.' }), { status: 400, headers: corsHeaders });
       }
       videoTitle = videoRecord.title || videoTitle;
     } catch (dbErr) {
