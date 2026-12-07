@@ -1,17 +1,20 @@
 import React, { useState } from 'react';
 import { Search, ArrowLeft, Lock, Clock, Sparkles, X } from 'lucide-react';
 import { VideoGuide } from '../../types';
+import { FreeIntroVideoCard } from './FreeIntroVideoCard';
 import { LATEST_VIDEOS } from '../../data/videosData';
 import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
   videos?: VideoGuide[];
+  introVideo?: any;
   onSelectVideo: (video: VideoGuide) => void;
   onBackToHome: () => void;
 }
 
 export const CompleteVideoCatalog: React.FC<Props> = ({
   videos = LATEST_VIDEOS,
+  introVideo = null,
   onSelectVideo,
   onBackToHome,
 }) => {
@@ -80,6 +83,8 @@ export const CompleteVideoCatalog: React.FC<Props> = ({
             )}
           </div>
         </div>
+
+        {introVideo?.isActive && introVideo?.youtubeUrl && <div className="flex justify-center"><FreeIntroVideoCard video={introVideo} /></div>}
 
         {/* Paid-only catalog summary */}
         <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3 sm:p-4 rounded-xl border border-slate-200 shadow-2xs">
