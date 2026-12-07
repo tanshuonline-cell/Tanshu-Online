@@ -155,11 +155,11 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       if (cleanYoutubeUrl) {
         try {
           const parsed = new URL(cleanYoutubeUrl);
-          const host = parsed.hostname.toLowerCase().replace(/^www\\./, '');
+          const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
           const id = host === 'youtu.be'
             ? parsed.pathname.split('/').filter(Boolean)[0]
-            : (parsed.searchParams.get('v') || parsed.pathname.match(/\\/(?:embed|shorts|live)\\/([\\w-]{11})/)?.[1]);
-          validYoutubeUrl = ['youtube.com', 'youtube-nocookie.com', 'youtu.be'].includes(host) && Boolean(id && /^[\\w-]{11}$/.test(id));
+            : (parsed.searchParams.get('v') || parsed.pathname.match(/\/(?:embed|shorts|live)\/([\w-]{11})/)?.[1]);
+          validYoutubeUrl = ['youtube.com', 'youtube-nocookie.com', 'youtu.be'].includes(host) && Boolean(id && /^[\w-]{11}$/.test(id));
         } catch { validYoutubeUrl = false; }
       }
       if ((!validStreamId && !validYoutubeUrl) || (cleanStreamId && !validStreamId)) {
