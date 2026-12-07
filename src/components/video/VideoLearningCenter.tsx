@@ -1,6 +1,7 @@
 import React from 'react';
 import { Lock, Clock, ArrowRight, GraduationCap } from 'lucide-react';
 import { VideoGuide } from '../../types';
+import { FreeIntroVideoCard } from './FreeIntroVideoCard';
 import { LATEST_VIDEOS } from '../../data/videosData';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSiteMedia } from '../../context/SiteMediaContext';
@@ -9,12 +10,14 @@ interface Props {
   onOpenCatalog: () => void;
   onSelectVideo: (video: VideoGuide) => void;
   videos?: VideoGuide[];
+  introVideo?: any;
 }
 
 export const VideoLearningCenter: React.FC<Props> = ({
   onOpenCatalog,
   onSelectVideo,
   videos = LATEST_VIDEOS,
+  introVideo = null,
 }) => {
   const { t, isHindi } = useLanguage();
   const { media } = useSiteMedia();
@@ -68,11 +71,13 @@ export const VideoLearningCenter: React.FC<Props> = ({
 .future-tool-glow:hover, .video39-active-glow:hover { box-shadow: 0 0 0 1px rgba(103,232,249,.28), 0 0 30px rgba(34,211,238,.28), 0 0 44px rgba(192,132,252,.18); }
 @media (prefers-reduced-motion: reduce) { .future-tool-glow::before, .video39-active-glow::before, .future-tool-glow::after, .video39-active-glow::after { animation: none; } }
       `}</style>
+        {introVideo?.isActive && introVideo?.youtubeUrl && <div className="mb-5 flex justify-center"><FreeIntroVideoCard video={introVideo} /></div>}
+
         {/* Responsive Grid: 4 cards on desktop (lg:grid-cols-4), 3 on tablet (md:grid-cols-3), 2 on mobile (grid-cols-2) */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
           {displayedVideos.map((video) => {
             const price = video.price || 99;
-            const originalPrice = video.id === 'video_1793562264012' ? 49 : video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null;
+            const originalPrice = (video as any).originalPrice || (video.id === 'video_1793562264012' ? 49 : video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null);
             const discountPercent = originalPrice ? Math.round((1 - price / originalPrice) * 100) : 0;
             const displayTitle = isHindi && video.hindiTitle ? video.hindiTitle : video.title;
             const isActive39Video = video.id === 'video_1793562264012' && price === 39;

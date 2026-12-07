@@ -80,7 +80,22 @@ export async function onRequestGet(context: { request: Request; env: Env }): Pro
        FROM videos v ORDER BY created_at DESC`
     ).all();
 
-    return new Response(JSON.stringify({ success: true, videos: results }), {
+    // Keep the database's original snake_case fields intact, while also exposing
+    // the camelCase fields consumed by the Admin Dashboard. This is read-only
+    // response formatting; it does not modify video records or payment/access data.
+    const adminVideos = (results || []).map((row: any) => ({
+      ...row,
+      accessType: row.access_type,
+      isPremium: Boolean(row.is_premium),
+      price: Number(row.price) || 0,
+      currency: row.currency || 'INR',
+      streamVideoId: row.stream_video_id || '',
+      youtubeUrl: row.youtube_url || undefined,
+      thumbnailUrl: row.thumbnail_url || undefined,
+      isActive: Boolean(row.is_active),
+    }));
+
+    return new Response(JSON.stringify({ success: true, videos: adminVideos }), {
       status: 200,
       headers: corsHeaders,
     });
@@ -146,13 +161,27 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     const topicsJson = JSON.stringify(Array.isArray(topics) ? topics : []);
     const isAct = isActive === false ? 0 : 1;
 
-    // Security & Validation Rule: If activating a Premium video, must have a genuine Stream UID
+    // Premium playback must have one valid source: a genuine Stream UID or a YouTube video URL.
     if (finalIsPremium === 1 && isAct === 1) {
-      if (!streamVideoId || streamVideoId.startsWith('cf_stream_') || streamVideoId.startsWith('mock_') || streamVideoId.startsWith('stream-')) {
+      const cleanStreamId = typeof streamVideoId === 'string' ? streamVideoId.trim() : '';
+      const cleanYoutubeUrl = typeof youtubeUrl === 'string' ? youtubeUrl.trim() : '';
+      const validStreamId = Boolean(cleanStreamId) && !cleanStreamId.startsWith('cf_stream_') && !cleanStreamId.startsWith('mock_') && !cleanStreamId.startsWith('stream-');
+      let validYoutubeUrl = false;
+      if (cleanYoutubeUrl) {
+        try {
+          const parsed = new URL(cleanYoutubeUrl);
+          const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+          const id = host === 'youtu.be'
+            ? parsed.pathname.split('/').filter(Boolean)[0]
+            : (parsed.searchParams.get('v') || parsed.pathname.match(/\/(?:embed|shorts|live)\/([\w-]{11})/)?.[1]);
+          validYoutubeUrl = ['youtube.com', 'youtube-nocookie.com', 'youtu.be'].includes(host) && Boolean(id && /^[\w-]{11}$/.test(id));
+        } catch { validYoutubeUrl = false; }
+      }
+      if ((!validStreamId && !validYoutubeUrl) || (cleanStreamId && !validStreamId)) {
         return new Response(
           JSON.stringify({
             success: false,
-            error: 'Validation error: A genuine Cloudflare Stream Video UID is required before activating a Premium video. Placeholder or sample IDs cannot be activated.',
+            error: 'An active Premium video needs either a genuine Cloudflare Stream UID or a valid YouTube video URL. Placeholder Stream IDs are not accepted.',
           }),
           { status: 400, headers: corsHeaders }
         );
