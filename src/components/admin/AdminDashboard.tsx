@@ -269,11 +269,11 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
         if (!cleanYoutubeUrl) return false;
         try {
           const parsed = new URL(cleanYoutubeUrl);
-          const host = parsed.hostname.toLowerCase().replace(/^www\\./, '');
+          const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
           const id = host === 'youtu.be'
             ? parsed.pathname.split('/').filter(Boolean)[0]
-            : (parsed.searchParams.get('v') || parsed.pathname.match(/\\/(?:embed|shorts|live)\\/([\\w-]{11})/)?.[1]);
-          return ['youtube.com', 'youtube-nocookie.com', 'youtu.be'].includes(host) && Boolean(id && /^[\\w-]{11}$/.test(id));
+            : (parsed.searchParams.get('v') || parsed.pathname.match(/\/(?:embed|shorts|live)\/([\w-]{11})/)?.[1]);
+          return ['youtube.com', 'youtube-nocookie.com', 'youtu.be'].includes(host) && Boolean(id && /^[\w-]{11}$/.test(id));
         } catch { return false; }
       })();
       if (!validStreamId && !validYoutubeUrl) {
