@@ -77,7 +77,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
           {displayedVideos.map((video) => {
             const price = video.price || 99;
-            const originalPrice = video.id === 'video_1793562264012' ? 49 : video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null;
+            const originalPrice = (video as any).originalPrice || (video.id === 'video_1793562264012' ? 49 : video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null);
             const discountPercent = originalPrice ? Math.round((1 - price / originalPrice) * 100) : 0;
             const displayTitle = isHindi && video.hindiTitle ? video.hindiTitle : video.title;
             const isActive39Video = video.id === 'video_1793562264012' && price === 39;
