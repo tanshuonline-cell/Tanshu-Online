@@ -4,7 +4,7 @@ import { Save, RefreshCw, AlertCircle, CheckCircle2, Edit3, ExternalLink, Play, 
 type FormState = { title:string; hindiTitle:string; youtubeUrl:string; thumbnailUrl:string; duration:string; description:string; aboutHi:string; aboutEn:string; tags:string; isActive:boolean };
 type SavedVideo = Omit<FormState, 'tags'> & { tags:string[] };
 const blank:FormState={title:'',hindiTitle:'',youtubeUrl:'',thumbnailUrl:'',duration:'',description:'',aboutHi:'',aboutEn:'',tags:'',isActive:false};
-const getId=(url:string)=>{try{const u=new URL(url);const h=u.hostname.toLowerCase().replace(/^www\\./,'');const id=h==='youtu.be'?u.pathname.split('/').filter(Boolean)[0]:u.searchParams.get('v')||u.pathname.match(/\\/(?:embed|shorts|live)\\/([\\w-]{11})/)?.[1];return ['youtube.com','youtube-nocookie.com','youtu.be'].includes(h)&&id&&/^[\\w-]{11}$/.test(id)?id:'';}catch{return '';}}; 
+const getId=(url:string)=>{try{const u=new URL(url);const h=u.hostname.toLowerCase().replace(/^www\./,'');const id=h==='youtu.be'?u.pathname.split('/').filter(Boolean)[0]:u.searchParams.get('v')||u.pathname.match(/\/(?:embed|shorts|live)\/([\w-]{11})/)?.[1];return ['youtube.com','youtube-nocookie.com','youtu.be'].includes(h)&&id&&/^[\w-]{11}$/.test(id)?id:'';}catch{return '';}}; 
 const toForm=(video:any):FormState=>({...blank,...video,tags:Array.isArray(video?.tags)?video.tags.join(', '):String(video?.tags||'')});
 export const FreeIntroVideoManager:React.FC=()=>{
  const [form,setForm]=useState<FormState>(blank);
