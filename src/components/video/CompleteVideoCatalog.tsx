@@ -1,17 +1,20 @@
 import React, { useState } from 'react';
 import { Search, ArrowLeft, Lock, Clock, Sparkles, X } from 'lucide-react';
 import { VideoGuide } from '../../types';
+import { FreeIntroVideoCard } from './FreeIntroVideoCard';
 import { LATEST_VIDEOS } from '../../data/videosData';
 import { useLanguage } from '../../context/LanguageContext';
 
 interface Props {
   videos?: VideoGuide[];
+  introVideo?: any;
   onSelectVideo: (video: VideoGuide) => void;
   onBackToHome: () => void;
 }
 
 export const CompleteVideoCatalog: React.FC<Props> = ({
   videos = LATEST_VIDEOS,
+  introVideo = null,
   onSelectVideo,
   onBackToHome,
 }) => {
@@ -81,6 +84,8 @@ export const CompleteVideoCatalog: React.FC<Props> = ({
           </div>
         </div>
 
+        {introVideo?.isActive && introVideo?.youtubeUrl && <div className="flex justify-center"><FreeIntroVideoCard video={introVideo} /></div>}
+
         {/* Paid-only catalog summary */}
         <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3 sm:p-4 rounded-xl border border-slate-200 shadow-2xs">
           <div className="flex items-center gap-2 text-xs font-semibold text-amber-800">
@@ -95,7 +100,7 @@ export const CompleteVideoCatalog: React.FC<Props> = ({
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {filteredVideos.map((video) => {
               const price = video.price || 99;
-              const originalPrice = video.id === 'video_1793562264012' ? 49 : video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null;
+              const originalPrice = (video as any).originalPrice || (video.id === 'video_1793562264012' ? 49 : video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null);
               const discountPercent = originalPrice ? Math.round((1 - price / originalPrice) * 100) : 0;
 
               return (

@@ -83,6 +83,8 @@ function AppContent() {
     return () => document.removeEventListener('copy', handleCopy);
   }, [adminCopyAllowed]);
   const [catalogVideos, setCatalogVideos] = useState<VideoGuide[]>(LATEST_VIDEOS);
+  const [freeIntroVideo, setFreeIntroVideo] = useState<any>(null);
+  useEffect(() => { let active = true; fetch('/api/video/intro', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (active && d?.success) setFreeIntroVideo(d.video || null); }).catch(() => { if (active) setFreeIntroVideo(null); }); return () => { active = false; }; }, []);
   const applyVideoMedia = (video: VideoGuide): VideoGuide => ({ ...video, title: media['video:'+video.id]?.title || video.title, hindiTitle: media['video:'+video.id]?.hindiTitle || video.hindiTitle, thumbnailUrl: media['video:'+video.id]?.imageUrl || video.thumbnailUrl || (video as any).thumbnail_url });
   const displayVideos = catalogVideos.map(applyVideoMedia);
   const [customerAuthOpen, setCustomerAuthOpen] = useState(false);
@@ -498,6 +500,7 @@ function AppContent() {
         />
         <main className="flex-1">
           <CompleteVideoCatalog
+            introVideo={freeIntroVideo}
             videos={displayVideos}
             onSelectVideo={navigateToVideoDetail}
             onBackToHome={() => navigateTo('home', '/')}
@@ -644,6 +647,7 @@ function AppContent() {
 
         {/* 2. Video Learning Center (Placed immediately below CategoryNavigationSection and immediately above Future Tools) */}
         <VideoLearningCenter
+          introVideo={freeIntroVideo}
           videos={catalogVideos}
           onOpenCatalog={() => navigateTo('videos', '/videos')}
           onSelectVideo={navigateToVideoDetail}

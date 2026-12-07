@@ -80,7 +80,22 @@ export async function onRequestGet(context: { request: Request; env: Env }): Pro
        FROM videos v ORDER BY created_at DESC`
     ).all();
 
-    return new Response(JSON.stringify({ success: true, videos: results }), {
+    // Keep the database's original snake_case fields intact, while also exposing
+    // the camelCase fields consumed by the Admin Dashboard. This is read-only
+    // response formatting; it does not modify video records or payment/access data.
+    const adminVideos = (results || []).map((row: any) => ({
+      ...row,
+      accessType: row.access_type,
+      isPremium: Boolean(row.is_premium),
+      price: Number(row.price) || 0,
+      currency: row.currency || 'INR',
+      streamVideoId: row.stream_video_id || '',
+      youtubeUrl: row.youtube_url || undefined,
+      thumbnailUrl: row.thumbnail_url || undefined,
+      isActive: Boolean(row.is_active),
+    }));
+
+    return new Response(JSON.stringify({ success: true, videos: adminVideos }), {
       status: 200,
       headers: corsHeaders,
     });

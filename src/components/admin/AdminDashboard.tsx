@@ -33,6 +33,7 @@ import { HomepageEditor } from './HomepageEditor';
 import { MediaStudio } from './MediaStudio';
 import { AcademyFinancePreview } from './AcademyFinancePreview';
 import { ContactAccessManager } from './ContactAccessManager';
+import { FreeIntroVideoManager } from './FreeIntroVideoManager';
 import { useSiteMedia } from '../../context/SiteMediaContext';
 
 interface Props {
@@ -43,7 +44,7 @@ interface Props {
 
 export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToSite }) => {
   const { media } = useSiteMedia();
-  const [activeTab, setActiveTab] = useState<'overview' | 'manage' | 'add' | 'purchases' | 'csp-customers' | 'homepage' | 'media' | 'academy-finance' | 'contact-access'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'manage' | 'add' | 'purchases' | 'csp-customers' | 'homepage' | 'media' | 'academy-finance' | 'contact-access' | 'free-intro'>('overview');
   const [videos, setVideos] = useState<VideoGuide[]>(LATEST_VIDEOS);
   const [purchases, setPurchases] = useState<CustomerPurchaseRecord[]>([]);
   const [cspCustomers, setCspCustomers] = useState<any[]>([]);
@@ -477,6 +478,10 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
               <span>Manage Videos ({videos.length})</span>
             </button>
 
+            <button onClick={() => setActiveTab('free-intro')} className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${activeTab === 'free-intro' ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-400 hover:text-white hover:bg-slate-900'}`}>
+              <Play className="w-4 h-4" /><span>Manage Free Intro Video</span>
+            </button>
+
             <button
               onClick={handleOpenAddVideo}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
@@ -564,6 +569,8 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
         {activeTab === 'homepage' && <HomepageEditor />}
         {activeTab === 'media' && <MediaStudio />}
         {activeTab === 'academy-finance' && <AcademyFinancePreview />}
+        {activeTab === 'free-intro' && <FreeIntroVideoManager />}
+
         {/* TAB 1: OVERVIEW METRICS */}
         {activeTab === 'overview' && (
           <div className="space-y-6">
