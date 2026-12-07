@@ -260,14 +260,28 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
       return;
     }
 
-    // Validation rule: If activating a Premium video, must have a real Cloudflare Stream UID
+    // Premium playback can use either Cloudflare Stream or a verified-purchase-gated YouTube Unlisted URL.
     if (formIsPremium && formIsActive) {
       const cleanStreamId = formStreamVideoId.trim();
-      if (!cleanStreamId || cleanStreamId.startsWith('cf_stream_') || cleanStreamId.startsWith('mock_') || cleanStreamId.startsWith('stream-')) {
-        showNotification(
-          'error',
-          'Validation failed: A genuine Cloudflare Stream Video UID is required before activating a Premium video. Sample placeholder IDs cannot be active.'
-        );
+      const cleanYoutubeUrl = formYoutubeUrl.trim();
+      const validStreamId = Boolean(cleanStreamId) && !cleanStreamId.startsWith('cf_stream_') && !cleanStreamId.startsWith('mock_') && !cleanStreamId.startsWith('stream-');
+      const validYoutubeUrl = (() => {
+        if (!cleanYoutubeUrl) return false;
+        try {
+          const parsed = new URL(cleanYoutubeUrl);
+          const host = parsed.hostname.toLowerCase().replace(/^www\\./, '');
+          const id = host === 'youtu.be'
+            ? parsed.pathname.split('/').filter(Boolean)[0]
+            : (parsed.searchParams.get('v') || parsed.pathname.match(/\\/(?:embed|shorts|live)\\/([\\w-]{11})/)?.[1]);
+          return ['youtube.com', 'youtube-nocookie.com', 'youtu.be'].includes(host) && Boolean(id && /^[\\w-]{11}$/.test(id));
+        } catch { return false; }
+      })();
+      if (!validStreamId && !validYoutubeUrl) {
+        showNotification('error', 'For an active Premium video, enter either a genuine Cloudflare Stream UID or a valid YouTube Unlisted video URL.');
+        return;
+      }
+      if (cleanStreamId && !validStreamId) {
+        showNotification('error', 'The Cloudflare Stream UID looks like a placeholder. Clear it and use the valid YouTube URL, or enter a genuine Stream UID.');
         return;
       }
     }
@@ -298,7 +312,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
       accessType: formIsPremium ? 'premium' : 'free',
       price: formIsPremium ? Math.max(0, Math.floor(formPrice)) : 0,
       currency: 'INR',
-      youtubeUrl: !formIsPremium ? formYoutubeUrl.trim() : undefined,
+      youtubeUrl: formYoutubeUrl.trim() || undefined,
       streamVideoId: formIsPremium ? formStreamVideoId.trim() : undefined,
       isActive: formIsActive,
       topics: topicsArray,
@@ -993,17 +1007,32 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
 
                     <div>
                       <label className="block text-xs font-bold text-slate-300 mb-1">
-                        Cloudflare Stream Video UID <span className="text-red-400">*</span>
+                        Cloudflare Stream Video UID <span className="text-slate-500">(Optional)</span>
                       </label>
                       <input
                         type="text"
                         value={formStreamVideoId}
                         onChange={(e) => setFormStreamVideoId(e.target.value)}
-                        placeholder="32-character Cloudflare Stream Video UID"
+                        placeholder="Enter a genuine 32-character Stream UID, if using Stream"
                         className="w-full px-3 py-2 bg-slate-950 border border-slate-800 focus:border-blue-500 rounded-xl text-xs text-white font-mono outline-hidden"
                       />
-                      <p className="text-[10px] text-slate-500 mt-1">
-                        Upload media into your Cloudflare Stream console to obtain the genuine 32-character UID before activating.
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-amber-300 mb-1">
+                        Premium YouTube Video URL (Unlisted) <span className="text-red-400">*</span>
+                      </label>
+                      <input
+                        type="url"
+                        value={formYoutubeUrl}
+                        onChange={(e) => setFormYoutubeUrl(e.target.value)}
+                        placeholder="https://youtu.be/XXXXXXXXXXX"
+                        className="w-full px-3 py-2 bg-slate-950 border border-amber-800/70 focus:border-amber-500 rounded-xl text-xs text-white outline-hidden"
+                      />
+                      <p className="text-[10px] text-slate-400 mt-1">
+                        For YouTube Premium playback, paste the Unlisted link here. Enter either this URL or a genuine Stream UID. The website will request verified purchase access before opening the player.
+                      </p>
+                      <p className="text-[10px] text-amber-300/80 mt-1">
+                        Note: YouTube Unlisted links can still be opened by anyone who obtains or shares the direct link outside this website.
                       </p>
                     </div>
                   </div>
