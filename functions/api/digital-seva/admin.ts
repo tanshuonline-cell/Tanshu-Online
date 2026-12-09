@@ -516,8 +516,9 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
            VALUES (?, ?, 'COMPLETION_RESULT', ?, ?, ?, ?, ?)`
         ).bind(id, bookingId, objectKey, originalFileName, mime, upload.size, sha256).run();
       } catch (error) {
-        operationStage = 'storage cleanup after metadata insert failure';
-        await deletePrivateDocument(env, objectKey).catch(() => undefined);
+        await deletePrivateDocument(env, objectKey).catch((cleanupError) => {
+          console.error('Digital Seva storage cleanup failed after metadata insert error:', cleanupError);
+        });
         throw error;
       }
       return json({ success: true, documentId: id, fileName: originalFileName, contentType: mime, sizeBytes: upload.size }, 201);
