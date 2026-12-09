@@ -483,8 +483,10 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   if (!actor) return json({ success: false, error: 'Admin login required.' }, 401);
   if (!env.DIGITAL_SEVA_DB) return json({ success: false, error: 'The dedicated Digital Seva Preview database is not connected.' }, 503);
   const contentType = (request.headers.get('Content-Type') || '').toLowerCase();
+  let operationStage = 'request parsing';
   try {
     if (contentType.includes('multipart/form-data')) {
+      operationStage = 'multipart form parsing';
       const form = await request.formData();
       const bookingId = String(form.get('bookingId') || '');
       const file = form.get('file');
@@ -494,8 +496,10 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       const allowed = new Set(['application/pdf', 'image/jpeg', 'image/png']);
       const mime = String(upload.type || '').toLowerCase();
       if (!allowed.has(mime)) return json({ success: false, error: 'Only PDF, JPG or PNG files are supported.' }, 415);
+      operationStage = 'booking lookup';
       const booking = await env.DIGITAL_SEVA_DB.prepare('SELECT id FROM digital_seva_bookings WHERE id = ?').bind(bookingId).first();
       if (!booking) return json({ success: false, error: 'Booking not found.' }, 404);
+      operationStage = 'file read and checksum';
       const bytes = await upload.arrayBuffer();
       const digest = await crypto.subtle.digest('SHA-256', bytes);
       const sha256 = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -503,32 +507,39 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       const id = crypto.randomUUID();
       const objectKey = `digital-seva/${bookingId}/completion/${id}.${extension}`;
       const originalFileName = upload.name.split(/[\\\\/]/).pop()?.replace(/[\\u0000-\\u001f]/g, '').slice(0, 120) || `completed-document.${extension}`;
+      operationStage = 'private storage upload';
       await uploadPrivateDocument(env, objectKey, bytes, mime);
       try {
+        operationStage = 'document metadata insert';
         await env.DIGITAL_SEVA_DB.prepare(
           `INSERT INTO digital_seva_documents (id, booking_id, document_type, object_key, original_file_name, content_type, size_bytes, sha256)
            VALUES (?, ?, 'COMPLETION_RESULT', ?, ?, ?, ?, ?)`
         ).bind(id, bookingId, objectKey, originalFileName, mime, upload.size, sha256).run();
       } catch (error) {
-        await deletePrivateDocument(env, objectKey).catch(() => undefined);
+        await deletePrivateDocument(env, objectKey).catch((cleanupError) => {
+          console.error('Digital Seva storage cleanup failed after metadata insert error:', cleanupError);
+        });
         throw error;
       }
       return json({ success: true, documentId: id, fileName: originalFileName, contentType: mime, sizeBytes: upload.size }, 201);
     }
     if (!contentType.includes('application/json')) return json({ success: false, error: 'A JSON or multipart upload is required.' }, 415);
+    operationStage = 'signed-link request parsing';
     const rawBody = await request.text();
     if (rawBody.length > 2048) return json({ success: false, error: 'The document request is too large.' }, 413);
     const body = (() => { try { return JSON.parse(rawBody); } catch { return null; } })() as any;
     const documentId = String(body?.documentId || '');
     if (!documentId || documentId.length > 64) return json({ success: false, error: 'Invalid document.' }, 400);
+    operationStage = 'document metadata lookup';
     const doc = await env.DIGITAL_SEVA_DB.prepare('SELECT object_key FROM digital_seva_documents WHERE id = ?').bind(documentId).first();
     if (!doc?.object_key) return json({ success: false, error: 'Document not found.' }, 404);
     const downloadName = typeof body?.download === 'string' ? body.download.slice(0, 120) : undefined;
+    operationStage = 'signed URL creation';
     const url = await createPrivateDocumentUrl(env, String(doc.object_key), 300, downloadName);
     return json({ success: true, url, expiresIn: 300 });
   } catch (error) {
-    console.error('Digital Seva admin document operation failed:', error);
-    return json({ success: false, error: 'Could not securely store or open this document. Check the Preview storage configuration.' }, 503);
+    console.error('Digital Seva admin document operation failed at stage:', operationStage, error);
+    return json({ success: false, error: 'Could not securely store or open this document. The failure stage has been logged; please retry after review.' }, 503);
   }
 }
 

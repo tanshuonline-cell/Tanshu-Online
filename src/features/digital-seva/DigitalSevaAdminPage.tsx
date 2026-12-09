@@ -414,38 +414,79 @@ export default function DigitalSevaAdminPage() {
     const completionFile = draftCompletionFiles[booking.id] || null;
     let uploadedFileName = draftCompletionFileNames[booking.id] || '';
     let receiptPopup: Window | null = null;
+
     if (status === 'COMPLETED') {
       if (!completionDate || !completionTime) { setError('Please select the actual completion date and time.'); return; }
       if (!completionDocumentId && !completionFile) { setError('Please choose and upload the completed customer document before saving Completed.'); return; }
       receiptPopup = window.open('', '_blank');
-      if (completionFile) {
+      if (!receiptPopup) { setError('Please allow pop-ups to open the completion receipt. No completion changes were saved.'); return; }
+    }
+
+    setSavingId(booking.id);
+    setError('');
+    try {
+      if (status === 'COMPLETED' && completionFile) {
         const form = new FormData();
         form.append('bookingId', booking.id);
         form.append('file', completionFile);
         const uploadResponse = await fetch('/api/digital-seva/admin', { method: 'POST', credentials: 'same-origin', body: form });
         const uploadData = await uploadResponse.json().catch(() => ({}));
-        if (!uploadResponse.ok || !uploadData.success) { setError(uploadData.error || 'Could not securely upload the completed document.'); return; }
+        if (!uploadResponse.ok || !uploadData.success) {
+          throw new Error(uploadData.error || `Completed document upload failed (HTTP ${uploadResponse.status}).`);
+        }
         completionDocumentId = String(uploadData.documentId || '');
         uploadedFileName = String(uploadData.fileName || completionFile.name);
+        if (!completionDocumentId) throw new Error('The server did not return a completion document ID. Please retry the upload.');
         setDraftCompletionDocumentIds((old) => ({ ...old, [booking.id]: completionDocumentId }));
         setDraftCompletionFileNames((old) => ({ ...old, [booking.id]: uploadedFileName }));
         setDraftCompletionFiles((old) => ({ ...old, [booking.id]: null }));
       }
-      if (!completionDocumentId) { setError('Please choose and upload the completed customer document before saving Completed.'); return; }
-    }
-    setSavingId(booking.id);
-    setError('');
-    try {
-      const response = await fetch('/api/digital-seva/admin', { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bookingId: booking.id, status, completionDate: status === 'COMPLETED' ? completionDate : '', completionTime: status === 'COMPLETED' ? completionTime : '', completionDocumentId: status === 'COMPLETED' ? completionDocumentId : '' }) });
+      if (status === 'COMPLETED' && !completionDocumentId) {
+        throw new Error('Please choose and upload the completed customer document before saving Completed.');
+      }
+
+      const response = await fetch('/api/digital-seva/admin', {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bookingId: booking.id,
+          status,
+          completionDate: status === 'COMPLETED' ? completionDate : '',
+          completionTime: status === 'COMPLETED' ? completionTime : '',
+          completionDocumentId: status === 'COMPLETED' ? completionDocumentId : ''
+        })
+      });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok || !data.success) throw new Error(data.error || 'Status update failed.');
+      if (!response.ok || !data.success) throw new Error(data.error || `Status update failed (HTTP ${response.status}).`);
       await loadBookings();
       if (status === 'COMPLETED') {
-        const completedBooking = { ...booking, status: 'COMPLETED' as BookingStatus, completion_date: completionDate, completion_time: completionTime, completion_document_id: completionDocumentId, documents: [...(booking.documents || []), ...(completionFile ? [{ id: completionDocumentId, documentType: 'COMPLETION_RESULT', fileName: uploadedFileName || completionFile.name, contentType: completionFile.type, sizeBytes: completionFile.size, createdAt: new Date().toISOString() }] : [])] };
+        const completedBooking = {
+          ...booking,
+          status: 'COMPLETED' as BookingStatus,
+          completion_date: completionDate,
+          completion_time: completionTime,
+          completion_document_id: completionDocumentId,
+          documents: [
+            ...(booking.documents || []),
+            ...(completionFile ? [{
+              id: completionDocumentId,
+              documentType: 'COMPLETION_RESULT',
+              fileName: uploadedFileName || completionFile.name,
+              contentType: completionFile.type,
+              sizeBytes: completionFile.size,
+              createdAt: new Date().toISOString()
+            }] : [])
+          ]
+        };
         await openCompletionReceipt(completedBooking, receiptPopup);
       }
-    } catch (e: any) { setError(e?.message || 'Status update failed.'); }
-    finally { setSavingId(''); }
+    } catch (e: any) {
+      if (receiptPopup && !receiptPopup.closed) receiptPopup.close();
+      setError(e?.message || 'Could not save the completion details. Please retry.');
+    } finally {
+      setSavingId('');
+    }
   };
 
   const openCompletionReceipt = async (booking: Booking, existingPopup?: Window | null) => {
@@ -457,7 +498,7 @@ export default function DigitalSevaAdminPage() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success || !data.url) throw new Error(data.error || 'Could not open the completed document.');
       const document = booking.documents?.find((item) => item.id === booking.completion_document_id);
-      const html = buildDigitalSevaCompletionReceiptHtml({ bookingReference: booking.booking_reference, customerName: booking.customer_name, customerPhone: booking.customer_phone, serviceName: serviceNames.get(booking.service_id) || booking.service_id, completionDate: booking.completion_date, completionTime: booking.completion_time, documentUrl: String(data.url), documentName: document?.fileName || 'Completed document', contentType: document?.contentType || 'application/pdf', logoUrl: media['logo.digital-seva.completion']?.imageUrl || null });
+      const html = buildDigitalSevaCompletionReceiptHtml({ bookingReference: booking.booking_reference, customerName: booking.customer_name, customerPhone: booking.customer_phone, serviceName: serviceNames.get(booking.service_id) || booking.service_id, completionDate: booking.completion_date, completionTime: booking.completion_time, documentUrl: String(data.url), documentName: document?.fileName || 'Completed document', contentType: document?.contentType || 'application/pdf', logoUrl: media['logo.digital-seva.completion']?.imageUrl || media['logo.digital-seva.receipt']?.imageUrl || media['logo.homepage.header']?.imageUrl || media['logo.digital-seva.header']?.imageUrl || null });
       popup.document.open(); popup.document.write(html); popup.document.close(); popup.focus();
     } catch (e: any) { popup.close(); setError(e?.message || 'Could not open the completion receipt.'); }
   };
