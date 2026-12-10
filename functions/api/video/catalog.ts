@@ -123,10 +123,10 @@ export async function onRequestGet(context: { request: Request; env: Env }): Pro
       videoId: row.id,
       accessType: row.access_type,
       isPremium: Boolean(row.is_premium),
-      price: Number(row.price) === 599 ? 399 : Number(row.price) === 499 ? 299 : (Object.prototype.hasOwnProperty.call(promotionalPrices, row.id)
+      price: Number(row.price) === 599 || Number(row.price) === 549 ? 399 : Number(row.price) === 499 ? 299 : Number(row.price) === 249 ? 199 : (Object.prototype.hasOwnProperty.call(promotionalPrices, row.id)
         ? promotionalPrices[row.id]
         : Number(row.price) || 0),
-      originalPrice: Number(row.price) === 599 ? 549 : Number(row.price) === 499 ? 499 : null,
+      originalPrice: Number(row.price) === 599 || Number(row.price) === 549 ? 549 : Number(row.price) === 499 ? 499 : Number(row.price) === 249 ? 249 : null,
       currency: row.currency || 'INR',
       streamVideoId: row.stream_video_id || '',
       youtubeUrl: row.youtube_url || undefined,
