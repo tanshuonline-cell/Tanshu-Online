@@ -30,8 +30,10 @@ export async function onRequestGet(context: { request: Request; env: Env }): Pro
       'SELECT * FROM videos WHERE is_active = 1 ORDER BY created_at DESC'
     ).all();
 
+    const hiddenPremiumVideoIds = new Set(['video_1793576406875', 'video_1793570249064', 'video_1793569224346']);
+
     const promotionalPrices: Record<string, number> = {
-      'video_1793562264012': 39,
+      'video_1793562264012': 49,
       'video_1793576406875': 99,
       'video_1793570249064': 199,
       'video_1793569224346': 299,
@@ -104,7 +106,7 @@ export async function onRequestGet(context: { request: Request; env: Env }): Pro
       },
     };
 
-    const formatted = (results || []).map((row: any) => ({
+    const formatted = (results || []).filter((row: any) => !hiddenPremiumVideoIds.has(String(row.id))).map((row: any) => ({
       id: row.id,
       title: row.title,
       duration: row.duration,
@@ -121,10 +123,10 @@ export async function onRequestGet(context: { request: Request; env: Env }): Pro
       videoId: row.id,
       accessType: row.access_type,
       isPremium: Boolean(row.is_premium),
-      price: Number(row.price) === 599 ? 549 : Number(row.price) === 499 ? 449 : (Object.prototype.hasOwnProperty.call(promotionalPrices, row.id)
+      price: Number(row.price) === 599 ? 399 : Number(row.price) === 499 ? 299 : (Object.prototype.hasOwnProperty.call(promotionalPrices, row.id)
         ? promotionalPrices[row.id]
         : Number(row.price) || 0),
-      originalPrice: Number(row.price) === 599 ? 599 : Number(row.price) === 499 ? 499 : null,
+      originalPrice: Number(row.price) === 599 ? 549 : Number(row.price) === 499 ? 499 : null,
       currency: row.currency || 'INR',
       streamVideoId: row.stream_video_id || '',
       youtubeUrl: row.youtube_url || undefined,
