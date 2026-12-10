@@ -46,6 +46,9 @@ const ACTIVE_CSC_TOOL_IDS = new Set([
   'photo-background-remover',
 ]);
 
+const HIDDEN_PREMIUM_VIDEO_IDS = new Set(['video_1793576406875', 'video_1793570249064', 'video_1793569224346']);
+const PUBLIC_FALLBACK_VIDEOS = LATEST_VIDEOS.filter((video) => !HIDDEN_PREMIUM_VIDEO_IDS.has(video.id));
+
 function AppContent() {
   const { media } = useSiteMedia();
   const [currentPage, setCurrentPage] = useState<'home' | 'videos' | 'video-detail' | 'academy' | 'admin'>('home');
@@ -82,7 +85,7 @@ function AppContent() {
     document.addEventListener('copy', handleCopy);
     return () => document.removeEventListener('copy', handleCopy);
   }, [adminCopyAllowed]);
-  const [catalogVideos, setCatalogVideos] = useState<VideoGuide[]>(LATEST_VIDEOS);
+  const [catalogVideos, setCatalogVideos] = useState<VideoGuide[]>(PUBLIC_FALLBACK_VIDEOS);
   const [freeIntroVideo, setFreeIntroVideo] = useState<any>(null);
   useEffect(() => { let active = true; fetch('/api/video/intro', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (active && d?.success) setFreeIntroVideo(d.video || null); }).catch(() => { if (active) setFreeIntroVideo(null); }); return () => { active = false; }; }, []);
   const applyVideoMedia = (video: VideoGuide): VideoGuide => ({ ...video, title: media['video:'+video.id]?.title || video.title, hindiTitle: media['video:'+video.id]?.hindiTitle || video.hindiTitle, thumbnailUrl: media['video:'+video.id]?.imageUrl || video.thumbnailUrl || (video as any).thumbnail_url });
@@ -197,8 +200,8 @@ function AppContent() {
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data && data.success && Array.isArray(data.videos) && data.videos.length > 0) {
-          const merged = [...data.videos];
-          for (const lv of LATEST_VIDEOS) {
+          const merged: VideoGuide[] = data.videos.filter((video: VideoGuide) => !HIDDEN_PREMIUM_VIDEO_IDS.has(video.id));
+          for (const lv of PUBLIC_FALLBACK_VIDEOS) {
             if (!merged.some((m) => m.id === lv.id)) {
               merged.push(lv);
             }

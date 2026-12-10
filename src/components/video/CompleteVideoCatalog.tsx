@@ -100,7 +100,7 @@ export const CompleteVideoCatalog: React.FC<Props> = ({
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {filteredVideos.map((video) => {
               const price = video.price || 99;
-              const originalPrice = (video as any).originalPrice || (video.id === 'video_1793562264012' ? 49 : video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null);
+              const originalPrice = (video as any).originalPrice || (video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null);
               const discountPercent = originalPrice ? Math.round((1 - price / originalPrice) * 100) : 0;
 
               return (
@@ -128,23 +128,21 @@ export const CompleteVideoCatalog: React.FC<Props> = ({
                       <span>{video.duration}</span>
                     </div>
 
-                    {/* Price / Type Badge */}
-                    <div className="absolute top-2 left-2 z-10 flex items-center gap-1">
-                      <div className="px-2 py-0.5 bg-amber-500 text-slate-950 rounded text-[9px] font-black uppercase tracking-wider flex items-center gap-1 shadow-2xs">
-                        <Lock className="w-2.5 h-2.5" />
-                        <span>PREMIUM • ₹{price}</span>
+                    {/* Keep the thumbnail artwork unobstructed; retain only the sample marker when needed. */}
+                    {video.isSample && (
+                      <div className="absolute top-2 left-2 z-10 px-1.5 py-0.5 bg-slate-900/90 text-slate-200 rounded text-[8px] font-mono font-bold">
+                        SAMPLE
                       </div>
-                      {video.isSample && (
-                        <div className="px-1.5 py-0.5 bg-slate-900/90 text-slate-200 rounded text-[8px] font-mono font-bold">
-                          SAMPLE
-                        </div>
-                      )}
-                    </div>
+                    )}
                   </div>
 
                   {/* Body */}
                   <div className="p-3.5 flex-1 flex flex-col justify-between">
                     <div>
+                      <div className="inline-flex items-center gap-1 px-2 py-0.5 mb-2 bg-amber-50 border border-amber-200 rounded-md text-[9px] font-black uppercase tracking-wider text-amber-800">
+                        <Lock className="w-2.5 h-2.5" />
+                        <span>PREMIUM</span>
+                      </div>
                       {video.id !== 'video_1793562264012' && (
                         <div className="flex items-center justify-between text-[10px] font-semibold text-slate-500 mb-1">
                           <span className="truncate">{video.instructor}</span>

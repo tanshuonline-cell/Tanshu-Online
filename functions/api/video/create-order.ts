@@ -137,28 +137,23 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     }
 
     // Trusted Premium Catalog fallback
+    const HIDDEN_PREMIUM_VIDEO_IDS = new Set(['video_1793576406875', 'video_1793570249064', 'video_1793569224346']);
+    if (HIDDEN_PREMIUM_VIDEO_IDS.has(videoId)) {
+      return new Response(JSON.stringify({ success: false, error: 'This video is currently unavailable for new purchases.' }), { status: 404, headers: corsHeaders });
+    }
+
     const TRUSTED_PREMIUM_CATALOG: Record<string, { price: number; title: string }> = {
-      'video_1793562264012': {
-        price: 39,
-        title: 'Aadhaar Card Father Name Update - Complete Step-by-Step Guide',
-      },
-      'video_1793576406875': {
-        price: 99,
-        title: 'Aadhaar Father Name Update – Complete Document List, Document Examples & Step-by-Step Application Guide',
-      },
-      'video_1793570249064': {
+      'video_1796641398903': {
         price: 199,
-        title: 'Aadhaar C/O Father Name Update – Complete Document List With Live Proof (Step-by-Step Guide) | Level 3 Part 2',
+        title: 'Aadhaar Father Name Change | Complete Document List with Live Proof | Full & Final Guide',
       },
-      'video_1793569224346': {
-        price: 299,
-        title: 'Aadhaar C/O, S/O & D/O Update – Complete Application Process & Step-by-Step Guide | Level 3 Part 1',
+      'video_1793562264012': {
+        price: 49,
+        title: 'Aadhaar Card Father Name Update - Complete Step-by-Step Guide',
       },
     };
 
-    // Existing explicitly approved entries retain their current server-side prices.
-    // The two new offers are also server-controlled: only active premium D1 records
-    // whose stored catalogue price is exactly ₹599 or ₹499 qualify for ₹549 / ₹449.
+    // Server-controlled offer amounts: stored catalogue ₹499 -> ₹299, and ₹599 -> ₹399.
     // Never accept an arbitrary video ID or a client-supplied amount.
     const trustedVideo = TRUSTED_PREMIUM_CATALOG[videoId];
     let videoPrice = trustedVideo?.price || 0;
@@ -177,8 +172,9 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
 
       if (!trustedVideo) {
         const storedPrice = Number(videoRecord.price);
-        if (storedPrice === 599) videoPrice = 549;
-        else if (storedPrice === 499) videoPrice = 449;
+        if (storedPrice === 599 || storedPrice === 549) videoPrice = 399;
+        else if (storedPrice === 499) videoPrice = 299;
+        else if (storedPrice === 249) videoPrice = 199;
         else return new Response(JSON.stringify({ success: false, error: 'This video is not available for online purchase.' }), { status: 400, headers: corsHeaders });
       }
       videoTitle = videoRecord.title || videoTitle;
