@@ -169,8 +169,9 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
 
       if (!trustedVideo) {
         const storedPrice = Number(videoRecord.price);
-        if (storedPrice === 599) videoPrice = 399;
+        if (storedPrice === 599 || storedPrice === 549) videoPrice = 399;
         else if (storedPrice === 499) videoPrice = 299;
+        else if (storedPrice === 249) videoPrice = 199;
         else return new Response(JSON.stringify({ success: false, error: 'This video is not available for online purchase.' }), { status: 400, headers: corsHeaders });
       }
       videoTitle = videoRecord.title || videoTitle;
