@@ -151,7 +151,6 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
 
     // Server-controlled offer amounts: stored catalogue ₹499 -> ₹299, and ₹599 -> ₹399.
     // Never accept an arbitrary video ID or a client-supplied amount.
-    // Never accept an arbitrary video ID or a client-supplied amount.
     const trustedVideo = TRUSTED_PREMIUM_CATALOG[videoId];
     let videoPrice = trustedVideo?.price || 0;
     let videoTitle = trustedVideo?.title || '';
