@@ -200,7 +200,7 @@ function AppContent() {
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data && data.success && Array.isArray(data.videos) && data.videos.length > 0) {
-          const merged = data.videos.filter((video: VideoGuide) => !HIDDEN_PREMIUM_VIDEO_IDS.has(video.id));
+          const merged: VideoGuide[] = data.videos.filter((video: VideoGuide) => !HIDDEN_PREMIUM_VIDEO_IDS.has(video.id));
           for (const lv of PUBLIC_FALLBACK_VIDEOS) {
             if (!merged.some((m) => m.id === lv.id)) {
               merged.push(lv);
