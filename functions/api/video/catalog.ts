@@ -126,7 +126,7 @@ export async function onRequestGet(context: { request: Request; env: Env }): Pro
       price: Number(row.price) === 599 || Number(row.price) === 549 ? 399 : Number(row.price) === 499 ? 299 : Number(row.price) === 249 ? 199 : (Object.prototype.hasOwnProperty.call(promotionalPrices, row.id)
         ? promotionalPrices[row.id]
         : Number(row.price) || 0),
-      originalPrice: Number(row.price) === 599 || Number(row.price) === 549 ? 549 : Number(row.price) === 499 ? 499 : Number(row.price) === 249 ? 249 : null,
+      originalPrice: String(row.id) === 'video_1796641398903' ? 249 : Number(row.price) === 599 || Number(row.price) === 549 ? 549 : Number(row.price) === 499 ? 499 : Number(row.price) === 249 ? 249 : null,
       currency: row.currency || 'INR',
       streamVideoId: row.stream_video_id || '',
       youtubeUrl: row.youtube_url || undefined,
