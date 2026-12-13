@@ -38,6 +38,11 @@ export const MediaStudio: React.FC = () => {
   const [category, setCategory] = useState('all');
   const [values, setValues] = useState<Record<string, Value>>({});
   const [editingKey, setEditingKey] = useState('');
+  const [academyLessonCourse, setAcademyLessonCourse] = useState('mobile-security');
+  const [academyLessons, setAcademyLessons] = useState<any[]>([]);
+  const [academyLessonDraft, setAcademyLessonDraft] = useState({ id: '', title: '', youtubeUrl: '', sortOrder: 0, isPublished: false });
+  const [academyLessonBusy, setAcademyLessonBusy] = useState(false);
+  const [academyLessonStatus, setAcademyLessonStatus] = useState('');
   const load = async () => {
     const [mediaResponse, videoResponse, homepageResponse] = await Promise.all([
       fetch('/api/site-media', { credentials: 'include', cache: 'no-store' }),
@@ -53,6 +58,13 @@ export const MediaStudio: React.FC = () => {
     if (homepageResponse.ok && homepageData.success) setHomepageSections(Array.isArray(homepageData.draft?.sections) ? homepageData.draft.sections : []);
   };
   useEffect(() => { load().catch(e => setStatus(e.message || 'Media list could not load.')); }, []);
+  useEffect(() => {
+    let active = true;
+    fetch('/api/academy/lessons?courseId=' + encodeURIComponent(academyLessonCourse), { credentials: 'include', cache: 'no-store' })
+      .then(async response => { const data = await response.json(); if (!response.ok || !data.success || !data.admin) throw new Error(data.error || 'Academy lesson admin access unavailable.'); if (active) setAcademyLessons(Array.isArray(data.lessons) ? data.lessons : []); })
+      .catch(error => { if (active) setAcademyLessonStatus(error instanceof Error ? error.message : 'Could not load Academy lessons.'); });
+    return () => { active = false; };
+  }, [academyLessonCourse]);
   const catalog: Asset[] = useMemo(() => {
     const base: Asset[] = [
       { key:'brand.header', title:'Header Profile Photo', location:'Top sticky header · circular profile', category:'Brand Photos', current:'/assets/aistudio/WhatsApp_Image_2026-10-31_at_4.17.05_PM_d70d41a1.jpeg', aspect:'1:1' },
@@ -153,6 +165,24 @@ export const MediaStudio: React.FC = () => {
     finally { setBusyKey(''); }
   };
   const update = (key:string, patch:Partial<Value>) => { setSavedActions(prev => ({ ...prev, [key]: '' })); setValues(prev=>({...prev,[key]:{...valueFor(key),...patch}})); };
+  const saveAcademyLesson = async () => {
+    const draft = academyLessonDraft;
+    if (!draft.title.trim() || !draft.youtubeUrl.trim()) { setAcademyLessonStatus('Lesson title और YouTube URL दोनों भरें।'); return; }
+    const id = draft.id || ('academy_' + academyLessonCourse.replace(/[^a-z0-9]/gi, '_') + '_' + Date.now());
+    setAcademyLessonBusy(true); setAcademyLessonStatus('सेव हो रहा है…');
+    try {
+      const response = await fetch('/api/academy/lessons', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...draft, id, courseId: academyLessonCourse }) });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.error || 'Lesson save failed.');
+      const refreshed = await fetch('/api/academy/lessons?courseId=' + encodeURIComponent(academyLessonCourse), { credentials: 'include', cache: 'no-store' });
+      const list = await refreshed.json();
+      if (!refreshed.ok || !list.success) throw new Error(list.error || 'Saved, but lesson list could not refresh.');
+      setAcademyLessons(Array.isArray(list.lessons) ? list.lessons : []);
+      setAcademyLessonDraft({ id: '', title: '', youtubeUrl: '', sortOrder: 0, isPublished: false });
+      setAcademyLessonStatus(data.message || 'Lesson saved.');
+    } catch (error) { setAcademyLessonStatus(error instanceof Error ? error.message : 'Lesson save failed.'); }
+    finally { setAcademyLessonBusy(false); }
+  };
   const openWebsitePreview = async () => {
     const previewWindow = window.open('about:blank', '_blank');
     if (!previewWindow) { setStatus('Preview tab browser ने block कर दिया। Pop-ups allow करके फिर कोशिश करें।'); return; }
@@ -211,6 +241,14 @@ export const MediaStudio: React.FC = () => {
         </div>;
       })()}
     </section>
+    </div></details>
+    <details className="rounded-xl border border-amber-800 bg-slate-950/60 p-3"><summary className="cursor-pointer text-xs font-extrabold text-amber-200">Academy · Paid Lessons Manager (खोलने के लिए क्लिक करें)</summary><div className="mt-4 space-y-4">
+      <div><h3 className="text-sm font-extrabold text-white">Paid Course Lessons · YouTube Unlisted</h3><p className="mt-1 text-[11px] leading-5 text-slate-300">Paid lessons यहाँ जोड़ें। Draft lessons ग्राहकों को नहीं दिखेंगे। Publish करने के बाद भी वीडियो केवल verified purchase और active 365-day access वाले सदस्य को API से मिलेगा।</p></div>
+      <label className="block space-y-1"><span className="text-[10px] font-bold text-amber-200">Course चुनें</span><select className={field} value={academyLessonCourse} onChange={e=>{setAcademyLessonCourse(e.target.value);setAcademyLessonDraft({id:'',title:'',youtubeUrl:'',sortOrder:0,isPublished:false});setAcademyLessonStatus('');}}>{ACADEMY_COURSES.map(course=><option key={course.id} value={course.id}>{course.title}</option>)}</select></label>
+      <div className="grid gap-2 md:grid-cols-2"><input className={field} value={academyLessonDraft.title} onChange={e=>setAcademyLessonDraft(v=>({...v,title:e.target.value}))} placeholder="Lesson title"/><input className={field} type="url" value={academyLessonDraft.youtubeUrl} onChange={e=>setAcademyLessonDraft(v=>({...v,youtubeUrl:e.target.value}))} placeholder="https://youtu.be/VIDEO_ID"/></div>
+      <div className="flex flex-wrap items-center gap-3"><label className="flex items-center gap-2 text-[10px] text-slate-300">क्रम <input className={field+' w-20'} type="number" min="0" max="9999" value={academyLessonDraft.sortOrder} onChange={e=>setAcademyLessonDraft(v=>({...v,sortOrder:Number(e.target.value)}))}/></label><label className="flex items-center gap-2 text-xs font-bold text-amber-100"><input type="checkbox" checked={academyLessonDraft.isPublished} onChange={e=>setAcademyLessonDraft(v=>({...v,isPublished:e.target.checked}))}/> Publish lesson (paid members only)</label><button type="button" disabled={academyLessonBusy} onClick={()=>void saveAcademyLesson()} className="rounded-md bg-amber-500 px-4 py-2 text-[10px] font-black text-slate-950 disabled:opacity-50">{academyLessonBusy?'Saving…':'Save Lesson'}</button><button type="button" onClick={()=>setAcademyLessonDraft({id:'',title:'',youtubeUrl:'',sortOrder:0,isPublished:false})} className="rounded-md border border-slate-600 px-3 py-2 text-[10px] font-bold text-slate-200">New Lesson</button></div>
+      {academyLessonStatus&&<p role="status" className="text-[10px] text-amber-200">{academyLessonStatus}</p>}
+      <div className="space-y-2">{academyLessons.map((lesson:any)=><article key={lesson.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-700 bg-slate-950 p-3"><div className="min-w-0"><p className="text-xs font-bold text-white">{lesson.title}</p><p className="mt-1 break-all text-[9px] text-slate-400">{lesson.youtube_url}</p><p className="mt-1 text-[9px] text-amber-300">{Number(lesson.is_published)===1?'Published · paid members only':'Draft · hidden'}</p></div><button type="button" onClick={()=>setAcademyLessonDraft({id:lesson.id,title:lesson.title,youtubeUrl:lesson.youtube_url,sortOrder:Number(lesson.sort_order)||0,isPublished:Number(lesson.is_published)===1})} className="rounded-md border border-slate-600 px-3 py-1.5 text-[10px] font-bold text-white">Edit</button></article>)}{academyLessons.length===0&&<p className="text-[10px] text-slate-500">इस कोर्स में अभी कोई Paid Lesson नहीं जोड़ा गया है।</p>}</div>
     </div></details>
     <details className="rounded-xl border border-cyan-800 bg-slate-950/60 p-3"><summary className="cursor-pointer text-xs font-extrabold text-cyan-200">Academy · Public Intro Videos (खोलने के लिए क्लिक करें)</summary><div className="mt-4">
     <section className="space-y-3 rounded-2xl border border-cyan-800/60 bg-cyan-950/15 p-4">
