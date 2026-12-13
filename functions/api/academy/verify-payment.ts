@@ -45,7 +45,9 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       return json({ success: true, isPaid: Boolean(access), courseId: order.course_id, expiresAt: access?.expires_at || null, message: access ? 'Course access is active.' : 'Payment was recorded; course access needs support review.' });
     }
 
-    const base = env.CASHFREE_ENVIRONMENT === 'PRODUCTION' ? 'https://api.cashfree.com/pg/orders/' : 'https://sandbox.cashfree.com/pg/orders/';
+    const requestHost = new URL(request.url).hostname.toLowerCase();
+    const useProductionGateway = requestHost === 'tanshu-online.pages.dev' && env.CASHFREE_ENVIRONMENT === 'PRODUCTION';
+    const base = useProductionGateway ? 'https://api.cashfree.com/pg/orders/' : 'https://sandbox.cashfree.com/pg/orders/';
     const response = await fetch(base + encodeURIComponent(orderId), {
       headers: { 'x-api-version': '2023-08-01', 'x-client-id': env.CASHFREE_APP_ID, 'x-client-secret': env.CASHFREE_SECRET_KEY },
     });
