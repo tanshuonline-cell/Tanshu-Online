@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useSiteMedia } from '../../context/SiteMediaContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { CustomerContactAuthModal } from '../auth/CustomerContactAuthModal';
-import { ArrowRight, Code2, GraduationCap, Image as ImageIcon, Layers, LockKeyhole, Play, PlayCircle, Scissors, Smartphone, Sparkles, X } from 'lucide-react';
+import { ArrowRight, Code2, GraduationCap, Image as ImageIcon, Layers, LockKeyhole, Play, PlayCircle, ShieldCheck, Scissors, Smartphone, Sparkles, X } from 'lucide-react';
 
 const getAcademyYouTubeEmbedUrl=(raw:string)=>{try{const url=new URL(raw);const host=url.hostname.replace(/^www\./,'').toLowerCase();let id='';if(host==='youtu.be')id=url.pathname.split('/').filter(Boolean)[0]||'';else if(host==='youtube.com'||host==='m.youtube.com'||host==='music.youtube.com'){if(url.pathname==='/watch')id=url.searchParams.get('v')||'';else if(/^\/(embed|shorts)\//.test(url.pathname))id=url.pathname.split('/')[2]||'';}return /^[a-zA-Z0-9_-]{11}$/.test(id)?'https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0&modestbranding=1&controls=1&fs=1&disablekb=1&iv_load_policy=3':null;}catch{return null;}};
 const getAcademyYouTubeThumbnailUrl=(raw:string)=>{const embed=getAcademyYouTubeEmbedUrl(raw);const id=embed?.match(/\/embed\/([a-zA-Z0-9_-]{11})\?/ )?.[1];return id?'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg':null;};
