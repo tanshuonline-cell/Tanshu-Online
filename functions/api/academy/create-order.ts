@@ -117,7 +117,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
         customer_name: member.name || 'Tanshu Academy Member',
       },
       order_meta: {
-        return_url: origin + '/?academy_order_id={order_id}&academy_course_id=' + encodeURIComponent(courseId) + '&academy_payment=verify',
+        return_url: origin + '/academy?academy_order_id={order_id}&academy_course_id=' + encodeURIComponent(courseId) + '&academy_payment=verify',
         notify_url: origin + '/api/academy/webhook',
       },
       order_note: 'Tanshu Online Academy course: ' + title,
