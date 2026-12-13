@@ -41,8 +41,14 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     ).bind(orderId).first();
     if (!order || String(order.member_id) !== memberId) return json({ success: false, isPaid: false, error: 'This order does not belong to the signed-in Gmail account.' }, 403);
     if (String(order.order_status).toUpperCase() === 'PAID') {
-      const access = await env.DB.prepare('SELECT expires_at FROM academy_course_access WHERE member_id = ? AND course_id = ? AND order_id = ? AND is_revoked = 0 AND expires_at > CURRENT_TIMESTAMP').bind(memberId, order.course_id, orderId).first();
-      return json({ success: true, isPaid: Boolean(access), courseId: order.course_id, expiresAt: access?.expires_at || null, message: access ? 'Course access is active.' : 'Payment was recorded; course access needs support review.' });
+      const existing = await env.DB.prepare('SELECT expires_at, is_revoked FROM academy_course_access WHERE member_id = ? AND course_id = ?').bind(memberId, order.course_id).first();
+      if (existing) {
+        const active = Number(existing.is_revoked) === 0 && String(existing.expires_at || '') > new Date().toISOString().replace('T', ' ').slice(0, 19);
+        return json({ success: true, isPaid: active, courseId: order.course_id, expiresAt: active ? existing.expires_at : null, message: active ? 'Course access is active.' : 'The saved course access is expired or revoked.' });
+      }
+      const expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+      await env.DB.prepare("INSERT INTO academy_course_access (member_id, course_id, order_id, expires_at, is_revoked) VALUES (?, ?, ?, ?, 0) ON CONFLICT(member_id, course_id) DO UPDATE SET order_id = excluded.order_id, granted_at = CURRENT_TIMESTAMP, expires_at = excluded.expires_at, is_revoked = 0").bind(memberId, order.course_id, orderId, expiresAt).run();
+      return json({ success: true, isPaid: true, orderId, courseId: order.course_id, expiresAt, message: 'Paid order reconciled and course access activated for 365 days.' });
     }
 
     const requestHost = new URL(request.url).hostname.toLowerCase();
