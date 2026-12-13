@@ -88,8 +88,8 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
 
     const body = await request.json().catch(() => ({})) as { courseId?: string; customerPhone?: string };
     const courseId = String(body.courseId || '');
-    const title = COURSE_TITLES[courseId];
-    if (!title) return json({ success: false, error: 'Invalid Academy course.' }, 400);
+    if (!/^[a-z0-9-]{2,50}$/.test(courseId)) return json({ success: false, error: 'Invalid Academy course.' }, 400);
+    const title = COURSE_TITLES[courseId] || ('Academy Course: ' + courseId);
     const phone = String(body.customerPhone || '').replace(/\D/g, '').slice(-10);
     if (phone.length !== 10) return json({ success: false, error: 'Please enter a valid 10-digit mobile number.' }, 400);
 
