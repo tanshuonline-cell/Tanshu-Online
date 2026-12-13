@@ -48,7 +48,7 @@ function validYouTubeUrl(raw: string) {
   } catch { return false; }
 }
 export async function onRequestGet({ request, env }: { request: Request; env: Env }): Promise<Response> {
-  if (!env.DB) return json({ success: false, error: 'Academy database is not configured. Apply migration 0024.' }, 503);
+  if (!env.DB) return json({ success: false, error: 'Academy database is not configured. Apply migrations 0024 and 0025.' }, 503);
   const url = new URL(request.url);
   const courseId = String(url.searchParams.get('courseId') || '');
   if (!/^[a-z0-9-]{2,50}$/.test(courseId)) return json({ success: false, error: 'Invalid course ID.' }, 400);
@@ -72,7 +72,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   const title = String(body.title || '').trim();
   const youtubeUrl = String(body.youtubeUrl || '').trim();
   const thumbnailUrl = String(body.thumbnailUrl || '').trim();
-  if (thumbnailUrl && (!/^https:\/\//i.test(thumbnailUrl) || thumbnailUrl.length > 2048 || !/yhfkcsdtkwxwmrtiktkn\.supabase\.co\/storage\/v1\/object\/public\/homepage-images\//i.test(thumbnailUrl))) return json({ success: false, error: 'Choose a valid Academy thumbnail uploaded to the approved image storage.' }, 400);
+  if (thumbnailUrl) { try { const image = new URL(thumbnailUrl); if (image.protocol !== 'https:' || image.hostname !== 'yhfkcsdtkwxwmrtiktkn.supabase.co' || !image.pathname.startsWith('/storage/v1/object/public/homepage-images/homepage/academy-paid-lesson/')) throw new Error('invalid thumbnail URL'); } catch { return json({ success: false, error: 'Choose a valid Academy thumbnail uploaded to the approved image storage.' }, 400); } }
   if (!/^[A-Za-z0-9_-]{3,80}$/.test(id) || !/^[a-z0-9-]{2,50}$/.test(courseId) || !title || title.length > 180 || !validYouTubeUrl(youtubeUrl)) {
     return json({ success: false, error: 'Provide a valid lesson ID, course, title and HTTPS YouTube URL.' }, 400);
   }
