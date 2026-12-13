@@ -1,5 +1,18 @@
 name: Academy Preview Type Check
 on:
+  pull_request:
+    branches:
+      - feature/academy-unlisted-youtube-payment-preview-2026-12-13
+      - fix/free-intro-thumbnail-preview-2026-12-14
+    paths:
+      - 'src/components/academy/**'
+      - 'src/components/admin/MediaStudio.tsx'
+      - 'functions/api/academy/**'
+      - 'migrations/0024_academy_paid_courses.sql'
+      - 'migrations/0026_academy_lesson_descriptions.sql'
+      - 'package.json'
+      - 'tsconfig.json'
+      - '.github/workflows/academy-preview-ci.yml'
   push:
     branches:
       - feature/academy-unlisted-youtube-payment-preview-2026-12-13
