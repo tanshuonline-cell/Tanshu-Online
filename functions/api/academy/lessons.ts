@@ -67,7 +67,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
     const rows = await env.DB.prepare('SELECT id, course_id, title, description, description_en, youtube_url, thumbnail_url, sort_order, is_published, updated_at FROM academy_course_lessons WHERE course_id = ? ORDER BY sort_order, created_at').bind(courseId).all();
     return json({ success: true, admin: true, hasAccess: Boolean(access), expiresAt: access?.expires_at || null, lessons: rows.results || [] });
   }
-  if (!access) return json({ success: true, hasAccess: false, lessons: [] });
+  if (!access) { const rows = await env.DB.prepare('SELECT id, title, description, description_en, thumbnail_url, sort_order FROM academy_course_lessons WHERE course_id = ? AND is_published = 1 ORDER BY sort_order, created_at').bind(courseId).all(); return json({ success: true, hasAccess: false, lessons: rows.results || [] }); }
   const rows = await env.DB.prepare('SELECT id, title, description, description_en, youtube_url, thumbnail_url, sort_order FROM academy_course_lessons WHERE course_id = ? AND is_published = 1 ORDER BY sort_order, created_at').bind(courseId).all();
   return json({ success: true, hasAccess: true, expiresAt: access.expires_at, lessons: rows.results || [] });
 }
