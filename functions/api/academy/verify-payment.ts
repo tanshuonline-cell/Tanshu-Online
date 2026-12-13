@@ -64,11 +64,18 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       return json({ success: true, isPaid: false, orderStatus: status, message: 'Payment is not confirmed. The course remains locked.' });
     }
 
-    const paymentId = cf.cf_payment_id ? String(cf.cf_payment_id) : '';
-    if (!paymentId) return json({ success: false, isPaid: false, error: 'Cashfree did not return a successful payment reference.' }, 502);
+    const paymentsResponse = await fetch(base + encodeURIComponent(orderId) + '/payments', {
+      headers: { 'x-api-version': '2023-08-01', 'x-client-id': env.CASHFREE_APP_ID, 'x-client-secret': env.CASHFREE_SECRET_KEY },
+    });
+    const payments: any = await paymentsResponse.json().catch(() => []);
+    if (!paymentsResponse.ok || !Array.isArray(payments)) return json({ success: false, isPaid: false, error: 'Cashfree payment details could not be confirmed.' }, paymentsResponse.status || 502);
+    const successfulPayment = payments.find((payment: any) => String(payment.payment_status || '').toUpperCase() === 'SUCCESS');
+    const paymentId = successfulPayment?.cf_payment_id ? String(successfulPayment.cf_payment_id) : '';
+    if (!paymentId) return json({ success: false, isPaid: false, error: 'Cashfree has not returned a successful payment reference yet.' }, 409);
+    const rawVerification = JSON.stringify({ order: cf, successfulPayment });
     const expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
     await env.DB.prepare("UPDATE academy_payment_orders SET order_status = 'PAID', cf_payment_id = ?, raw_verification_json = ?, updated_at = CURRENT_TIMESTAMP WHERE order_id = ? AND member_id = ?")
-      .bind(paymentId, JSON.stringify(cf), orderId, memberId).run();
+      .bind(paymentId, rawVerification, orderId, memberId).run();
     await env.DB.prepare(
       "INSERT INTO academy_course_access (member_id, course_id, order_id, expires_at, is_revoked) VALUES (?, ?, ?, ?, 0) ON CONFLICT(member_id, course_id) DO UPDATE SET order_id = excluded.order_id, granted_at = CURRENT_TIMESTAMP, expires_at = excluded.expires_at, is_revoked = 0"
     ).bind(memberId, order.course_id, orderId, expiresAt).run();
