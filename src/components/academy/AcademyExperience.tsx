@@ -160,6 +160,7 @@ const startAcademyPayment=async()=>{
   finally{setCheckoutBusy(false);}
 };
 useEffect(()=>{if(!selectedId)return;window.requestAnimationFrame(()=>{document.getElementById('academy-course-details')?.scrollIntoView({behavior:'smooth',block:'start'});});},[selectedId]);
+useEffect(()=>{const refreshCourseAccess=()=>{if(document.visibilityState==='visible')setAccessRefreshKey(value=>value+1);};window.addEventListener('tanshu:customer-authenticated',refreshCourseAccess);return()=>window.removeEventListener('tanshu:customer-authenticated',refreshCourseAccess);},[]);
 useEffect(()=>{
   if(!selectedId||selectedId==='all-courses'){setPaidLessons([]);setHasCourseAccess(false);setCourseAccessExpiry('');return;}
   let active=true;
