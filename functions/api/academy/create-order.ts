@@ -94,8 +94,8 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     if (phone.length !== 10) return json({ success: false, error: 'Please enter a valid 10-digit mobile number.' }, 400);
 
     const activeAccess = await env.DB.prepare(
-      "SELECT order_id, expires_at FROM academy_course_access WHERE member_id = ? AND course_id = ? AND is_revoked = 0 AND expires_at > CURRENT_TIMESTAMP"
-    ).bind(member.id, courseId).first();
+      "SELECT order_id, expires_at FROM academy_course_access WHERE member_id = ? AND course_id IN (?, 'all-courses') AND is_revoked = 0 AND expires_at > CURRENT_TIMESTAMP ORDER BY CASE WHEN course_id = ? THEN 0 ELSE 1 END LIMIT 1"
+    ).bind(member.id, courseId, courseId).first();
     if (activeAccess) return json({ success: false, alreadyPurchased: true, expiresAt: activeAccess.expires_at, error: 'This course already has active access on your Gmail account.' }, 409);
 
     const baseAmount = await readCoursePrice(env.DB, courseId);
