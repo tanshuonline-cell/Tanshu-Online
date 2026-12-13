@@ -77,8 +77,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     return json({ success: false, error: 'Provide a valid lesson ID, course, title and HTTPS YouTube URL.' }, 400);
   }
   const sortOrder = Number.isFinite(Number(body.sortOrder)) ? Math.max(0, Math.min(9999, Math.trunc(Number(body.sortOrder)))) : 0;
-  const published = body.isPublished && courseId === 'mobile-security' ? 1 : 0;
-  if (body.isPublished && courseId !== 'mobile-security') return json({ success: false, error: 'अभी केवल Mobile Security course को publish किया जा सकता है। बाकी courses Draft में रहेंगे।' }, 403);
+  const published = body.isPublished ? 1 : 0;
   await env.DB.prepare(
     'INSERT INTO academy_course_lessons (id, course_id, title, youtube_url, thumbnail_url, sort_order, is_published) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET course_id = excluded.course_id, title = excluded.title, youtube_url = excluded.youtube_url, thumbnail_url = excluded.thumbnail_url, sort_order = excluded.sort_order, is_published = excluded.is_published, updated_at = CURRENT_TIMESTAMP'
   ).bind(id, courseId, title, youtubeUrl, thumbnailUrl || null, sortOrder, published).run();
