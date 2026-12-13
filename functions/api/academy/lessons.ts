@@ -50,6 +50,14 @@ function validYouTubeUrl(raw: string) {
 export async function onRequestGet({ request, env }: { request: Request; env: Env }): Promise<Response> {
   if (!env.DB) return json({ success: false, error: 'Academy database is not configured. Apply migrations 0024 and 0025.' }, 503);
   const url = new URL(request.url);
+  if (url.searchParams.get('myCourses') === '1') {
+    const id = await memberId(request, env);
+    if (!id) return json({ success: true, authenticated: false, courses: [] });
+    const rows = await env.DB.prepare(
+      "SELECT course_id, expires_at FROM academy_course_access WHERE member_id = ? AND is_revoked = 0 AND expires_at > CURRENT_TIMESTAMP ORDER BY expires_at DESC"
+    ).bind(id).all();
+    return json({ success: true, authenticated: true, courses: rows.results || [] });
+  }
   const courseId = String(url.searchParams.get('courseId') || '');
   if (!/^[a-z0-9-]{2,50}$/.test(courseId)) return json({ success: false, error: 'Invalid course ID.' }, 400);
   const admin = await isAdmin(request, env);
