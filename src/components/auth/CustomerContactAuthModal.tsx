@@ -87,6 +87,7 @@ export const CustomerContactAuthModal: React.FC<Props> = ({ isOpen, onClose, onA
             });
             const data = await result.json();
             if (!result.ok || !data.success) throw new Error(data.error || 'Google sign-in failed.');
+            window.dispatchEvent(new Event('tanshu:customer-authenticated'));
             setSuccess(true);
             successTimerRef.current = setTimeout(() => onAuthenticatedRef.current(), 1050);
           } catch (err) {
