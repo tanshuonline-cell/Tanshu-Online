@@ -3,7 +3,6 @@ import { useSiteMedia } from '../../context/SiteMediaContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { CustomerContactAuthModal } from '../auth/CustomerContactAuthModal';
 import { ArrowRight, Code2, GraduationCap, Image as ImageIcon, Layers, Play, Scissors, Smartphone, Sparkles } from 'lucide-react';
-declare global { interface Window { Cashfree?: (options: { mode: 'sandbox' | 'production' }) => any; } }
 
 const getAcademyYouTubeEmbedUrl=(raw:string)=>{try{const url=new URL(raw);const host=url.hostname.replace(/^www\./,'').toLowerCase();let id='';if(host==='youtu.be')id=url.pathname.split('/').filter(Boolean)[0]||'';else if(host==='youtube.com'||host==='m.youtube.com'||host==='music.youtube.com'){if(url.pathname==='/watch')id=url.searchParams.get('v')||'';else if(/^\/(embed|shorts)\//.test(url.pathname))id=url.pathname.split('/')[2]||'';}return /^[a-zA-Z0-9_-]{11}$/.test(id)?'https://www.youtube-nocookie.com/embed/'+id+'?rel=0':null;}catch{return null;}};
 type Course = { id:string; category:string; title:string; subtitle:string; description:string; topics:string[]; level:string };
@@ -144,15 +143,15 @@ const startAcademyPayment=async()=>{
     const response=await fetch('/api/academy/create-order',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({courseId:selected.id,customerPhone:phone})});
     const data=await response.json();
     if(!response.ok||!data.success)throw new Error(data.error||'Academy checkout could not be created.');
-    if(!window.Cashfree){
+    if(!(window as any).Cashfree){
       await new Promise<void>((resolve,reject)=>{
         const existing=document.querySelector<HTMLScriptElement>('script[data-cashfree-sdk]');
         if(existing){existing.addEventListener('load',()=>resolve(),{once:true});existing.addEventListener('error',()=>reject(new Error('Cashfree checkout SDK could not load.')),{once:true});return;}
         const script=document.createElement('script');script.src='https://sdk.cashfree.com/js/v3/cashfree.js';script.async=true;script.dataset.cashfreeSdk='true';script.onload=()=>resolve();script.onerror=()=>reject(new Error('Cashfree checkout SDK could not load.'));document.head.appendChild(script);
       });
     }
-    if(!window.Cashfree)throw new Error('Cashfree checkout is unavailable. Please retry.');
-    const cashfree=window.Cashfree({mode:data.environment==='PRODUCTION'?'production':'sandbox'});
+    if(!(window as any).Cashfree)throw new Error('Cashfree checkout is unavailable. Please retry.');
+    const cashfree=(window as any).Cashfree({mode:data.environment==='PRODUCTION'?'production':'sandbox'});
     setAcademyMessage(isHindi?'Cashfree भुगतान पेज खुल रहा है…':'Opening Cashfree secure payment…');
     await cashfree.checkout({paymentSessionId:data.paymentSessionId,redirectTarget:'_self'});
   }catch(error){setAcademyMessage(error instanceof Error?error.message:'Payment could not be started.');}
