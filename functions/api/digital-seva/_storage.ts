@@ -68,7 +68,7 @@ export async function uploadPrivateDocument(
   });
   if (!response.ok) {
     console.error('Supabase document upload failed with status:', response.status);
-    throw new Error('A document could not be stored securely.');
+    throw new Error(`Supabase Storage rejected the document upload (HTTP ${response.status}). Check the configured private bucket and its service-role access.`);
   }
 }
 
