@@ -41,7 +41,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     ).bind(orderId).first();
     if (!order || String(order.member_id) !== memberId) return json({ success: false, isPaid: false, error: 'This order does not belong to the signed-in Gmail account.' }, 403);
     if (String(order.order_status).toUpperCase() === 'PAID') {
-      const access = await env.DB.prepare('SELECT expires_at FROM academy_course_access WHERE member_id = ? AND course_id = ? AND order_id = ? AND is_revoked = 0').bind(memberId, order.course_id, orderId).first();
+      const access = await env.DB.prepare('SELECT expires_at FROM academy_course_access WHERE member_id = ? AND course_id = ? AND order_id = ? AND is_revoked = 0 AND expires_at > CURRENT_TIMESTAMP').bind(memberId, order.course_id, orderId).first();
       return json({ success: true, isPaid: Boolean(access), courseId: order.course_id, expiresAt: access?.expires_at || null, message: access ? 'Course access is active.' : 'Payment was recorded; course access needs support review.' });
     }
 
