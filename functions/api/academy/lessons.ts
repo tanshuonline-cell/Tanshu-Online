@@ -52,13 +52,13 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
   const url = new URL(request.url);
   const courseId = String(url.searchParams.get('courseId') || '');
   if (!/^[a-z0-9-]{2,50}$/.test(courseId)) return json({ success: false, error: 'Invalid course ID.' }, 400);
-  if (await isAdmin(request, env)) {
-    const rows = await env.DB.prepare('SELECT id, course_id, title, youtube_url, thumbnail_url, sort_order, is_published, updated_at FROM academy_course_lessons WHERE course_id = ? ORDER BY sort_order, created_at').bind(courseId).all();
-    return json({ success: true, admin: true, lessons: rows.results || [] });
-  }
+  const admin = await isAdmin(request, env);
   const id = await memberId(request, env);
-  if (!id) return json({ success: true, hasAccess: false, lessons: [] });
-  const access = await env.DB.prepare("SELECT expires_at FROM academy_course_access WHERE member_id = ? AND course_id IN (?, 'all-courses') AND is_revoked = 0 AND expires_at > CURRENT_TIMESTAMP ORDER BY CASE WHEN course_id = ? THEN 0 ELSE 1 END LIMIT 1").bind(id, courseId, courseId).first();
+  const access = id ? await env.DB.prepare("SELECT expires_at FROM academy_course_access WHERE member_id = ? AND course_id IN (?, 'all-courses') AND is_revoked = 0 AND expires_at > CURRENT_TIMESTAMP ORDER BY CASE WHEN course_id = ? THEN 0 ELSE 1 END LIMIT 1").bind(id, courseId, courseId).first() : null;
+  if (admin) {
+    const rows = await env.DB.prepare('SELECT id, course_id, title, youtube_url, thumbnail_url, sort_order, is_published, updated_at FROM academy_course_lessons WHERE course_id = ? ORDER BY sort_order, created_at').bind(courseId).all();
+    return json({ success: true, admin: true, hasAccess: Boolean(access), expiresAt: access?.expires_at || null, lessons: rows.results || [] });
+  }
   if (!access) return json({ success: true, hasAccess: false, lessons: [] });
   const rows = await env.DB.prepare('SELECT id, title, youtube_url, thumbnail_url, sort_order FROM academy_course_lessons WHERE course_id = ? AND is_published = 1 ORDER BY sort_order, created_at').bind(courseId).all();
   return json({ success: true, hasAccess: true, expiresAt: access.expires_at, lessons: rows.results || [] });
