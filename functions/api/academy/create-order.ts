@@ -103,7 +103,8 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     const gstAmount = Math.round(baseAmount * 18) / 100;
     const totalAmount = Math.round((baseAmount + gstAmount) * 100) / 100;
     const orderId = 'TANSHU_ACAD_' + Date.now() + '_' + crypto.randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase();
-    const isProduction = env.CASHFREE_ENVIRONMENT === 'PRODUCTION';
+    const requestHost = new URL(request.url).hostname.toLowerCase();
+    const isProduction = requestHost === 'tanshu-online.pages.dev' && env.CASHFREE_ENVIRONMENT === 'PRODUCTION';
     const cashfreeUrl = isProduction ? 'https://api.cashfree.com/pg/orders' : 'https://sandbox.cashfree.com/pg/orders';
     const origin = new URL(request.url).origin;
     const payload = {
