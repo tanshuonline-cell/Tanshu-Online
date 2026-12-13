@@ -58,7 +58,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
   }
   const id = await memberId(request, env);
   if (!id) return json({ success: true, hasAccess: false, lessons: [] });
-  const access = await env.DB.prepare("SELECT expires_at FROM academy_course_access WHERE member_id = ? AND course_id = ? AND is_revoked = 0 AND expires_at > CURRENT_TIMESTAMP").bind(id, courseId).first();
+  const access = await env.DB.prepare("SELECT expires_at FROM academy_course_access WHERE member_id = ? AND course_id IN (?, 'all-courses') AND is_revoked = 0 AND expires_at > CURRENT_TIMESTAMP ORDER BY CASE WHEN course_id = ? THEN 0 ELSE 1 END LIMIT 1").bind(id, courseId, courseId).first();
   if (!access) return json({ success: true, hasAccess: false, lessons: [] });
   const rows = await env.DB.prepare('SELECT id, title, youtube_url, sort_order FROM academy_course_lessons WHERE course_id = ? AND is_published = 1 ORDER BY sort_order, created_at').bind(courseId).all();
   return json({ success: true, hasAccess: true, expiresAt: access.expires_at, lessons: rows.results || [] });
