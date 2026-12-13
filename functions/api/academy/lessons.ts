@@ -53,31 +53,34 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
   const courseId = String(url.searchParams.get('courseId') || '');
   if (!/^[a-z0-9-]{2,50}$/.test(courseId)) return json({ success: false, error: 'Invalid course ID.' }, 400);
   if (await isAdmin(request, env)) {
-    const rows = await env.DB.prepare('SELECT id, course_id, title, youtube_url, sort_order, is_published, updated_at FROM academy_course_lessons WHERE course_id = ? ORDER BY sort_order, created_at').bind(courseId).all();
+    const rows = await env.DB.prepare('SELECT id, course_id, title, youtube_url, thumbnail_url, sort_order, is_published, updated_at FROM academy_course_lessons WHERE course_id = ? ORDER BY sort_order, created_at').bind(courseId).all();
     return json({ success: true, admin: true, lessons: rows.results || [] });
   }
   const id = await memberId(request, env);
   if (!id) return json({ success: true, hasAccess: false, lessons: [] });
   const access = await env.DB.prepare("SELECT expires_at FROM academy_course_access WHERE member_id = ? AND course_id IN (?, 'all-courses') AND is_revoked = 0 AND expires_at > CURRENT_TIMESTAMP ORDER BY CASE WHEN course_id = ? THEN 0 ELSE 1 END LIMIT 1").bind(id, courseId, courseId).first();
   if (!access) return json({ success: true, hasAccess: false, lessons: [] });
-  const rows = await env.DB.prepare('SELECT id, title, youtube_url, sort_order FROM academy_course_lessons WHERE course_id = ? AND is_published = 1 ORDER BY sort_order, created_at').bind(courseId).all();
+  const rows = await env.DB.prepare('SELECT id, title, youtube_url, thumbnail_url, sort_order FROM academy_course_lessons WHERE course_id = ? AND is_published = 1 ORDER BY sort_order, created_at').bind(courseId).all();
   return json({ success: true, hasAccess: true, expiresAt: access.expires_at, lessons: rows.results || [] });
 }
 export async function onRequestPost({ request, env }: { request: Request; env: Env }): Promise<Response> {
   if (!await isAdmin(request, env)) return json({ success: false, error: 'Unauthorized admin access.' }, 401);
   if (!env.DB) return json({ success: false, error: 'Academy database is not configured. Apply migration 0024.' }, 503);
-  const body = await request.json().catch(() => ({})) as { id?: string; courseId?: string; title?: string; youtubeUrl?: string; sortOrder?: number; isPublished?: boolean; action?: string };
+  const body = await request.json().catch(() => ({})) as { id?: string; courseId?: string; title?: string; youtubeUrl?: string; thumbnailUrl?: string; sortOrder?: number; isPublished?: boolean; action?: string };
   const id = String(body.id || '');
   const courseId = String(body.courseId || '');
   const title = String(body.title || '').trim();
   const youtubeUrl = String(body.youtubeUrl || '').trim();
+  const thumbnailUrl = String(body.thumbnailUrl || '').trim();
+  if (thumbnailUrl && (!/^https:\/\//i.test(thumbnailUrl) || thumbnailUrl.length > 2048 || !/yhfkcsdtkwxwmrtiktkn\.supabase\.co\/storage\/v1\/object\/public\/homepage-images\//i.test(thumbnailUrl))) return json({ success: false, error: 'Choose a valid Academy thumbnail uploaded to the approved image storage.' }, 400);
   if (!/^[A-Za-z0-9_-]{3,80}$/.test(id) || !/^[a-z0-9-]{2,50}$/.test(courseId) || !title || title.length > 180 || !validYouTubeUrl(youtubeUrl)) {
     return json({ success: false, error: 'Provide a valid lesson ID, course, title and HTTPS YouTube URL.' }, 400);
   }
   const sortOrder = Number.isFinite(Number(body.sortOrder)) ? Math.max(0, Math.min(9999, Math.trunc(Number(body.sortOrder)))) : 0;
-  const published = body.isPublished ? 1 : 0;
+  const published = body.isPublished && courseId === 'mobile-security' ? 1 : 0;
+  if (body.isPublished && courseId !== 'mobile-security') return json({ success: false, error: 'अभी केवल Mobile Security course को publish किया जा सकता है। बाकी courses Draft में रहेंगे।' }, 403);
   await env.DB.prepare(
-    'INSERT INTO academy_course_lessons (id, course_id, title, youtube_url, sort_order, is_published) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET course_id = excluded.course_id, title = excluded.title, youtube_url = excluded.youtube_url, sort_order = excluded.sort_order, is_published = excluded.is_published, updated_at = CURRENT_TIMESTAMP'
-  ).bind(id, courseId, title, youtubeUrl, sortOrder, published).run();
+    'INSERT INTO academy_course_lessons (id, course_id, title, youtube_url, thumbnail_url, sort_order, is_published) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET course_id = excluded.course_id, title = excluded.title, youtube_url = excluded.youtube_url, thumbnail_url = excluded.thumbnail_url, sort_order = excluded.sort_order, is_published = excluded.is_published, updated_at = CURRENT_TIMESTAMP'
+  ).bind(id, courseId, title, youtubeUrl, thumbnailUrl || null, sortOrder, published).run();
   return json({ success: true, message: published ? 'Paid lesson saved and published.' : 'Paid lesson saved as draft.' });
 }
