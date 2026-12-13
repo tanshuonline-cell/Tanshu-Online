@@ -43,7 +43,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     if (String(order.order_status).toUpperCase() === 'PAID') {
       const existing = await env.DB.prepare('SELECT expires_at, is_revoked FROM academy_course_access WHERE member_id = ? AND course_id = ?').bind(memberId, order.course_id).first();
       if (existing) {
-        const active = Number(existing.is_revoked) === 0 && String(existing.expires_at || '') > new Date().toISOString().replace('T', ' ').slice(0, 19);
+        const active = Number(existing.is_revoked) === 0 && Number.isFinite(Date.parse(String(existing.expires_at || ''))) && Date.parse(String(existing.expires_at)) > Date.now();
         return json({ success: true, isPaid: active, courseId: order.course_id, expiresAt: active ? existing.expires_at : null, message: active ? 'Course access is active.' : 'The saved course access is expired or revoked.' });
       }
       const expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
