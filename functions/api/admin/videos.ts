@@ -93,6 +93,7 @@ export async function onRequestGet(context: { request: Request; env: Env }): Pro
       youtubeUrl: row.youtube_url || undefined,
       thumbnailUrl: row.thumbnail_url || undefined,
       isActive: Boolean(row.is_active),
+      targetAudience: row.target_audience || '',
     }));
 
     return new Response(JSON.stringify({ success: true, videos: adminVideos }), {
@@ -136,6 +137,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       instructor,
       description,
       topics,
+      targetAudience,
       accessType,
       isPremium,
       price,
@@ -191,10 +193,10 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     if (env.DB) {
       await env.DB.prepare(
         `INSERT INTO videos (
-           id, title, duration, category, instructor, description, topics_json,
+           id, title, duration, category, instructor, description, topics_json, target_audience,
            access_type, is_premium, price, currency, stream_video_id, youtube_url,
            level, thumbnail_url, is_active, updated_at
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
          ON CONFLICT(id) DO UPDATE SET
            title = excluded.title,
            duration = excluded.duration,
@@ -202,6 +204,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
            instructor = excluded.instructor,
            description = excluded.description,
            topics_json = excluded.topics_json,
+           target_audience = excluded.target_audience,
            access_type = excluded.access_type,
            is_premium = excluded.is_premium,
            price = excluded.price,
@@ -221,6 +224,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           instructor,
           description || '',
           topicsJson,
+          typeof targetAudience === 'string' ? targetAudience.trim() : '',
           finalAccessType,
           finalIsPremium,
           finalPrice,
