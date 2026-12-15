@@ -49,8 +49,8 @@ export const AUTO_PAYMENT_QUOTES: Record<string, AutoPaymentQuote> = {
   },
   'aadhaar-co': {
     serviceId: 'aadhaar-co', totalAmount: 200, governmentFee: 0, tanshuFee: 200, estimatedCustomerTotal: 200, currency: 'INR',
-    routeLabel: 'TANSHU C/O address assistance; any UIDAI charge paid directly',
-    note: 'Cashfree collects only the ₹200 TANSHU ONLINE service fee. Any UIDAI demographic update charge is excluded and paid directly by the customer to UIDAI. C/O is part of the address, not a separate father-name update.'
+    routeLabel: 'TANSHU HoF-based C/O address assistance; any UIDAI charge paid directly',
+    note: 'Cashfree collects only the ₹200 TANSHU ONLINE service fee for HoF-based address-update assistance. C/O is not entered manually; UIDAI appends the HoF name automatically where the applicant meets current eligibility and consent requirements. Any UIDAI charge is excluded and paid directly by the customer.'
   },
   'aadhaar-download': {
     serviceId: 'aadhaar-download', totalAmount: 50, governmentFee: 0, tanshuFee: 50, currency: 'INR',
