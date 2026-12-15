@@ -208,8 +208,10 @@ export const SERVICE_DOCUMENTS: Record<string, ServiceDocumentOption[]> = {
     doc("hof-consent", "HoF consent / authentication", "HoF की सहमति / प्रमाणीकरण", "HoF must complete the required consent/authentication step directly.", "HoF को आवश्यक सहमति/प्रमाणीकरण स्वयं पूरा करना होगा।", true)
   ],
   "aadhaar-co": [
-    doc("aadhaar", "Current Aadhaar", "मौजूदा आधार", "C/O is part of the address field; do not enter full Aadhaar number here.", "C/O पते का हिस्सा है; यहाँ पूरा आधार नंबर न लिखें।", true),
-    doc("address-proof", "UIDAI-accepted Proof of Address in applicant's name", "आवेदक के नाम का UIDAI-स्वीकृत पता प्रमाण", "The document need not contain the name of the person written in C/O; C/O is optional.", "दस्तावेज़ में C/O में लिखे व्यक्ति का नाम होना जरूरी नहीं; C/O वैकल्पिक है।", true)
+    doc("applicant-aadhaar", "Applicant Aadhaar details", "आवेदक के आधार का विवरण", "Do not enter or upload a full Aadhaar number in this form.", "इस फॉर्म में पूरा आधार नंबर दर्ज या अपलोड न करें।", true),
+    doc("hof-aadhaar", "Head of Family Aadhaar details", "परिवार के मुखिया के आधार का विवरण", "The HoF must meet UIDAI relationship and age eligibility rules.", "HoF को UIDAI के रिश्ते और आयु संबंधी पात्रता नियम पूरे करने होंगे।", true),
+    doc("relationship-proof", "UIDAI-accepted Proof of Relationship, where required", "जहाँ आवश्यक हो UIDAI-स्वीकृत संबंध प्रमाण", "The document must support the declared applicant–HoF relationship.", "दस्तावेज़ घोषित आवेदक–HoF संबंध का समर्थन करे।", true),
+    doc("hof-consent", "HoF consent / authentication", "HoF की सहमति / प्रमाणीकरण", "The HoF must complete the required consent/authentication directly.", "HoF को आवश्यक सहमति/प्रमाणीकरण स्वयं पूरा करना होगा।", true)
   ],
   "aadhaar-mobile": [doc("aadhaar", "Current Aadhaar", "मौजूदा आधार", "Do not enter the full Aadhaar number or OTP here.", "यहाँ पूरा आधार नंबर या OTP न लिखें।", true)],
   "aadhaar-email": [doc("aadhaar", "Current Aadhaar", "मौजूदा आधार", "Do not enter the full Aadhaar number or OTP here.", "यहाँ पूरा आधार नंबर या OTP न लिखें।", true)],
