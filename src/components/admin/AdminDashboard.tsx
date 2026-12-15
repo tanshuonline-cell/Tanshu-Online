@@ -239,7 +239,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
     setFormAboutHi(video.aboutHi || video.hindiDescription || '');
     setFormAboutEn(video.aboutEn || '');
     setFormLevel(video.level || 'Beginner');
-    setFormTargetAudience(video.hindiTargetAudience || video.targetAudience || '');
+    setFormTargetAudience(video.targetAudience || video.hindiTargetAudience || '');
     setFormInstructor(video.instructor);
     setFormThumbnail(video.thumbnailUrl || '');
     setFormDuration(video.duration);
