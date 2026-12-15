@@ -46,6 +46,8 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   }
 
   const serviceId = String(body?.serviceId || '');
+  // Aadhaar C/O assistance uses the UIDAI-compliant HoF address-update path.
+  // The C/O text is appended by UIDAI as part of the HoF address; no manual C/O field is offered.
   const quickTaskLabel = String(body?.quickTaskLabel || '').trim();
   const stateCertificateIds = new Set(['state-income-certificate', 'state-caste-certificate', 'state-residence-certificate', 'state-certificate-complex']);
   // certificate-income / certificate-caste / certificate-residence are Bihar-only
