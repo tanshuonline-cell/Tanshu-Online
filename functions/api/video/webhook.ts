@@ -237,6 +237,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         `UPDATE payment_orders
          SET order_status = 'PAID',
              cf_payment_id = ?,
+             paid_at = COALESCE(paid_at, CURRENT_TIMESTAMP),
              payment_method = ?,
              payer_name = COALESCE(?, payer_name),
              payer_name_source = CASE WHEN ? IS NOT NULL THEN 'cashfree_reported' ELSE payer_name_source END,
