@@ -185,7 +185,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           return_url: `${new URL(request.url).origin}/?order_id={order_id}&video_id=${videoId}&payment_status=check`,
           notify_url: `${new URL(request.url).origin}/api/video/webhook`,
         },
-        order_note: `Purchase of ${videoTitle} on Tanshu Online. Customer separately accepted the educational/informational/learning purpose declaration, Video Learning Center Terms & Conditions (/video-learning-terms), and Video Learning Center Refund Policy (/video-learning-refund-policy) at checkout.`,
+        order_note: 'Tanshu Online video purchase. Customer accepted learning-purpose declaration, Video Learning Center Terms (/video-learning-terms) and Refund Policy (/video-learning-refund-policy).',
       };
 
       const cfResponse = await fetch(cashfreeBaseUrl, {
