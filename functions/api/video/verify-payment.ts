@@ -257,6 +257,8 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         videoId,
         customerPhone: sanitizedPhone,
         customerEmail: orderRecord.customer_email || null,
+        orderAmount: Number(orderRecord.order_amount || 0),
+        paymentDate: new Date().toISOString(),
         sessionToken,
         message: 'Payment verified and video unlocked successfully.',
       }),
