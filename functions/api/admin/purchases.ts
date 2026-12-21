@@ -79,11 +79,12 @@ export async function onRequestGet(context: { request: Request; env: Env }): Pro
 
   try {
     const { results } = await env.DB.prepare(
-      `SELECT a.id, a.customer_phone, a.customer_email, a.video_id, 
-              v.title as video_title, a.order_id, 
+      `SELECT a.id, a.customer_phone, a.customer_email, a.video_id,
+              v.title as video_title, a.order_id,
+              o.customer_name, o.payer_name, o.payer_name_source, o.receipt_reference,
               COALESCE(o.order_amount, v.price, 99) as amount_paid,
               COALESCE(o.order_status, 'PAID') as payment_status,
-              a.granted_at, a.is_revoked
+              o.cf_payment_id, a.granted_at, a.is_revoked
        FROM customer_video_access a
        LEFT JOIN videos v ON a.video_id = v.id
        LEFT JOIN payment_orders o ON a.order_id = o.order_id
@@ -101,6 +102,12 @@ export async function onRequestGet(context: { request: Request; env: Env }): Pro
       return {
         id: row.id,
         customerPhone: maskedPhone,
+        customerName: row.customer_name || '—',
+        customerEmail: row.customer_email || '',
+        payerName: row.payer_name || '',
+        payerNameSource: row.payer_name_source || '',
+        receiptReference: row.receipt_reference || row.order_id,
+        cfPaymentId: row.cf_payment_id || '',
         videoId: row.video_id,
         videoTitle: row.video_title || row.video_id,
         orderId: row.order_id,
