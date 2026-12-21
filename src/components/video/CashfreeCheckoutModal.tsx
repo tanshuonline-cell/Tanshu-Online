@@ -377,11 +377,11 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                     </label>
                     <label className="flex items-start gap-2 rounded-xl border border-slate-200 bg-white p-3 text-[10px] leading-relaxed text-slate-800">
                       <input type="checkbox" checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} required className="mt-0.5 h-4 w-4 shrink-0 accent-amber-600" />
-                      <span>I have read and agree to the <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer" className="font-bold text-blue-700 underline">Terms &amp; Conditions</a>. This is a separate required acceptance.</span>
+                      <span>I have read and agree to the <a href="/video-learning-terms" target="_blank" rel="noopener noreferrer" className="font-bold text-blue-700 underline">Video Learning Center Terms &amp; Conditions</a>. Please read the video-specific terms.</span>
                     </label>
                     <label className="flex items-start gap-2 rounded-xl border border-slate-200 bg-white p-3 text-[10px] leading-relaxed text-slate-800">
                       <input type="checkbox" checked={refundPolicyAccepted} onChange={(e) => setRefundPolicyAccepted(e.target.checked)} required className="mt-0.5 h-4 w-4 shrink-0 accent-amber-600" />
-                      <span>I have read and agree to the <a href="/refund-policy" target="_blank" rel="noopener noreferrer" className="font-bold text-blue-700 underline">Refund Policy</a>. This is a separate required acceptance.</span>
+                      <span>I have read and agree to the <a href="/video-learning-refund-policy" target="_blank" rel="noopener noreferrer" className="font-bold text-blue-700 underline">Video Learning Center Refund Policy</a>. Paid video purchases are non-refundable after successful payment.</span>
                     </label>
                   </div>
 
