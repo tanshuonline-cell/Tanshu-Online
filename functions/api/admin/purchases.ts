@@ -93,17 +93,14 @@ export async function onRequestGet(context: { request: Request; env: Env }): Pro
        ORDER BY a.granted_at DESC`
     ).all();
 
-    // Mask customer identifiers for privacy compliance
+    // This endpoint is protected by the signed admin session; show the full
+    // checkout phone to authorised staff for receipt support and customer assistance.
     const sanitized = (results || []).map((row: any) => {
       const phone = String(row.customer_phone || '');
-      const maskedPhone =
-        phone.length >= 10
-          ? `+91 ${phone.slice(0, 2)}****${phone.slice(-4)}`
-          : phone;
 
       return {
         id: row.id,
-        customerPhone: maskedPhone,
+        customerPhone: phone.length === 10 ? `+91 ${phone}` : phone,
         customerName: row.customer_name || '—',
         customerEmail: row.customer_email || '',
         payerName: row.payer_name || '',
