@@ -1259,6 +1259,8 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
                       <th className="py-3 px-4">Cashfree Payer Name</th>
                       <th className="py-3 px-4">Masterclass Purchased</th>
                       <th className="py-3 px-4">Receipt Reference</th>
+                      <th className="py-3 px-4">Terms Accepted</th>
+                      <th className="py-3 px-4">Refund Accepted</th>
                       <th className="py-3 px-4">Order ID</th>
                       <th className="py-3 px-4">Amount</th>
                       <th className="py-3 px-4">Status</th>
@@ -1285,6 +1287,12 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
                           </td>
                           <td className="py-3 px-4 font-mono text-[11px] text-emerald-300">
                             {p.receiptReference || '—'}
+                          </td>
+                          <td className="py-3 px-4 text-[10px] text-slate-300">
+                            {p.termsAcceptedAt ? <><span className="text-emerald-300">Accepted</span><span className="block">{new Date(p.termsAcceptedAt).toLocaleString()}</span><span className="block text-slate-500">{p.termsPolicyVersion}</span></> : 'Legacy / Not recorded'}
+                          </td>
+                          <td className="py-3 px-4 text-[10px] text-slate-300">
+                            {p.refundPolicyAcceptedAt ? <><span className="text-emerald-300">Accepted</span><span className="block">{new Date(p.refundPolicyAcceptedAt).toLocaleString()}</span><span className="block text-slate-500">{p.refundPolicyVersion}</span></> : 'Legacy / Not recorded'}
                           </td>
                           <td className="py-3 px-4 font-mono text-[11px] text-slate-400">
                             {p.orderId}
@@ -1321,7 +1329,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
                       ))
                     ) : (
                       <tr>
-                        <td colSpan={11} className="py-10 text-center text-slate-500">
+                        <td colSpan={13} className="py-10 text-center text-slate-500">
                           No verified purchase records found in database.
                         </td>
                       </tr>
