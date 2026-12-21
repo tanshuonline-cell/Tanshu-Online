@@ -59,7 +59,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     let orderRecord: any;
     try {
       orderRecord = await env.DB.prepare(
-        'SELECT video_id, customer_phone, customer_email, customer_name, payer_name, payer_name_source, receipt_reference, order_amount, order_currency, order_status, created_at FROM payment_orders WHERE order_id = ?'
+        'SELECT video_id, customer_phone, customer_email, customer_name, payer_name, payer_name_source, receipt_reference, order_amount, order_currency, order_status, paid_at FROM payment_orders WHERE order_id = ?'
       ).bind(orderId).first();
     } catch (dbErr) {
       console.error('D1 order validation failed:', dbErr);
@@ -172,6 +172,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         `UPDATE payment_orders
          SET order_status = 'PAID',
              cf_payment_id = ?,
+             paid_at = COALESCE(paid_at, CURRENT_TIMESTAMP),
              payment_method = ?,
              raw_verification_json = ?,
              updated_at = CURRENT_TIMESTAMP
@@ -223,7 +224,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         customerEmail: orderRecord.customer_email || null,
         amountPaid: recordedAmount,
         currency: 'INR',
-        paymentDate: orderRecord.created_at || new Date().toISOString(),
+        paymentDate: orderRecord.paid_at || new Date().toISOString(),
         receiptReference: orderRecord.receipt_reference || orderId,
         payerName: orderRecord.payer_name || null,
         payerNameSource: orderRecord.payer_name_source || null,
