@@ -21,25 +21,40 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
 
   try {
     const body = await request.json().catch(() => ({}));
-    const { videoId, customerPhone, customerEmail, customerName } = body as {
+    const { videoId, customerPhone, customerEmail, customerName, termsAccepted, refundPolicyAccepted } = body as {
       videoId?: string;
       customerPhone?: string;
       customerEmail?: string;
       customerName?: string;
+      termsAccepted?: boolean;
+      refundPolicyAccepted?: boolean;
     };
 
-    if (!videoId || !customerPhone) {
+    const sanitizedName = String(customerName || '').trim().replace(/\s+/g, ' ');
+    const sanitizedEmail = String(customerEmail || '').trim().toLowerCase();
+    if (!videoId || !customerPhone || sanitizedName.length < 2 || sanitizedName.length > 100) {
       return new Response(
         JSON.stringify({
           success: false,
-          error: 'Missing required fields: videoId and customerPhone are required.',
+          error: 'Video, full customer name (2–100 characters), and mobile number are required.',
         }),
         { status: 400, headers: corsHeaders }
       );
     }
+    if (sanitizedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sanitizedEmail)) {
+      return new Response(JSON.stringify({ success: false, error: 'Please enter a valid email address or leave it blank.' }), { status: 400, headers: corsHeaders });
+    }
+    if (termsAccepted !== true || refundPolicyAccepted !== true) {
+      return new Response(JSON.stringify({ success: false, error: 'Please accept both the Terms & Conditions and Refund Policy before payment.' }), { status: 400, headers: corsHeaders });
+    }
+
+    const termsPolicyVersion = 'video-terms-2026-12-v1';
+    const refundPolicyVersion = 'video-refund-2026-12-v1';
+    const termsAcceptedAt = new Date().toISOString();
+    const refundPolicyAcceptedAt = termsAcceptedAt;
 
     // Format and sanitize phone number (10 digits standard Indian mobile)
-    const sanitizedPhone = customerPhone.replace(/\D/g, '').slice(-10);
+    const sanitizedPhone = String(customerPhone).replace(/\D/g, '').slice(-10);
     if (sanitizedPhone.length !== 10) {
       return new Response(
         JSON.stringify({
@@ -150,6 +165,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     const timestamp = Date.now();
     const randomSuffix = Math.random().toString(36).substring(2, 7).toUpperCase();
     const orderId = `TANSHU_${timestamp}_${randomSuffix}`;
+    const receiptReference = `TOL-VID-${timestamp}-${randomSuffix}`;
 
     const appId = env.CASHFREE_APP_ID;
     const secretKey = env.CASHFREE_SECRET_KEY;
@@ -170,8 +186,8 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         customer_details: {
           customer_id: `cust_${sanitizedPhone}`,
           customer_phone: sanitizedPhone,
-          customer_email: customerEmail || `customer_${sanitizedPhone}@tanshuonline.com`,
-          customer_name: customerName || 'Tanshu Customer',
+          ...(sanitizedEmail ? { customer_email: sanitizedEmail } : {}),
+          customer_name: sanitizedName,
         },
         order_meta: {
           return_url: `${new URL(request.url).origin}/?order_id={order_id}&video_id=${videoId}&payment_status=check`,
@@ -214,16 +230,26 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     // Persist pending order in D1 if available
     try {
       await env.DB.prepare(
-        `INSERT INTO payment_orders (order_id, cf_order_id, video_id, order_amount, order_currency, customer_phone, customer_email, payment_session_id, order_status)
-         VALUES (?, ?, ?, ?, 'INR', ?, ?, ?, 'PENDING')`
+        `INSERT INTO payment_orders (
+           order_id, cf_order_id, video_id, order_amount, order_currency,
+           customer_phone, customer_email, customer_name, payment_session_id,
+           order_status, terms_accepted_at, terms_policy_version,
+           refund_policy_accepted_at, refund_policy_version, receipt_reference
+         ) VALUES (?, ?, ?, ?, 'INR', ?, ?, ?, ?, 'PENDING', ?, ?, ?, ?, ?)`
       ).bind(
         orderId,
         cfOrderId,
         videoId,
         videoPrice,
         sanitizedPhone,
-        customerEmail || null,
-        paymentSessionId
+        sanitizedEmail || null,
+        sanitizedName,
+        paymentSessionId,
+        termsAcceptedAt,
+        termsPolicyVersion,
+        refundPolicyAcceptedAt,
+        refundPolicyVersion,
+        receiptReference
       ).run();
     } catch (dbErr) {
       console.error('D1 order persistence failed:', dbErr);
@@ -238,6 +264,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         orderAmount: videoPrice,
         orderCurrency: 'INR',
         videoTitle,
+        receiptReference,
         environment: isProd ? 'PRODUCTION' : 'SANDBOX',
         gatewayConfigured: Boolean(appId && secretKey),
       }),
