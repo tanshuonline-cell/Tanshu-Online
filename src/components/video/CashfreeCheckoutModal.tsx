@@ -574,6 +574,12 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                 <p className="text-xs text-slate-600 max-w-xs">{statusMessage}</p>
               </div>
               {receipt && (
+                <>
+                <style>{`@media print {
+                  body * { visibility: hidden !important; }
+                  #tanshu-video-purchase-receipt, #tanshu-video-purchase-receipt * { visibility: visible !important; }
+                  #tanshu-video-purchase-receipt { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; box-shadow: none !important; }
+                }`}</style>
                 <div id="tanshu-video-purchase-receipt" className="rounded-xl border border-emerald-200 bg-white p-4 text-xs text-slate-800 space-y-2">
                   <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-2">
                     <div className="font-black text-slate-900">TANSHU ONLINE · PURCHASE RECEIPT</div>
@@ -601,6 +607,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                   <div><div className="text-[10px] text-slate-500">Cashfree Payment ID</div><div className="font-mono break-all">{receipt.cfPaymentId || 'See Cashfree confirmation'}</div></div>
                   <p className="border-t border-slate-200 pt-2 text-[10px] leading-relaxed text-slate-500">This receipt confirms payment for educational video access only. It is not proof of any Aadhaar update or government approval.</p>
                 </div>
+                </>
               )}
               {receipt && (
                 <div className="grid grid-cols-2 gap-2">
