@@ -30,7 +30,9 @@ export async function onRequestGet(context: { request: Request; env: Env }): Pro
       'SELECT * FROM videos WHERE is_active = 1 ORDER BY created_at DESC'
     ).all();
 
-    const hiddenPremiumVideoIds = new Set(['video_1793576406875', 'video_1793570249064', 'video_1793569224346']);
+    // Public catalog allowlist: exactly the four paid videos approved for the live catalog.
+    // All other active database rows remain hidden from the public API.
+    const publicPremiumVideoIds = new Set(['video_1796641398903', 'video_1796640844593', 'video_1796639402468', 'video_1793562264012']);
 
     const promotionalPrices: Record<string, number> = {
       'video_1793562264012': 49,
@@ -106,7 +108,7 @@ export async function onRequestGet(context: { request: Request; env: Env }): Pro
       },
     };
 
-    const formatted = (results || []).filter((row: any) => !hiddenPremiumVideoIds.has(String(row.id))).map((row: any) => ({
+    const formatted = (results || []).filter((row: any) => publicPremiumVideoIds.has(String(row.id))).map((row: any) => ({
       id: row.id,
       title: row.title,
       duration: row.duration,
