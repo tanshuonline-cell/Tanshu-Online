@@ -59,18 +59,19 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     if (!member) return new Response(JSON.stringify({ success: false, requiresSignIn: true, error: 'Please sign in with your verified Google Gmail account before continuing to payment.' }), { status: 401, headers: corsHeaders });
 
 
-    const { videoId, customerPhone, customerEmail, customerName } = body as {
+    const { videoId, customerPhone, customerEmail, customerName, declarationAccepted } = body as {
       videoId?: string;
       customerPhone?: string;
       customerEmail?: string;
       customerName?: string;
+      declarationAccepted?: boolean;
     };
 
-    if (!videoId || !customerPhone) {
+    if (!videoId || !customerPhone || !customerName?.trim() || declarationAccepted !== true) {
       return new Response(
         JSON.stringify({
           success: false,
-          error: 'Missing required fields: videoId and customerPhone are required.',
+          error: 'Customer name, mobile number, video ID and accepted declaration are required.',
         }),
         { status: 400, headers: corsHeaders }
       );
@@ -214,7 +215,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           return_url: `${new URL(request.url).origin}/?order_id={order_id}&video_id=${videoId}&payment_status=check`,
           notify_url: `${new URL(request.url).origin}/api/video/webhook`,
         },
-        order_note: `Purchase of ${videoTitle} on Tanshu Online`,
+        order_note: `Purchase of ${videoTitle} on Tanshu Online. Customer accepted educational/informational/learning purpose declaration and applicable terms at checkout.`,
       };
 
       const cfResponse = await fetch(cashfreeBaseUrl, {
