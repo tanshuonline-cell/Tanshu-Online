@@ -1253,8 +1253,12 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
                 <table className="w-full text-left text-xs">
                   <thead className="bg-slate-900/90 text-slate-400 border-b border-slate-800 uppercase font-mono text-[10px]">
                     <tr>
+                      <th className="py-3 px-4">Customer Name</th>
                       <th className="py-3 px-4">Customer Phone</th>
+                      <th className="py-3 px-4">Email</th>
+                      <th className="py-3 px-4">Cashfree Payer Name</th>
                       <th className="py-3 px-4">Masterclass Purchased</th>
+                      <th className="py-3 px-4">Receipt Reference</th>
                       <th className="py-3 px-4">Order ID</th>
                       <th className="py-3 px-4">Amount</th>
                       <th className="py-3 px-4">Status</th>
@@ -1266,11 +1270,21 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
                     {purchases.length > 0 ? (
                       purchases.map((p) => (
                         <tr key={p.id} className="hover:bg-slate-900/50 transition-colors">
+                          <td className="py-3 px-4 font-semibold text-white">
+                            {p.customerName || '—'}
+                          </td>
                           <td className="py-3 px-4 font-mono font-bold text-white">
                             {p.customerPhone}
                           </td>
+                          <td className="py-3 px-4 text-slate-300">{p.customerEmail || '—'}</td>
+                          <td className="py-3 px-4 text-amber-300">
+                            {p.payerName ? <>{p.payerName}<span className="block text-[9px] text-slate-500">{p.payerNameSource === 'cashfree_reported' ? 'Cashfree reported' : 'Not verified'}</span></> : 'Not provided by gateway'}
+                          </td>
                           <td className="py-3 px-4 font-semibold text-slate-200 max-w-xs truncate">
                             {p.videoTitle || p.videoId}
+                          </td>
+                          <td className="py-3 px-4 font-mono text-[11px] text-emerald-300">
+                            {p.receiptReference || '—'}
                           </td>
                           <td className="py-3 px-4 font-mono text-[11px] text-slate-400">
                             {p.orderId}
@@ -1307,7 +1321,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
                       ))
                     ) : (
                       <tr>
-                        <td colSpan={7} className="py-10 text-center text-slate-500">
+                        <td colSpan={11} className="py-10 text-center text-slate-500">
                           No verified purchase records found in database.
                         </td>
                       </tr>
