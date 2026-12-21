@@ -383,7 +383,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                         <span className="font-semibold">I have read and agree to the Terms &amp; Conditions</span>
                       </label>
                       <a href="/video-learning-terms" target="_blank" rel="noopener noreferrer" aria-label="Read full Video Learning Center Terms and Conditions (opens in a new tab)" className="video-policy-link mt-2.5 ml-6 inline-flex items-center gap-1.5 text-[10px] font-bold text-rose-900 hover:text-rose-700 focus:outline-none focus:underline">
-                        Read full Terms &amp; Conditions <span aria-hidden="true" className="video-policy-arrow">↗</span>
+                        <span aria-hidden="true" className="video-policy-arrow">›</span> Read full Terms &amp; Conditions
                       </a>
                     </div>
                     <div className="rounded-xl border border-slate-200 bg-white px-3 py-3">
@@ -392,7 +392,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                         <span className="font-semibold">I have read and agree to the Refund Policy</span>
                       </label>
                       <a href="/video-learning-refund-policy" target="_blank" rel="noopener noreferrer" aria-label="Read full Video Learning Center Refund Policy (opens in a new tab)" className="mt-2.5 ml-6 inline-flex items-center gap-1.5 text-[10px] font-bold text-rose-900 hover:text-rose-700 focus:outline-none focus:underline">
-                        Read full Refund Policy <span aria-hidden="true" className="video-policy-arrow">↗</span>
+                        <span aria-hidden="true" className="video-policy-arrow">›</span> Read full Refund Policy
                       </a>
                     </div>
                   </div>
