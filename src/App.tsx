@@ -241,19 +241,45 @@ function AppContent() {
     let active = true;
     const videoIdFromUrl = params.get('video_id') || '';
 
-    fetch('/api/video/verify-payment', {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ orderId }),
-    })
-      .then(async (response) => {
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok || !data.success || !data.isPaid) {
-          throw Object.assign(new Error(data.message || data.error || 'Payment is not confirmed yet.'), { paymentData: data });
+    // Cashfree can briefly report ACTIVE immediately after the customer completes
+    // checkout. Re-check the server-side order status for a bounded period instead
+    // of sending the customer away after the first non-final response.
+    const verifyPaymentWithRetry = async () => {
+      let lastError: any = null;
+      for (let attempt = 0; attempt < 15; attempt += 1) {
+        try {
+          const response = await fetch('/api/video/verify-payment', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ orderId }),
+          });
+          const data = await response.json().catch(() => ({}));
+          if (response.ok && data?.success && data?.isPaid) return data;
+
+          const orderStatus = String(data?.orderStatus || '').toUpperCase();
+          const canRetry = ['ACTIVE', 'PENDING', 'CREATED', ''].includes(orderStatus) || response.status >= 500;
+          lastError = Object.assign(
+            new Error(data.message || data.error || 'Payment is not confirmed yet.'),
+            { paymentData: data }
+          );
+          if (!canRetry) throw lastError;
+        } catch (error: any) {
+          lastError = error;
+          const status = String(error?.paymentData?.orderStatus || '').toUpperCase();
+          const retryable = ['ACTIVE', 'PENDING', 'CREATED', ''].includes(status) ||
+            !error?.paymentData || Number(error?.paymentData?.status || 0) >= 500;
+          if (!retryable) throw error;
         }
-        return data;
-      })
+
+        if (attempt < 14) {
+          await new Promise((resolve) => window.setTimeout(resolve, 2000));
+        }
+      }
+      throw lastError || new Error('Cashfree has not confirmed this payment yet. Please do not pay again; keep your order reference for support.');
+    };
+
+    verifyPaymentWithRetry()
       .then((data) => {
         if (!active) return;
         const resolvedVideoId = String(data.videoId || videoIdFromUrl);
