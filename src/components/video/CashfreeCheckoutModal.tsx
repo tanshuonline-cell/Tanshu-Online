@@ -372,7 +372,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
 
                   <div className="space-y-2.5">
                     <div className="video-consent-option relative overflow-hidden rounded-xl border border-slate-200 bg-white px-3 py-3">
-                      <label className="flex items-start gap-2.5 text-[11px] leading-relaxed text-slate-800 cursor-pointer">
+                      <label className="video-consent-label relative z-10 flex items-start gap-2.5 text-[11px] leading-relaxed text-slate-800 cursor-pointer">
                         <input type="checkbox" checked={declarationAccepted} onChange={(e) => setDeclarationAccepted(e.target.checked)} required className="video-consent-checkbox relative z-10 mt-0.5 h-4 w-4 shrink-0 accent-rose-800" />
                         <span className="font-semibold">I confirm that this purchase is for educational, informational and learning purposes.</span>
                       </label>
