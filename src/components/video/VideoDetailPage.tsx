@@ -27,6 +27,7 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
   const { media } = useSiteMedia();
   const video = { ...originalVideo, title: media['video:'+originalVideo.id]?.title || originalVideo.title, hindiTitle: media['video:'+originalVideo.id]?.hindiTitle || originalVideo.hindiTitle, thumbnailUrl: media['video:'+originalVideo.id]?.imageUrl || originalVideo.thumbnailUrl };
   const [isCheckoutOpen, setIsCheckoutOpen] = useState<boolean>(false);
+  const [checkoutInitialTab, setCheckoutInitialTab] = useState<'purchase' | 'restore'>('purchase');
   const [isPlayerOpen, setIsPlayerOpen] = useState<boolean>(false);
   const [isUnlocked, setIsUnlocked] = useState<boolean>(false);
   const [customerPhone, setCustomerPhone] = useState<string>('');
@@ -187,11 +188,18 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
                       Complete Full HD practical training, step-by-step portal filing, and download files. Zero preview clips — unlock verified access below.
                     </p>
                     <button
-                      onClick={() => setIsCheckoutOpen(true)}
+                      onClick={() => { setCheckoutInitialTab('purchase'); setIsCheckoutOpen(true); }}
                       className="py-2.5 px-6 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl shadow-lg transition-all cursor-pointer flex items-center gap-2 hover:scale-105"
                     >
                       <Lock className="w-3.5 h-3.5" />
                       <span>Unlock Masterclass • ₹{price}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setCheckoutInitialTab('restore'); setIsCheckoutOpen(true); }}
+                      className="mt-3 text-xs font-semibold text-white/90 underline underline-offset-4 hover:text-amber-300 cursor-pointer"
+                    >
+                      Already purchased? Restore access
                     </button>
                   </div>
                 </div>
@@ -617,6 +625,7 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
       {isCheckoutOpen && (
         <CashfreeCheckoutModal
           video={video}
+          initialTab={checkoutInitialTab}
           onClose={() => setIsCheckoutOpen(false)}
           onPaymentSuccess={handlePaymentSuccess}
         />
