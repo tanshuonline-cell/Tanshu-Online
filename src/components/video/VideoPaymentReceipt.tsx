@@ -17,12 +17,23 @@ const imageToDataUrl = async (url: string): Promise<string | null> => {
     const response = await fetch(url, { credentials: 'same-origin' });
     if (!response.ok) return null;
     const blob = await response.blob();
-    return await new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null);
-      reader.onerror = () => resolve(null);
-      reader.readAsDataURL(blob);
+    const source = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const objectUrl = URL.createObjectURL(blob);
+      const image = new Image();
+      image.onload = () => { URL.revokeObjectURL(objectUrl); resolve(image); };
+      image.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error('Logo image could not load')); };
+      image.src = objectUrl;
     });
+    // Center-crop the uploaded square artwork so built-in white canvas margins
+    // do not become a tiny logo inside the receipt's brand mark.
+    const side = Math.min(source.naturalWidth, source.naturalHeight);
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 512;
+    const context = canvas.getContext('2d');
+    if (!context) return null;
+    context.drawImage(source, (source.naturalWidth - side) / 2, (source.naturalHeight - side) / 2, side, side, 0, 0, 512, 512);
+    return canvas.toDataURL('image/png');
   } catch { return null; }
 };
 
@@ -43,7 +54,7 @@ export const VideoPaymentReceipt: React.FC<{
     if (logoUrl) {
       const image = await imageToDataUrl(logoUrl);
       if (image) {
-        try { pdf.addImage(image, image.startsWith('data:image/png') ? 'PNG' : 'JPEG', 166, 9, 25, 25, undefined, 'FAST'); } catch { /* text brand remains available */ }
+        try { pdf.addImage(image, 'PNG', 166, 8, 26, 26, undefined, 'FAST'); } catch { /* text brand remains available */ }
       }
     } else {
       pdf.setTextColor(255, 255, 255);
@@ -98,15 +109,15 @@ export const VideoPaymentReceipt: React.FC<{
   };
 
   return <div className="space-y-4">
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-sm">
-      <div className="flex items-center justify-between gap-3 bg-slate-950 px-4 py-4 text-white">
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-lg">
+      <div className="flex items-center justify-between gap-3 border-b-[3px] border-amber-500 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 px-4 py-5 text-white">
         <div><p className="text-sm font-black tracking-wide">TANSHU ONLINE</p><p className="mt-1 text-[9px] font-bold tracking-widest text-amber-300">VIDEO LEARNING CENTER · PAYMENT RECEIPT</p></div>
-        {logoUrl ? <img src={logoUrl} alt="Tanshu Online receipt logo" className="h-12 w-12 rounded-lg bg-white p-1 object-contain"/> : <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-white text-xl font-black text-slate-950">T</div>}
+        <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-amber-400 bg-slate-950 shadow-[0_0_0_3px_rgba(255,255,255,0.08)]">{logoUrl ? <img src={logoUrl} alt="Tanshu Online receipt logo" className="h-full w-full scale-[1.55] object-cover"/> : <div className="flex h-full w-full items-center justify-center text-2xl font-black text-amber-300">T</div>}</div>
       </div>
       <div className="space-y-3 p-4">
         <div className="flex items-center justify-between"><h4 className="text-sm font-extrabold text-slate-900">Payment receipt</h4><span className="rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-extrabold text-emerald-700">✓ SUCCESSFUL</span></div>
         <p className="text-xs font-bold leading-relaxed text-slate-900">{receipt.videoTitle}</p>
-        <dl className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-x-3 gap-y-2 rounded-lg bg-slate-50 p-3 text-[11px]">
+        <dl className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-x-3 gap-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-[11px]">
           <dt className="text-slate-500">Customer name</dt><dd className="break-words font-semibold text-slate-900">{receipt.customerName}</dd>
           <dt className="text-slate-500">Registered mobile</dt><dd className="font-semibold text-slate-900">+91 {receipt.customerPhone}</dd>
           <dt className="text-slate-500">Cashfree order ID</dt><dd className="break-all font-mono font-semibold text-slate-900">{receipt.orderId}</dd>
