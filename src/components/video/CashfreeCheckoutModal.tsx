@@ -190,7 +190,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
 
       if (response.ok && data.isPaid) {
         setReceiptSessionToken(data.sessionToken || '');
-        setReceiptInfo({ customerName: customerName.trim(), customerPhone: sanitizedPhone, orderId: String(data.orderId || targetOrderId), paymentDate: new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }), amount: Number(data.orderAmount || videoPrice), videoTitle: video.title, declarationAccepted: true });
+        setReceiptInfo({ customerName: customerName.trim(), customerPhone: sanitizedPhone, orderId: String(data.orderId || targetOrderId), paymentDate: new Date(data.paymentDate || Date.now()).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }), amount: Number(data.orderAmount || videoPrice), videoTitle: video.title, declarationAccepted: true });
         setStep('success');
         setStatusMessage('Cashfree payment verified successfully. Download your receipt or continue to the video.');
       } else {
