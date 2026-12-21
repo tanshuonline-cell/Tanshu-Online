@@ -115,21 +115,21 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
 
     // Trusted Premium Catalog fallback
     const TRUSTED_PREMIUM_CATALOG: Record<string, { price: number; title: string }> = {
+      'video_1796641398903': {
+        price: 199,
+        title: 'Aadhaar Father Name Change | Complete Document List with Live Proof | Full & Final Guide',
+      },
+      'video_1796640844593': {
+        price: 299,
+        title: 'Aadhaar C/O & Father Name Update | Complete Document List with Live Proof | Full Guide',
+      },
+      'video_1796639402468': {
+        price: 399,
+        title: 'Aadhar C/O & Without C/O Full & Final A2z Video | Complete Video',
+      },
       'video_1793562264012': {
         price: 49,
         title: 'Aadhaar Card Father Name Update - Complete Step-by-Step Guide',
-      },
-      'video_1793576406875': {
-        price: 99,
-        title: 'Aadhaar Father Name Update – Complete Document List, Document Examples & Step-by-Step Application Guide',
-      },
-      'video_1793570249064': {
-        price: 199,
-        title: 'Aadhaar C/O Father Name Update – Complete Document List With Live Proof (Step-by-Step Guide) | Level 3 Part 2',
-      },
-      'video_1793569224346': {
-        price: 299,
-        title: 'Aadhaar C/O, S/O & D/O Update – Complete Application Process & Step-by-Step Guide | Level 3 Part 1',
       },
     };
 
