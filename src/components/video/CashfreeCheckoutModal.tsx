@@ -371,18 +371,30 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                   </div>
 
                   <div className="space-y-2.5">
-                    <label className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[10px] leading-relaxed text-amber-950">
-                      <input type="checkbox" checked={declarationAccepted} onChange={(e) => setDeclarationAccepted(e.target.checked)} required className="mt-0.5 h-4 w-4 shrink-0 accent-amber-600" />
-                      <span>I confirm that this purchase is for educational, informational and learning purposes.</span>
-                    </label>
-                    <label className="flex items-start gap-2 rounded-xl border border-slate-200 bg-white p-3 text-[10px] leading-relaxed text-slate-800">
-                      <input type="checkbox" checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} required className="mt-0.5 h-4 w-4 shrink-0 accent-amber-600" />
-                      <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">I have read and agree to the <a href="/video-learning-terms" target="_blank" rel="noopener noreferrer" aria-label="Read Video Learning Center Terms and Conditions (opens in a new tab)" className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2 py-1 font-bold text-blue-700 underline decoration-blue-400 underline-offset-2 hover:border-blue-400 hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-400">Terms &amp; Conditions <span aria-hidden="true">↗</span></a></span>
-                    </label>
-                    <label className="flex items-start gap-2 rounded-xl border border-slate-200 bg-white p-3 text-[10px] leading-relaxed text-slate-800">
-                      <input type="checkbox" checked={refundPolicyAccepted} onChange={(e) => setRefundPolicyAccepted(e.target.checked)} required className="mt-0.5 h-4 w-4 shrink-0 accent-amber-600" />
-                      <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">I have read and agree to the <a href="/video-learning-refund-policy" target="_blank" rel="noopener noreferrer" aria-label="Read Video Learning Center Refund Policy (opens in a new tab)" className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2 py-1 font-bold text-blue-700 underline decoration-blue-400 underline-offset-2 hover:border-blue-400 hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-400">Refund Policy <span aria-hidden="true">↗</span></a></span>
-                    </label>
+                    <div className="rounded-xl border border-slate-200 bg-white px-3 py-3">
+                      <label className="flex items-start gap-2.5 text-[11px] leading-relaxed text-slate-800 cursor-pointer">
+                        <input type="checkbox" checked={declarationAccepted} onChange={(e) => setDeclarationAccepted(e.target.checked)} required className="mt-0.5 h-4 w-4 shrink-0 accent-rose-800" />
+                        <span className="font-semibold">I confirm that this purchase is for educational, informational and learning purposes.</span>
+                      </label>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 bg-white px-3 py-3">
+                      <label className="flex items-start gap-2.5 text-[11px] leading-relaxed text-slate-800 cursor-pointer">
+                        <input type="checkbox" checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} required className="mt-0.5 h-4 w-4 shrink-0 accent-rose-800" />
+                        <span className="font-semibold">I have read and agree to the Terms &amp; Conditions</span>
+                      </label>
+                      <a href="/video-learning-terms" target="_blank" rel="noopener noreferrer" aria-label="Read full Video Learning Center Terms and Conditions (opens in a new tab)" className="mt-2.5 ml-6 inline-flex items-center gap-1.5 text-[10px] font-bold text-rose-900 hover:text-rose-700 focus:outline-none focus:underline">
+                        <span aria-hidden="true">▶</span> Read full Terms &amp; Conditions
+                      </a>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 bg-white px-3 py-3">
+                      <label className="flex items-start gap-2.5 text-[11px] leading-relaxed text-slate-800 cursor-pointer">
+                        <input type="checkbox" checked={refundPolicyAccepted} onChange={(e) => setRefundPolicyAccepted(e.target.checked)} required className="mt-0.5 h-4 w-4 shrink-0 accent-rose-800" />
+                        <span className="font-semibold">I have read and agree to the Refund Policy</span>
+                      </label>
+                      <a href="/video-learning-refund-policy" target="_blank" rel="noopener noreferrer" aria-label="Read full Video Learning Center Refund Policy (opens in a new tab)" className="mt-2.5 ml-6 inline-flex items-center gap-1.5 text-[10px] font-bold text-rose-900 hover:text-rose-700 focus:outline-none focus:underline">
+                        <span aria-hidden="true">▶</span> Read full Refund Policy
+                      </a>
+                    </div>
                   </div>
 
                   {/* Payment Features Checklist */}
