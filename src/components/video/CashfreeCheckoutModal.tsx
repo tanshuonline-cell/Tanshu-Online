@@ -386,8 +386,8 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                         <span aria-hidden="true" className="video-policy-arrow">›</span> Read full Terms &amp; Conditions
                       </a>
                     </div>
-                    <div className="rounded-xl border border-slate-200 bg-white px-3 py-3">
-                      <label className="flex items-start gap-2.5 text-[11px] leading-relaxed text-slate-800 cursor-pointer">
+                    <div className="video-consent-option relative overflow-hidden rounded-xl border border-slate-200 bg-white px-3 py-3">
+                      <label className="video-consent-label relative z-10 flex items-start gap-2.5 text-[11px] leading-relaxed text-slate-800 cursor-pointer">
                         <input type="checkbox" checked={refundPolicyAccepted} onChange={(e) => setRefundPolicyAccepted(e.target.checked)} required className="video-consent-checkbox relative z-10 mt-0.5 h-4 w-4 shrink-0 accent-rose-800" />
                         <span className="font-semibold">I have read and agree to the Refund Policy</span>
                       </label>
