@@ -258,17 +258,17 @@ function AppContent() {
           if (response.ok && data?.success && data?.isPaid) return data;
 
           const orderStatus = String(data?.orderStatus || '').toUpperCase();
-          const canRetry = ['ACTIVE', 'PENDING', 'CREATED', ''].includes(orderStatus) || response.status >= 500;
+          const canRetry = ['ACTIVE', 'PENDING', 'CREATED'].includes(orderStatus) || response.status >= 500;
           lastError = Object.assign(
             new Error(data.message || data.error || 'Payment is not confirmed yet.'),
-            { paymentData: data }
+            { paymentData: data, httpStatus: response.status }
           );
           if (!canRetry) throw lastError;
         } catch (error: any) {
           lastError = error;
           const status = String(error?.paymentData?.orderStatus || '').toUpperCase();
-          const retryable = ['ACTIVE', 'PENDING', 'CREATED', ''].includes(status) ||
-            !error?.paymentData || Number(error?.paymentData?.status || 0) >= 500;
+          const retryable = ['ACTIVE', 'PENDING', 'CREATED'].includes(status) ||
+            !error?.paymentData || Number(error?.httpStatus || 0) >= 500;
           if (!retryable) throw error;
         }
 
