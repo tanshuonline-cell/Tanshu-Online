@@ -1,0 +1,51 @@
+name: Premium Video Checkout Preview CI
+
+on:
+  push:
+    branches:
+      - feature/video-learning-center-pricing-offer-2026-12-02
+    paths:
+      - 'src/components/video/**'
+      - 'src/components/admin/AdminDashboard.tsx'
+      - 'src/types/index.ts'
+      - 'functions/api/video/**'
+      - 'functions/api/admin/purchases.ts'
+      - 'migrations/0019_video_purchase_receipts_and_consents.sql'
+      - '.github/workflows/video-purchase-preview-ci.yml'
+      - 'package.json'
+      - 'package-lock.json'
+  pull_request:
+    branches:
+      - main
+      - feature/video-learning-center-pricing-offer-2026-12-02
+    paths:
+      - 'src/components/video/**'
+      - 'src/components/admin/AdminDashboard.tsx'
+      - 'src/types/index.ts'
+      - 'functions/api/video/**'
+      - 'functions/api/admin/purchases.ts'
+      - 'migrations/0019_video_purchase_receipts_and_consents.sql'
+      - '.github/workflows/video-purchase-preview-ci.yml'
+      - 'package.json'
+      - 'package-lock.json'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund --onnxruntime-node-install-cuda=skip
+      - name: TypeScript check
+        run: npm run lint
+      - name: Production build
+        run: npm run build
