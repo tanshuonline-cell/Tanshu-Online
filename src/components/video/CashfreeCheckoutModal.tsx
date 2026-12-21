@@ -24,6 +24,8 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
   const [statusMessage, setStatusMessage] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [declarationAccepted, setDeclarationAccepted] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [refundPolicyAccepted, setRefundPolicyAccepted] = useState(false);
   const [receiptInfo, setReceiptInfo] = useState<VideoPaymentReceiptData | null>(null);
   const [receiptSessionToken, setReceiptSessionToken] = useState<string>('');
 
@@ -36,7 +38,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
   const handleInitiatePayment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!customerName.trim()) { setErrorMessage('Please enter the customer name for the payment receipt.'); return; }
-    if (!declarationAccepted) { setErrorMessage('Please accept the declaration and applicable terms before payment.'); return; }
+    if (!declarationAccepted || !termsAccepted || !refundPolicyAccepted) { setErrorMessage('Please accept the learning declaration, Terms & Conditions and Refund Policy separately before payment.'); return; }
     if (!isPhoneValid) {
       setErrorMessage('Please enter a valid 10-digit mobile number.');
       return;
@@ -59,6 +61,8 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
           customerEmail: customerEmail.trim() || undefined,
           customerName: customerName.trim() || undefined,
           declarationAccepted,
+          termsAccepted,
+          refundPolicyAccepted,
         }),
       });
 
@@ -366,10 +370,20 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                     </div>
                   </div>
 
-                  <label className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[10px] leading-relaxed text-amber-950">
-                    <input type="checkbox" checked={declarationAccepted} onChange={(e) => setDeclarationAccepted(e.target.checked)} required className="mt-0.5 h-4 w-4 shrink-0 accent-amber-600" />
-                    <span>I confirm that this purchase is for educational, informational and learning purposes. I have read and accept the applicable Terms &amp; Conditions and use conditions.</span>
-                  </label>
+                  <div className="space-y-2.5">
+                    <label className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[10px] leading-relaxed text-amber-950">
+                      <input type="checkbox" checked={declarationAccepted} onChange={(e) => setDeclarationAccepted(e.target.checked)} required className="mt-0.5 h-4 w-4 shrink-0 accent-amber-600" />
+                      <span>I confirm that this purchase is for educational, informational and learning purposes.</span>
+                    </label>
+                    <label className="flex items-start gap-2 rounded-xl border border-slate-200 bg-white p-3 text-[10px] leading-relaxed text-slate-800">
+                      <input type="checkbox" checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} required className="mt-0.5 h-4 w-4 shrink-0 accent-amber-600" />
+                      <span>I have read and agree to the <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer" className="font-bold text-blue-700 underline">Terms &amp; Conditions</a>. This is a separate required acceptance.</span>
+                    </label>
+                    <label className="flex items-start gap-2 rounded-xl border border-slate-200 bg-white p-3 text-[10px] leading-relaxed text-slate-800">
+                      <input type="checkbox" checked={refundPolicyAccepted} onChange={(e) => setRefundPolicyAccepted(e.target.checked)} required className="mt-0.5 h-4 w-4 shrink-0 accent-amber-600" />
+                      <span>I have read and agree to the <a href="/refund-policy" target="_blank" rel="noopener noreferrer" className="font-bold text-blue-700 underline">Refund Policy</a>. This is a separate required acceptance.</span>
+                    </label>
+                  </div>
 
                   {/* Payment Features Checklist */}
                   <div className="p-3 bg-amber-50/60 border border-amber-200/70 rounded-xl space-y-1.5 text-[11px] text-amber-950">
@@ -389,7 +403,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
 
                   <button
                     type="submit"
-                    disabled={!isPhoneValid || !customerName.trim() || !declarationAccepted}
+                    disabled={!isPhoneValid || !customerName.trim() || !declarationAccepted || !termsAccepted || !refundPolicyAccepted}
                     className="w-full py-3 px-4 bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 hover:from-amber-600 hover:to-amber-800 disabled:opacity-50 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
                   >
                     <span>Pay ₹{videoPrice} Securely via Cashfree</span>
