@@ -74,6 +74,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
           customerPhone: sanitizedPhone,
           customerEmail: customerEmail.trim() || undefined,
           customerName: customerName.trim() || undefined,
+          declarationAccepted,
         }),
       });
 
