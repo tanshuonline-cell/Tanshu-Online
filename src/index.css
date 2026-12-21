@@ -76,3 +76,41 @@
 @media (prefers-reduced-motion: reduce) {
   .tanshu-cta-arrow { animation: none !important; translate: none !important; }
 }
+
+
+/* Video checkout: restrained policy-link arrow and checkbox water-splash feedback. */
+@keyframes videoPolicyArrowNudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+}
+.video-policy-arrow {
+  display: inline-block;
+  color: #881337;
+  animation: videoPolicyArrowNudge 1.6s ease-in-out infinite;
+}
+.video-policy-link:hover .video-policy-arrow,
+.video-policy-link:focus-visible .video-policy-arrow {
+  animation-duration: .55s;
+}
+@keyframes videoConsentWaterSplash {
+  0% { opacity: .55; transform: scale(.15); }
+  55% { opacity: .22; }
+  100% { opacity: 0; transform: scale(11); }
+}
+.video-consent-option:has(.video-consent-checkbox:checked)::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 19px;
+  top: 19px;
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgba(159, 18, 57, .55);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: videoConsentWaterSplash .65s cubic-bezier(.16, .7, .25, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-policy-arrow { animation: none !important; }
+  .video-consent-option:has(.video-consent-checkbox:checked)::after { animation: none !important; }
+}
