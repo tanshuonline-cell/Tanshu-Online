@@ -26,13 +26,15 @@ const imageToDataUrl = async (url: string): Promise<string | null> => {
     });
     // Center-crop the uploaded square artwork so built-in white canvas margins
     // do not become a tiny logo inside the receipt's brand mark.
-    const side = Math.min(source.naturalWidth, source.naturalHeight);
+    const side = Math.min(source.naturalWidth, source.naturalHeight) * 0.68;
+    const cropX = (source.naturalWidth - side) / 2;
+    const cropY = (source.naturalHeight - side) / 2;
     const canvas = document.createElement('canvas');
     canvas.width = 512;
     canvas.height = 512;
     const context = canvas.getContext('2d');
     if (!context) return null;
-    context.drawImage(source, (source.naturalWidth - side) / 2, (source.naturalHeight - side) / 2, side, side, 0, 0, 512, 512);
+    context.drawImage(source, cropX, cropY, side, side, 0, 0, 512, 512);
     return canvas.toDataURL('image/png');
   } catch { return null; }
 };
