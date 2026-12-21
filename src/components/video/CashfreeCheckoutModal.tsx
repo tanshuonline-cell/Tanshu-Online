@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Shield, Lock, CheckCircle, AlertCircle, Clock, RefreshCw, X, CreditCard, Smartphone, ArrowRight, Sparkles } from 'lucide-react';
 import { VideoGuide } from '../../types';
 import { CustomerContactAuthModal } from '../auth/CustomerContactAuthModal';
+import { VideoPaymentReceipt, VideoPaymentReceiptData } from './VideoPaymentReceipt';
 
 interface Props {
   video: VideoGuide;
@@ -25,6 +26,9 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [memberChecked, setMemberChecked] = useState(false);
   const [memberAuthenticated, setMemberAuthenticated] = useState(false);
+  const [declarationAccepted, setDeclarationAccepted] = useState(false);
+  const [receiptInfo, setReceiptInfo] = useState<VideoPaymentReceiptData | null>(null);
+  const [receiptSessionToken, setReceiptSessionToken] = useState<string>('');
 
   useEffect(() => {
     let active = true;
@@ -47,6 +51,8 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
   // 1. Create Cashfree Order
   const handleInitiatePayment = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!customerName.trim()) { setErrorMessage('Please enter the customer name for the payment receipt.'); return; }
+    if (!declarationAccepted) { setErrorMessage('Please accept the declaration and applicable terms before payment.'); return; }
     if (!isPhoneValid) {
       setErrorMessage('Please enter a valid 10-digit mobile number.');
       return;
@@ -183,11 +189,10 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
       const data = await response.json();
 
       if (response.ok && data.isPaid) {
+        setReceiptSessionToken(data.sessionToken || '');
+        setReceiptInfo({ customerName: customerName.trim(), customerPhone: sanitizedPhone, orderId: String(data.orderId || targetOrderId), paymentDate: new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }), amount: Number(data.orderAmount || videoPrice), videoTitle: video.title, declarationAccepted: true });
         setStep('success');
-        setStatusMessage('Payment verified! Video masterclass unlocked successfully.');
-        setTimeout(() => {
-          onPaymentSuccess(video.id, sanitizedPhone, data.sessionToken);
-        }, 1500);
+        setStatusMessage('Cashfree payment verified successfully. Download your receipt or continue to the video.');
       } else {
         setStep('failed');
         setErrorMessage(
@@ -361,10 +366,11 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Your Name (Optional)
+                        Customer Name *
                       </label>
                       <input
                         type="text"
+                        required
                         value={customerName}
                         onChange={(e) => setCustomerName(e.target.value)}
                         placeholder="Ramesh Kumar"
@@ -385,6 +391,11 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                     </div>
                   </div>
 
+                  <label className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[10px] leading-relaxed text-amber-950">
+                    <input type="checkbox" checked={declarationAccepted} onChange={(e) => setDeclarationAccepted(e.target.checked)} required className="mt-0.5 h-4 w-4 shrink-0 accent-amber-600" />
+                    <span>I confirm that this purchase is for educational, informational and learning purposes. I have read and accept the applicable Terms &amp; Conditions and use conditions.</span>
+                  </label>
+
                   {/* Payment Features Checklist */}
                   <div className="p-3 bg-amber-50/60 border border-amber-200/70 rounded-xl space-y-1.5 text-[11px] text-amber-950">
                     <div className="flex items-center gap-1.5">
@@ -403,7 +414,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
 
                   <button
                     type="submit"
-                    disabled={!isPhoneValid}
+                    disabled={!isPhoneValid || !customerName.trim() || !declarationAccepted}
                     className="w-full py-3 px-4 bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 hover:from-amber-600 hover:to-amber-800 disabled:opacity-50 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
                   >
                     <span>Pay ₹{videoPrice} Securely via Cashfree</span>
@@ -516,15 +527,17 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
 
           {/* State: Success */}
           {step === 'success' && (
-            <div className="py-6 flex flex-col items-center justify-center text-center gap-3 text-emerald-700">
-              <div className="w-14 h-14 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 animate-bounce">
-                <CheckCircle className="w-8 h-8" />
+            activeTab === 'purchase' && receiptInfo ? (
+              <VideoPaymentReceipt receipt={receiptInfo} onPlayNow={() => onPaymentSuccess(video.id, sanitizedPhone, receiptSessionToken)} />
+            ) : (
+              <div className="py-6 flex flex-col items-center justify-center text-center gap-3 text-emerald-700">
+                <div className="w-14 h-14 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 animate-bounce">
+                  <CheckCircle className="w-8 h-8" />
+                </div>
+                <h4 className="text-base font-extrabold text-slate-900">Payment Confirmed & Access Granted!</h4>
+                <p className="text-xs text-slate-600 max-w-xs">{statusMessage}</p>
               </div>
-              <h4 className="text-base font-extrabold text-slate-900">
-                Payment Confirmed & Access Granted!
-              </h4>
-              <p className="text-xs text-slate-600 max-w-xs">{statusMessage}</p>
-            </div>
+            )
           )}
 
           {/* State: Failed */}
