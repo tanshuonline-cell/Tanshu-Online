@@ -13,7 +13,7 @@ on:
       - 'migrations/0019_video_purchase_receipts_and_consents.sql'
       - '.github/workflows/video-purchase-preview-ci.yml'
       - 'package.json'
-      - 'package-lock.json'
+      - 'bun.lock'
   pull_request:
     branches:
       - main
@@ -44,7 +44,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install dependencies
-        run: npm ci --no-audit --no-fund --onnxruntime-node-install-cuda=skip
+        run: npm install --no-audit --no-fund --onnxruntime-node-install-cuda=skip
       - name: TypeScript check
         run: npm run lint
       - name: Production build
