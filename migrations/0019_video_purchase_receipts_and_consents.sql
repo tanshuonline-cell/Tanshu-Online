@@ -1,7 +1,8 @@
 -- Video purchase identity, affirmative policy consent and customer receipt fields.
--- Apply ONLY to the dedicated Tanshu Online Preview D1 database after confirming
--- the Pages Preview DB binding. Never apply this file to Production without a
--- separately reviewed release migration and explicit approval.
+-- Apply ONLY to the Tanshu Online video/payment Preview D1 database:
+-- tansu_online_preview_db, after confirming the Pages Preview binding "DB".
+-- Do NOT apply to digital_seva_preview_db or Production tanshu_online_db.
+-- Production requires a separately reviewed release migration and explicit approval.
 ALTER TABLE payment_orders ADD COLUMN customer_name TEXT;
 ALTER TABLE payment_orders ADD COLUMN terms_accepted_at TEXT;
 ALTER TABLE payment_orders ADD COLUMN terms_policy_version TEXT;
