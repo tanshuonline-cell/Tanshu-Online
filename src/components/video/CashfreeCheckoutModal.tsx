@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Shield, Lock, CheckCircle, AlertCircle, Clock, RefreshCw, X, CreditCard, Smartphone, ArrowRight, Sparkles } from 'lucide-react';
 import { VideoGuide } from '../../types';
-import { CustomerContactAuthModal } from '../auth/CustomerContactAuthModal';
 import { VideoPaymentReceipt, VideoPaymentReceiptData } from './VideoPaymentReceipt';
 
 interface Props {
@@ -24,24 +23,9 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
   const [isGatewayLive, setIsGatewayLive] = useState<boolean>(false);
   const [statusMessage, setStatusMessage] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [memberChecked, setMemberChecked] = useState(false);
-  const [memberAuthenticated, setMemberAuthenticated] = useState(false);
   const [declarationAccepted, setDeclarationAccepted] = useState(false);
   const [receiptInfo, setReceiptInfo] = useState<VideoPaymentReceiptData | null>(null);
   const [receiptSessionToken, setReceiptSessionToken] = useState<string>('');
-
-  useEffect(() => {
-    let active = true;
-    fetch('/api/customer-contact/session?category=video_learning_center', { credentials: 'include', cache: 'no-store' })
-      .then(response => response.json())
-      .then(data => {
-        if (!active) return;
-        setMemberAuthenticated(Boolean(data.authenticated && data.member?.id));
-        setMemberChecked(true);
-      })
-      .catch(() => { if (active) setMemberChecked(true); });
-    return () => { active = false; };
-  }, []);
 
 
   // Validate 10-digit Indian mobile number
@@ -229,18 +213,8 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
 
   const videoPrice = video.price || 99;
 
-  if (!memberChecked) {
-    return <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/80 p-4"><div className="rounded-xl bg-white px-6 py-5 text-sm font-semibold text-slate-700 shadow-xl">Checking your TANSHU ONLINE member account…</div></div>;
-  }
-
   return (
     <>
-    <CustomerContactAuthModal
-      isOpen={!memberAuthenticated}
-      onClose={onClose}
-      onAuthenticated={() => setMemberAuthenticated(true)}
-      category="video_learning_center"
-    />
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
       <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col my-auto animate-in fade-in zoom-in-95 duration-200">
         {/* Modal Top Header */}
