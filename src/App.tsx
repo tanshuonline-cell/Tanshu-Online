@@ -188,13 +188,9 @@ function AppContent() {
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data && data.success && Array.isArray(data.videos) && data.videos.length > 0) {
-          const merged = [...data.videos];
-          for (const lv of LATEST_VIDEOS) {
-            if (!merged.some((m) => m.id === lv.id)) {
-              merged.push(lv);
-            }
-          }
-          setCatalogVideos(merged);
+          // The database-backed public API is authoritative. Do not append
+          // legacy LATEST_VIDEOS entries: that re-exposed hidden paid videos.
+          setCatalogVideos(data.videos);
         }
       })
       .catch(() => {});
