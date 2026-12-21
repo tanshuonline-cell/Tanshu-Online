@@ -130,6 +130,13 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     const orderAmount = Number(orderData.order_amount);
     const customerPhone = orderData.customer_details?.customer_phone;
     const customerEmail = orderData.customer_details?.customer_email;
+    // Save a payer name only when Cashfree explicitly includes a payer/account-holder
+    // name in its signed payment-method payload. Never treat checkout customer_name as bank-verified.
+    const gatewayPayerName = String(
+      paymentData?.payment_method?.upi?.payer_name ||
+      paymentData?.payment_method?.netbanking?.account_holder_name ||
+      ''
+    ).trim().slice(0, 120) || null;
 
     // A signed webhook must also match an order persisted by this server.
     if (!env.DB) {
@@ -231,12 +238,16 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
          SET order_status = 'PAID',
              cf_payment_id = ?,
              payment_method = ?,
+             payer_name = COALESCE(?, payer_name),
+             payer_name_source = CASE WHEN ? IS NOT NULL THEN 'cashfree_reported' ELSE payer_name_source END,
              raw_verification_json = ?,
              updated_at = CURRENT_TIMESTAMP
          WHERE order_id = ?`
       ).bind(
         paymentId,
         paymentData?.payment_group || 'CASHFREE_WEBHOOK',
+        gatewayPayerName,
+        gatewayPayerName,
         JSON.stringify(eventData),
         orderId
       ).run();
