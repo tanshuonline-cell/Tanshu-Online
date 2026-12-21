@@ -6,6 +6,7 @@ interface Props {
   video: VideoGuide;
   onClose: () => void;
   onPaymentSuccess: (videoId: string, phone: string, sessionToken?: string) => void;
+  initialTab?: ModalTab;
 }
 
 type ModalTab = 'purchase' | 'restore';
@@ -26,8 +27,8 @@ interface PurchaseReceipt {
   cfPaymentId?: string | null;
 }
 
-export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPaymentSuccess }) => {
-  const [activeTab, setActiveTab] = useState<ModalTab>('purchase');
+export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPaymentSuccess, initialTab = 'purchase' }) => {
+  const [activeTab, setActiveTab] = useState<ModalTab>(initialTab);
   const [step, setStep] = useState<PaymentStep>('form');
   const [customerPhone, setCustomerPhone] = useState<string>('');
   const [customerEmail, setCustomerEmail] = useState<string>('');
