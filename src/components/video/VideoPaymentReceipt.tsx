@@ -17,25 +17,12 @@ const imageToDataUrl = async (url: string): Promise<string | null> => {
     const response = await fetch(url, { credentials: 'same-origin' });
     if (!response.ok) return null;
     const blob = await response.blob();
-    const source = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const objectUrl = URL.createObjectURL(blob);
-      const image = new Image();
-      image.onload = () => { URL.revokeObjectURL(objectUrl); resolve(image); };
-      image.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error('Logo image could not load')); };
-      image.src = objectUrl;
+    return await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null);
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(blob);
     });
-    // Center-crop the uploaded square artwork so built-in white canvas margins
-    // do not become a tiny logo inside the receipt's brand mark.
-    const side = Math.min(source.naturalWidth, source.naturalHeight) * 0.68;
-    const cropX = (source.naturalWidth - side) / 2;
-    const cropY = (source.naturalHeight - side) / 2;
-    const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 512;
-    const context = canvas.getContext('2d');
-    if (!context) return null;
-    context.drawImage(source, cropX, cropY, side, side, 0, 0, 512, 512);
-    return canvas.toDataURL('image/png');
   } catch { return null; }
 };
 
@@ -114,7 +101,7 @@ export const VideoPaymentReceipt: React.FC<{
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-lg">
       <div className="flex items-center justify-between gap-3 border-b-[3px] border-amber-500 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 px-4 py-5 text-white">
         <div><p className="text-sm font-black tracking-wide">TANSHU ONLINE</p><p className="mt-1 text-[9px] font-bold tracking-widest text-amber-300">VIDEO LEARNING CENTER · PAYMENT RECEIPT</p></div>
-        <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-amber-400 bg-slate-950 shadow-[0_0_0_3px_rgba(255,255,255,0.08)]">{logoUrl ? <img src={logoUrl} alt="Tanshu Online receipt logo" className="h-full w-full scale-[1.55] object-cover"/> : <div className="flex h-full w-full items-center justify-center text-2xl font-black text-amber-300">T</div>}</div>
+        <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-amber-400/80 bg-slate-950 p-0.5 shadow-[0_0_0_3px_rgba(255,255,255,0.08)]">{logoUrl ? <img src={logoUrl} alt="Tanshu Online receipt logo" className="h-full w-full rounded-lg object-contain"/> : <div className="flex h-full w-full items-center justify-center text-2xl font-black text-amber-300">T</div>}</div>
       </div>
       <div className="space-y-3 p-4">
         <div className="flex items-center justify-between"><h4 className="text-sm font-extrabold text-slate-900">Payment receipt</h4><span className="rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-extrabold text-emerald-700">✓ SUCCESSFUL</span></div>
