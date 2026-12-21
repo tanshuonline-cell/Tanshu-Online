@@ -222,8 +222,8 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     // Persist pending order in D1 if available
     try {
       await env.DB.prepare(
-        `INSERT INTO payment_orders (order_id, cf_order_id, video_id, order_amount, order_currency, customer_phone, customer_email, payment_session_id, order_status, member_id)
-         VALUES (?, ?, ?, ?, 'INR', ?, ?, ?, 'PENDING', NULL)`
+        `INSERT INTO payment_orders (order_id, cf_order_id, video_id, order_amount, order_currency, customer_phone, customer_email, customer_name, payment_session_id, order_status, member_id)
+         VALUES (?, ?, ?, ?, 'INR', ?, ?, ?, ?, 'PENDING', NULL)`
       ).bind(
         orderId,
         cfOrderId,
@@ -231,6 +231,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         videoPrice,
         sanitizedPhone,
         customerEmail?.trim() || null,
+        customerName.trim(),
         paymentSessionId
       ).run();
     } catch (dbErr) {
