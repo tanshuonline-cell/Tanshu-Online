@@ -84,7 +84,7 @@ export async function onRequestGet(context: { request: Request; env: Env }): Pro
               o.customer_name, o.payer_name, o.payer_name_source, o.receipt_reference,
               COALESCE(o.order_amount, v.price, 99) as amount_paid,
               COALESCE(o.order_status, 'PAID') as payment_status,
-              o.cf_payment_id, a.granted_at, a.is_revoked
+              o.cf_payment_id, COALESCE(o.paid_at, a.granted_at) as paid_at, a.granted_at, a.is_revoked
        FROM customer_video_access a
        LEFT JOIN videos v ON a.video_id = v.id
        LEFT JOIN payment_orders o ON a.order_id = o.order_id
@@ -113,7 +113,7 @@ export async function onRequestGet(context: { request: Request; env: Env }): Pro
         orderId: row.order_id,
         amountPaid: Number(row.amount_paid) || 99,
         paymentStatus: row.payment_status,
-        grantedAt: row.granted_at,
+        grantedAt: row.paid_at || row.granted_at,
         isRevoked: Boolean(row.is_revoked),
       };
     });
