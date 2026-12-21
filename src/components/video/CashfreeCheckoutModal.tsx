@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Shield, Lock, CheckCircle, AlertCircle, Clock, RefreshCw, X, CreditCard, Smartphone, ArrowRight, Sparkles } from 'lucide-react';
+import { Shield, Lock, CheckCircle, AlertCircle, Clock, RefreshCw, X, CreditCard, Smartphone, ArrowRight, Sparkles, FileText, MessageCircle, Printer } from 'lucide-react';
 import { VideoGuide } from '../../types';
 
 interface Props {
@@ -11,12 +11,31 @@ interface Props {
 type ModalTab = 'purchase' | 'restore';
 type PaymentStep = 'form' | 'creating' | 'cashfree_checkout' | 'verifying' | 'success' | 'failed';
 
+interface PurchaseReceipt {
+  orderId: string;
+  videoTitle: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail?: string | null;
+  amountPaid: number;
+  currency: string;
+  paymentDate: string;
+  receiptReference: string;
+  payerName?: string | null;
+  payerNameSource?: string | null;
+  cfPaymentId?: string | null;
+}
+
 export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPaymentSuccess }) => {
   const [activeTab, setActiveTab] = useState<ModalTab>('purchase');
   const [step, setStep] = useState<PaymentStep>('form');
   const [customerPhone, setCustomerPhone] = useState<string>('');
   const [customerEmail, setCustomerEmail] = useState<string>('');
   const [customerName, setCustomerName] = useState<string>('');
+  const [termsAccepted, setTermsAccepted] = useState<boolean>(false);
+  const [refundPolicyAccepted, setRefundPolicyAccepted] = useState<boolean>(false);
+  const [receipt, setReceipt] = useState<PurchaseReceipt | null>(null);
+  const [verifiedSessionToken, setVerifiedSessionToken] = useState<string | null>(null);
   const [activeOrderId, setActiveOrderId] = useState<string | null>(null);
   const [paymentSessionId, setPaymentSessionId] = useState<string | null>(null);
   const [isGatewayLive, setIsGatewayLive] = useState<boolean>(false);
@@ -26,12 +45,22 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
   // Validate 10-digit Indian mobile number
   const sanitizedPhone = customerPhone.replace(/\D/g, '').slice(-10);
   const isPhoneValid = sanitizedPhone.length === 10;
+  const isNameValid = customerName.trim().replace(/\s+/g, ' ').length >= 2 && customerName.trim().length <= 100;
+  const isFormValid = isPhoneValid && isNameValid && termsAccepted && refundPolicyAccepted;
 
   // 1. Create Cashfree Order
   const handleInitiatePayment = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isNameValid) {
+      setErrorMessage('Please enter your full name (at least 2 characters).');
+      return;
+    }
     if (!isPhoneValid) {
       setErrorMessage('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+    if (!termsAccepted || !refundPolicyAccepted) {
+      setErrorMessage('Please accept both the Terms & Conditions and Refund Policy to continue.');
       return;
     }
 
@@ -49,7 +78,9 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
           videoId: video.id,
           customerPhone: sanitizedPhone,
           customerEmail: customerEmail.trim() || undefined,
-          customerName: customerName.trim() || undefined,
+          customerName: customerName.trim().replace(/\s+/g, ' '),
+          termsAccepted,
+          refundPolicyAccepted,
         }),
       });
 
@@ -165,11 +196,23 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
       const data = await response.json();
 
       if (response.ok && data.isPaid) {
+        setVerifiedSessionToken(data.sessionToken || null);
+        setReceipt({
+          orderId: data.orderId || targetOrderId,
+          videoTitle: data.videoTitle || video.title,
+          customerName: data.customerName || customerName.trim(),
+          customerPhone: data.customerPhone || sanitizedPhone,
+          customerEmail: data.customerEmail || null,
+          amountPaid: Number(data.amountPaid ?? videoPrice),
+          currency: data.currency || 'INR',
+          paymentDate: data.paymentDate || new Date().toISOString(),
+          receiptReference: data.receiptReference || data.orderId || targetOrderId,
+          payerName: data.payerName || null,
+          payerNameSource: data.payerNameSource || null,
+          cfPaymentId: data.cfPaymentId || null,
+        });
         setStep('success');
-        setStatusMessage('Payment verified! Video masterclass unlocked successfully.');
-        setTimeout(() => {
-          onPaymentSuccess(video.id, sanitizedPhone, data.sessionToken);
-        }, 1500);
+        setStatusMessage('Payment verified. Your purchase receipt is ready. Continue to open your video.');
       } else {
         setStep('failed');
         setErrorMessage(
@@ -238,6 +281,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
             onClick={() => {
               setActiveTab('purchase');
               setStep('form');
+              setReceipt(null);
               setErrorMessage(null);
             }}
             className={`flex-1 py-3 text-center font-bold transition-colors cursor-pointer border-b-2 ${
@@ -308,51 +352,81 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                 <form onSubmit={handleInitiatePayment} className="space-y-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Full Name <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      minLength={2}
+                      maxLength={100}
+                      autoComplete="name"
+                      value={customerName}
+                      onChange={(e) => setCustomerName(e.target.value)}
+                      placeholder="Enter your full name"
+                      className="w-full px-3 py-2.5 bg-white border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 rounded-xl text-xs text-slate-900 outline-hidden"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
                       Mobile Number <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
-                      <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-bold text-slate-500">
-                        +91
-                      </span>
+                      <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-bold text-slate-500">+91</span>
                       <input
                         type="tel"
                         maxLength={10}
                         required
+                        autoComplete="tel-national"
                         value={customerPhone}
                         onChange={(e) => setCustomerPhone(e.target.value)}
                         placeholder="98765 43210"
                         className="w-full pl-12 pr-3 py-2.5 bg-white border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 rounded-xl text-xs font-mono font-semibold text-slate-900 placeholder:text-slate-400 transition-all outline-hidden"
                       />
                     </div>
-                    <p className="text-[10px] text-slate-500 mt-1">
-                      Your video access entitlement will be linked directly to this mobile number.
-                    </p>
+                    <p className="text-[10px] text-slate-500 mt-1">Video access and purchase records will be linked to this mobile number.</p>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Your Name (Optional)
-                      </label>
-                      <input
-                        type="text"
-                        value={customerName}
-                        onChange={(e) => setCustomerName(e.target.value)}
-                        placeholder="Ramesh Kumar"
-                        className="w-full px-3 py-2 bg-white border border-slate-300 focus:border-amber-500 rounded-xl text-xs text-slate-900 outline-hidden"
-                      />
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Email Address <span className="text-slate-400 font-normal">(Optional)</span>
+                    </label>
+                    <input
+                      type="email"
+                      autoComplete="email"
+                      value={customerEmail}
+                      onChange={(e) => setCustomerEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="w-full px-3 py-2.5 bg-white border border-slate-300 focus:border-amber-500 rounded-xl text-xs text-slate-900 outline-hidden"
+                    />
+                    <p className="text-[10px] text-slate-500 mt-1">You can leave this blank if you do not have an email address.</p>
+                  </div>
+
+                  <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 space-y-2.5 text-[11px] leading-relaxed text-amber-950">
+                    <div className="flex items-center gap-2 font-extrabold text-amber-900"><FileText className="w-4 h-4" /> Important Disclaimer</div>
+                    <p>This video is provided only for educational and informational purposes. It does not guarantee that an Aadhaar update or any other application will be accepted or completed. Results depend on your documents, eligibility, current UIDAI rules and the decision of the concerned authority.</p>
+                    <div className="border-t border-amber-200 pt-2">
+                      <div className="font-extrabold mb-1">Video availability support</div>
+                      <p>If your payment is successful but the video link is not shown, the video does not play, or it is temporarily unavailable on this website, please do not worry. Contact Tanshu Online on WhatsApp with your purchase reference. We will help you access the video and share an available video link through WhatsApp where needed.</p>
                     </div>
+                  </div>
+
+                  <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-3 text-[11px] leading-relaxed text-slate-700">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Email Receipt (Optional)
+                      <div className="font-extrabold text-slate-900 mb-1">Terms & Conditions</div>
+                      <p>The video is a one-time educational purchase. Viewing, understanding or applying the information is the customer's responsibility. No successful Aadhaar update, government approval, or specific result is promised.</p>
+                      <label className="mt-2 flex items-start gap-2 cursor-pointer">
+                        <input type="checkbox" required checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} className="mt-0.5 h-4 w-4 accent-amber-600 shrink-0" />
+                        <span>I have read and agree to the Terms & Conditions. <strong className="text-red-600">*</strong></span>
                       </label>
-                      <input
-                        type="email"
-                        value={customerEmail}
-                        onChange={(e) => setCustomerEmail(e.target.value)}
-                        placeholder="ramesh@gmail.com"
-                        className="w-full px-3 py-2 bg-white border border-slate-300 focus:border-amber-500 rounded-xl text-xs text-slate-900 outline-hidden"
-                      />
+                    </div>
+                    <div className="border-t border-slate-200 pt-3">
+                      <div className="font-extrabold text-slate-900 mb-1">Refund Policy</div>
+                      <p>After successful video access is provided, the purchase is generally non-refundable. A refund is not available merely because the customer does not watch or complete the video, does not learn the process, changes their mind, or an application outcome is unsuccessful. If access is not delivered or a technical playback issue occurs, contact us first so we can provide access or an alternative WhatsApp video link. This policy does not limit rights available under applicable law, or remedies for duplicate/failed transactions.</p>
+                      <label className="mt-2 flex items-start gap-2 cursor-pointer">
+                        <input type="checkbox" required checked={refundPolicyAccepted} onChange={(e) => setRefundPolicyAccepted(e.target.checked)} className="mt-0.5 h-4 w-4 accent-amber-600 shrink-0" />
+                        <span>I have read and agree to the Refund Policy. <strong className="text-red-600">*</strong></span>
+                      </label>
                     </div>
                   </div>
 
@@ -374,7 +448,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
 
                   <button
                     type="submit"
-                    disabled={!isPhoneValid}
+                    disabled={!isFormValid}
                     className="w-full py-3 px-4 bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 hover:from-amber-600 hover:to-amber-800 disabled:opacity-50 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
                   >
                     <span>Pay ₹{videoPrice} Securely via Cashfree</span>
@@ -487,14 +561,58 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
 
           {/* State: Success */}
           {step === 'success' && (
-            <div className="py-6 flex flex-col items-center justify-center text-center gap-3 text-emerald-700">
-              <div className="w-14 h-14 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 animate-bounce">
-                <CheckCircle className="w-8 h-8" />
+            <div className="py-4 space-y-4">
+              <div className="flex flex-col items-center justify-center text-center gap-2 text-emerald-700">
+                <div className="w-14 h-14 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
+                  <CheckCircle className="w-8 h-8" />
+                </div>
+                <h4 className="text-base font-extrabold text-slate-900">
+                  {receipt ? 'Payment Successful – Your Receipt' : 'Payment Confirmed & Access Restored!'}
+                </h4>
+                <p className="text-xs text-slate-600 max-w-xs">{statusMessage}</p>
               </div>
-              <h4 className="text-base font-extrabold text-slate-900">
-                Payment Confirmed & Access Granted!
-              </h4>
-              <p className="text-xs text-slate-600 max-w-xs">{statusMessage}</p>
+              {receipt && (
+                <div id="tanshu-video-purchase-receipt" className="rounded-xl border border-emerald-200 bg-white p-4 text-xs text-slate-800 space-y-2">
+                  <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                    <div className="font-black text-slate-900">TANSHU ONLINE · PURCHASE RECEIPT</div>
+                    <span className="rounded-full bg-emerald-100 px-2 py-1 font-bold text-emerald-800">PAID</span>
+                  </div>
+                  <div className="text-[11px] text-slate-500">Receipt Reference</div>
+                  <div className="font-mono font-extrabold text-emerald-800 break-all">{receipt.receiptReference}</div>
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <div><div className="text-[10px] text-slate-500">Customer Name</div><div className="font-bold">{receipt.customerName}</div></div>
+                    <div><div className="text-[10px] text-slate-500">Mobile</div><div className="font-bold">+91 {receipt.customerPhone}</div></div>
+                    <div><div className="text-[10px] text-slate-500">Email</div><div className="font-semibold break-all">{receipt.customerEmail || 'Not provided'}</div></div>
+                    <div><div className="text-[10px] text-slate-500">Payment Date</div><div className="font-semibold">{new Date(receipt.paymentDate).toLocaleString('en-IN')}</div></div>
+                  </div>
+                  <div className="border-t border-slate-200 pt-2">
+                    <div className="text-[10px] text-slate-500">Video Purchased</div>
+                    <div className="font-bold">{receipt.videoTitle}</div>
+                  </div>
+                  {receipt.payerName && (
+                    <div><div className="text-[10px] text-slate-500">Name reported by Cashfree</div><div className="font-bold">{receipt.payerName}</div><div className="text-[9px] text-slate-500">Gateway-reported detail; availability depends on payment method.</div></div>
+                  )}
+                  <div className="flex items-center justify-between border-t border-slate-200 pt-2">
+                    <span className="font-bold">Amount Paid</span>
+                    <span className="text-lg font-black text-emerald-700">₹{receipt.amountPaid.toFixed(2)}</span>
+                  </div>
+                  <div><div className="text-[10px] text-slate-500">Cashfree Payment ID</div><div className="font-mono break-all">{receipt.cfPaymentId || 'See Cashfree confirmation'}</div></div>
+                  <p className="border-t border-slate-200 pt-2 text-[10px] leading-relaxed text-slate-500">This receipt confirms payment for educational video access only. It is not proof of any Aadhaar update or government approval.</p>
+                </div>
+              )}
+              {receipt && (
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" onClick={() => window.print()} className="py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5">
+                    <Printer className="w-4 h-4" /> Print / Save PDF
+                  </button>
+                  <a href={`https://wa.me/919360714846?text=${encodeURIComponent(`Hello Tanshu Online, my video payment is successful. Receipt Reference: ${receipt.receiptReference}. Please help me if the video link is unavailable.`)}`} target="_blank" rel="noopener noreferrer" className="py-2.5 rounded-xl bg-green-600 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                    <MessageCircle className="w-4 h-4" /> WhatsApp Help
+                  </a>
+                </div>
+              )}
+              <button type="button" onClick={() => receipt ? onPaymentSuccess(video.id, sanitizedPhone, verifiedSessionToken || undefined) : onClose()} className="w-full py-3 rounded-xl bg-slate-950 text-white text-xs font-extrabold">
+                {receipt ? 'Continue to Watch Video' : 'Close'}
+              </button>
             </div>
           )}
 
