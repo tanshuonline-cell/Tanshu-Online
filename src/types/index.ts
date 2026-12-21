@@ -118,7 +118,12 @@ export interface AdminUser {
 export interface CustomerPurchaseRecord {
   id: string;
   customerPhone: string;
+  customerName?: string;
   customerEmail?: string;
+  payerName?: string;
+  payerNameSource?: string;
+  receiptReference?: string;
+  cfPaymentId?: string;
   videoId: string;
   videoTitle?: string;
   orderId: string;
