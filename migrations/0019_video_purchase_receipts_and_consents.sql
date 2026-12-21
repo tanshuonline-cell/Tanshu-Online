@@ -8,6 +8,7 @@ ALTER TABLE payment_orders ADD COLUMN terms_policy_version TEXT;
 ALTER TABLE payment_orders ADD COLUMN refund_policy_accepted_at TEXT;
 ALTER TABLE payment_orders ADD COLUMN refund_policy_version TEXT;
 ALTER TABLE payment_orders ADD COLUMN receipt_reference TEXT;
+ALTER TABLE payment_orders ADD COLUMN paid_at TEXT;
 ALTER TABLE payment_orders ADD COLUMN payer_name TEXT;
 ALTER TABLE payment_orders ADD COLUMN payer_name_source TEXT;
 
