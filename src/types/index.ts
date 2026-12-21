@@ -123,6 +123,10 @@ export interface CustomerPurchaseRecord {
   payerName?: string;
   payerNameSource?: string;
   receiptReference?: string;
+  termsAcceptedAt?: string | null;
+  termsPolicyVersion?: string | null;
+  refundPolicyAcceptedAt?: string | null;
+  refundPolicyVersion?: string | null;
   cfPaymentId?: string;
   videoId: string;
   videoTitle?: string;
