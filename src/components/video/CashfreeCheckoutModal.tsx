@@ -297,6 +297,8 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
             onClick={() => {
               setActiveTab('restore');
               setStep('form');
+              setReceipt(null);
+              setVerifiedSessionToken(null);
               setErrorMessage(null);
             }}
             className={`flex-1 py-3 text-center font-bold transition-colors cursor-pointer border-b-2 ${
