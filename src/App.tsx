@@ -274,7 +274,7 @@ function AppContent() {
         }
         return data;
       })
-      .then((data) => {
+      .then(async (data) => {
         if (!active) return;
         const resolvedVideoId = String(data.videoId || videoIdFromUrl);
         // The payment return can arrive before the public dynamic catalogue finishes loading.
