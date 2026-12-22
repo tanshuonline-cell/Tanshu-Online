@@ -115,3 +115,17 @@
   .video-policy-arrow { animation: none !important; }
   .video-consent-option:has(.video-consent-checkbox:checked)::after { animation: none !important; }
 }
+
+
+/* Homepage service shortcut: draw the ring first, then reveal the check. */
+.service-checkmark { display: inline-flex; align-items: center; justify-content: center; }
+.service-checkmark svg { width: 100%; height: 100%; overflow: visible; }
+.service-checkmark-circle,
+.service-checkmark-tick { stroke: #fcd34d; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.service-checkmark-circle { stroke-dasharray: 57; stroke-dashoffset: 57; animation: serviceCircleDraw .48s cubic-bezier(.2,.75,.25,1) forwards; }
+.service-checkmark-tick { stroke-dasharray: 16; stroke-dashoffset: 16; animation: serviceTickDraw .28s ease-out .42s forwards; }
+@keyframes serviceCircleDraw { to { stroke-dashoffset: 0; } }
+@keyframes serviceTickDraw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .service-checkmark-circle, .service-checkmark-tick { animation: none !important; stroke-dashoffset: 0; }
+}
