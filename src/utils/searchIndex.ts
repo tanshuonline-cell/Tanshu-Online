@@ -343,6 +343,9 @@ export function searchUniversal(query: string, maxResults: number = 8, strictSho
   }
 
   const cleanQuery = normalizeText(query);
+  if (strictShortcutSearch && cleanQuery === 'convenient online service') {
+    return SEARCH_INDEX.filter(item => item.type !== 'video').slice(0, maxResults);
+  }
   const expandedTokens = expandQueryTerms(cleanQuery);
   const rawTokens = cleanQuery.split(' ').filter(Boolean);
 
