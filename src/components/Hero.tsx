@@ -65,45 +65,47 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
       <div className="absolute inset-0 -z-20">
         <img src={heroImage} alt="" aria-hidden="true" className="h-full w-full object-cover object-center" fetchPriority="high" />
       </div>
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(105deg,rgba(3,10,28,.88)_0%,rgba(4,17,43,.77)_48%,rgba(3,13,35,.64)_100%)]" />
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,rgba(37,99,235,.24),transparent_55%),linear-gradient(0deg,rgba(2,8,23,.28),transparent_40%)]" />
+      <div className="absolute inset-0 -z-10 bg-[linear-gradient(105deg,rgba(3,10,28,.91)_0%,rgba(4,17,43,.78)_48%,rgba(3,13,35,.48)_100%)]" />
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_20%_0%,rgba(37,99,235,.2),transparent_55%),linear-gradient(0deg,rgba(2,8,23,.28),transparent_40%)]" />
 
-      <div className="mx-auto flex min-h-[440px] w-full max-w-[1600px] flex-col items-center justify-center px-4 py-10 text-center sm:min-h-[500px] sm:px-7 sm:py-14 lg:min-h-[540px] lg:px-10">
-        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-200/35 bg-slate-950/35 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[.2em] text-amber-200 shadow-lg backdrop-blur-md sm:text-xs">
-          <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,.9)]" />
-          {isHindi ? 'डिजिटल बिज़नेस और ऑनलाइन सेवाएँ' : 'DIGITAL BUSINESS · CREATIVE SOLUTIONS'}
-        </div>
+      <div className="mx-auto flex min-h-[440px] w-full max-w-[1600px] flex-col items-start justify-center px-5 py-10 text-left sm:min-h-[500px] sm:px-8 sm:py-14 lg:min-h-[540px] lg:px-12">
+        <div className="w-full max-w-[760px]">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-200/35 bg-slate-950/35 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[.2em] text-amber-200 shadow-lg backdrop-blur-md sm:text-xs">
+            <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,.9)]" />
+            {isHindi ? 'डिजिटल बिज़नेस और ऑनलाइन सेवाएँ' : 'DIGITAL BUSINESS · CREATIVE SOLUTIONS'}
+          </div>
 
-        <p className="max-w-4xl text-xl font-extrabold leading-tight tracking-tight text-white drop-shadow-[0_3px_16px_rgba(0,0,0,.65)] sm:text-3xl lg:text-4xl">
-          One place for your <span className="bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent">digital business</span> and online service
-        </p>
+          <p className="max-w-3xl text-xl font-extrabold leading-tight tracking-tight text-white drop-shadow-[0_3px_16px_rgba(0,0,0,.65)] sm:text-3xl lg:text-4xl">
+            One place for your <span className="bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent">digital business</span> and online service
+          </p>
 
-        <div className="relative z-40 mt-7 w-full max-w-2xl sm:mt-8" data-tanshu-hero-search>
-          <UniversalSmartSearch
-            onSelectTool={onSelectTool}
-            onSelectService={onSelectService}
-            onSelectScheme={onSelectScheme}
-            onSelectVideo={onSelectVideo}
-            onDefaultSearch={onSearch}
-            placeholder={isHindi ? 'अपनी जरूरत की सेवा, टूल या कोर्स खोजें…' : 'Search services, courses, tools and more…'}
-          />
-        </div>
+          <div className="relative z-40 mt-7 w-full max-w-2xl sm:mt-8" data-tanshu-hero-search>
+            <UniversalSmartSearch
+              onSelectTool={onSelectTool}
+              onSelectService={onSelectService}
+              onSelectScheme={onSelectScheme}
+              onSelectVideo={onSelectVideo}
+              onDefaultSearch={onSearch}
+              placeholder={isHindi ? 'अपनी जरूरत की सेवा, टूल या कोर्स खोजें…' : 'Search services, courses, tools and more…'}
+            />
+          </div>
 
-        <div className="relative z-0 mt-7 w-full max-w-4xl rounded-2xl border border-white/15 bg-slate-950/40 px-4 py-5 shadow-[0_18px_55px_rgba(0,0,0,.25)] backdrop-blur-md sm:mt-8 sm:px-7 sm:py-6">
-          <p className="mb-4 text-xs font-black uppercase tracking-[.22em] text-amber-200 sm:text-sm">{isHindi ? 'हमसे संपर्क करें' : 'Contact us for'}</p>
-          <div className="mx-auto grid max-w-3xl grid-cols-1 gap-2.5 text-left sm:grid-cols-2 sm:gap-3">
-            {SERVICE_LINES.map((service, index) => {
-              const visible = index < typedLine || (index === typedLine && typedCharacters > 0);
-              if (!visible) return null;
-              const label = index < typedLine ? service : service.slice(0, typedCharacters);
-              return (
-                <button key={service} type="button" onClick={() => selectServicePoint(service)} className="group flex min-h-11 items-center gap-3 rounded-xl border border-white/10 bg-white/[.07] px-3.5 py-2.5 text-left text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-200/70 hover:bg-white/[.13] hover:shadow-[0_8px_24px_rgba(0,0,0,.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:text-base" aria-label={'Search ' + service}>
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-amber-300" />
-                  <span className="min-w-0 flex-1">{label}<span className="ml-0.5 animate-pulse text-amber-300" aria-hidden="true">{index === typedLine ? '▍' : ''}</span></span>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-white/45 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-amber-200" />
-                </button>
-              );
-            })}
+          <div className="relative z-0 mt-7 w-full max-w-2xl rounded-2xl border border-white/15 bg-slate-950/45 px-4 py-5 shadow-[0_18px_55px_rgba(0,0,0,.25)] backdrop-blur-md sm:mt-8 sm:px-7 sm:py-6">
+            <p className="mb-4 text-xs font-black uppercase tracking-[.22em] text-amber-200 sm:text-sm">{isHindi ? 'हमसे संपर्क करें' : 'Contact us for'}</p>
+            <div className="grid grid-cols-1 gap-2.5 text-left sm:grid-cols-2 sm:gap-3">
+              {SERVICE_LINES.map((service, index) => {
+                const visible = index < typedLine || (index === typedLine && typedCharacters > 0);
+                if (!visible) return null;
+                const label = index < typedLine ? service : service.slice(0, typedCharacters);
+                return (
+                  <button key={service} type="button" onClick={() => selectServicePoint(service)} className="group flex min-h-11 items-center gap-3 rounded-xl border border-white/10 bg-white/[.07] px-3.5 py-2.5 text-left text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-200/70 hover:bg-white/[.13] hover:shadow-[0_8px_24px_rgba(0,0,0,.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:text-base" aria-label={'Search ' + service}>
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-amber-300" />
+                    <span className="min-w-0 flex-1">{label}<span className="ml-0.5 animate-pulse text-amber-300" aria-hidden="true">{index === typedLine ? '▍' : ''}</span></span>
+                    <ArrowUpRight className="h-4 w-4 shrink-0 text-white/45 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-amber-200" />
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
