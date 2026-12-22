@@ -93,7 +93,15 @@ export const UniversalSmartSearch: React.FC<Props> = ({
 
     const targetData = item.originalData || item.rawItem;
 
-    if (item.type === 'tool' && targetData) {
+    if (item.type === 'business' && targetData) {
+      const serviceId = (targetData as { id: string }).id;
+      if (serviceId === 'video-editing') {
+        document.getElementById('video-editing-services')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.dispatchEvent(new CustomEvent('tanshu:open-business-service', { detail: { id: serviceId } }));
+        document.getElementById('business-services')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } else if (item.type === 'tool' && targetData) {
       onSelectTool(targetData as ToolItem);
     } else if (item.type === 'service' && targetData) {
       onSelectService(targetData as GovernmentService);
@@ -168,6 +176,13 @@ export const UniversalSmartSearch: React.FC<Props> = ({
 
   const getItemBadge = (item: SearchResultItem) => {
     switch (item.type) {
+      case 'business':
+        return (
+          <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+            <Sparkles className="h-2.5 w-2.5" />
+            <span>{isHindi ? 'डिजिटल सेवा' : 'Digital Service'}</span>
+          </span>
+        );
       case 'tool':
         return (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
