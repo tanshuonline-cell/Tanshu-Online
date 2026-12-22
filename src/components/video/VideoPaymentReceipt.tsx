@@ -62,7 +62,7 @@ export const VideoPaymentReceipt: React.FC<{
     if (logoUrl) {
       const image = await imageToDataUrl(logoUrl);
       if (image) {
-        try { pdf.addImage(image, 'PNG', 170, 5, 23, 23, undefined, 'FAST'); } catch { /* keep text branding */ }
+        try { pdf.addImage(image, 'PNG', 166, 8, 26, 26, undefined, 'FAST'); } catch { /* keep text branding */ }
       }
     }
     pdf.setFillColor(255, 153, 51); pdf.rect(0, 37, pageWidth / 3, 2, 'F');
@@ -137,8 +137,8 @@ export const VideoPaymentReceipt: React.FC<{
             <p className="text-base font-black tracking-wide text-[#0A1324]">TANSHU <span className="text-blue-600">ONLINE</span></p>
             <p className="mt-1 text-[9px] font-extrabold tracking-[0.13em] text-slate-500">VIDEO LEARNING CENTER · PAYMENT RECEIPT</p>
           </div>
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-slate-50 p-1">
-            {logoUrl ? <img src={logoUrl} alt="Tanshu Online receipt logo" className="h-full w-full rounded-full object-contain"/> : <span className="text-2xl font-black text-blue-600">T</span>}
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-0.5">
+            {logoUrl ? <img src={logoUrl} alt="Tanshu Online receipt logo" className="h-full w-full rounded-lg object-contain"/> : <span className="text-2xl font-black text-blue-600">T</span>}
           </div>
         </div>
         <div className="mt-4 flex h-1 overflow-hidden rounded-full"><span className="w-1/3 bg-[#FF9933]"/><span className="w-1/3 bg-slate-100"/><span className="w-1/3 bg-[#138808]"/></div>
