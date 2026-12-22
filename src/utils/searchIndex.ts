@@ -4,9 +4,11 @@ import { GOVERNMENT_SCHEMES } from '../data/schemesData';
 import { LATEST_VIDEOS } from '../data/videosData';
 import { ToolItem, GovernmentService, GovernmentScheme, VideoGuide } from '../types';
 
+interface BusinessSearchEntry { id: string; title: string; summary: string; }
+
 export interface SearchResultItem {
   id: string;
-  type: 'tool' | 'service' | 'scheme' | 'video';
+  type: 'tool' | 'service' | 'scheme' | 'video' | 'business';
   typeLabelEn: string;
   typeLabelHi: string;
   title: string;
@@ -14,8 +16,8 @@ export interface SearchResultItem {
   subtitle: string;
   jurisdiction?: 'central' | 'bihar';
   tags: string[];
-  rawItem: ToolItem | GovernmentService | GovernmentScheme | VideoGuide;
-  originalData?: ToolItem | GovernmentService | GovernmentScheme | VideoGuide;
+  rawItem: ToolItem | GovernmentService | GovernmentScheme | VideoGuide | BusinessSearchEntry;
+  originalData?: ToolItem | GovernmentService | GovernmentScheme | VideoGuide | BusinessSearchEntry;
   score?: number;
 }
 
@@ -180,6 +182,26 @@ function buildSearchIndex(): SearchResultItem[] {
       rawItem: tool
     });
   });
+
+  // 1b. Existing digital and creative business services shown in BusinessServicesShowcase.
+  const businessServices: BusinessSearchEntry[] = [
+    { id: 'website', title: 'Website Design & Development', summary: 'Professional responsive business websites, landing pages and e-commerce websites.' },
+    { id: 'mobile', title: 'Mobile Application Development', summary: 'Android mobile apps, customer apps, service apps and booking flows.' },
+    { id: 'webapp', title: 'Web Application Development', summary: 'Browser-based web applications, customer portals, dashboards and workflows.' },
+    { id: 'software', title: 'Custom Software Development', summary: 'Business software, records, inventory, billing and workflow automation.' },
+    { id: 'design', title: 'Graphic & Creative Design', summary: 'Logo, social media creatives, posters, banners and brochure design.' },
+    { id: 'video-editing', title: 'Video Editing Services', summary: 'YouTube, Reels, business promotional videos and tutorial editing.' },
+  ];
+  businessServices.forEach((service) => index.push({
+    id: service.id,
+    type: 'business',
+    typeLabelEn: 'Digital Service',
+    typeLabelHi: 'डिजिटल सेवा',
+    title: service.title,
+    subtitle: service.summary,
+    tags: [service.title, service.summary, 'digital business service', 'creative service'],
+    rawItem: service,
+  }));
 
   // 2. All 18 Government Services (Central + Bihar)
   GOVERNMENT_SERVICES.forEach((srv) => {
