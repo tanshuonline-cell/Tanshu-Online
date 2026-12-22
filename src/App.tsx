@@ -15,7 +15,6 @@ import { DigitalToolsFloatingBadge } from './components/DigitalToolsFloatingBadg
 import { TotalVisitorsCounter } from './components/TotalVisitorsCounter';
 import { ReadyToUseTools } from './components/ReadyToUseTools';
 import { MembershipPlansSection } from './components/MembershipPlansSection';
-import { LatestVideos } from './components/LatestVideos';
 import { AcademyHomePromos, AcademyPage } from './components/academy/AcademyExperience';
 import { AboutSection } from './components/AboutSection';
 import { Footer } from './components/Footer';
@@ -695,12 +694,6 @@ function AppContent() {
           videos={catalogVideos}
           onOpenCatalog={() => navigateTo('videos', '/videos')}
           onSelectVideo={navigateToVideoDetail}
-        />
-
-        {/* Latest Videos & Tutorials Hub */}
-        <LatestVideos
-          selectedVideoModal={selectedVideo}
-          onCloseModal={() => setSelectedVideo(null)}
         />
 
 
