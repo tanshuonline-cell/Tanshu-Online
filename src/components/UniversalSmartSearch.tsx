@@ -27,6 +27,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
   const [isOpen, setIsOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState<number>(-1);
   const [strictShortcutSearch, setStrictShortcutSearch] = useState(false);
+  const [scrollDirection, setScrollDirection] = useState<'down' | 'up'>('down');
   const containerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -285,7 +286,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
   return (
     <div
       ref={containerRef}
-      className={`w-full max-w-2xl relative transition-all duration-300 ${isOpen ? 'z-50' : 'z-10'}`}
+      className={`search-glass-anchor w-full max-w-2xl relative transition-all duration-300 ${isOpen ? 'z-50' : 'z-10'}`}
     >
       {/* Long, Slim, Professional PVC-Card-Inspired Search Bar */}
       <form
@@ -347,9 +348,13 @@ export const UniversalSmartSearch: React.FC<Props> = ({
 
       {/* Floating Popover Dropdown */}
       {isOpen && (
-        <div className="relative mt-2 z-50 flex max-h-[min(52vh,390px)] w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white/98 text-left shadow-2xl backdrop-blur-md animate-fadeIn lg:absolute lg:top-0 lg:left-[calc(100%+14px)] lg:right-auto lg:mt-0 lg:max-h-[390px] lg:w-[420px]">
+        <div className={`search-glass-panel search-glass-enter search-glass-${scrollDirection} absolute left-0 right-0 top-full z-50 mt-3 flex max-h-[min(58vh,470px)] w-full flex-col overflow-hidden rounded-[1.35rem] text-left`}>
+          <span className="search-glass-shard search-glass-shard-one" aria-hidden="true" />
+          <span className="search-glass-shard search-glass-shard-two" aria-hidden="true" />
+          <span className="search-glass-shard search-glass-shard-three" aria-hidden="true" />
+          <span className="search-glass-shard search-glass-shard-four" aria-hidden="true" />
           {/* Header strip with clear close button */}
-          <div className="px-3.5 py-1.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-[11px] font-bold text-slate-500">
+          <div className="relative z-10 flex items-center justify-between border-b border-white/15 bg-white/[.07] px-4 py-2 text-[11px] font-bold text-white/85 backdrop-blur-xl">
             <span className="uppercase tracking-wider">
               {query.trim().length > 0
                 ? `${isHindi ? 'शीर्ष परिणाम' : 'Top Results'} (${results.length})`
@@ -368,7 +373,12 @@ export const UniversalSmartSearch: React.FC<Props> = ({
           {query.trim().length > 0 ? (
             results.length > 0 ? (
               <div>
-                <div ref={listRef} className="relative max-h-[min(42vh,285px)] overflow-y-auto overscroll-contain divide-y divide-slate-100 sm:max-h-[285px]">
+                <div ref={listRef} onScroll={(event) => {
+                  const previousTop = Number(event.currentTarget.dataset.lastScrollTop || 0);
+                  const currentTop = event.currentTarget.scrollTop;
+                  if (currentTop !== previousTop) setScrollDirection(currentTop > previousTop ? 'down' : 'up');
+                  event.currentTarget.dataset.lastScrollTop = String(currentTop);
+                }} className="relative z-10 max-h-[min(46vh,360px)] overflow-y-auto overscroll-contain divide-y divide-white/15 scroll-smooth sm:max-h-[360px]">
                   {results.map((item, idx) => {
                     const isSelected = idx === selectedIndex;
                     return (
@@ -377,22 +387,22 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                         onClick={() => handleSelectItem(item)}
                         onMouseEnter={() => setSelectedIndex(idx)}
                         className={`px-4 py-3 cursor-pointer transition-colors flex items-center justify-between gap-3 group ${
-                          isSelected ? 'bg-blue-50/80 border-l-4 border-blue-600 pl-3' : 'hover:bg-slate-50'
+                          isSelected ? 'bg-cyan-300/15 border-l-4 border-cyan-300 pl-3' : 'hover:bg-white/[.09]'
                         }`}
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 mb-1 flex-wrap">
                             {getItemBadge(item)}
                           </div>
-                          <div className="text-sm font-bold text-slate-900 group-hover:text-blue-700 transition-colors line-clamp-1">
+                          <div className="text-sm font-bold text-white group-hover:text-cyan-100 transition-colors line-clamp-1">
                             {getDisplayTitle(item)}
                           </div>
-                          <div className="text-xs text-slate-500 line-clamp-1 mt-0.5">
+                          <div className="text-xs text-white/70 line-clamp-1 mt-0.5">
                             {getDisplaySubtitle(item)}
                           </div>
                         </div>
 
-                        <div className="shrink-0 flex items-center text-slate-400 group-hover:text-blue-600 transition-colors">
+                        <div className="shrink-0 flex items-center text-white/55 group-hover:text-cyan-200 transition-colors">
                           <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform tanshu-cta-arrow" />
                         </div>
                       </div>
@@ -406,7 +416,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                     setIsOpen(false);
                     onDefaultSearch(query.trim());
                   }}
-                  className="shrink-0 p-3 bg-slate-50 hover:bg-blue-50 border-t border-slate-100 text-xs font-semibold text-blue-700 cursor-pointer flex items-center justify-between transition-colors"
+                  className="relative z-10 shrink-0 border-t border-white/15 bg-white/[.07] p-3 text-xs font-semibold text-cyan-100 cursor-pointer flex items-center justify-between transition-colors hover:bg-white/[.13]"
                 >
                   <span className="truncate">
                     {isHindi ? `"${query}" के लिए सभी सक्रिय सेवाओं और टूल्स में खोजें` : `Search all active services and tools for "${query}"`}
@@ -416,11 +426,11 @@ export const UniversalSmartSearch: React.FC<Props> = ({
               </div>
             ) : (
               /* No Results State */
-              <div className="overflow-y-auto p-5 text-center">
-                <p className="text-sm font-bold text-slate-800 mb-1">
+              <div className="relative z-10 overflow-y-auto p-5 text-center text-white">
+                <p className="mb-1 text-sm font-bold text-white">
                   {isHindi ? `"${query}" के लिए कोई सीधा परिणाम नहीं मिला` : `No direct results for "${query}"`}
                 </p>
-                <p className="text-xs text-slate-500 mb-4">
+                <p className="mb-4 text-xs text-white/70">
                   {isHindi
                     ? 'कृपया अन्य शब्दों जैसे "voter", "aadhaar", "caste", "kisan" आदि से खोजें।'
                     : 'Try searching with keywords like "voter", "aadhaar", "caste", or "kisan".'}
@@ -440,8 +450,8 @@ export const UniversalSmartSearch: React.FC<Props> = ({
             )
           ) : (
             /* Empty Query Quick Suggestions State */
-            <div className="p-4">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600 mb-2.5">
+            <div className="relative z-10 p-4">
+              <div className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-white/85">
                 <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                 <span>{isHindi ? 'लोकप्रिय खोज सुझाव' : 'Popular Search Suggestions'}</span>
               </div>
@@ -454,7 +464,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                       setQuery(sug.q);
                       setIsOpen(true);
                     }}
-                    className="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 border border-slate-200 text-slate-700 transition-all cursor-pointer flex items-center gap-1"
+                    className="flex cursor-pointer items-center gap-1 rounded-full border border-white/20 bg-white/[.10] px-3 py-1.5 text-xs font-medium text-white/90 transition-all hover:border-cyan-200/60 hover:bg-white/[.18] hover:text-white"
                   >
                     <span>{isHindi ? sug.hi : sug.label}</span>
                   </button>
