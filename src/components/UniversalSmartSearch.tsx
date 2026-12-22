@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { Search, X, ArrowRight, Wrench, Building2, Award, Play, Globe, ChevronRight, Sparkles } from 'lucide-react';
 import { searchUniversal, SearchResultItem } from '../utils/searchIndex';
 import { ToolItem, GovernmentService, GovernmentScheme, VideoGuide } from '../types';
@@ -50,7 +51,8 @@ export const UniversalSmartSearch: React.FC<Props> = ({
   // Click outside to dismiss popover
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+      const resultsHost = document.getElementById('homepage-search-results-slot');
+      if (containerRef.current && !containerRef.current.contains(event.target as Node) && !resultsHost?.contains(event.target as Node)) {
         setIsOpen(false);
         setSelectedIndex(-1);
       }
@@ -347,8 +349,8 @@ export const UniversalSmartSearch: React.FC<Props> = ({
       </form>
 
       {/* Floating Popover Dropdown */}
-      {isOpen && (
-        <div className={`search-glass-panel search-glass-enter search-glass-${scrollDirection} absolute left-0 right-0 top-full z-50 mt-2 flex h-[min(58vh,430px)] min-h-0 w-full flex-col overflow-hidden rounded-[1.1rem] text-left lg:top-0 lg:left-[calc(100%+14px)] lg:right-auto lg:mt-0 lg:w-[420px]`}>
+      {isOpen && document.getElementById('homepage-search-results-slot') && createPortal((
+        <div className={`search-glass-panel search-glass-enter search-glass-${scrollDirection} relative z-20 mb-5 flex w-full flex-col overflow-hidden rounded-[1.1rem] text-left`}>
           <span className="search-glass-shard search-glass-shard-one" aria-hidden="true" />
           <span className="search-glass-shard search-glass-shard-two" aria-hidden="true" />
           <span className="search-glass-shard search-glass-shard-three" aria-hidden="true" />
@@ -378,7 +380,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                   const currentTop = event.currentTarget.scrollTop;
                   if (currentTop !== previousTop) setScrollDirection(currentTop > previousTop ? 'down' : 'up');
                   event.currentTarget.dataset.lastScrollTop = String(currentTop);
-                }} className="relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain divide-y divide-white/15 scroll-smooth">
+                }} className="relative z-10 divide-y divide-white/15">
                   {results.map((item, idx) => {
                     const isSelected = idx === selectedIndex;
                     return (
@@ -473,7 +475,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
             </div>
           )}
         </div>
-      )}
+      ), document.getElementById('homepage-search-results-slot')!)}
     </div>
   );
 };
