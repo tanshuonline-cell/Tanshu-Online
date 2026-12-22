@@ -99,6 +99,15 @@ export const UniversalSmartSearch: React.FC<Props> = ({
         const videoId = serviceId.split(':')[1];
         window.dispatchEvent(new CustomEvent('tanshu:open-video-editing-option', { detail: { id: videoId } }));
         document.getElementById('video-editing-services')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (serviceId.startsWith('mobile:')) {
+        const appId = serviceId.split(':')[1];
+        window.dispatchEvent(new CustomEvent('tanshu:open-business-service', { detail: { id: 'mobile' } }));
+        window.setTimeout(() => window.dispatchEvent(new CustomEvent('tanshu:open-mobile-app-option', { detail: { id: appId } })), 180);
+        document.getElementById('business-services')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (serviceId.includes(':')) {
+        const parentId = serviceId.split(':')[0];
+        window.dispatchEvent(new CustomEvent('tanshu:open-business-service', { detail: { id: parentId } }));
+        document.getElementById('business-services')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else if (serviceId === 'video-editing') {
         document.getElementById('video-editing-services')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
