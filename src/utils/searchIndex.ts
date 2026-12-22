@@ -331,8 +331,15 @@ function buildSearchIndex(): SearchResultItem[] {
     'photo-background-remover',
   ]);
 
+  // Keep the complete active catalogue: business services, government services,
+  // schemes and published video-learning entries. Restrict only the CSC tool
+  // category to the seven tools approved for the live website.
   return index.filter((item) =>
-    item.type === 'video' || (item.type === 'tool' && visibleCscToolIds.has(item.id))
+    item.type === 'business' ||
+    item.type === 'service' ||
+    item.type === 'scheme' ||
+    item.type === 'video' ||
+    (item.type === 'tool' && visibleCscToolIds.has(item.id))
   );
 }
 
