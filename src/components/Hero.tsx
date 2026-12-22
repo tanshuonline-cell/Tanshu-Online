@@ -61,7 +61,7 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
   const heroImage = media['homepage.hero']?.imageUrl || content.heroImage || HERO_IMAGE;
 
   return (
-    <section id="home" className="relative isolate w-full overflow-hidden border-b border-slate-900 bg-[#06132c] text-white">
+    <section id="home" className="relative isolate w-full overflow-visible border-b border-slate-900 bg-[#06132c] text-white">
       <div className="absolute inset-0 -z-20">
         <img src={heroImage} alt="" aria-hidden="true" className="h-full w-full object-cover object-center" fetchPriority="high" />
       </div>
@@ -78,7 +78,7 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
           One place for your <span className="bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent">digital business</span> and online service
         </p>
 
-        <div className="mt-7 w-full max-w-3xl rounded-2xl border border-white/60 bg-white p-1.5 shadow-[0_16px_50px_rgba(0,0,0,.38)] ring-1 ring-white/25 sm:mt-8 sm:p-2" data-tanshu-hero-search>
+        <div className="relative z-40 mt-7 w-full max-w-2xl sm:mt-8" data-tanshu-hero-search>
           <UniversalSmartSearch
             onSelectTool={onSelectTool}
             onSelectService={onSelectService}
@@ -89,7 +89,7 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
           />
         </div>
 
-        <div className="mt-7 w-full max-w-4xl rounded-2xl border border-white/15 bg-slate-950/40 px-4 py-5 shadow-[0_18px_55px_rgba(0,0,0,.25)] backdrop-blur-md sm:mt-8 sm:px-7 sm:py-6">
+        <div className="relative z-0 mt-7 w-full max-w-4xl rounded-2xl border border-white/15 bg-slate-950/40 px-4 py-5 shadow-[0_18px_55px_rgba(0,0,0,.25)] backdrop-blur-md sm:mt-8 sm:px-7 sm:py-6">
           <p className="mb-4 text-xs font-black uppercase tracking-[.22em] text-amber-200 sm:text-sm">{isHindi ? 'हमसे संपर्क करें' : 'Contact us for'}</p>
           <div className="mx-auto grid max-w-3xl grid-cols-1 gap-2.5 text-left sm:grid-cols-2 sm:gap-3">
             {SERVICE_LINES.map((service, index) => {
