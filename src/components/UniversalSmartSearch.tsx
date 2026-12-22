@@ -221,6 +221,14 @@ export const UniversalSmartSearch: React.FC<Props> = ({
           </span>
         );
       case 'service':
+        if (strictShortcutSearch && query.toLowerCase().includes('online service')) {
+          return (
+            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+              <Globe className="h-2.5 w-2.5" />
+              <span>{isHindi ? 'ऑनलाइन सेवा' : 'Online Service'}</span>
+            </span>
+          );
+        }
         if (item.jurisdiction === 'bihar') {
           return (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
@@ -236,6 +244,14 @@ export const UniversalSmartSearch: React.FC<Props> = ({
           </span>
         );
       case 'scheme':
+        if (strictShortcutSearch && query.toLowerCase().includes('online service')) {
+          return (
+            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+              <Globe className="h-2.5 w-2.5" />
+              <span>{isHindi ? 'ऑनलाइन सेवा' : 'Online Service'}</span>
+            </span>
+          );
+        }
         if (item.jurisdiction === 'bihar') {
           return (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-orange-50 text-orange-800 border border-orange-200">
