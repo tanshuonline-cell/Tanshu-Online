@@ -282,7 +282,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
 
       {/* Floating Popover Dropdown */}
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-2 z-50 bg-white/98 backdrop-blur-md rounded-xl shadow-xl border border-slate-200 overflow-hidden animate-fadeIn text-left">
+        <div className="relative mt-2 z-50 w-full bg-white/98 backdrop-blur-md rounded-xl shadow-xl border border-slate-200 overflow-hidden animate-fadeIn text-left lg:absolute lg:top-0 lg:left-[calc(100%+14px)] lg:right-auto lg:mt-0 lg:w-[420px]">
           {/* Header strip with clear close button */}
           <div className="px-3.5 py-1.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-[11px] font-bold text-slate-500">
             <span className="uppercase tracking-wider">
