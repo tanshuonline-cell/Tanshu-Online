@@ -355,7 +355,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                 </div>
 
                 {/* Free Text Search Footer */}
-                <div
+                {!strictShortcutSearch && <div
                   onClick={() => {
                     setIsOpen(false);
                     onDefaultSearch(query.trim());
@@ -366,7 +366,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                     {isHindi ? `"${query}" के लिए सभी सक्रिय सेवाओं और टूल्स में खोजें` : `Search all active services and tools for "${query}"`}
                   </span>
                   <ArrowRight className="w-3.5 h-3.5 shrink-0 ml-2 tanshu-cta-arrow" />
-                </div>
+                </div>}
               </div>
             ) : (
               /* No Results State */
@@ -379,7 +379,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                     ? 'कृपया अन्य शब्दों जैसे "voter", "aadhaar", "caste", "kisan" आदि से खोजें।'
                     : 'Try searching with keywords like "voter", "aadhaar", "caste", or "kisan".'}
                 </p>
-                <button
+                {!strictShortcutSearch && <button
                   type="button"
                   onClick={() => {
                     setIsOpen(false);
@@ -389,7 +389,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                 >
                   <span>{isHindi ? 'सभी टूल्स में खोजें' : 'Search All Tools'}</span>
                   <ArrowRight className="w-3.5 h-3.5 tanshu-cta-arrow" />
-                </button>
+                </button>}
               </div>
             )
           ) : (
