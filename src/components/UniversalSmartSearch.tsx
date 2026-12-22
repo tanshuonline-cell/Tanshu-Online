@@ -43,7 +43,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
   // Perform live search using universal bidirectional search index
   const results = useMemo(() => {
     if (!query.trim()) return [];
-    return searchUniversal(query, 10, strictShortcutSearch);
+    return searchUniversal(query, strictShortcutSearch ? 40 : 10, strictShortcutSearch);
   }, [query, strictShortcutSearch]);
 
   // Click outside to dismiss popover
@@ -218,8 +218,8 @@ export const UniversalSmartSearch: React.FC<Props> = ({
   };
 
   const defaultPlaceholder = isHindi
-    ? '89 टूल्स, सरकारी सेवाएं या योजनाएं खोजें (जैसे वोटर कार्ड, आधार, जाति, PM किसान)...'
-    : 'Search 89 tools, Bihar & Central services, schemes (e.g. Voter, Aadhaar, Caste, PM Kisan)...';
+    ? 'सक्रिय सेवाएँ और टूल्स खोजें (जैसे वोटर कार्ड, आधार, जाति, PM किसान)...'
+    : 'Search active services, tools and schemes (e.g. Voter, Aadhaar, Caste, PM Kisan)...';
 
   return (
     <div
@@ -348,7 +348,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                   className="shrink-0 p-3 bg-slate-50 hover:bg-blue-50 border-t border-slate-100 text-xs font-semibold text-blue-700 cursor-pointer flex items-center justify-between transition-colors"
                 >
                   <span className="truncate">
-                    {isHindi ? `"${query}" के लिए सभी 89 टूल्स में खोजें` : `Search all 89 tools for "${query}"`}
+                    {isHindi ? `"${query}" के लिए सभी सक्रिय सेवाओं और टूल्स में खोजें` : `Search all active services and tools for "${query}"`}
                   </span>
                   <ArrowRight className="w-3.5 h-3.5 shrink-0 ml-2 tanshu-cta-arrow" />
                 </div>
