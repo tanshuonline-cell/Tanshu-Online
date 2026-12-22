@@ -59,11 +59,27 @@ export const VideoPaymentReceipt: React.FC<{
     pdf.setFontSize(8);
     pdf.setTextColor(71, 85, 105);
     pdf.text('VIDEO LEARNING CENTER  |  PAYMENT RECEIPT', margin, 25);
+    // Keep the existing configured logo footprint exactly 26 × 26 mm.
+    // If the configured image is missing or cannot be loaded, show a visible branded fallback
+    // in the same footprint instead of leaving an empty white space.
+    let logoRendered = false;
     if (logoUrl) {
       const image = await imageToDataUrl(logoUrl);
       if (image) {
-        try { pdf.addImage(image, 'PNG', 166, 8, 26, 26, undefined, 'FAST'); } catch { /* keep text branding */ }
+        try {
+          pdf.addImage(image, 'PNG', 166, 8, 26, 26, undefined, 'FAST');
+          logoRendered = true;
+        } catch { /* use the fallback mark below */ }
       }
+    }
+    if (!logoRendered) {
+      pdf.setFillColor(239, 246, 255);
+      pdf.setDrawColor(191, 219, 254);
+      pdf.roundedRect(166, 8, 26, 26, 3, 3, 'FD');
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(19);
+      pdf.setTextColor(37, 99, 235);
+      pdf.text('T', 179, 26, { align: 'center' });
     }
     pdf.setFillColor(255, 153, 51); pdf.rect(0, 37, pageWidth / 3, 2, 'F');
     pdf.setFillColor(255, 255, 255); pdf.rect(pageWidth / 3, 37, pageWidth / 3, 2, 'F');
