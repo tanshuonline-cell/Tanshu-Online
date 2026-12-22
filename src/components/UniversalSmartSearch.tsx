@@ -350,7 +350,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
 
       {/* Floating Popover Dropdown */}
       {isOpen && document.getElementById('homepage-search-results-slot') && createPortal((
-        <div className={`search-glass-panel search-glass-enter search-glass-${scrollDirection} relative z-20 mb-5 flex w-full flex-col overflow-hidden rounded-[1.1rem] text-left`}>
+        <div className={`search-glass-panel search-glass-enter search-glass-${scrollDirection} relative z-20 mb-5 flex w-full min-h-0 flex-col overflow-hidden rounded-[1.1rem] text-left`}>
           <span className="search-glass-shard search-glass-shard-one" aria-hidden="true" />
           <span className="search-glass-shard search-glass-shard-two" aria-hidden="true" />
           <span className="search-glass-shard search-glass-shard-three" aria-hidden="true" />
@@ -380,7 +380,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                   const currentTop = event.currentTarget.scrollTop;
                   if (currentTop !== previousTop) setScrollDirection(currentTop > previousTop ? 'down' : 'up');
                   event.currentTarget.dataset.lastScrollTop = String(currentTop);
-                }} className="relative z-10 divide-y divide-white/15">
+                }} className="relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain divide-y divide-white/15">
                   {results.map((item, idx) => {
                     const isSelected = idx === selectedIndex;
                     return (
