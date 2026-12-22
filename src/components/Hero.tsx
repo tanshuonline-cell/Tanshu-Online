@@ -53,7 +53,7 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
   }, [typedLine, typedCharacters]);
 
   const selectServicePoint = (query: string) => {
-    document.dispatchEvent(new CustomEvent('tanshu:quick-search', { detail: { query } }));
+    document.dispatchEvent(new CustomEvent('tanshu:quick-search', { detail: { query, strict: true } }));
     const searchInput = document.querySelector<HTMLInputElement>('[data-tanshu-hero-search] input');
     searchInput?.focus();
   };
