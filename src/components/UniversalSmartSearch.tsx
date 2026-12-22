@@ -62,6 +62,19 @@ export const UniversalSmartSearch: React.FC<Props> = ({
     setSelectedIndex(-1);
   }, [results]);
 
+  // Animated homepage service shortcuts populate this existing search field.
+  useEffect(() => {
+    const handleQuickSearch = (event: Event) => {
+      const detail = (event as CustomEvent<{ query?: string }>).detail;
+      if (!detail?.query) return;
+      setQuery(detail.query);
+      setIsOpen(true);
+      setSelectedIndex(-1);
+    };
+    document.addEventListener('tanshu:quick-search', handleQuickSearch);
+    return () => document.removeEventListener('tanshu:quick-search', handleQuickSearch);
+  }, []);
+
   // Scroll active item into view when navigating with arrow keys
   useEffect(() => {
     if (selectedIndex >= 0 && listRef.current) {
