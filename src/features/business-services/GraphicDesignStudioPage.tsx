@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSiteMedia } from '../../context/SiteMediaContext';
 import { ArrowLeft, Download, ImagePlus, Layers3, Palette, Type, Sparkles, SlidersHorizontal, Undo2, Redo2, Eye, EyeOff, ChevronRight, LayoutTemplate, AlignCenter, AlignLeft, AlignRight, Crop, Video, Clapperboard, Instagram, Youtube, Facebook, WandSparkles, MessageCircle, Clock3, Megaphone, Mic2, Smartphone, PlayCircle } from 'lucide-react';
 
