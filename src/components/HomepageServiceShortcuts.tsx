@@ -68,6 +68,7 @@ export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; 
    <h2 id="homepage-main-services" className="core-services-title flex shrink-0 items-center gap-2 text-center text-[clamp(0.82rem,4.2vw,1.5rem)] font-extrabold tracking-tight text-slate-900 sm:gap-3"><Gem size={20} strokeWidth={1.8} className="inline-block shrink-0 text-amber-600 sm:h-[22px] sm:w-[22px]"/><span className="whitespace-nowrap">{isHindi?'हमारी प्रमुख सेवाएँ':'Our Core Services'}</span></h2>
    <span aria-hidden="true" className="h-px w-7 bg-gradient-to-l from-transparent to-amber-400 sm:w-20"/>
   </div>
+  <div id="homepage-search-results-slot" className="w-full" aria-live="polite" />
   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
    {items.map(item=><button key={item.id} type="button" onClick={()=>open(item.id)} className={`group relative flex min-h-[142px] overflow-hidden rounded-2xl border border-white/80 bg-gradient-to-br ${item.tone} p-3 text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:min-h-[158px]`}>
     <div className="relative z-10 flex w-[58%] flex-col items-start">
