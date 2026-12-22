@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Search, X, ArrowRight, Wrench, Building2, Award, Play, PlayCircle, Globe, ChevronRight, Sparkles } from 'lucide-react';
+import { Search, X, ArrowRight, Wrench, Building2, Award, Play, Globe, ChevronRight, Sparkles } from 'lucide-react';
 import { searchUniversal, SearchResultItem } from '../utils/searchIndex';
 import { ToolItem, GovernmentService, GovernmentScheme, VideoGuide } from '../types';
 import { useLanguage } from '../context/LanguageContext';
@@ -194,7 +194,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
           const isTutorial = item.id === 'video-editing:tutorial';
           return (
             <span className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-700">
-              <PlayCircle className="h-3 w-3 fill-red-600 text-red-700" />
+              <Play className="h-3 w-3 fill-current" />
               <span>{isHindi ? (isTutorial ? 'वीडियो ट्यूटोरियल' : 'वीडियो एडिटिंग') : (isTutorial ? 'Video Tutorial' : 'Video Editing')}</span>
             </span>
           );
