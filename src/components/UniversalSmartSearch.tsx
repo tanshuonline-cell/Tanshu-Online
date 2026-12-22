@@ -374,7 +374,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
           {/* Active Search Results */}
           {query.trim().length > 0 ? (
             results.length > 0 ? (
-              <div>
+              <div className="relative z-10 flex min-h-0 flex-1 flex-col">
                 <div ref={listRef} onScroll={(event) => {
                   const previousTop = Number(event.currentTarget.dataset.lastScrollTop || 0);
                   const currentTop = event.currentTarget.scrollTop;
