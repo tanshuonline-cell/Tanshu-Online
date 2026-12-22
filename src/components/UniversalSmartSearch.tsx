@@ -43,7 +43,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
   // Perform live search using universal bidirectional search index
   const results = useMemo(() => {
     if (!query.trim()) return [];
-    return searchUniversal(query, strictShortcutSearch ? 40 : 10, strictShortcutSearch);
+    return searchUniversal(query, strictShortcutSearch ? 50 : 10, strictShortcutSearch);
   }, [query, strictShortcutSearch]);
 
   // Click outside to dismiss popover
