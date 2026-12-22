@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Shield, Lock, CheckCircle, AlertCircle, Clock, RefreshCw, X, CreditCard, Smartphone, ArrowRight, Sparkles } from 'lucide-react';
 import { VideoGuide } from '../../types';
-import { CustomerContactAuthModal } from '../auth/CustomerContactAuthModal';
+import { VideoPaymentReceipt, VideoPaymentReceiptData } from './VideoPaymentReceipt';
 
 interface Props {
   video: VideoGuide;
@@ -23,21 +23,11 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
   const [isGatewayLive, setIsGatewayLive] = useState<boolean>(false);
   const [statusMessage, setStatusMessage] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [memberChecked, setMemberChecked] = useState(false);
-  const [memberAuthenticated, setMemberAuthenticated] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    fetch('/api/customer-contact/session?category=video_learning_center', { credentials: 'include', cache: 'no-store' })
-      .then(response => response.json())
-      .then(data => {
-        if (!active) return;
-        setMemberAuthenticated(Boolean(data.authenticated && data.member?.id));
-        setMemberChecked(true);
-      })
-      .catch(() => { if (active) setMemberChecked(true); });
-    return () => { active = false; };
-  }, []);
+  const [declarationAccepted, setDeclarationAccepted] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [refundPolicyAccepted, setRefundPolicyAccepted] = useState(false);
+  const [receiptInfo, setReceiptInfo] = useState<VideoPaymentReceiptData | null>(null);
+  const [receiptSessionToken, setReceiptSessionToken] = useState<string>('');
 
 
   // Validate 10-digit Indian mobile number
@@ -47,6 +37,8 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
   // 1. Create Cashfree Order
   const handleInitiatePayment = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!customerName.trim()) { setErrorMessage('Please enter the customer name for the payment receipt.'); return; }
+    if (!declarationAccepted || !termsAccepted || !refundPolicyAccepted) { setErrorMessage('Please accept the learning declaration, Terms & Conditions and Refund Policy separately before payment.'); return; }
     if (!isPhoneValid) {
       setErrorMessage('Please enter a valid 10-digit mobile number.');
       return;
@@ -68,6 +60,9 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
           customerPhone: sanitizedPhone,
           customerEmail: customerEmail.trim() || undefined,
           customerName: customerName.trim() || undefined,
+          declarationAccepted,
+          termsAccepted,
+          refundPolicyAccepted,
         }),
       });
 
@@ -183,11 +178,10 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
       const data = await response.json();
 
       if (response.ok && data.isPaid) {
+        setReceiptSessionToken(data.sessionToken || '');
+        setReceiptInfo({ customerName: customerName.trim(), customerPhone: sanitizedPhone, orderId: String(data.orderId || targetOrderId), paymentDate: new Date(data.paymentDate || Date.now()).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }), amount: Number(data.orderAmount || videoPrice), videoTitle: video.title, declarationAccepted: true });
         setStep('success');
-        setStatusMessage('Payment verified! Video masterclass unlocked successfully.');
-        setTimeout(() => {
-          onPaymentSuccess(video.id, sanitizedPhone, data.sessionToken);
-        }, 1500);
+        setStatusMessage('Cashfree payment verified successfully. Download your receipt or continue to the video.');
       } else {
         setStep('failed');
         setErrorMessage(
@@ -223,18 +217,8 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
 
   const videoPrice = video.price || 99;
 
-  if (!memberChecked) {
-    return <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/80 p-4"><div className="rounded-xl bg-white px-6 py-5 text-sm font-semibold text-slate-700 shadow-xl">Checking your TANSHU ONLINE member account…</div></div>;
-  }
-
   return (
     <>
-    <CustomerContactAuthModal
-      isOpen={!memberAuthenticated}
-      onClose={onClose}
-      onAuthenticated={() => setMemberAuthenticated(true)}
-      category="video_learning_center"
-    />
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
       <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col my-auto animate-in fade-in zoom-in-95 duration-200">
         {/* Modal Top Header */}
@@ -361,10 +345,11 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Your Name (Optional)
+                        Customer Name *
                       </label>
                       <input
                         type="text"
+                        required
                         value={customerName}
                         onChange={(e) => setCustomerName(e.target.value)}
                         placeholder="Ramesh Kumar"
@@ -382,6 +367,33 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                         placeholder="ramesh@gmail.com"
                         className="w-full px-3 py-2 bg-white border border-slate-300 focus:border-amber-500 rounded-xl text-xs text-slate-900 outline-hidden"
                       />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    <div className="video-consent-option relative overflow-hidden rounded-xl border border-slate-200 bg-white px-3 py-3">
+                      <label className="video-consent-label relative z-10 flex items-start gap-2.5 text-[11px] leading-relaxed text-slate-800 cursor-pointer">
+                        <input type="checkbox" checked={declarationAccepted} onChange={(e) => setDeclarationAccepted(e.target.checked)} required className="video-consent-checkbox relative z-10 mt-0.5 h-4 w-4 shrink-0 accent-rose-800" />
+                        <span className="font-semibold">I confirm that this purchase is for educational, informational and learning purposes.</span>
+                      </label>
+                    </div>
+                    <div className="video-consent-option relative overflow-hidden rounded-xl border border-slate-200 bg-white px-3 py-3">
+                      <label className="video-consent-label relative z-10 flex items-start gap-2.5 text-[11px] leading-relaxed text-slate-800 cursor-pointer">
+                        <input type="checkbox" checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} required className="video-consent-checkbox relative z-10 mt-0.5 h-4 w-4 shrink-0 accent-rose-800" />
+                        <span className="font-semibold">I have read and agree to the Terms &amp; Conditions</span>
+                      </label>
+                      <a href="/video-learning-terms" target="_blank" rel="noopener noreferrer" aria-label="Read full Video Learning Center Terms and Conditions (opens in a new tab)" className="video-policy-link mt-2.5 ml-6 inline-flex items-center gap-1.5 text-[10px] font-bold text-rose-900 hover:text-rose-700 focus:outline-none focus:underline">
+                        <span aria-hidden="true" className="video-policy-arrow">›</span> Read full Terms &amp; Conditions
+                      </a>
+                    </div>
+                    <div className="video-consent-option relative overflow-hidden rounded-xl border border-slate-200 bg-white px-3 py-3">
+                      <label className="video-consent-label relative z-10 flex items-start gap-2.5 text-[11px] leading-relaxed text-slate-800 cursor-pointer">
+                        <input type="checkbox" checked={refundPolicyAccepted} onChange={(e) => setRefundPolicyAccepted(e.target.checked)} required className="video-consent-checkbox relative z-10 mt-0.5 h-4 w-4 shrink-0 accent-rose-800" />
+                        <span className="font-semibold">I have read and agree to the Refund Policy</span>
+                      </label>
+                      <a href="/video-learning-refund-policy" target="_blank" rel="noopener noreferrer" aria-label="Read full Video Learning Center Refund Policy (opens in a new tab)" className="video-policy-link mt-2.5 ml-6 inline-flex items-center gap-1.5 text-[10px] font-bold text-rose-900 hover:text-rose-700 focus:outline-none focus:underline">
+                        <span aria-hidden="true" className="video-policy-arrow">›</span> Read full Refund Policy
+                      </a>
                     </div>
                   </div>
 
@@ -403,7 +415,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
 
                   <button
                     type="submit"
-                    disabled={!isPhoneValid}
+                    disabled={!isPhoneValid || !customerName.trim() || !declarationAccepted || !termsAccepted || !refundPolicyAccepted}
                     className="w-full py-3 px-4 bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 hover:from-amber-600 hover:to-amber-800 disabled:opacity-50 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
                   >
                     <span>Pay ₹{videoPrice} Securely via Cashfree</span>
@@ -516,15 +528,17 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
 
           {/* State: Success */}
           {step === 'success' && (
-            <div className="py-6 flex flex-col items-center justify-center text-center gap-3 text-emerald-700">
-              <div className="w-14 h-14 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 animate-bounce">
-                <CheckCircle className="w-8 h-8" />
+            activeTab === 'purchase' && receiptInfo ? (
+              <VideoPaymentReceipt receipt={receiptInfo} onPlayNow={() => onPaymentSuccess(video.id, sanitizedPhone, receiptSessionToken)} />
+            ) : (
+              <div className="py-6 flex flex-col items-center justify-center text-center gap-3 text-emerald-700">
+                <div className="w-14 h-14 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 animate-bounce">
+                  <CheckCircle className="w-8 h-8" />
+                </div>
+                <h4 className="text-base font-extrabold text-slate-900">Payment Confirmed & Access Granted!</h4>
+                <p className="text-xs text-slate-600 max-w-xs">{statusMessage}</p>
               </div>
-              <h4 className="text-base font-extrabold text-slate-900">
-                Payment Confirmed & Access Granted!
-              </h4>
-              <p className="text-xs text-slate-600 max-w-xs">{statusMessage}</p>
-            </div>
+            )
           )}
 
           {/* State: Failed */}

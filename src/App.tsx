@@ -26,6 +26,7 @@ import { InstantMultiCustomerPhotoMaker } from './components/tools/InstantMultiC
 import { VideoLearningCenter } from './components/video/VideoLearningCenter';
 import { CompleteVideoCatalog } from './components/video/CompleteVideoCatalog';
 import { VideoDetailPage } from './components/video/VideoDetailPage';
+import { VideoPaymentReceipt, VideoPaymentReceiptData } from './components/video/VideoPaymentReceipt';
 import DigitalSevaPage from './features/digital-seva/DigitalSevaPage';
 import DigitalSevaAdminPage from './features/digital-seva/DigitalSevaAdminPage';
 import { AdminLogin } from './components/admin/AdminLogin';
@@ -56,6 +57,7 @@ function AppContent() {
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
   const [adminCopyAllowed, setAdminCopyAllowed] = useState(false);
   const [paymentReturnNotice, setPaymentReturnNotice] = useState<{ type: 'success' | 'warning'; message: string } | null>(null);
+  const [paymentReturnReceipt, setPaymentReturnReceipt] = useState<VideoPaymentReceiptData | null>(null);
 
   // Confirm the HttpOnly admin session with the server before allowing copy access.
   useEffect(() => {
@@ -292,9 +294,18 @@ function AppContent() {
           // The secure HttpOnly cookie remains available if local storage is disabled.
         }
 
+        setPaymentReturnReceipt({
+          customerName: String(data.customerName || 'Customer'),
+          customerPhone: String(data.customerPhone),
+          orderId: String(data.orderId || orderId),
+          paymentDate: new Date(data.paymentDate || Date.now()).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }),
+          amount: Number(data.orderAmount || video.price || 0),
+          videoTitle: video.title,
+          declarationAccepted: true,
+        });
         setPaymentReturnNotice({
           type: 'success',
-          message: 'Payment verified successfully. Your video is unlocked. Select “Watch Masterclass” to start.',
+          message: 'Payment verified successfully. Your video is unlocked.',
         });
         setSelectedDetailVideo(applyVideoMedia(video));
         setCurrentPage('video-detail');
@@ -535,6 +546,13 @@ function AppContent() {
             onNavigateHome={() => navigateTo('home', '/')}
             paymentReturnNotice={paymentReturnNotice}
           />
+          {paymentReturnReceipt && (
+            <div className="fixed inset-0 z-[80] overflow-y-auto bg-slate-950/80 backdrop-blur-sm p-3 sm:p-4 flex items-center justify-center">
+              <div className="w-full max-w-lg rounded-2xl bg-white p-4 sm:p-5 shadow-2xl">
+                <VideoPaymentReceipt receipt={paymentReturnReceipt} onPlayNow={() => setPaymentReturnReceipt(null)} />
+              </div>
+            </div>
+          )}
         </main>
         <Footer onNavigate={scrollToSection} />
         <CustomerAuthModal

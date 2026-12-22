@@ -76,3 +76,42 @@
 @media (prefers-reduced-motion: reduce) {
   .tanshu-cta-arrow { animation: none !important; translate: none !important; }
 }
+
+
+/* Video checkout: restrained policy-link arrow and checkbox water-splash feedback. */
+@keyframes videoPolicyArrowNudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+}
+.video-policy-arrow {
+  display: inline-block;
+  color: #881337;
+  animation: videoPolicyArrowNudge 1.6s ease-in-out infinite;
+}
+.video-policy-link:hover .video-policy-arrow,
+.video-policy-link:focus-visible .video-policy-arrow {
+  animation-duration: .55s;
+}
+@keyframes videoConsentWaterSplash {
+  0% { opacity: .7; transform: scale(.2); box-shadow: 0 0 0 0 rgba(159, 18, 57, .28); }
+  45% { opacity: .38; box-shadow: 0 0 0 5px rgba(159, 18, 57, .12); }
+  100% { opacity: 0; transform: scale(4.8); box-shadow: 0 0 0 9px rgba(159, 18, 57, 0); }
+}
+.video-consent-option:has(.video-consent-checkbox:checked)::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 18px;
+  top: 18px;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid rgba(159, 18, 57, .72);
+  border-radius: 50%;
+  clip-path: inset(-2px round 50%);
+  pointer-events: none;
+  animation: videoConsentWaterSplash .72s cubic-bezier(.16, .7, .25, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .video-policy-arrow { animation: none !important; }
+  .video-consent-option:has(.video-consent-checkbox:checked)::after { animation: none !important; }
+}

@@ -1,4 +1,3 @@
-import { readCustomerSession } from '../csp/_auth';
 // Cloudflare Pages Function: /api/video/create-order
 // Purpose: Securely initiates a Cashfree payment order for a premium video
 
@@ -10,37 +9,6 @@ interface Env {
   CONTACT_SESSION_SECRET?: string;
   CSP_SESSION_SECRET?: string;
   [key: string]: any;
-}
-
-async function getVerifiedMember(request: Request, env: Env): Promise<{ id: string; email: string; name: string } | null> {
-  if (!env.DB) return null;
-  const cookieHeader = request.headers.get('Cookie') || '';
-  const match = cookieHeader.match(/(?:^|;\s*)tanshu_contact_session=([^;]+)/);
-  if (!match) {
-    const cspSession = env.CSP_SESSION_SECRET ? await readCustomerSession(request, env.CSP_SESSION_SECRET) : null;
-    if (!cspSession) return null;
-    const cspCustomer = await env.DB.prepare('SELECT id, email, status, member_id FROM csp_customers WHERE id = ? AND email = ?').bind(cspSession.id, cspSession.email).first();
-    if (!cspCustomer || cspCustomer.status !== 'active' || !cspCustomer.member_id) return null;
-    const cspMember = await env.DB.prepare("SELECT id, email, display_name, status FROM website_members WHERE id = ?").bind(cspCustomer.member_id).first();
-    if (!cspMember || cspMember.status !== 'active') return null;
-    return { id: String(cspMember.id), email: String(cspMember.email), name: String(cspMember.display_name || '') };
-  }
-  const secret = env.CONTACT_SESSION_SECRET || env.CSP_SESSION_SECRET || '';
-  if (!secret) return null;
-  try {
-    const token = decodeURIComponent(match[1]);
-    const parts = token.split('.');
-    if (parts.length !== 2) return null;
-    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-    const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(parts[0]));
-    const expected = Array.from(new Uint8Array(signature), b => b.toString(16).padStart(2, '0')).join('');
-    if (expected !== parts[1]) return null;
-    const payload = JSON.parse(atob(parts[0]));
-    if (!payload.memberId || !payload.exp || payload.exp < Date.now()) return null;
-    const member = await env.DB.prepare("SELECT id, email, display_name, status FROM website_members WHERE id = ?").bind(payload.memberId).first();
-    if (!member || member.status !== 'active' || member.email !== payload.email) return null;
-    return { id: String(member.id), email: String(member.email), name: String(member.display_name || '') };
-  } catch { return null; }
 }
 
 export async function onRequestPost(context: { request: Request; env: Env }): Promise<Response> {
@@ -55,22 +23,25 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
 
   try {
     const body = await request.json().catch(() => ({}));
-    const member = await getVerifiedMember(request, env);
-    if (!member) return new Response(JSON.stringify({ success: false, requiresSignIn: true, error: 'Please sign in with your verified Google Gmail account before continuing to payment.' }), { status: 401, headers: corsHeaders });
 
-
-    const { videoId, customerPhone, customerEmail, customerName } = body as {
+    // Video Learning Center purchases are guest-checkout enabled.
+    // Customer identity is tied to the entered mobile number and Cashfree order,
+    // not to a website/Gmail member session.
+    const { videoId, customerPhone, customerEmail, customerName, declarationAccepted, termsAccepted, refundPolicyAccepted } = body as {
       videoId?: string;
       customerPhone?: string;
       customerEmail?: string;
       customerName?: string;
+      declarationAccepted?: boolean;
+      termsAccepted?: boolean;
+      refundPolicyAccepted?: boolean;
     };
 
-    if (!videoId || !customerPhone) {
+    if (!videoId || !customerPhone || !customerName?.trim() || declarationAccepted !== true || termsAccepted !== true || refundPolicyAccepted !== true) {
       return new Response(
         JSON.stringify({
           success: false,
-          error: 'Missing required fields: videoId and customerPhone are required.',
+          error: 'Customer name, mobile number, video ID, learning declaration, Terms & Conditions acceptance and Refund Policy acceptance are required.',
         }),
         { status: 400, headers: corsHeaders }
       );
@@ -207,14 +178,14 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         customer_details: {
           customer_id: `cust_${sanitizedPhone}`,
           customer_phone: sanitizedPhone,
-          customer_email: member.email,
-          customer_name: member.name || customerName || 'Tanshu Customer',
+          ...(customerEmail?.trim() ? { customer_email: customerEmail.trim() } : {}),
+          customer_name: customerName.trim(),
         },
         order_meta: {
           return_url: `${new URL(request.url).origin}/?order_id={order_id}&video_id=${videoId}&payment_status=check`,
           notify_url: `${new URL(request.url).origin}/api/video/webhook`,
         },
-        order_note: `Purchase of ${videoTitle} on Tanshu Online`,
+        order_note: 'Tanshu Online video purchase. Customer accepted learning-purpose declaration, Video Learning Center Terms (/video-learning-terms) and Refund Policy (/video-learning-refund-policy).',
       };
 
       const cfResponse = await fetch(cashfreeBaseUrl, {
@@ -251,17 +222,17 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     // Persist pending order in D1 if available
     try {
       await env.DB.prepare(
-        `INSERT INTO payment_orders (order_id, cf_order_id, video_id, order_amount, order_currency, customer_phone, customer_email, payment_session_id, order_status, member_id)
-         VALUES (?, ?, ?, ?, 'INR', ?, ?, ?, 'PENDING', ?)`
+        `INSERT INTO payment_orders (order_id, cf_order_id, video_id, order_amount, order_currency, customer_phone, customer_email, customer_name, payment_session_id, order_status, member_id)
+         VALUES (?, ?, ?, ?, 'INR', ?, ?, ?, ?, 'PENDING', NULL)`
       ).bind(
         orderId,
         cfOrderId,
         videoId,
         videoPrice,
         sanitizedPhone,
-        member.email,
-        paymentSessionId,
-        member.id
+        customerEmail?.trim() || null,
+        customerName.trim(),
+        paymentSessionId
       ).run();
     } catch (dbErr) {
       console.error('D1 order persistence failed:', dbErr);

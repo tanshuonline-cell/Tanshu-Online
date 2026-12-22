@@ -90,7 +90,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     let orderRecord: any;
     try {
       orderRecord = await env.DB.prepare(
-        'SELECT video_id, customer_phone, customer_email, order_amount, order_currency, order_status, member_id FROM payment_orders WHERE order_id = ?'
+        'SELECT video_id, customer_phone, customer_email, customer_name, order_amount, order_currency, order_status, member_id FROM payment_orders WHERE order_id = ?'
       ).bind(orderId).first();
     } catch (dbErr) {
       console.error('D1 order validation failed:', dbErr);
@@ -257,6 +257,9 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         videoId,
         customerPhone: sanitizedPhone,
         customerEmail: orderRecord.customer_email || null,
+        customerName: orderRecord.customer_name || '',
+        orderAmount: Number(orderRecord.order_amount || 0),
+        paymentDate: new Date().toISOString(),
         sessionToken,
         message: 'Payment verified and video unlocked successfully.',
       }),
