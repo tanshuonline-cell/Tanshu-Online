@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Search, X, ArrowRight, Wrench, Building2, Award, Play, ChevronRight, Sparkles } from 'lucide-react';
+import { Search, X, ArrowRight, Wrench, Building2, Award, Play, Globe, ChevronRight, Sparkles } from 'lucide-react';
 import { searchUniversal, SearchResultItem } from '../utils/searchIndex';
 import { ToolItem, GovernmentService, GovernmentScheme, VideoGuide } from '../types';
 import { useLanguage } from '../context/LanguageContext';
@@ -26,8 +26,11 @@ export const UniversalSmartSearch: React.FC<Props> = ({
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState<number>(-1);
+  const [strictShortcutSearch, setStrictShortcutSearch] = useState(false);
+  const [scrollDirection, setScrollDirection] = useState<'down' | 'up'>('down');
   const containerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const [panelMaxHeight, setPanelMaxHeight] = useState(320);
 
   // Suggested quick searches when search bar is focused but empty
   const quickSuggestions = [
@@ -42,8 +45,8 @@ export const UniversalSmartSearch: React.FC<Props> = ({
   // Perform live search using universal bidirectional search index
   const results = useMemo(() => {
     if (!query.trim()) return [];
-    return searchUniversal(query, 10);
-  }, [query]);
+    return searchUniversal(query, strictShortcutSearch ? 50 : 10, strictShortcutSearch);
+  }, [query, strictShortcutSearch]);
 
   // Click outside to dismiss popover
   useEffect(() => {
@@ -57,10 +60,47 @@ export const UniversalSmartSearch: React.FC<Props> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // Keep the floating results panel inside the hero area, ending before Core Services.
+  useEffect(() => {
+    if (!isOpen) return;
+    const updatePanelSpace = () => {
+      const anchor = containerRef.current;
+      const heading = document.getElementById('homepage-main-services');
+      if (!anchor || !heading) return;
+      const anchorRect = anchor.getBoundingClientRect();
+      const headingRect = heading.getBoundingClientRect();
+      const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
+      const panelTop = isDesktop ? anchorRect.top : anchorRect.bottom + 8;
+      const available = Math.floor(headingRect.top - panelTop - 12);
+      setPanelMaxHeight(Math.max(0, Math.min(420, available)));
+    };
+    updatePanelSpace();
+    window.addEventListener('resize', updatePanelSpace);
+    window.addEventListener('scroll', updatePanelSpace, true);
+    return () => {
+      window.removeEventListener('resize', updatePanelSpace);
+      window.removeEventListener('scroll', updatePanelSpace, true);
+    };
+  }, [isOpen]);
+
   // Reset selected index when results change
   useEffect(() => {
     setSelectedIndex(-1);
   }, [results]);
+
+  // Animated homepage service shortcuts populate this existing search field.
+  useEffect(() => {
+    const handleQuickSearch = (event: Event) => {
+      const detail = (event as CustomEvent<{ query?: string; strict?: boolean }>).detail;
+      if (!detail?.query) return;
+      setQuery(detail.query);
+      setStrictShortcutSearch(Boolean(detail.strict));
+      setIsOpen(true);
+      setSelectedIndex(-1);
+    };
+    document.addEventListener('tanshu:quick-search', handleQuickSearch);
+    return () => document.removeEventListener('tanshu:quick-search', handleQuickSearch);
+  }, []);
 
   // Scroll active item into view when navigating with arrow keys
   useEffect(() => {
@@ -78,7 +118,28 @@ export const UniversalSmartSearch: React.FC<Props> = ({
 
     const targetData = item.originalData || item.rawItem;
 
-    if (item.type === 'tool' && targetData) {
+    if (item.type === 'business' && targetData) {
+      const serviceId = (targetData as { id: string }).id;
+      if (serviceId.startsWith('video-editing:')) {
+        const videoId = serviceId.split(':')[1];
+        window.dispatchEvent(new CustomEvent('tanshu:open-video-editing-option', { detail: { id: videoId } }));
+        document.getElementById('video-editing-services')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (serviceId.startsWith('mobile:')) {
+        const appId = serviceId.split(':')[1];
+        window.dispatchEvent(new CustomEvent('tanshu:open-business-service', { detail: { id: 'mobile' } }));
+        window.setTimeout(() => window.dispatchEvent(new CustomEvent('tanshu:open-mobile-app-option', { detail: { id: appId } })), 180);
+        document.getElementById('business-services')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (serviceId.includes(':')) {
+        const parentId = serviceId.split(':')[0];
+        window.dispatchEvent(new CustomEvent('tanshu:open-business-service', { detail: { id: parentId } }));
+        document.getElementById('business-services')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (serviceId === 'video-editing') {
+        document.getElementById('video-editing-services')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.dispatchEvent(new CustomEvent('tanshu:open-business-service', { detail: { id: serviceId } }));
+        document.getElementById('business-services')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } else if (item.type === 'tool' && targetData) {
       onSelectTool(targetData as ToolItem);
     } else if (item.type === 'service' && targetData) {
       onSelectService(targetData as GovernmentService);
@@ -129,6 +190,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
 
   const handleClear = () => {
     setQuery('');
+    setStrictShortcutSearch(false);
     setSelectedIndex(-1);
   };
 
@@ -152,6 +214,30 @@ export const UniversalSmartSearch: React.FC<Props> = ({
 
   const getItemBadge = (item: SearchResultItem) => {
     switch (item.type) {
+      case 'business':
+        if (item.id.startsWith('video-editing:')) {
+          const isTutorial = item.id === 'video-editing:tutorial';
+          return (
+            <span className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-700">
+              <Play className="h-3 w-3 fill-current" />
+              <span>{isHindi ? (isTutorial ? 'वीडियो ट्यूटोरियल' : 'वीडियो एडिटिंग') : (isTutorial ? 'Video Tutorial' : 'Video Editing')}</span>
+            </span>
+          );
+        }
+        if (item.id === 'online-service' || item.id.startsWith('online-service:')) {
+          return (
+            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+              <Globe className="h-2.5 w-2.5" />
+              <span>{isHindi ? 'ऑनलाइन सेवा' : 'Online Service'}</span>
+            </span>
+          );
+        }
+        return (
+          <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+            <Sparkles className="h-2.5 w-2.5" />
+            <span>{isHindi ? 'डिजिटल सेवा' : 'Digital Service'}</span>
+          </span>
+        );
       case 'tool':
         return (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
@@ -160,6 +246,14 @@ export const UniversalSmartSearch: React.FC<Props> = ({
           </span>
         );
       case 'service':
+        if (strictShortcutSearch && query.toLowerCase().includes('online service')) {
+          return (
+            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+              <Globe className="h-2.5 w-2.5" />
+              <span>{isHindi ? 'ऑनलाइन सेवा' : 'Online Service'}</span>
+            </span>
+          );
+        }
         if (item.jurisdiction === 'bihar') {
           return (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
@@ -175,6 +269,14 @@ export const UniversalSmartSearch: React.FC<Props> = ({
           </span>
         );
       case 'scheme':
+        if (strictShortcutSearch && query.toLowerCase().includes('online service')) {
+          return (
+            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+              <Globe className="h-2.5 w-2.5" />
+              <span>{isHindi ? 'ऑनलाइन सेवा' : 'Online Service'}</span>
+            </span>
+          );
+        }
         if (item.jurisdiction === 'bihar') {
           return (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-orange-50 text-orange-800 border border-orange-200">
@@ -202,15 +304,13 @@ export const UniversalSmartSearch: React.FC<Props> = ({
   };
 
   const defaultPlaceholder = isHindi
-    ? '89 टूल्स, सरकारी सेवाएं या योजनाएं खोजें (जैसे वोटर कार्ड, आधार, जाति, PM किसान)...'
-    : 'Search 89 tools, Bihar & Central services, schemes (e.g. Voter, Aadhaar, Caste, PM Kisan)...';
+    ? 'सक्रिय सेवाएँ और टूल्स खोजें (जैसे वोटर कार्ड, आधार, जाति, PM किसान)...'
+    : 'Search active services, tools and schemes (e.g. Voter, Aadhaar, Caste, PM Kisan)...';
 
   return (
     <div
       ref={containerRef}
-      className={`w-full max-w-2xl relative mb-6 transition-all duration-300 ${
-        isOpen ? 'scale-[1.01] max-w-3xl' : ''
-      }`}
+      className={`search-glass-anchor w-full max-w-2xl relative transition-all duration-300 ${isOpen ? 'z-50' : 'z-10'}`}
     >
       {/* Long, Slim, Professional PVC-Card-Inspired Search Bar */}
       <form
@@ -226,6 +326,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
+            setStrictShortcutSearch(false);
             setIsOpen(true);
           }}
           onFocus={() => setIsOpen(true)}
@@ -271,9 +372,13 @@ export const UniversalSmartSearch: React.FC<Props> = ({
 
       {/* Floating Popover Dropdown */}
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-2 z-50 bg-white/98 backdrop-blur-md rounded-xl shadow-xl border border-slate-200 overflow-hidden animate-fadeIn text-left">
+        <div style={{ maxHeight: `${panelMaxHeight}px` }} className={`search-glass-panel search-glass-enter search-glass-${scrollDirection} absolute left-0 top-[calc(100%+8px)] z-40 flex w-full min-h-0 flex-col overflow-hidden rounded-[1.1rem] text-left lg:left-[calc(100%+14px)] lg:top-0 lg:w-[420px]`}>
+          <span className="search-glass-shard search-glass-shard-one" aria-hidden="true" />
+          <span className="search-glass-shard search-glass-shard-two" aria-hidden="true" />
+          <span className="search-glass-shard search-glass-shard-three" aria-hidden="true" />
+          <span className="search-glass-shard search-glass-shard-four" aria-hidden="true" />
           {/* Header strip with clear close button */}
-          <div className="px-3.5 py-1.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-[11px] font-bold text-slate-500">
+          <div className="relative z-10 flex items-center justify-between border-b border-white/15 bg-white/[.07] px-4 py-2 text-[11px] font-bold text-white/85 backdrop-blur-xl">
             <span className="uppercase tracking-wider">
               {query.trim().length > 0
                 ? `${isHindi ? 'शीर्ष परिणाम' : 'Top Results'} (${results.length})`
@@ -291,8 +396,13 @@ export const UniversalSmartSearch: React.FC<Props> = ({
           {/* Active Search Results */}
           {query.trim().length > 0 ? (
             results.length > 0 ? (
-              <div>
-                <div ref={listRef} className="max-h-[360px] sm:max-h-[420px] overflow-y-auto divide-y divide-slate-100">
+              <div className="relative z-10 flex min-h-0 flex-1 flex-col">
+                <div ref={listRef} onScroll={(event) => {
+                  const previousTop = Number(event.currentTarget.dataset.lastScrollTop || 0);
+                  const currentTop = event.currentTarget.scrollTop;
+                  if (currentTop !== previousTop) setScrollDirection(currentTop > previousTop ? 'down' : 'up');
+                  event.currentTarget.dataset.lastScrollTop = String(currentTop);
+                }} style={{ maxHeight: `${Math.max(0, panelMaxHeight - 58)}px` }} className="relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain divide-y divide-white/15">
                   {results.map((item, idx) => {
                     const isSelected = idx === selectedIndex;
                     return (
@@ -301,22 +411,22 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                         onClick={() => handleSelectItem(item)}
                         onMouseEnter={() => setSelectedIndex(idx)}
                         className={`px-4 py-3 cursor-pointer transition-colors flex items-center justify-between gap-3 group ${
-                          isSelected ? 'bg-blue-50/80 border-l-4 border-blue-600 pl-3' : 'hover:bg-slate-50'
+                          isSelected ? 'bg-cyan-300/15 border-l-4 border-cyan-300 pl-3' : 'hover:bg-white/[.09]'
                         }`}
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 mb-1 flex-wrap">
                             {getItemBadge(item)}
                           </div>
-                          <div className="text-sm font-bold text-slate-900 group-hover:text-blue-700 transition-colors line-clamp-1">
+                          <div className="text-sm font-bold text-white group-hover:text-cyan-100 transition-colors line-clamp-1">
                             {getDisplayTitle(item)}
                           </div>
-                          <div className="text-xs text-slate-500 line-clamp-1 mt-0.5">
+                          <div className="text-xs text-white/70 line-clamp-1 mt-0.5">
                             {getDisplaySubtitle(item)}
                           </div>
                         </div>
 
-                        <div className="shrink-0 flex items-center text-slate-400 group-hover:text-blue-600 transition-colors">
+                        <div className="shrink-0 flex items-center text-white/55 group-hover:text-cyan-200 transition-colors">
                           <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform tanshu-cta-arrow" />
                         </div>
                       </div>
@@ -325,31 +435,31 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                 </div>
 
                 {/* Free Text Search Footer */}
-                <div
+                {!strictShortcutSearch && <div
                   onClick={() => {
                     setIsOpen(false);
                     onDefaultSearch(query.trim());
                   }}
-                  className="p-3 bg-slate-50 hover:bg-blue-50 border-t border-slate-100 text-xs font-semibold text-blue-700 cursor-pointer flex items-center justify-between transition-colors"
+                  className="relative z-10 shrink-0 border-t border-white/15 bg-white/[.07] p-3 text-xs font-semibold text-cyan-100 cursor-pointer flex items-center justify-between transition-colors hover:bg-white/[.13]"
                 >
                   <span className="truncate">
-                    {isHindi ? `"${query}" के लिए सभी 89 टूल्स में खोजें` : `Search all 89 tools for "${query}"`}
+                    {isHindi ? `"${query}" के लिए सभी सक्रिय सेवाओं और टूल्स में खोजें` : `Search all active services and tools for "${query}"`}
                   </span>
                   <ArrowRight className="w-3.5 h-3.5 shrink-0 ml-2 tanshu-cta-arrow" />
-                </div>
+                </div>}
               </div>
             ) : (
               /* No Results State */
-              <div className="p-6 text-center">
-                <p className="text-sm font-bold text-slate-800 mb-1">
+              <div className="relative z-10 overflow-y-auto p-5 text-center text-white">
+                <p className="mb-1 text-sm font-bold text-white">
                   {isHindi ? `"${query}" के लिए कोई सीधा परिणाम नहीं मिला` : `No direct results for "${query}"`}
                 </p>
-                <p className="text-xs text-slate-500 mb-4">
+                <p className="mb-4 text-xs text-white/70">
                   {isHindi
                     ? 'कृपया अन्य शब्दों जैसे "voter", "aadhaar", "caste", "kisan" आदि से खोजें।'
                     : 'Try searching with keywords like "voter", "aadhaar", "caste", or "kisan".'}
                 </p>
-                <button
+                {!strictShortcutSearch && <button
                   type="button"
                   onClick={() => {
                     setIsOpen(false);
@@ -359,13 +469,13 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                 >
                   <span>{isHindi ? 'सभी टूल्स में खोजें' : 'Search All Tools'}</span>
                   <ArrowRight className="w-3.5 h-3.5 tanshu-cta-arrow" />
-                </button>
+                </button>}
               </div>
             )
           ) : (
             /* Empty Query Quick Suggestions State */
-            <div className="p-4">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600 mb-2.5">
+            <div className="relative z-10 p-4">
+              <div className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-white/85">
                 <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                 <span>{isHindi ? 'लोकप्रिय खोज सुझाव' : 'Popular Search Suggestions'}</span>
               </div>
@@ -378,7 +488,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                       setQuery(sug.q);
                       setIsOpen(true);
                     }}
-                    className="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 border border-slate-200 text-slate-700 transition-all cursor-pointer flex items-center gap-1"
+                    className="flex cursor-pointer items-center gap-1 rounded-full border border-white/20 bg-white/[.10] px-3 py-1.5 text-xs font-medium text-white/90 transition-all hover:border-cyan-200/60 hover:bg-white/[.18] hover:text-white"
                   >
                     <span>{isHindi ? sug.hi : sug.label}</span>
                   </button>

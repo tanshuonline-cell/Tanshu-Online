@@ -4,9 +4,11 @@ import { GOVERNMENT_SCHEMES } from '../data/schemesData';
 import { LATEST_VIDEOS } from '../data/videosData';
 import { ToolItem, GovernmentService, GovernmentScheme, VideoGuide } from '../types';
 
+interface BusinessSearchEntry { id: string; title: string; summary: string; }
+
 export interface SearchResultItem {
   id: string;
-  type: 'tool' | 'service' | 'scheme' | 'video';
+  type: 'tool' | 'service' | 'scheme' | 'video' | 'business';
   typeLabelEn: string;
   typeLabelHi: string;
   title: string;
@@ -14,8 +16,8 @@ export interface SearchResultItem {
   subtitle: string;
   jurisdiction?: 'central' | 'bihar';
   tags: string[];
-  rawItem: ToolItem | GovernmentService | GovernmentScheme | VideoGuide;
-  originalData?: ToolItem | GovernmentService | GovernmentScheme | VideoGuide;
+  rawItem: ToolItem | GovernmentService | GovernmentScheme | VideoGuide | BusinessSearchEntry;
+  originalData?: ToolItem | GovernmentService | GovernmentScheme | VideoGuide | BusinessSearchEntry;
   score?: number;
 }
 
@@ -162,7 +164,8 @@ function buildSearchIndex(): SearchResultItem[] {
   const index: SearchResultItem[] = [];
 
   // 1. All 89 Tools
-  CONFIRMED_TOOLS.forEach((tool) => {
+  const ACTIVE_CSC_TOOL_IDS = new Set(['advanced-passport-photo-studio', 'pdf-to-pvc-card-auto-cropper', 'whatsapp-selfie-to-passport-photo', 'instant-multi-customer-photo-maker', 'photo-signature-resizer', 'auto-document-cropper', 'photo-background-remover']);
+  CONFIRMED_TOOLS.filter((tool) => ACTIVE_CSC_TOOL_IDS.has(tool.id)).forEach((tool) => {
     index.push({
       id: tool.id,
       type: 'tool',
@@ -180,6 +183,90 @@ function buildSearchIndex(): SearchResultItem[] {
       rawItem: tool
     });
   });
+
+  // 1b. Existing digital and creative business services shown in BusinessServicesShowcase.
+  const businessServices: BusinessSearchEntry[] = [
+    { id: 'website', title: 'Website Design & Development', summary: 'Professional responsive business websites, landing pages and e-commerce websites.' },
+    { id: 'mobile', title: 'Mobile Application Development', summary: 'Android mobile apps, customer apps, service apps and booking flows.' },
+    { id: 'webapp', title: 'Web Application Development', summary: 'Browser-based web applications, customer portals, dashboards and workflows.' },
+    { id: 'software', title: 'Custom Software Development', summary: 'Business software, records, inventory, billing and workflow automation.' },
+    { id: 'design', title: 'Graphic & Creative Design', summary: 'Logo, social media creatives, posters, banners and brochure design.' },
+    { id: 'video-editing', title: 'Video Editing Services', summary: 'YouTube, Reels, business promotional videos and tutorial editing.' },
+  ];
+  businessServices.forEach((service) => index.push({
+    id: service.id,
+    type: 'business',
+    typeLabelEn: 'Digital Service',
+    typeLabelHi: 'डिजिटल सेवा',
+    title: service.title,
+    subtitle: service.summary,
+    tags: [service.title, service.summary, 'digital business service', 'creative service'],
+    rawItem: service,
+  }));
+
+  // Index every published video-editing service card, not just its parent heading.
+  const videoEditingOptions: BusinessSearchEntry[] = [
+    { id: 'video-editing:yt-shorts', title: 'YouTube Shorts Editing', summary: 'Vertical short videos, captions, hook text, transitions and 9:16 export.' },
+    { id: 'video-editing:yt-long', title: 'YouTube Long Video Editing', summary: 'Regular YouTube videos, tutorials, explainers, vlogs, reviews and 16:9 export.' },
+    { id: 'video-editing:reels', title: 'Instagram & Facebook Reels', summary: 'Social media reels, captions, transitions, music balance and vertical export.' },
+    { id: 'video-editing:promo', title: 'Business & Promotional Videos', summary: 'Business promos, product highlights, offers, logo, contact details and call to action.' },
+    { id: 'video-editing:ai-video', title: 'AI Video Editing & Enhancement', summary: 'AI-assisted creative edits, captions, image sequencing and visual enhancement.' },
+    { id: 'video-editing:podcast', title: 'Podcast & Interview Editing', summary: 'Podcast, interview, webinar edits, audio balancing and highlight clips.' },
+    { id: 'video-editing:tutorial', title: 'Educational & Tutorial Videos', summary: 'Lessons, screen recordings, software demos, captions and supporting visuals.' },
+    { id: 'video-editing:mobile', title: 'Mobile Video & Status Edits', summary: 'WhatsApp status, announcements, event highlights and mobile-first video edits.' },
+  ];
+  videoEditingOptions.forEach((service) => index.push({
+    id: service.id,
+    type: 'business',
+    typeLabelEn: 'Video Editing',
+    typeLabelHi: 'वीडियो एडिटिंग',
+    title: service.title,
+    subtitle: service.summary,
+    tags: [service.title, service.summary, 'video editing', 'video edit', 'वीडियो एडिटिंग'],
+    rawItem: service,
+  }));
+
+  // Index the actual options exposed by each existing service demo.
+  const websiteOptions: BusinessSearchEntry[] = [
+    { id:'website:landing', title:'Simple Landing Page', summary:'Focused single-page website for a product, service or campaign.' },
+    { id:'website:business', title:'Business Website (5–10 pages)', summary:'Multi-page company website with services, about, gallery and contact.' },
+    { id:'website:professional', title:'Professional Business Website', summary:'Expanded business website with custom sections and polished layouts.' },
+    { id:'website:ecommerce', title:'E-commerce Website', summary:'Online store with product catalogue and shopping journey.' },
+  ];
+  const mobileOptions: BusinessSearchEntry[] = [
+    { id:'mobile:shop', title:'Shopping & Fashion App', summary:'Product catalogue, search, wishlist, cart, offers and order history.' },
+    { id:'mobile:food', title:'Food Delivery & Restaurant App', summary:'Restaurant discovery, menus, cart, orders and delivery tracking.' },
+    { id:'mobile:fitness', title:'Fitness & Gym App', summary:'Workout plans, progress, memberships, classes and trainer profiles.' },
+    { id:'mobile:learn', title:'Education & Learning App', summary:'Courses, video lessons, quizzes, certificates and learner dashboard.' },
+    { id:'mobile:video', title:'Video & Creator Platform App', summary:'Video feed, creator profiles, subscriptions, watchlist and comments.' },
+    { id:'mobile:booking', title:'Service & Appointment Booking App', summary:'Service catalogue, appointment slots, reminders and customer profiles.' },
+    { id:'mobile:business', title:'Business & Utility App', summary:'Business dashboard, customers, tasks, inventory, invoices and reports.' },
+  ];
+  const webAppOptions: BusinessSearchEntry[] = [
+    { id:'webapp:crm', title:'CRM & Sales Portal', summary:'Leads, customer records, sales pipeline and follow-ups.' },
+    { id:'webapp:booking', title:'Booking & Appointment Web App', summary:'Calendar, staff slots, customer records and reminders.' },
+    { id:'webapp:school', title:'School & Coaching ERP', summary:'Student records, attendance, fees, batches and parent communication.' },
+    { id:'webapp:inventory', title:'Inventory & Billing Web App', summary:'Stock, purchases, sales, billing and invoices.' },
+    { id:'webapp:finance', title:'Finance & Client Portal', summary:'Invoices, payment milestones, documents and account updates.' },
+    { id:'webapp:support', title:'Helpdesk & Service Desk', summary:'Customer tickets, service queues, priorities and resolution tracking.' },
+  ];
+  const creativeOptions: BusinessSearchEntry[] = [
+    { id:'design:social', title:'Social Media Post Design', summary:'Instagram and Facebook campaign posts and carousel artwork.' },
+    { id:'design:logo', title:'Logo & Brand Identity', summary:'Logo marks, wordmarks, brand colours and typography.' },
+    { id:'design:poster', title:'Poster & Banner Design', summary:'Promotional posters, event creatives and digital banners.' },
+    { id:'design:thumbnail', title:'YouTube Thumbnail Design', summary:'Video covers, title hierarchy and creator graphics.' },
+    { id:'design:business', title:'Business Card Design', summary:'Visiting cards and coordinated business stationery.' },
+    { id:'design:brochure', title:'Brochure & Flyer Design', summary:'Service menus, product flyers and company profiles.' },
+  ];
+  const customSoftwareOptions: BusinessSearchEntry[] = [
+    { id:'software:launch', title:'Custom Software – Launch', summary:'Core workflow, user roles, forms and starter modules.' },
+    { id:'software:growth', title:'Custom Software – Growth', summary:'Advanced search, role access, notifications and reports.' },
+    { id:'software:enterprise', title:'Custom Software – Enterprise', summary:'Multiple departments, integrations and advanced permissions.' },
+  ];
+  [...websiteOptions,...mobileOptions,...webAppOptions,...creativeOptions,...customSoftwareOptions].forEach((service) => index.push({
+    id: service.id, type:'business', typeLabelEn:'Service Option', typeLabelHi:'सेवा विकल्प',
+    title:service.title, subtitle:service.summary, tags:[service.title,service.summary,'digital service','सेवा'], rawItem:service,
+  }));
 
   // 2. All 18 Government Services (Central + Bihar)
   GOVERNMENT_SERVICES.forEach((srv) => {
@@ -292,11 +379,7 @@ function buildSearchIndex(): SearchResultItem[] {
       tags: [
         vid.category,
         vid.instructor,
-        ...vid.topics,
-        'video',
-        'tutorial',
-        'वीडियो',
-        'गाइड'
+        ...vid.topics
       ],
       rawItem: vid
     });
@@ -312,8 +395,15 @@ function buildSearchIndex(): SearchResultItem[] {
     'photo-background-remover',
   ]);
 
+  // Keep the complete active catalogue: business services, government services,
+  // schemes and published video-learning entries. Restrict only the CSC tool
+  // category to the seven tools approved for the live website.
   return index.filter((item) =>
-    item.type === 'video' || (item.type === 'tool' && visibleCscToolIds.has(item.id))
+    item.type === 'business' ||
+    item.type === 'service' ||
+    item.type === 'scheme' ||
+    item.type === 'video' ||
+    (item.type === 'tool' && visibleCscToolIds.has(item.id))
   );
 }
 
@@ -341,12 +431,52 @@ function expandQueryTerms(rawQuery: string): string[] {
   return Array.from(expanded);
 }
 
-export function searchUniversal(query: string, maxResults: number = 8): SearchResultItem[] {
+export function searchUniversal(query: string, maxResults: number = 8, strictShortcutSearch: boolean = false): SearchResultItem[] {
   if (!query || query.trim().length === 0) {
     return [];
   }
 
   const cleanQuery = normalizeText(query);
+  if (strictShortcutSearch) {
+    const directServiceAliases: Record<string, string> = {
+      'website design': 'website',
+      'website': 'website',
+      'website development': 'website',
+      'mobile apps': 'mobile',
+      'mobile application': 'mobile',
+      'mobile application development': 'mobile',
+      'mobile app': 'mobile',
+      'web application': 'webapp',
+      'web applications': 'webapp',
+      'web application development': 'webapp',
+      'video editing': 'video-editing',
+      'video editing services': 'video-editing',
+    };
+      Object.assign(directServiceAliases, {
+      'website design': 'website', 'website development': 'website',
+      'mobile apps': 'mobile', 'mobile application': 'mobile', 'mobile app': 'mobile',
+      'web application': 'webapp', 'web applications': 'webapp',
+      'video editing': 'video-editing', 'video editing services': 'video-editing',
+      'graphic design': 'design', 'creative design': 'design',
+      'custom software': 'software',
+      'online service': 'online',
+      'online services': 'online',
+      'convenient online service': 'online',
+      'convenient online services': 'online',
+    });
+    const directId = directServiceAliases[cleanQuery];
+    const categoryPrefixes: Record<string,string> = { website:'website:', mobile:'mobile:', webapp:'webapp:', design:'design:', software:'software:' };
+    if (directId === 'online') {
+      // The Online Service shortcut opens the real active citizen-service catalogue:
+      // government services, schemes and only the seven approved CSC tools.
+      return SEARCH_INDEX.filter(item =>
+        item.type === 'service' || item.type === 'scheme' || item.type === 'tool'
+      ).slice(0, maxResults);
+    }
+    if (directId === 'video-editing') return SEARCH_INDEX.filter(item => item.type === 'business' && item.id.startsWith('video-editing:')).slice(0,maxResults);
+    if (directId && categoryPrefixes[directId]) return SEARCH_INDEX.filter(item => item.type === 'business' && item.id.startsWith(categoryPrefixes[directId])).slice(0,maxResults);
+    if (directId) return SEARCH_INDEX.filter(item => item.type === 'business' && item.id === directId).slice(0,maxResults);
+  }
   const expandedTokens = expandQueryTerms(cleanQuery);
   const rawTokens = cleanQuery.split(' ').filter(Boolean);
 
@@ -402,6 +532,16 @@ export function searchUniversal(query: string, maxResults: number = 8): SearchRe
       if (item.type === 'service' || item.type === 'scheme') {
         score += 25;
       }
+    }
+
+    if (strictShortcutSearch) {
+      const searchableText = `${titleNorm} ${hindiTitleNorm} ${subtitleNorm} ${tagsCombined}`;
+      const requiredTokens = rawTokens.filter(token => !['for', 'and', 'the', 'a', 'an'].includes(token));
+      const hasSpecificMatch = requiredTokens.length > 0 && requiredTokens.every(token => searchableText.includes(token));
+      if (!hasSpecificMatch) continue;
+      // Do not let generic video/tutorial labels create unrelated matches for service shortcuts.
+      if (cleanQuery.includes('video') && item.type !== 'video') continue;
+      if (cleanQuery.includes('editing') && !searchableText.includes('editing') && !searchableText.includes('edit')) continue;
     }
 
     if (score > 20) {
