@@ -458,17 +458,24 @@ export function searchUniversal(query: string, maxResults: number = 8, strictSho
       'web application': 'webapp', 'web applications': 'webapp',
       'video editing': 'video-editing', 'video editing services': 'video-editing',
       'graphic design': 'design', 'creative design': 'design',
-      'custom software': 'software', 'online services': 'online',
+      'custom software': 'software',
+      'online service': 'online',
+      'online services': 'online',
       'convenient online service': 'online',
+      'convenient online services': 'online',
     });
-  const directId = directServiceAliases[cleanQuery];
+    const directId = directServiceAliases[cleanQuery];
     const categoryPrefixes: Record<string,string> = { website:'website:', mobile:'mobile:', webapp:'webapp:', design:'design:', software:'software:' };
+    if (directId === 'online') {
+      // The Online Service shortcut opens the real active citizen-service catalogue:
+      // government services, schemes and only the seven approved CSC tools.
+      return SEARCH_INDEX.filter(item =>
+        item.type === 'service' || item.type === 'scheme' || item.type === 'tool'
+      ).slice(0, maxResults);
+    }
     if (directId === 'video-editing') return SEARCH_INDEX.filter(item => item.type === 'business' && item.id.startsWith('video-editing:')).slice(0,maxResults);
     if (directId && categoryPrefixes[directId]) return SEARCH_INDEX.filter(item => item.type === 'business' && item.id.startsWith(categoryPrefixes[directId])).slice(0,maxResults);
     if (directId) return SEARCH_INDEX.filter(item => item.type === 'business' && item.id === directId).slice(0,maxResults);
-  }
-  if (strictShortcutSearch && (cleanQuery === 'convenient online service' || cleanQuery === 'online services')) {
-    return SEARCH_INDEX.filter(item => item.type !== 'video').slice(0, maxResults);
   }
   const expandedTokens = expandQueryTerms(cleanQuery);
   const rawTokens = cleanQuery.split(' ').filter(Boolean);
