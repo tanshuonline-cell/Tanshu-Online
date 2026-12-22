@@ -92,11 +92,13 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
 
           <div className="relative z-0 mt-7 w-full max-w-2xl rounded-2xl border border-white/15 bg-slate-950/45 px-4 py-5 shadow-[0_18px_55px_rgba(0,0,0,.25)] backdrop-blur-md sm:mt-8 sm:px-7 sm:py-6">
             <p className="mb-4 text-xs font-black uppercase tracking-[.22em] text-amber-200 sm:text-sm">{isHindi ? 'हमसे संपर्क करें' : 'Contact us for'}</p>
-            <div className="grid grid-cols-1 gap-2.5 text-left sm:grid-cols-2 sm:gap-3">
+            <div className="grid min-h-[250px] grid-cols-1 grid-rows-5 gap-2.5 text-left sm:min-h-0 sm:grid-cols-2 sm:grid-rows-3 sm:gap-3">
               {SERVICE_LINES.map((service, index) => {
                 const visible = index < typedLine || (index === typedLine && typedCharacters > 0);
-                if (!visible) return null;
                 const label = index < typedLine ? service : service.slice(0, typedCharacters);
+                if (!visible) {
+                  return <div key={service} aria-hidden="true" className="min-h-11" />;
+                }
                 return (
                   <button key={service} type="button" onClick={() => selectServicePoint(service)} className="group flex min-h-11 items-center gap-3 rounded-xl border border-white/10 bg-white/[.07] px-3.5 py-2.5 text-left text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-200/70 hover:bg-white/[.13] hover:shadow-[0_8px_24px_rgba(0,0,0,.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:text-base" aria-label={'Search ' + service}>
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-amber-300" />
