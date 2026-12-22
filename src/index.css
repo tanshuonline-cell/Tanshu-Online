@@ -158,10 +158,10 @@
   filter: drop-shadow(0 0 7px rgba(96,165,250,.65)); opacity: .82;
   clip-path: polygon(48% 0, 100% 38%, 72% 100%, 8% 76%, 0 28%);
 }
-.search-glass-shard-one { top: -13px; left: 5%; --shard-x: -25px; --shard-y: -34px; }
-.search-glass-shard-two { top: 18%; right: -12px; --shard-x: 30px; --shard-y: -22px; }
-.search-glass-shard-three { bottom: 7%; left: -13px; --shard-x: -28px; --shard-y: 25px; }
-.search-glass-shard-four { right: 9%; bottom: -14px; --shard-x: 26px; --shard-y: 28px; }
+.search-glass-shard-one { top: 12px; left: 5%; --shard-x: -25px; --shard-y: -34px; }
+.search-glass-shard-two { top: 18%; right: 8px; --shard-x: 30px; --shard-y: -22px; }
+.search-glass-shard-three { bottom: 7%; left: 8px; --shard-x: -28px; --shard-y: 25px; }
+.search-glass-shard-four { right: 9%; bottom: 12px; --shard-x: 26px; --shard-y: 28px; }
 .search-glass-enter .search-glass-shard { animation: searchShardAssemble .9s cubic-bezier(.18,.72,.2,1) both; }
 .search-glass-enter .search-glass-shard-two { animation-delay: .08s; }
 .search-glass-enter .search-glass-shard-three { animation-delay: .14s; }
