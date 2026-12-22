@@ -59,7 +59,7 @@ export const VideoPaymentReceipt: React.FC<{
     pdf.setFontSize(8);
     pdf.setTextColor(71, 85, 105);
     pdf.text('VIDEO LEARNING CENTER  |  PAYMENT RECEIPT', margin, 25);
-    // Keep the existing configured logo footprint exactly 26 × 26 mm.
+    // Use a compact 18 × 18 mm logo footprint while preserving the uploaded artwork and proportions.
     // If the configured image is missing or cannot be loaded, show a visible branded fallback
     // in the same footprint instead of leaving an empty white space.
     let logoRendered = false;
@@ -67,7 +67,7 @@ export const VideoPaymentReceipt: React.FC<{
       const image = await imageToDataUrl(logoUrl);
       if (image) {
         try {
-          pdf.addImage(image, 'PNG', 166, 8, 26, 26, undefined, 'FAST');
+          pdf.addImage(image, 'PNG', 174, 10, 18, 18, undefined, 'FAST');
           logoRendered = true;
         } catch { /* use the fallback mark below */ }
       }
@@ -75,11 +75,11 @@ export const VideoPaymentReceipt: React.FC<{
     if (!logoRendered) {
       pdf.setFillColor(239, 246, 255);
       pdf.setDrawColor(191, 219, 254);
-      pdf.roundedRect(166, 8, 26, 26, 3, 3, 'FD');
+      pdf.roundedRect(174, 10, 18, 18, 3, 3, 'FD');
       pdf.setFont('helvetica', 'bold');
       pdf.setFontSize(19);
       pdf.setTextColor(37, 99, 235);
-      pdf.text('T', 179, 26, { align: 'center' });
+      pdf.text('T', 183, 23, { align: 'center' });
     }
     pdf.setFillColor(255, 153, 51); pdf.rect(0, 37, pageWidth / 3, 2, 'F');
     pdf.setFillColor(255, 255, 255); pdf.rect(pageWidth / 3, 37, pageWidth / 3, 2, 'F');
@@ -153,7 +153,7 @@ export const VideoPaymentReceipt: React.FC<{
             <p className="text-base font-black tracking-wide text-[#0A1324]">TANSHU <span className="text-blue-600">ONLINE</span></p>
             <p className="mt-1 text-[9px] font-extrabold tracking-[0.13em] text-slate-500">VIDEO LEARNING CENTER · PAYMENT RECEIPT</p>
           </div>
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-0.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-0.5">
             {logoUrl ? <img src={logoUrl} alt="Tanshu Online receipt logo" className="h-full w-full rounded-lg object-contain"/> : <span className="text-2xl font-black text-blue-600">T</span>}
           </div>
         </div>
