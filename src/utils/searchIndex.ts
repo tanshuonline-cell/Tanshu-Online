@@ -226,6 +226,48 @@ function buildSearchIndex(): SearchResultItem[] {
     rawItem: service,
   }));
 
+  // Index the actual options exposed by each existing service demo.
+  const websiteOptions: BusinessSearchEntry[] = [
+    { id:'website:landing', title:'Simple Landing Page', summary:'Focused single-page website for a product, service or campaign.' },
+    { id:'website:business', title:'Business Website (5–10 pages)', summary:'Multi-page company website with services, about, gallery and contact.' },
+    { id:'website:professional', title:'Professional Business Website', summary:'Expanded business website with custom sections and polished layouts.' },
+    { id:'website:ecommerce', title:'E-commerce Website', summary:'Online store with product catalogue and shopping journey.' },
+  ];
+  const mobileOptions: BusinessSearchEntry[] = [
+    { id:'mobile:shop', title:'Shopping & Fashion App', summary:'Product catalogue, search, wishlist, cart, offers and order history.' },
+    { id:'mobile:food', title:'Food Delivery & Restaurant App', summary:'Restaurant discovery, menus, cart, orders and delivery tracking.' },
+    { id:'mobile:fitness', title:'Fitness & Gym App', summary:'Workout plans, progress, memberships, classes and trainer profiles.' },
+    { id:'mobile:learn', title:'Education & Learning App', summary:'Courses, video lessons, quizzes, certificates and learner dashboard.' },
+    { id:'mobile:video', title:'Video & Creator Platform App', summary:'Video feed, creator profiles, subscriptions, watchlist and comments.' },
+    { id:'mobile:booking', title:'Service & Appointment Booking App', summary:'Service catalogue, appointment slots, reminders and customer profiles.' },
+    { id:'mobile:business', title:'Business & Utility App', summary:'Business dashboard, customers, tasks, inventory, invoices and reports.' },
+  ];
+  const webAppOptions: BusinessSearchEntry[] = [
+    { id:'webapp:crm', title:'CRM & Sales Portal', summary:'Leads, customer records, sales pipeline and follow-ups.' },
+    { id:'webapp:booking', title:'Booking & Appointment Web App', summary:'Calendar, staff slots, customer records and reminders.' },
+    { id:'webapp:school', title:'School & Coaching ERP', summary:'Student records, attendance, fees, batches and parent communication.' },
+    { id:'webapp:inventory', title:'Inventory & Billing Web App', summary:'Stock, purchases, sales, billing and invoices.' },
+    { id:'webapp:finance', title:'Finance & Client Portal', summary:'Invoices, payment milestones, documents and account updates.' },
+    { id:'webapp:support', title:'Helpdesk & Service Desk', summary:'Customer tickets, service queues, priorities and resolution tracking.' },
+  ];
+  const creativeOptions: BusinessSearchEntry[] = [
+    { id:'design:social', title:'Social Media Post Design', summary:'Instagram and Facebook campaign posts and carousel artwork.' },
+    { id:'design:logo', title:'Logo & Brand Identity', summary:'Logo marks, wordmarks, brand colours and typography.' },
+    { id:'design:poster', title:'Poster & Banner Design', summary:'Promotional posters, event creatives and digital banners.' },
+    { id:'design:thumbnail', title:'YouTube Thumbnail Design', summary:'Video covers, title hierarchy and creator graphics.' },
+    { id:'design:business', title:'Business Card Design', summary:'Visiting cards and coordinated business stationery.' },
+    { id:'design:brochure', title:'Brochure & Flyer Design', summary:'Service menus, product flyers and company profiles.' },
+  ];
+  const customSoftwareOptions: BusinessSearchEntry[] = [
+    { id:'software:launch', title:'Custom Software – Launch', summary:'Core workflow, user roles, forms and starter modules.' },
+    { id:'software:growth', title:'Custom Software – Growth', summary:'Advanced search, role access, notifications and reports.' },
+    { id:'software:enterprise', title:'Custom Software – Enterprise', summary:'Multiple departments, integrations and advanced permissions.' },
+  ];
+  [...websiteOptions,...mobileOptions,...webAppOptions,...creativeOptions,...customSoftwareOptions].forEach((service) => index.push({
+    id: service.id, type:'business', typeLabelEn:'Service Option', typeLabelHi:'सेवा विकल्प',
+    title:service.title, subtitle:service.summary, tags:[service.title,service.summary,'digital service','सेवा'], rawItem:service,
+  }));
+
   // 2. All 18 Government Services (Central + Bihar)
   GOVERNMENT_SERVICES.forEach((srv) => {
     // Add targeted bilingual keywords for services
@@ -410,15 +452,22 @@ export function searchUniversal(query: string, maxResults: number = 8, strictSho
       'video editing': 'video-editing',
       'video editing services': 'video-editing',
     };
-    const directId = directServiceAliases[cleanQuery];
-    if (directId === 'video-editing') {
-      return SEARCH_INDEX.filter(item => item.type === 'business' && item.id.startsWith('video-editing:')).slice(0, maxResults);
-    }
-    if (directId) {
-      return SEARCH_INDEX.filter(item => item.type === 'business' && item.id === directId).slice(0, maxResults);
-    }
+      Object.assign(directServiceAliases, {
+      'website design': 'website', 'website development': 'website',
+      'mobile apps': 'mobile', 'mobile application': 'mobile', 'mobile app': 'mobile',
+      'web application': 'webapp', 'web applications': 'webapp',
+      'video editing': 'video-editing', 'video editing services': 'video-editing',
+      'graphic design': 'design', 'creative design': 'design',
+      'custom software': 'software', 'online services': 'online',
+      'convenient online service': 'online',
+    });
+  const directId = directServiceAliases[cleanQuery];
+    const categoryPrefixes: Record<string,string> = { website:'website:', mobile:'mobile:', webapp:'webapp:', design:'design:', software:'software:' };
+    if (directId === 'video-editing') return SEARCH_INDEX.filter(item => item.type === 'business' && item.id.startsWith('video-editing:')).slice(0,maxResults);
+    if (directId && categoryPrefixes[directId]) return SEARCH_INDEX.filter(item => item.type === 'business' && item.id.startsWith(categoryPrefixes[directId])).slice(0,maxResults);
+    if (directId) return SEARCH_INDEX.filter(item => item.type === 'business' && item.id === directId).slice(0,maxResults);
   }
-  if (strictShortcutSearch && cleanQuery === 'convenient online service') {
+  if (strictShortcutSearch && (cleanQuery === 'convenient online service' || cleanQuery === 'online services')) {
     return SEARCH_INDEX.filter(item => item.type !== 'video').slice(0, maxResults);
   }
   const expandedTokens = expandQueryTerms(cleanQuery);
