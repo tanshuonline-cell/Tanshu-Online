@@ -66,7 +66,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
   // Animated homepage service shortcuts populate this existing search field.
   useEffect(() => {
     const handleQuickSearch = (event: Event) => {
-      const detail = (event as CustomEvent<{ query?: string }>).detail;
+      const detail = (event as CustomEvent<{ query?: string; strict?: boolean }>).detail;
       if (!detail?.query) return;
       setQuery(detail.query);
       setStrictShortcutSearch(Boolean(detail.strict));
