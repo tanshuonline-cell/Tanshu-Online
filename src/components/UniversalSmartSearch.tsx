@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { createPortal } from 'react-dom';
 import { Search, X, ArrowRight, Wrench, Building2, Award, Play, Globe, ChevronRight, Sparkles } from 'lucide-react';
 import { searchUniversal, SearchResultItem } from '../utils/searchIndex';
 import { ToolItem, GovernmentService, GovernmentScheme, VideoGuide } from '../types';
@@ -31,6 +30,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
   const [scrollDirection, setScrollDirection] = useState<'down' | 'up'>('down');
   const containerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const [panelMaxHeight, setPanelMaxHeight] = useState(320);
 
   // Suggested quick searches when search bar is focused but empty
   const quickSuggestions = [
@@ -51,8 +51,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
   // Click outside to dismiss popover
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      const resultsHost = document.getElementById('homepage-search-results-slot');
-      if (containerRef.current && !containerRef.current.contains(event.target as Node) && !resultsHost?.contains(event.target as Node)) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false);
         setSelectedIndex(-1);
       }
@@ -60,6 +59,29 @@ export const UniversalSmartSearch: React.FC<Props> = ({
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  // Keep the floating results panel inside the hero area, ending before Core Services.
+  useEffect(() => {
+    if (!isOpen) return;
+    const updatePanelSpace = () => {
+      const anchor = containerRef.current;
+      const heading = document.getElementById('homepage-main-services');
+      if (!anchor || !heading) return;
+      const anchorRect = anchor.getBoundingClientRect();
+      const headingRect = heading.getBoundingClientRect();
+      const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
+      const panelTop = isDesktop ? anchorRect.top : anchorRect.bottom + 8;
+      const available = Math.floor(headingRect.top - panelTop - 12);
+      setPanelMaxHeight(Math.max(120, Math.min(420, available)));
+    };
+    updatePanelSpace();
+    window.addEventListener('resize', updatePanelSpace);
+    window.addEventListener('scroll', updatePanelSpace, true);
+    return () => {
+      window.removeEventListener('resize', updatePanelSpace);
+      window.removeEventListener('scroll', updatePanelSpace, true);
+    };
+  }, [isOpen]);
 
   // Reset selected index when results change
   useEffect(() => {
@@ -349,8 +371,8 @@ export const UniversalSmartSearch: React.FC<Props> = ({
       </form>
 
       {/* Floating Popover Dropdown */}
-      {isOpen && document.getElementById('homepage-search-results-slot') && createPortal((
-        <div className={`search-glass-panel search-glass-enter search-glass-${scrollDirection} relative z-20 mb-5 flex w-full min-h-0 flex-col overflow-hidden rounded-[1.1rem] text-left`}>
+      {isOpen && (
+        <div style={{ maxHeight: `${panelMaxHeight}px` }} className={`search-glass-panel search-glass-enter search-glass-${scrollDirection} absolute left-0 top-[calc(100%+8px)] z-40 flex w-full min-h-0 flex-col overflow-hidden rounded-[1.1rem] text-left lg:left-[calc(100%+14px)] lg:top-0 lg:w-[420px]`}>
           <span className="search-glass-shard search-glass-shard-one" aria-hidden="true" />
           <span className="search-glass-shard search-glass-shard-two" aria-hidden="true" />
           <span className="search-glass-shard search-glass-shard-three" aria-hidden="true" />
@@ -380,7 +402,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                   const currentTop = event.currentTarget.scrollTop;
                   if (currentTop !== previousTop) setScrollDirection(currentTop > previousTop ? 'down' : 'up');
                   event.currentTarget.dataset.lastScrollTop = String(currentTop);
-                }} className="relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain divide-y divide-white/15">
+                }} style={{ maxHeight: `${Math.max(80, panelMaxHeight - 58)}px` }} className="relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain divide-y divide-white/15">
                   {results.map((item, idx) => {
                     const isSelected = idx === selectedIndex;
                     return (
@@ -475,7 +497,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
             </div>
           )}
         </div>
-      ), document.getElementById('homepage-search-results-slot')!)}
+      )}
     </div>
   );
 };
