@@ -26,6 +26,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState<number>(-1);
+  const [strictShortcutSearch, setStrictShortcutSearch] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -42,8 +43,8 @@ export const UniversalSmartSearch: React.FC<Props> = ({
   // Perform live search using universal bidirectional search index
   const results = useMemo(() => {
     if (!query.trim()) return [];
-    return searchUniversal(query, 10);
-  }, [query]);
+    return searchUniversal(query, 10, strictShortcutSearch);
+  }, [query, strictShortcutSearch]);
 
   // Click outside to dismiss popover
   useEffect(() => {
@@ -68,6 +69,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
       const detail = (event as CustomEvent<{ query?: string }>).detail;
       if (!detail?.query) return;
       setQuery(detail.query);
+      setStrictShortcutSearch(Boolean(detail.strict));
       setIsOpen(true);
       setSelectedIndex(-1);
     };
@@ -142,6 +144,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
 
   const handleClear = () => {
     setQuery('');
+    setStrictShortcutSearch(false);
     setSelectedIndex(-1);
   };
 
@@ -237,6 +240,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
+            setStrictShortcutSearch(false);
             setIsOpen(true);
           }}
           onFocus={() => setIsOpen(true)}
@@ -282,7 +286,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
 
       {/* Floating Popover Dropdown */}
       {isOpen && (
-        <div className="relative mt-2 z-50 w-full bg-white/98 backdrop-blur-md rounded-xl shadow-xl border border-slate-200 overflow-hidden animate-fadeIn text-left lg:absolute lg:top-0 lg:left-[calc(100%+14px)] lg:right-auto lg:mt-0 lg:w-[420px]">
+        <div className="relative mt-2 z-50 flex max-h-[min(52vh,390px)] w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white/98 text-left shadow-2xl backdrop-blur-md animate-fadeIn lg:absolute lg:top-0 lg:left-[calc(100%+14px)] lg:right-auto lg:mt-0 lg:max-h-[390px] lg:w-[420px]">
           {/* Header strip with clear close button */}
           <div className="px-3.5 py-1.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-[11px] font-bold text-slate-500">
             <span className="uppercase tracking-wider">
@@ -303,7 +307,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
           {query.trim().length > 0 ? (
             results.length > 0 ? (
               <div>
-                <div ref={listRef} className="max-h-[360px] sm:max-h-[420px] overflow-y-auto divide-y divide-slate-100">
+                <div ref={listRef} className="relative max-h-[min(42vh,285px)] overflow-y-auto overscroll-contain divide-y divide-slate-100 sm:max-h-[285px]">
                   {results.map((item, idx) => {
                     const isSelected = idx === selectedIndex;
                     return (
@@ -341,7 +345,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                     setIsOpen(false);
                     onDefaultSearch(query.trim());
                   }}
-                  className="p-3 bg-slate-50 hover:bg-blue-50 border-t border-slate-100 text-xs font-semibold text-blue-700 cursor-pointer flex items-center justify-between transition-colors"
+                  className="shrink-0 p-3 bg-slate-50 hover:bg-blue-50 border-t border-slate-100 text-xs font-semibold text-blue-700 cursor-pointer flex items-center justify-between transition-colors"
                 >
                   <span className="truncate">
                     {isHindi ? `"${query}" के लिए सभी 89 टूल्स में खोजें` : `Search all 89 tools for "${query}"`}
@@ -351,7 +355,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
               </div>
             ) : (
               /* No Results State */
-              <div className="p-6 text-center">
+              <div className="overflow-y-auto p-5 text-center">
                 <p className="text-sm font-bold text-slate-800 mb-1">
                   {isHindi ? `"${query}" के लिए कोई सीधा परिणाम नहीं मिला` : `No direct results for "${query}"`}
                 </p>
