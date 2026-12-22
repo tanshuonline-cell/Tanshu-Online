@@ -95,7 +95,11 @@ export const UniversalSmartSearch: React.FC<Props> = ({
 
     if (item.type === 'business' && targetData) {
       const serviceId = (targetData as { id: string }).id;
-      if (serviceId === 'video-editing') {
+      if (serviceId.startsWith('video-editing:')) {
+        const videoId = serviceId.split(':')[1];
+        window.dispatchEvent(new CustomEvent('tanshu:open-video-editing-option', { detail: { id: videoId } }));
+        document.getElementById('video-editing-services')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (serviceId === 'video-editing') {
         document.getElementById('video-editing-services')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
         window.dispatchEvent(new CustomEvent('tanshu:open-business-service', { detail: { id: serviceId } }));
