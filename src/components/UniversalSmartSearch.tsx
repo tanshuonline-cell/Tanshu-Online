@@ -221,9 +221,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
   return (
     <div
       ref={containerRef}
-      className={`w-full max-w-2xl relative mb-6 transition-all duration-300 ${
-        isOpen ? 'scale-[1.01] max-w-3xl' : ''
-      }`}
+      className={`w-full max-w-2xl relative transition-all duration-300 ${isOpen ? 'z-50' : 'z-10'}`}
     >
       {/* Long, Slim, Professional PVC-Card-Inspired Search Bar */}
       <form
