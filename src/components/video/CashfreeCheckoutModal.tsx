@@ -380,7 +380,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                     <div className="video-consent-option relative overflow-hidden rounded-xl border border-slate-200 bg-white px-3 py-3">
                       <label className="video-consent-label relative z-10 flex items-start gap-2.5 text-[11px] leading-relaxed text-slate-800 cursor-pointer">
                         <input type="checkbox" checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} required className="video-consent-checkbox relative z-10 mt-0.5 h-4 w-4 shrink-0 accent-rose-800" />
-                        <span className="font-semibold">I have read and agree to the Terms &amp; Conditions</span>
+                        <span className="font-semibold">I agree to the Terms &amp; Conditions</span>
                       </label>
                       <a href="/video-learning-terms" target="_blank" rel="noopener noreferrer" aria-label="Read full Video Learning Center Terms and Conditions (opens in a new tab)" className="video-policy-link mt-2.5 ml-6 inline-flex items-center gap-1.5 text-[10px] font-bold text-rose-900 hover:text-rose-700 focus:outline-none focus:underline">
                         <span aria-hidden="true" className="video-policy-arrow">›</span> Read full Terms &amp; Conditions
@@ -389,7 +389,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                     <div className="video-consent-option relative overflow-hidden rounded-xl border border-slate-200 bg-white px-3 py-3">
                       <label className="video-consent-label relative z-10 flex items-start gap-2.5 text-[11px] leading-relaxed text-slate-800 cursor-pointer">
                         <input type="checkbox" checked={refundPolicyAccepted} onChange={(e) => setRefundPolicyAccepted(e.target.checked)} required className="video-consent-checkbox relative z-10 mt-0.5 h-4 w-4 shrink-0 accent-rose-800" />
-                        <span className="font-semibold">I have read and agree to the Refund Policy</span>
+                        <span className="font-semibold">I agree to the Refund Policy</span>
                       </label>
                       <a href="/video-learning-refund-policy" target="_blank" rel="noopener noreferrer" aria-label="Read full Video Learning Center Refund Policy (opens in a new tab)" className="video-policy-link mt-2.5 ml-6 inline-flex items-center gap-1.5 text-[10px] font-bold text-rose-900 hover:text-rose-700 focus:outline-none focus:underline">
                         <span aria-hidden="true" className="video-policy-arrow">›</span> Read full Refund Policy
