@@ -292,11 +292,7 @@ function buildSearchIndex(): SearchResultItem[] {
       tags: [
         vid.category,
         vid.instructor,
-        ...vid.topics,
-        'video',
-        'tutorial',
-        'वीडियो',
-        'गाइड'
+        ...vid.topics
       ],
       rawItem: vid
     });
@@ -341,7 +337,7 @@ function expandQueryTerms(rawQuery: string): string[] {
   return Array.from(expanded);
 }
 
-export function searchUniversal(query: string, maxResults: number = 8): SearchResultItem[] {
+export function searchUniversal(query: string, maxResults: number = 8, strictShortcutSearch: boolean = false): SearchResultItem[] {
   if (!query || query.trim().length === 0) {
     return [];
   }
@@ -402,6 +398,16 @@ export function searchUniversal(query: string, maxResults: number = 8): SearchRe
       if (item.type === 'service' || item.type === 'scheme') {
         score += 25;
       }
+    }
+
+    if (strictShortcutSearch) {
+      const searchableText = `${titleNorm} ${hindiTitleNorm} ${subtitleNorm} ${tagsCombined}`;
+      const requiredTokens = rawTokens.filter(token => !['for', 'and', 'the', 'a', 'an'].includes(token));
+      const hasSpecificMatch = requiredTokens.length > 0 && requiredTokens.every(token => searchableText.includes(token));
+      if (!hasSpecificMatch) continue;
+      // Do not let generic video/tutorial labels create unrelated matches for service shortcuts.
+      if (cleanQuery.includes('video') && item.type !== 'video') continue;
+      if (cleanQuery.includes('editing') && !searchableText.includes('editing') && !searchableText.includes('edit')) continue;
     }
 
     if (score > 20) {
