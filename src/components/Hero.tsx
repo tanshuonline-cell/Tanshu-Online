@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { UniversalSmartSearch } from './UniversalSmartSearch';
 import { ToolItem, GovernmentService, GovernmentScheme, VideoGuide } from '../types';
 import { useLanguage } from '../context/LanguageContext';
@@ -102,9 +102,9 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
                 }
                 return (
                   <button key={service} type="button" onClick={() => selectServicePoint(service)} className="group flex min-h-11 items-center gap-3 rounded-xl border border-white/10 bg-white/[.07] px-3.5 py-2.5 text-left text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-200/70 hover:bg-white/[.13] hover:shadow-[0_8px_24px_rgba(0,0,0,.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:text-base" aria-label={'Search ' + service}>
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-amber-300" />
+                    <span className="service-checkmark h-5 w-5 shrink-0" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle className="service-checkmark-circle" cx="12" cy="12" r="9" /><path className="service-checkmark-tick" d="m7.5 12.5 3 3 6-7" /></svg></span>
                     <span className="min-w-0 flex-1">{label}<span className="ml-0.5 animate-pulse text-amber-300" aria-hidden="true">{index === typedLine ? '▍' : ''}</span></span>
-                    <ArrowUpRight className="h-4 w-4 shrink-0 text-white/45 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-amber-200" />
+                    <ArrowRight className="tanshu-cta-arrow h-4 w-4 shrink-0 text-white/55 transition-colors group-hover:text-amber-200" />
                   </button>
                 );
               })}
