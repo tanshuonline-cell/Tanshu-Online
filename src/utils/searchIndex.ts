@@ -164,7 +164,8 @@ function buildSearchIndex(): SearchResultItem[] {
   const index: SearchResultItem[] = [];
 
   // 1. All 89 Tools
-  CONFIRMED_TOOLS.forEach((tool) => {
+  const ACTIVE_CSC_TOOL_IDS = new Set(['advanced-passport-photo-studio', 'pdf-to-pvc-card-auto-cropper', 'whatsapp-selfie-to-passport-photo', 'instant-multi-customer-photo-maker', 'photo-signature-resizer', 'auto-document-cropper', 'photo-background-remover']);
+  CONFIRMED_TOOLS.filter((tool) => ACTIVE_CSC_TOOL_IDS.has(tool.id)).forEach((tool) => {
     index.push({
       id: tool.id,
       type: 'tool',
@@ -365,6 +366,26 @@ export function searchUniversal(query: string, maxResults: number = 8, strictSho
   }
 
   const cleanQuery = normalizeText(query);
+  if (strictShortcutSearch) {
+    const directServiceAliases: Record<string, string> = {
+      'website design': 'website',
+      'website': 'website',
+      'website development': 'website',
+      'mobile apps': 'mobile',
+      'mobile application': 'mobile',
+      'mobile application development': 'mobile',
+      'mobile app': 'mobile',
+      'web application': 'webapp',
+      'web applications': 'webapp',
+      'web application development': 'webapp',
+      'video editing': 'video-editing',
+      'video editing services': 'video-editing',
+    };
+    const directId = directServiceAliases[cleanQuery];
+    if (directId) {
+      return SEARCH_INDEX.filter(item => item.type === 'business' && item.id === directId).slice(0, maxResults);
+    }
+  }
   if (strictShortcutSearch && cleanQuery === 'convenient online service') {
     return SEARCH_INDEX.filter(item => item.type !== 'video').slice(0, maxResults);
   }
