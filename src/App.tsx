@@ -274,12 +274,35 @@ function AppContent() {
         }
         return data;
       })
-      .then((data) => {
+      .then(async (data) => {
         if (!active) return;
         const resolvedVideoId = String(data.videoId || videoIdFromUrl);
-        const video = catalogVideos.find((item) => item.id === resolvedVideoId) || LATEST_VIDEOS.find((item) => item.id === resolvedVideoId);
+        // The payment return can arrive before the public dynamic catalogue finishes loading.
+        // Refresh it from the server before deciding that the purchased video is missing.
+        let video = catalogVideos.find((item) => item.id === resolvedVideoId)
+          || LATEST_VIDEOS.find((item) => item.id === resolvedVideoId);
+        if (!video) {
+          try {
+            const catalogResponse = await fetch('/api/video/catalog', { cache: 'no-store' });
+            const catalogData = catalogResponse.ok ? await catalogResponse.json() : null;
+            const refreshedVideos = Array.isArray(catalogData?.videos) ? catalogData.videos : [];
+            video = refreshedVideos.find((item: VideoGuide) => item.id === resolvedVideoId)
+              || LATEST_VIDEOS.find((item) => item.id === resolvedVideoId);
+            if (refreshedVideos.length) {
+              setCatalogVideos((current) => {
+                const merged = [...refreshedVideos.filter((item: VideoGuide) => !HIDDEN_PREMIUM_VIDEO_IDS.has(item.id))];
+                for (const fallback of PUBLIC_FALLBACK_VIDEOS) {
+                  if (!merged.some((item) => item.id === fallback.id)) merged.push(fallback);
+                }
+                return merged;
+              });
+            }
+          } catch (catalogError) {
+            console.error('Could not refresh video catalogue after verified payment:', catalogError);
+          }
+        }
         if (!video || !data.customerPhone || !data.sessionToken) {
-          throw new Error('Payment was confirmed, but this video session could not be opened. Please contact support with your order reference.');
+          throw new Error('Payment was confirmed, but the purchased course details could not be loaded yet. Your verified payment is recorded. Please use Restore Access or contact support with your order reference; do not pay again.');
         }
 
         try {
