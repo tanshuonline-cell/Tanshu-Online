@@ -65,8 +65,9 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
       <div className="absolute inset-0 -z-20">
         <img src={heroImage} alt="" aria-hidden="true" className="h-full w-full object-cover object-center" fetchPriority="high" />
       </div>
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(105deg,rgba(3,10,28,.91)_0%,rgba(4,17,43,.78)_48%,rgba(3,13,35,.48)_100%)]" />
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_20%_0%,rgba(37,99,235,.2),transparent_55%),linear-gradient(0deg,rgba(2,8,23,.28),transparent_40%)]" />
+      <div className="absolute inset-0 -z-10 bg-[linear-gradient(105deg,rgba(3,10,28,.24)_0%,rgba(4,17,43,.12)_48%,rgba(3,13,35,.04)_100%)]" />
+      <div className="absolute inset-y-0 left-0 -z-10 w-full bg-[linear-gradient(90deg,rgba(3,10,28,.68)_0%,rgba(4,17,43,.48)_52%,rgba(3,13,35,.18)_82%,transparent_100%)] backdrop-blur-[2px] lg:w-[76%]" />
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_18%_8%,rgba(37,99,235,.12),transparent_48%),linear-gradient(0deg,rgba(2,8,23,.16),transparent_40%)]" />
 
       <div className="mx-auto flex min-h-[440px] w-full max-w-[1600px] flex-col items-start justify-center px-5 py-10 text-left sm:min-h-[500px] sm:px-8 sm:py-14 lg:min-h-[540px] lg:px-12">
         <div className="w-full max-w-[760px]">
