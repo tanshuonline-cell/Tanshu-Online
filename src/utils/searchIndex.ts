@@ -204,6 +204,28 @@ function buildSearchIndex(): SearchResultItem[] {
     rawItem: service,
   }));
 
+  // Index every published video-editing service card, not just its parent heading.
+  const videoEditingOptions: BusinessSearchEntry[] = [
+    { id: 'video-editing:yt-shorts', title: 'YouTube Shorts Editing', summary: 'Vertical short videos, captions, hook text, transitions and 9:16 export.' },
+    { id: 'video-editing:yt-long', title: 'YouTube Long Video Editing', summary: 'Regular YouTube videos, tutorials, explainers, vlogs, reviews and 16:9 export.' },
+    { id: 'video-editing:reels', title: 'Instagram & Facebook Reels', summary: 'Social media reels, captions, transitions, music balance and vertical export.' },
+    { id: 'video-editing:promo', title: 'Business & Promotional Videos', summary: 'Business promos, product highlights, offers, logo, contact details and call to action.' },
+    { id: 'video-editing:ai-video', title: 'AI Video Editing & Enhancement', summary: 'AI-assisted creative edits, captions, image sequencing and visual enhancement.' },
+    { id: 'video-editing:podcast', title: 'Podcast & Interview Editing', summary: 'Podcast, interview, webinar edits, audio balancing and highlight clips.' },
+    { id: 'video-editing:tutorial', title: 'Educational & Tutorial Videos', summary: 'Lessons, screen recordings, software demos, captions and supporting visuals.' },
+    { id: 'video-editing:mobile', title: 'Mobile Video & Status Edits', summary: 'WhatsApp status, announcements, event highlights and mobile-first video edits.' },
+  ];
+  videoEditingOptions.forEach((service) => index.push({
+    id: service.id,
+    type: 'business',
+    typeLabelEn: 'Video Editing',
+    typeLabelHi: 'वीडियो एडिटिंग',
+    title: service.title,
+    subtitle: service.summary,
+    tags: [service.title, service.summary, 'video editing', 'video edit', 'वीडियो एडिटिंग'],
+    rawItem: service,
+  }));
+
   // 2. All 18 Government Services (Central + Bihar)
   GOVERNMENT_SERVICES.forEach((srv) => {
     // Add targeted bilingual keywords for services
@@ -389,6 +411,9 @@ export function searchUniversal(query: string, maxResults: number = 8, strictSho
       'video editing services': 'video-editing',
     };
     const directId = directServiceAliases[cleanQuery];
+    if (directId === 'video-editing') {
+      return SEARCH_INDEX.filter(item => item.type === 'business' && item.id.startsWith('video-editing:')).slice(0, maxResults);
+    }
     if (directId) {
       return SEARCH_INDEX.filter(item => item.type === 'business' && item.id === directId).slice(0, maxResults);
     }
