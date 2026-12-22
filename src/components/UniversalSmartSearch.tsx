@@ -348,7 +348,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
 
       {/* Floating Popover Dropdown */}
       {isOpen && (
-        <div className={`search-glass-panel search-glass-enter search-glass-${scrollDirection} absolute left-0 right-0 top-full z-50 mt-3 flex max-h-[min(58vh,470px)] w-full flex-col overflow-hidden rounded-[1.35rem] text-left`}>
+        <div className={`search-glass-panel search-glass-enter search-glass-${scrollDirection} absolute left-0 right-0 top-full z-50 mt-2 flex max-h-[min(58vh,470px)] w-full flex-col overflow-hidden rounded-[1.1rem] text-left lg:top-0 lg:left-[calc(100%+14px)] lg:right-auto lg:mt-0 lg:w-[420px]`}>
           <span className="search-glass-shard search-glass-shard-one" aria-hidden="true" />
           <span className="search-glass-shard search-glass-shard-two" aria-hidden="true" />
           <span className="search-glass-shard search-glass-shard-three" aria-hidden="true" />
