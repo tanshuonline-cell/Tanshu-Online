@@ -72,7 +72,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
       const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
       const panelTop = isDesktop ? anchorRect.top : anchorRect.bottom + 8;
       const available = Math.floor(headingRect.top - panelTop - 12);
-      setPanelMaxHeight(Math.max(120, Math.min(420, available)));
+      setPanelMaxHeight(Math.max(0, Math.min(420, available)));
     };
     updatePanelSpace();
     window.addEventListener('resize', updatePanelSpace);
@@ -402,7 +402,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                   const currentTop = event.currentTarget.scrollTop;
                   if (currentTop !== previousTop) setScrollDirection(currentTop > previousTop ? 'down' : 'up');
                   event.currentTarget.dataset.lastScrollTop = String(currentTop);
-                }} style={{ maxHeight: `${Math.max(80, panelMaxHeight - 58)}px` }} className="relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain divide-y divide-white/15">
+                }} style={{ maxHeight: `${Math.max(0, panelMaxHeight - 58)}px` }} className="relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain divide-y divide-white/15">
                   {results.map((item, idx) => {
                     const isSelected = idx === selectedIndex;
                     return (
