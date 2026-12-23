@@ -21,6 +21,7 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
   const [authorized, setAuthorized] = useState<boolean>(false);
   const [playbackToken, setPlaybackToken] = useState<string | null>(null);
   const [playbackUrl, setPlaybackUrl] = useState<string | null>(null);
+  const [playbackType, setPlaybackType] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'chapters' | 'about'>('chapters');
   const [isBlurred, setIsBlurred] = useState<boolean>(false);
@@ -110,6 +111,7 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
         setAuthorized(true);
         setPlaybackToken(data.playbackToken || 'active_token');
         setPlaybackUrl(data.playbackUrl || null);
+        setPlaybackType(data.playbackType || (video.streamVideoId ? 'cloudflare' : 'youtube'));
       } else {
         setAuthorized(false);
         setErrorMessage(
@@ -194,7 +196,15 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
             </div>
           ) : authorized ? (
             <div className="relative w-full h-full bg-black">
-              {video.streamVideoId && video.streamVideoId.trim() ? (
+              {playbackType === 'google_drive' && playbackUrl ? (
+                <iframe
+                  src={playbackUrl}
+                  title={video.title}
+                  className="w-full h-full border-0 select-none pointer-events-auto"
+                  allow="autoplay; encrypted-media; picture-in-picture"
+                  allowFullScreen
+                />
+              ) : playbackType === 'cloudflare' && video.streamVideoId && video.streamVideoId.trim() ? (
                 <iframe
                   src={`https://iframe.videodelivery.net/${video.streamVideoId || playbackToken}?poster=${encodeURIComponent(video.thumbnailUrl || '')}&autoplay=true&controls=true&defaultTextTrack=false`}
                   title={video.title}

@@ -91,6 +91,7 @@ export async function onRequestGet(context: { request: Request; env: Env }): Pro
       currency: row.currency || 'INR',
       streamVideoId: row.stream_video_id || '',
       youtubeUrl: row.youtube_url || undefined,
+      googleDriveUrl: row.google_drive_url || undefined,
       thumbnailUrl: row.thumbnail_url || undefined,
       isActive: Boolean(row.is_active),
     }));
@@ -142,6 +143,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       currency,
       streamVideoId,
       youtubeUrl,
+      googleDriveUrl,
       level,
       thumbnailUrl,
       isActive,
@@ -161,7 +163,20 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     const topicsJson = JSON.stringify(Array.isArray(topics) ? topics : []);
     const isAct = isActive === false ? 0 : 1;
 
-    // Premium playback must have one valid source: a genuine Stream UID or a YouTube video URL.
+    // Premium playback must have exactly one valid source: Cloudflare Stream, YouTube, or Google Drive.
+    const cleanDriveUrl = typeof googleDriveUrl === 'string' ? googleDriveUrl.trim() : '';
+    let normalizedDriveUrl = '';
+    if (cleanDriveUrl) {
+      try {
+        const parsed = new URL(cleanDriveUrl);
+        const host = parsed.hostname.toLowerCase().replace('www.', '');
+        const fileId = parsed.pathname.match(/^\/file\/d\/([a-zA-Z0-9_-]+)/)?.[1] || parsed.searchParams.get('id');
+        if (host !== 'drive.google.com' || !fileId) throw new Error('Invalid Google Drive file URL.');
+        normalizedDriveUrl = `https://drive.google.com/file/d/${fileId}/preview`;
+      } catch {
+        return new Response(JSON.stringify({ success: false, error: 'Enter a valid Google Drive file link (drive.google.com/file/d/FILE_ID/view).'}), { status: 400, headers: corsHeaders });
+      }
+    }
     if (finalIsPremium === 1 && isAct === 1) {
       const cleanStreamId = typeof streamVideoId === 'string' ? streamVideoId.trim() : '';
       const cleanYoutubeUrl = typeof youtubeUrl === 'string' ? youtubeUrl.trim() : '';
@@ -177,11 +192,11 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           validYoutubeUrl = ['youtube.com', 'youtube-nocookie.com', 'youtu.be'].includes(host) && Boolean(id && /^[\w-]{11}$/.test(id));
         } catch { validYoutubeUrl = false; }
       }
-      if ((!validStreamId && !validYoutubeUrl) || (cleanStreamId && !validStreamId)) {
+      if ((!validStreamId && !validYoutubeUrl && !normalizedDriveUrl) || (cleanStreamId && !validStreamId) || (normalizedDriveUrl && (validStreamId || validYoutubeUrl))) {
         return new Response(
           JSON.stringify({
             success: false,
-            error: 'An active Premium video needs either a genuine Cloudflare Stream UID or a valid YouTube video URL. Placeholder Stream IDs are not accepted.',
+            error: 'An active Premium video needs exactly one valid source: Cloudflare Stream UID, YouTube URL, or Google Drive file URL.',
           }),
           { status: 400, headers: corsHeaders }
         );
@@ -192,9 +207,9 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       await env.DB.prepare(
         `INSERT INTO videos (
            id, title, duration, category, instructor, description, topics_json,
-           access_type, is_premium, price, currency, stream_video_id, youtube_url,
+           access_type, is_premium, price, currency, stream_video_id, youtube_url, google_drive_url,
            level, thumbnail_url, is_active, updated_at
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
          ON CONFLICT(id) DO UPDATE SET
            title = excluded.title,
            duration = excluded.duration,
@@ -208,6 +223,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
            currency = excluded.currency,
            stream_video_id = excluded.stream_video_id,
            youtube_url = excluded.youtube_url,
+           google_drive_url = excluded.google_drive_url,
            level = excluded.level,
            thumbnail_url = excluded.thumbnail_url,
            is_active = excluded.is_active,
@@ -227,6 +243,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           currency || 'INR',
           streamVideoId || null,
           youtubeUrl || null,
+          normalizedDriveUrl || null,
           level || 'Beginner',
           thumbnailUrl || null,
           isActive === false ? 0 : 1
