@@ -193,7 +193,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         } catch { validYoutubeUrl = false; }
       }
       const sourceCount = Number(validStreamId) + Number(validYoutubeUrl) + Number(Boolean(normalizedDriveUrl));
-      if (sourceCount !== 1 || (cleanStreamId && !validStreamId)) {
+      if ((!validStreamId && !validYoutubeUrl && !normalizedDriveUrl) || (cleanStreamId && !validStreamId) || (normalizedDriveUrl && (validStreamId || validYoutubeUrl))) {
         return new Response(
           JSON.stringify({
             success: false,
