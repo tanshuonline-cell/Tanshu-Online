@@ -60,13 +60,11 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
 
   const heroMedia = media['homepage.hero'];
   const heroImage = heroMedia?.imageUrl || content.heroImage || HERO_IMAGE;
-  const heroBlurEnabled = Boolean(heroMedia?.blur);
 
   return (
     <section id="home" className="relative isolate w-full overflow-hidden border-b border-slate-900 bg-[#06132c] text-white">
       <div className="absolute inset-0 -z-20">
         <img src={heroImage} alt="" aria-hidden="true" className="absolute right-0 top-0 h-[230px] w-full object-contain object-right sm:h-full" fetchPriority="high" />
-        {heroBlurEnabled && <img src={heroImage} alt="" aria-hidden="true" className="absolute right-0 top-0 h-[230px] w-full object-contain object-right blur-[2px] sm:h-full" style={{ maskImage: 'linear-gradient(to right, black 0%, black 42%, transparent 68%)', WebkitMaskImage: 'linear-gradient(to right, black 0%, black 42%, transparent 68%)' }} />}
 
       </div>
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(105deg,rgba(3,10,28,.24)_0%,rgba(4,17,43,.12)_48%,rgba(3,13,35,.04)_100%)]" />
