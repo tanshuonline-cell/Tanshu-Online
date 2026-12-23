@@ -1,0 +1,33 @@
+name: Video Source Preview Type Check
+on:
+  push:
+    branches:
+      - feature/video-source-google-drive-preview-2026-12-23
+    paths:
+      - 'src/components/admin/AdminDashboard.tsx'
+      - 'src/components/video/PremiumVideoPlayer.tsx'
+      - 'src/types/index.ts'
+      - 'functions/api/admin/videos.ts'
+      - 'functions/api/video/stream-token.ts'
+      - 'migrations/0028_video_google_drive_source.sql'
+      - 'package.json'
+      - 'tsconfig.json'
+      - '.github/workflows/video-source-google-drive-preview-ci.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --onnxruntime-node-install-cuda=skip
+      - name: TypeScript check
+        run: npm run lint
+      - name: Production build
+        run: npm run build
