@@ -169,7 +169,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     if (cleanDriveUrl) {
       try {
         const parsed = new URL(cleanDriveUrl);
-        const host = parsed.hostname.toLowerCase().replace(/^www\\./, '');
+        const host = parsed.hostname.toLowerCase().replace('www.', '');
         const fileId = parsed.pathname.match(/^\/file\/d\/([a-zA-Z0-9_-]+)/)?.[1] || parsed.searchParams.get('id');
         if (host !== 'drive.google.com' || !fileId) throw new Error('Invalid Google Drive file URL.');
         normalizedDriveUrl = `https://drive.google.com/file/d/${fileId}/preview`;
