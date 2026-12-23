@@ -58,12 +58,14 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
     searchInput?.focus();
   };
 
-  const heroImage = media['homepage.hero']?.imageUrl || content.heroImage || HERO_IMAGE;
+  const heroMedia = media['homepage.hero'];
+  const heroImage = heroMedia?.imageUrl || content.heroImage || HERO_IMAGE;
+  const heroBlurClass = heroMedia?.blur ? 'blur-[2px]' : 'blur-none';
 
   return (
     <section id="home" className="relative isolate w-full overflow-hidden border-b border-slate-900 bg-[#06132c] text-white">
       <div className="absolute inset-0 -z-20">
-        <img src={heroImage} alt="" aria-hidden="true" className="absolute right-0 top-0 h-[230px] w-full object-contain object-right sm:h-full" fetchPriority="high" />
+        <img src={heroImage} alt="" aria-hidden="true" className={`absolute right-0 top-0 h-[230px] w-full object-contain object-right sm:h-full transition-[filter] duration-200 ${heroBlurClass}`} fetchPriority="high" />
       </div>
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(105deg,rgba(3,10,28,.24)_0%,rgba(4,17,43,.12)_48%,rgba(3,13,35,.04)_100%)]" />
       <div className="absolute inset-y-0 left-0 -z-10 w-full bg-[linear-gradient(90deg,rgba(3,10,28,.78)_0%,rgba(4,17,43,.58)_52%,rgba(3,13,35,.24)_72%,transparent_100%)] lg:w-[68%]" />
