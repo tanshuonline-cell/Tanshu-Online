@@ -192,7 +192,8 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           validYoutubeUrl = ['youtube.com', 'youtube-nocookie.com', 'youtu.be'].includes(host) && Boolean(id && /^[\w-]{11}$/.test(id));
         } catch { validYoutubeUrl = false; }
       }
-      const sourceCount = Number(validStreamId) + Number(validYoutubeUrl) + Number(Boolean(normalizedDriveUrl));\n      if (sourceCount !== 1 || (cleanStreamId && !validStreamId)) {
+      const sourceCount = Number(validStreamId) + Number(validYoutubeUrl) + Number(Boolean(normalizedDriveUrl));
+      if (sourceCount !== 1 || (cleanStreamId && !validStreamId)) {
         return new Response(
           JSON.stringify({
             success: false,
