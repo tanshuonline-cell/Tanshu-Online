@@ -249,6 +249,48 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
               )}
             </div>
 
+            {/* Video Overview */}
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                {!isAadhaarFatherName39 && (
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">
+                      {video.category}
+                    </span>
+                    {video.level && (
+                      <span className="text-xs font-semibold text-slate-500">
+                        Level: <strong className="text-slate-800">{video.level}</strong>
+                      </span>
+                    )}
+                    {video.isSample && (
+                      <span className="text-[10px] bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded font-bold font-mono">
+                        SAMPLE ENTRY
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex items-center gap-4 text-xs text-slate-500">
+                  <div className="flex items-center gap-1 font-mono">
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>Duration: {video.duration}</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <User className="w-3.5 h-3.5" />
+                    <span>By {video.instructor}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h1 className="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
+                  {video.title}
+                </h1>
+
+              </div>
+
+            </div>
+
             {/* About This Video */}
             <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
@@ -528,47 +570,7 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
               )}
             </div>
 
-            {/* Video Overview */}
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                {!isAadhaarFatherName39 && (
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">
-                      {video.category}
-                    </span>
-                    {video.level && (
-                      <span className="text-xs font-semibold text-slate-500">
-                        Level: <strong className="text-slate-800">{video.level}</strong>
-                      </span>
-                    )}
-                    {video.isSample && (
-                      <span className="text-[10px] bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded font-bold font-mono">
-                        SAMPLE ENTRY
-                      </span>
-                    )}
-                  </div>
-                )}
 
-                <div className="flex items-center gap-4 text-xs text-slate-500">
-                  <div className="flex items-center gap-1 font-mono">
-                    <Clock className="w-3.5 h-3.5" />
-                    <span>Duration: {video.duration}</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <User className="w-3.5 h-3.5" />
-                    <span>By {video.instructor}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <h1 className="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
-                  {video.title}
-                </h1>
-
-              </div>
-
-            </div>
           </div>
 
           {/* Right Column: Pricing & Purchase Card */}
