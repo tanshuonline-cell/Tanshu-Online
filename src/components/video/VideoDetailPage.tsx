@@ -565,29 +565,9 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
                 <h1 className="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
                   {video.title}
                 </h1>
-                {!isAadhaarFatherName39 && !hasStructuredDescription && (
-                  <p className="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">
-                    {video.description}
-                  </p>
-                )}
+
               </div>
 
-              {/* Topics / Curriculum Checklist */}
-              {!isAadhaarFatherName39 && !hasStructuredDescription && video.topics && video.topics.length > 0 && (
-                <div className="pt-4 border-t border-slate-100">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-2.5">
-                    What You Will Learn in This Masterclass:
-                  </h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {video.topics.map((topic, i) => (
-                      <div key={i} className="flex items-start gap-2 text-xs text-slate-700">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                        <span>{topic}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
           </div>
 
