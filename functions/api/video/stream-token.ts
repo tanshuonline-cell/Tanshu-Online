@@ -239,7 +239,11 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       return new Response(JSON.stringify({ authorized: false, error: 'Could not verify video entitlement. Please try again later.' }), { status: 503, headers: corsHeaders });
     }
 
-    // Step 3: Video is verified! Determine playback source (Cloudflare Stream or Authorized YouTube)
+    // Step 3: Entitlement is verified. Only now return the selected playback source.
+    if (googleDriveUrl) {
+      return new Response(JSON.stringify({ authorized: true, accessType: 'premium', playbackType: 'google_drive', playbackUrl: googleDriveUrl, videoId, message: 'Premium video access authorized via verified purchase.' }), { status: 200, headers: corsHeaders });
+    }
+
     const hasStreamUid = streamVideoId && !streamVideoId.startsWith('mock_') && !streamVideoId.startsWith('cf_stream_') && !streamVideoId.startsWith('stream-');
 
     if (!hasStreamUid && youtubeUrl) {
