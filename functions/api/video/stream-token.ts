@@ -78,7 +78,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
 
     let isPremium = true;
     let streamVideoId = '';
-    let youtubeUrl: string | undefined;
+    let youtubeUrl: string | undefined;\n    let googleDriveUrl: string | undefined;
 
     if (KNOWN_CATALOG[videoId]) {
       isPremium = KNOWN_CATALOG[videoId].isPremium;
@@ -88,7 +88,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     if (env.DB) {
       try {
         const videoRecord = await env.DB.prepare(
-          'SELECT access_type, is_premium, stream_video_id, youtube_url FROM videos WHERE id = ?'
+          'SELECT access_type, is_premium, stream_video_id, youtube_url, google_drive_url FROM videos WHERE id = ?'
         )
           .bind(videoId)
           .first();
@@ -96,7 +96,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         if (videoRecord) {
           isPremium = videoRecord.access_type === 'premium' || Boolean(videoRecord.is_premium);
           streamVideoId = videoRecord.stream_video_id || '';
-          youtubeUrl = videoRecord.youtube_url || youtubeUrl;
+          youtubeUrl = videoRecord.youtube_url || youtubeUrl;\n          googleDriveUrl = videoRecord.google_drive_url || undefined;
         }
       } catch (dbErr) {
         console.warn('D1 video lookup warning:', dbErr);
