@@ -93,6 +93,7 @@ export interface VideoGuide {
   currency?: string; // e.g. 'INR'
   streamVideoId?: string; // Cloudflare Stream Video UID for secure playback
   youtubeUrl?: string;
+  googleDriveUrl?: string; // Google Drive file URL, returned only after verified paid access
   level?: 'Beginner' | 'Intermediate' | 'Advanced';
   isSample?: boolean; // Indicates sample catalog entry awaiting media upload in Cloudflare Stream
   isActive?: boolean; // Admin active/inactive status flag

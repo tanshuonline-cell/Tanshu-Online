@@ -79,6 +79,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     let isPremium = true;
     let streamVideoId = '';
     let youtubeUrl: string | undefined;
+    let googleDriveUrl: string | undefined;
 
     if (KNOWN_CATALOG[videoId]) {
       isPremium = KNOWN_CATALOG[videoId].isPremium;
@@ -88,7 +89,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     if (env.DB) {
       try {
         const videoRecord = await env.DB.prepare(
-          'SELECT access_type, is_premium, stream_video_id, youtube_url FROM videos WHERE id = ?'
+          'SELECT access_type, is_premium, stream_video_id, youtube_url, google_drive_url FROM videos WHERE id = ?'
         )
           .bind(videoId)
           .first();
@@ -97,6 +98,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           isPremium = videoRecord.access_type === 'premium' || Boolean(videoRecord.is_premium);
           streamVideoId = videoRecord.stream_video_id || '';
           youtubeUrl = videoRecord.youtube_url || youtubeUrl;
+          googleDriveUrl = videoRecord.google_drive_url || undefined;
         }
       } catch (dbErr) {
         console.warn('D1 video lookup warning:', dbErr);
@@ -239,7 +241,11 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       return new Response(JSON.stringify({ authorized: false, error: 'Could not verify video entitlement. Please try again later.' }), { status: 503, headers: corsHeaders });
     }
 
-    // Step 3: Video is verified! Determine playback source (Cloudflare Stream or Authorized YouTube)
+    // Step 3: Entitlement is verified. Only now return the selected playback source.
+    if (googleDriveUrl) {
+      return new Response(JSON.stringify({ authorized: true, accessType: 'premium', playbackType: 'google_drive', playbackUrl: googleDriveUrl, videoId, message: 'Premium video access authorized via verified purchase.' }), { status: 200, headers: corsHeaders });
+    }
+
     const hasStreamUid = streamVideoId && !streamVideoId.startsWith('mock_') && !streamVideoId.startsWith('cf_stream_') && !streamVideoId.startsWith('stream-');
 
     if (!hasStreamUid && youtubeUrl) {

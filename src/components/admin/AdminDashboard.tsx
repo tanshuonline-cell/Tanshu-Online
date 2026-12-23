@@ -66,6 +66,8 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
   const [formPrice, setFormPrice] = useState<number>(99);
   const [formYoutubeUrl, setFormYoutubeUrl] = useState<string>('');
   const [formStreamVideoId, setFormStreamVideoId] = useState<string>('');
+  const [formGoogleDriveUrl, setFormGoogleDriveUrl] = useState<string>('');
+  const [formVideoSource, setFormVideoSource] = useState<'cloudflare' | 'youtube' | 'google-drive'>('google-drive');
   const [formIsActive, setFormIsActive] = useState<boolean>(true);
   const [formTopics, setFormTopics] = useState<string>('');
   const [formAboutHi, setFormAboutHi] = useState<string>('');
@@ -226,6 +228,8 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
     setFormPrice(99);
     setFormYoutubeUrl('');
     setFormStreamVideoId('');
+    setFormGoogleDriveUrl('');
+    setFormVideoSource('google-drive');
     setFormIsActive(true);
     setFormTopics('Portal registration\nDocument upload\nTroubleshooting errors');
     setActiveTab('add');
@@ -248,6 +252,8 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
     setFormPrice(video.price || 99);
     setFormYoutubeUrl(video.youtubeUrl || '');
     setFormStreamVideoId(video.streamVideoId || '');
+    setFormGoogleDriveUrl(video.googleDriveUrl || '');
+    setFormVideoSource(video.googleDriveUrl ? 'google-drive' : video.streamVideoId ? 'cloudflare' : 'youtube');
     setFormIsActive(video.isActive !== false);
     setFormTopics(video.topics ? video.topics.join('\n') : '');
     setActiveTab('add');
@@ -261,29 +267,42 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
       return;
     }
 
-    // Premium playback can use either Cloudflare Stream or a verified-purchase-gated YouTube Unlisted URL.
+    // Validate only the selected source for active Premium videos.
     if (formIsPremium && formIsActive) {
       const cleanStreamId = formStreamVideoId.trim();
       const cleanYoutubeUrl = formYoutubeUrl.trim();
-      const validStreamId = Boolean(cleanStreamId) && !cleanStreamId.startsWith('cf_stream_') && !cleanStreamId.startsWith('mock_') && !cleanStreamId.startsWith('stream-');
-      const validYoutubeUrl = (() => {
-        if (!cleanYoutubeUrl) return false;
+      const cleanDriveUrl = formGoogleDriveUrl.trim();
+      if (formVideoSource === 'cloudflare') {
+        const validStreamId = Boolean(cleanStreamId) && !cleanStreamId.startsWith('cf_stream_') && !cleanStreamId.startsWith('mock_') && !cleanStreamId.startsWith('stream-');
+        if (!validStreamId) {
+          showNotification('error', 'Enter a genuine Cloudflare Stream Video UID.');
+          return;
+        }
+      } else if (formVideoSource === 'youtube') {
+        let validYoutubeUrl = false;
         try {
           const parsed = new URL(cleanYoutubeUrl);
-          const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
-          const id = host === 'youtu.be'
-            ? parsed.pathname.split('/').filter(Boolean)[0]
-            : (parsed.searchParams.get('v') || parsed.pathname.match(/\/(?:embed|shorts|live)\/([\w-]{11})/)?.[1]);
-          return ['youtube.com', 'youtube-nocookie.com', 'youtu.be'].includes(host) && Boolean(id && /^[\w-]{11}$/.test(id));
-        } catch { return false; }
-      })();
-      if (!validStreamId && !validYoutubeUrl) {
-        showNotification('error', 'For an active Premium video, enter either a genuine Cloudflare Stream UID or a valid YouTube Unlisted video URL.');
-        return;
-      }
-      if (cleanStreamId && !validStreamId) {
-        showNotification('error', 'The Cloudflare Stream UID looks like a placeholder. Clear it and use the valid YouTube URL, or enter a genuine Stream UID.');
-        return;
+          const host = parsed.hostname.toLowerCase().replace('www.', '');
+          const parts = parsed.pathname.split('/').filter(Boolean);
+          const id = host === 'youtu.be' ? parts[0] : (parsed.searchParams.get('v') || parts[parts.length - 1]);
+          validYoutubeUrl = ['youtube.com', 'youtube-nocookie.com', 'youtu.be'].includes(host) && typeof id === 'string' && /^[A-Za-z0-9_-]{11}$/.test(id);
+        } catch { validYoutubeUrl = false; }
+        if (!validYoutubeUrl) {
+          showNotification('error', 'Enter a valid YouTube video URL, including an Unlisted link.');
+          return;
+        }
+      } else {
+        let validDriveUrl = false;
+        try {
+          const parsed = new URL(cleanDriveUrl);
+          const host = parsed.hostname.toLowerCase().replace('www.', '');
+          const parts = parsed.pathname.split('/').filter(Boolean);
+          validDriveUrl = host === 'drive.google.com' && parts[0] === 'file' && parts[1] === 'd' && /^[A-Za-z0-9_-]+$/.test(parts[2] || '');
+        } catch { validDriveUrl = false; }
+        if (!validDriveUrl) {
+          showNotification('error', 'Enter a Google Drive file link in the format drive.google.com/file/d/FILE_ID/view.');
+          return;
+        }
       }
     }
 
@@ -313,8 +332,9 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
       accessType: formIsPremium ? 'premium' : 'free',
       price: formIsPremium ? Math.max(0, Math.floor(formPrice)) : 0,
       currency: 'INR',
-      youtubeUrl: formYoutubeUrl.trim() || undefined,
-      streamVideoId: formIsPremium ? formStreamVideoId.trim() : undefined,
+      youtubeUrl: formIsPremium ? (formVideoSource === 'youtube' ? formYoutubeUrl.trim() : undefined) : (formYoutubeUrl.trim() || undefined),
+      streamVideoId: formIsPremium && formVideoSource === 'cloudflare' ? formStreamVideoId.trim() : undefined,
+      googleDriveUrl: formIsPremium && formVideoSource === 'google-drive' ? formGoogleDriveUrl.trim() : undefined,
       isActive: formIsActive,
       topics: topicsArray,
     };
@@ -1013,35 +1033,35 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 mb-1">
-                        Cloudflare Stream Video UID <span className="text-slate-500">(Optional)</span>
-                      </label>
-                      <input
-                        type="text"
-                        value={formStreamVideoId}
-                        onChange={(e) => setFormStreamVideoId(e.target.value)}
-                        placeholder="Enter a genuine 32-character Stream UID, if using Stream"
-                        className="w-full px-3 py-2 bg-slate-950 border border-slate-800 focus:border-blue-500 rounded-xl text-xs text-white font-mono outline-hidden"
-                      />
+                      <label className="block text-xs font-bold text-amber-300 mb-2">Video Source</label>
+                      <select
+                        value={formVideoSource}
+                        onChange={(e) => setFormVideoSource(e.target.value as 'cloudflare' | 'youtube' | 'google-drive')}
+                        className="w-full px-3 py-2 bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-xl text-xs text-white outline-hidden"
+                      >
+                        <option value="google-drive">Google Drive Video</option>
+                        <option value="youtube">YouTube (Public / Unlisted)</option>
+                        <option value="cloudflare">Cloudflare Stream</option>
+                      </select>
                     </div>
-                    <div>
-                      <label className="block text-xs font-bold text-amber-300 mb-1">
-                        Premium YouTube Video URL (Unlisted) <span className="text-red-400">*</span>
-                      </label>
-                      <input
-                        type="url"
-                        value={formYoutubeUrl}
-                        onChange={(e) => setFormYoutubeUrl(e.target.value)}
-                        placeholder="https://youtu.be/XXXXXXXXXXX"
-                        className="w-full px-3 py-2 bg-slate-950 border border-amber-800/70 focus:border-amber-500 rounded-xl text-xs text-white outline-hidden"
-                      />
-                      <p className="text-[10px] text-slate-400 mt-1">
-                        For YouTube Premium playback, paste the Unlisted link here. Enter either this URL or a genuine Stream UID. The website will request verified purchase access before opening the player.
-                      </p>
-                      <p className="text-[10px] text-amber-300/80 mt-1">
-                        Note: YouTube Unlisted links can still be opened by anyone who obtains or shares the direct link outside this website.
-                      </p>
-                    </div>
+                    {formVideoSource === 'google-drive' ? (
+                      <div>
+                        <label className="block text-xs font-bold text-amber-300 mb-1">Google Drive Video URL <span className="text-red-400">*</span></label>
+                        <input type="url" value={formGoogleDriveUrl} onChange={(e) => setFormGoogleDriveUrl(e.target.value)} placeholder="https://drive.google.com/file/d/FILE_ID/view" className="w-full px-3 py-2 bg-slate-950 border border-amber-800/70 focus:border-amber-500 rounded-xl text-xs text-white outline-hidden" />
+                        <p className="text-[10px] text-slate-400 mt-1">Google Drive में Share → General access → Anyone with the link → Viewer करें। लिंक केवल खरीद सत्यापन के बाद player को दिया जाएगा।</p>
+                      </div>
+                    ) : formVideoSource === 'youtube' ? (
+                      <div>
+                        <label className="block text-xs font-bold text-amber-300 mb-1">Premium YouTube Video URL <span className="text-red-400">*</span></label>
+                        <input type="url" value={formYoutubeUrl} onChange={(e) => setFormYoutubeUrl(e.target.value)} placeholder="https://youtu.be/XXXXXXXXXXX" className="w-full px-3 py-2 bg-slate-950 border border-amber-800/70 focus:border-amber-500 rounded-xl text-xs text-white outline-hidden" />
+                        <p className="text-[10px] text-slate-400 mt-1">YouTube Unlisted link भी स्वीकार है। लिंक साझा होने पर वेबसाइट के बाहर भी खुल सकता है।</p>
+                      </div>
+                    ) : (
+                      <div>
+                        <label className="block text-xs font-bold text-slate-300 mb-1">Cloudflare Stream Video UID <span className="text-red-400">*</span></label>
+                        <input type="text" value={formStreamVideoId} onChange={(e) => setFormStreamVideoId(e.target.value)} placeholder="Enter genuine Stream UID" className="w-full px-3 py-2 bg-slate-950 border border-slate-800 focus:border-blue-500 rounded-xl text-xs text-white font-mono outline-hidden" />
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="p-4 bg-slate-900 rounded-xl border border-slate-800 space-y-2">
