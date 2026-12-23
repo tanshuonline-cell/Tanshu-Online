@@ -61,7 +61,7 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
   const heroImage = media['homepage.hero']?.imageUrl || content.heroImage || HERO_IMAGE;
 
   return (
-    <section id="home" className="relative isolate w-full overflow-visible border-b border-slate-900 bg-[#06132c] text-white">
+    <section id="home" className="relative isolate w-full overflow-hidden border-b border-slate-900 bg-[#06132c] text-white">
       <div className="absolute inset-0 -z-20">
         <img src={heroImage} alt="" aria-hidden="true" className="h-full w-full object-cover object-center" fetchPriority="high" />
       </div>
@@ -69,7 +69,7 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
       <div className="absolute inset-y-0 left-0 -z-10 w-full bg-[linear-gradient(90deg,rgba(3,10,28,.68)_0%,rgba(4,17,43,.48)_52%,rgba(3,13,35,.18)_82%,transparent_100%)] backdrop-blur-[2px] lg:w-[76%]" />
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_18%_8%,rgba(37,99,235,.12),transparent_48%),linear-gradient(0deg,rgba(2,8,23,.16),transparent_40%)]" />
 
-      <div className="mx-auto flex min-h-[440px] w-full max-w-[1600px] flex-col items-start justify-center px-5 py-10 text-left sm:min-h-[500px] sm:px-8 sm:py-14 lg:min-h-[540px] lg:px-12">
+      <div className="mx-auto flex min-h-[440px] w-full max-w-[1600px] flex-col items-start justify-center px-5 pb-10 pt-[250px] text-left sm:min-h-[500px] sm:px-8 sm:py-14 lg:min-h-[540px] lg:px-12">
         <div className="w-full max-w-[760px]">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-200/35 bg-slate-950/35 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[.2em] text-amber-200 shadow-lg backdrop-blur-md sm:text-xs">
             <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,.9)]" />
