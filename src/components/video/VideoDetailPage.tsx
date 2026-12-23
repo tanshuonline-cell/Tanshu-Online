@@ -16,6 +16,44 @@ import { CashfreeCheckoutModal } from './CashfreeCheckoutModal';
 import { PremiumVideoPlayer } from './PremiumVideoPlayer';
 import { useSiteMedia } from '../../context/SiteMediaContext';
 
+type DescriptionSection = { heading: string; lines: string[] };
+
+const DESCRIPTION_HEADINGS: Record<string, string> = {
+  'ABOUT THIS VIDEO': 'About This Video',
+  'TOPICS / CHAPTERS COVERED': 'Topics / Chapters Covered',
+  'TARGET AUDIENCE': 'Target Audience',
+  'WHAT YOU WILL LEARN': 'What You Will Learn',
+  'COURSE DETAILS': 'Course Details',
+};
+
+const parseStructuredDescription = (value: string): DescriptionSection[] => {
+  const sections: DescriptionSection[] = [];
+  let current: DescriptionSection | null = null;
+  let recognizedHeadingCount = 0;
+
+  value.split(/\\r?\\n/).forEach((rawLine) => {
+    const line = rawLine.trim();
+    if (!line) return;
+
+    const normalizedHeading = line.replace(/^[^\\p{L}\\p{N}]*/u, '').trim().toUpperCase();
+    const heading = DESCRIPTION_HEADINGS[normalizedHeading];
+    if (heading) {
+      recognizedHeadingCount += 1;
+      current = { heading, lines: [] };
+      sections.push(current);
+      return;
+    }
+
+    if (!current) {
+      current = { heading: 'About This Video', lines: [] };
+      sections.push(current);
+    }
+    current.lines.push(line);
+  });
+
+  return recognizedHeadingCount >= 2 ? sections.filter((section) => section.lines.length > 0) : [];
+};
+
 interface Props {
   video: VideoGuide;
   onBack: () => void;
@@ -38,6 +76,11 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
   const originalPrice = (video as any).originalPrice || (video.id === 'video_1793562264012' ? 49 : video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null);
   const discountPercent = originalPrice ? Math.round((1 - price / originalPrice) * 100) : 0;
   const isAadhaarFatherName39 = video.id === 'video_1793562264012' && price === 39;
+  const descriptionText = aboutLang() === 'hi'
+    ? (video.aboutHi || video.hindiDescription || video.description)
+    : (video.aboutEn || video.description);
+  const structuredDescriptionSections = parseStructuredDescription(descriptionText);
+  const hasStructuredDescription = structuredDescriptionSections.length > 0;
 
   // Check if customer already has a stored verified session for this specific video in localStorage
   useEffect(() => {
@@ -430,13 +473,33 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
                 </div>
               ) : (
                 <>
-                  <div className="p-4 bg-slate-50/80 rounded-xl border border-slate-100 text-slate-700 text-xs sm:text-sm leading-relaxed">
-                    {aboutLang() === 'hi'
-                      ? (video.aboutHi || video.hindiDescription || video.description)
-                      : (video.aboutEn || video.description)}
-                  </div>
+                  {hasStructuredDescription ? (
+                    <div className="space-y-3">
+                      {structuredDescriptionSections.map((section, sectionIndex) => (
+                        <section key={sectionIndex} className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+                          <h3 className="mb-3 flex items-center gap-2 text-xs sm:text-sm font-extrabold tracking-wide text-slate-900">
+                            <span className="h-7 w-7 shrink-0 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center">
+                              {sectionIndex === 0 ? <BookOpen className="h-4 w-4" /> : section.heading === 'Target Audience' ? <User className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
+                            </span>
+                            {section.heading}
+                          </h3>
+                          <div className="space-y-2">
+                            {section.lines.map((line, lineIndex) => (
+                              <p key={lineIndex} className="text-xs sm:text-sm leading-relaxed text-slate-700 whitespace-pre-wrap break-words">
+                                {line}
+                              </p>
+                            ))}
+                          </div>
+                        </section>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="p-4 bg-slate-50/80 rounded-xl border border-slate-100 text-slate-700 text-xs sm:text-sm leading-relaxed whitespace-pre-line">
+                      {descriptionText}
+                    </div>
+                  )}
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  {!hasStructuredDescription && <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     <div className="p-3 bg-blue-50/60 rounded-xl border border-blue-100 text-xs space-y-1">
                       <div className="font-bold text-blue-900 flex items-center gap-1.5">
                         <Sparkles className="w-3.5 h-3.5 text-blue-600" />
@@ -460,7 +523,7 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
                           : (video.targetAudience || 'Cyber cafe operators, CSC VLEs, and applicants wanting reliable guidance.')}
                       </p>
                     </div>
-                  </div>
+                  </div>}
                 </>
               )}
             </div>
@@ -502,7 +565,7 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
                 <h1 className="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
                   {video.title}
                 </h1>
-                {!isAadhaarFatherName39 && (
+                {!isAadhaarFatherName39 && !hasStructuredDescription && (
                   <p className="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">
                     {video.description}
                   </p>
@@ -510,7 +573,7 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
               </div>
 
               {/* Topics / Curriculum Checklist */}
-              {!isAadhaarFatherName39 && video.topics && video.topics.length > 0 && (
+              {!isAadhaarFatherName39 && !hasStructuredDescription && video.topics && video.topics.length > 0 && (
                 <div className="pt-4 border-t border-slate-100">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-2.5">
                     What You Will Learn in This Masterclass:
