@@ -109,7 +109,8 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
       if (response.ok && data.authorized) {
         setAuthorized(true);
         setPlaybackToken(data.playbackToken || 'active_token');
-        setPlaybackUrl(data.playbackUrl || null);\n        setPlaybackType(data.playbackType || (video.streamVideoId ? 'cloudflare' : 'youtube'));
+        setPlaybackUrl(data.playbackUrl || null);
+        setPlaybackType(data.playbackType || (video.streamVideoId ? 'cloudflare' : 'youtube'));\n        setPlaybackType(data.playbackType || (video.streamVideoId ? 'cloudflare' : 'youtube'));
       } else {
         setAuthorized(false);
         setErrorMessage(
