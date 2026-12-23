@@ -282,19 +282,27 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
         let validYoutubeUrl = false;
         try {
           const parsed = new URL(cleanYoutubeUrl);
-          const host = parsed.hostname.toLowerCase().replace(/^www\\./, '');
-          const id = host === 'youtu.be'
-            ? parsed.pathname.split('/').filter(Boolean)[0]
-            : (parsed.searchParams.get('v') || parsed.pathname.match(/\\/(?:embed|shorts|live)\\/([\\w-]{11})/)?.[1]);
-          validYoutubeUrl = ['youtube.com', 'youtube-nocookie.com', 'youtu.be'].includes(host) && Boolean(id && /^[\\w-]{11}$/.test(id));
+          const host = parsed.hostname.toLowerCase().replace('www.', '');
+          const parts = parsed.pathname.split('/').filter(Boolean);
+          const id = host === 'youtu.be' ? parts[0] : (parsed.searchParams.get('v') || parts[parts.length - 1]);
+          validYoutubeUrl = ['youtube.com', 'youtube-nocookie.com', 'youtu.be'].includes(host) && typeof id === 'string' && /^[A-Za-z0-9_-]{11}$/.test(id);
         } catch { validYoutubeUrl = false; }
         if (!validYoutubeUrl) {
           showNotification('error', 'Enter a valid YouTube video URL, including an Unlisted link.');
           return;
         }
-      } else if (!/^https?:\\/\\/drive\\.google\\.com\\/file\\/d\\/[a-zA-Z0-9_-]+/.test(cleanDriveUrl)) {
-        showNotification('error', 'Enter a Google Drive file link in the format drive.google.com/file/d/FILE_ID/view.');
-        return;
+      } else {
+        let validDriveUrl = false;
+        try {
+          const parsed = new URL(cleanDriveUrl);
+          const host = parsed.hostname.toLowerCase().replace('www.', '');
+          const parts = parsed.pathname.split('/').filter(Boolean);
+          validDriveUrl = host === 'drive.google.com' && parts[0] === 'file' && parts[1] === 'd' && /^[A-Za-z0-9_-]+$/.test(parts[2] || '');
+        } catch { validDriveUrl = false; }
+        if (!validDriveUrl) {
+          showNotification('error', 'Enter a Google Drive file link in the format drive.google.com/file/d/FILE_ID/view.');
+          return;
+        }
       }
     }
 
