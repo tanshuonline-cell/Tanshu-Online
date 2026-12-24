@@ -206,6 +206,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       // Also recover checkout attempts that were created before the customer completed payment.
       // The local row is only a lookup candidate: identity is rechecked against Cashfree's
       // authoritative order details before any order reference is returned to the browser.
+      if (!env.CASHFREE_APP_ID || !env.CASHFREE_SECRET_KEY) throw new Error('Cashfree order verification is not configured.');
       const pendingOrders: Array<Record<string, unknown>> = [];
       const candidates = await env.DIGITAL_SEVA_DB.prepare(
         `SELECT order_id, service_id, customer_phone, amount, currency, payment_session_id, status, created_at
