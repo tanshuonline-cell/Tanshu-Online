@@ -192,6 +192,14 @@ export default function QuickAadhaarPanServices({ onContinue }: { onContinue?: (
         </div>
         <div className="mt-3 flex flex-col gap-3 border-t border-amber-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 text-[11px] leading-5 text-slate-600">
+            <div className="group relative mb-2 inline-flex">
+              <a href="/digital-seva?restore=1" className="inline-flex items-center gap-2 rounded-lg border border-amber-300/90 bg-white px-3 py-2 text-xs font-extrabold text-amber-900 shadow-sm transition hover:border-amber-500 hover:bg-amber-50 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500" title="फॉर्म वापस पाएं — आपने जहाँ तक फॉर्म भरा है वहाँ से शुरू करें">
+                <span aria-hidden="true" className="text-sm">↻</span>
+                <span>{isHindi ? 'Restore / Resume Form · फॉर्म वापस पाएं' : 'Restore / Resume Form'}</span>
+                <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" />
+              </a>
+              <span role="tooltip" className="pointer-events-none absolute bottom-full left-0 z-30 mb-2 w-64 rounded-lg bg-slate-900 px-3 py-2 text-xs font-medium leading-5 text-white opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">फॉर्म वापस पाएं — आपने जहाँ तक फॉर्म भरा है वहाँ से शुरू करें।</span>
+            </div>
             <p>{selected ? (selected.paymentEnabled === false ? (isHindi ? `${selected.hindi} — ऑनलाइन भुगतान अभी उपलब्ध नहीं; आधिकारिक सेवा मार्ग की पुष्टि बाकी है।` : `${selected.title} — online payment remains disabled until the official service route is verified.`) : (isHindi ? `चुनी गई सेवा: ${selected.hindi}` : `Selected: ${selected.title}`)) : (isHindi ? 'आधार, PAN और राज्यवार Document सेवाएँ खोजकर चुनें।' : 'Search Aadhaar, PAN and state-wise Document services.')}</p>
             {selected?.feeLabel && <p className="mt-1 font-bold text-amber-800">{selected.feeLabel}</p>}
             {selected?.id !== 'aadhaar-address-doc' && selectedDocuments.length ? <><p className="mt-2 font-extrabold text-slate-700">{selected?.group === 'pan' ? 'PAN CR-01 / 2026 document options' : 'Document checklist'}</p><ul className="mt-1 list-disc space-y-0.5 pl-4">{selectedDocuments.map((document) => <li key={document}>{document}</li>)}</ul></> : null}
