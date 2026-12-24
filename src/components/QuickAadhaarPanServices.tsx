@@ -98,6 +98,8 @@ export default function QuickAadhaarPanServices({ onContinue, onRestore }: { onC
   const [showResults, setShowResults] = useState(false);
   const [copyStatus, setCopyStatus] = useState('');
   const searchAreaRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [verifiedAnimationActive, setVerifiedAnimationActive] = useState(false);
 
   const changeGroup = (group: 'all' | 'aadhaar' | 'pan' | 'document') => {
     setActiveGroup(group);
@@ -123,6 +125,19 @@ export default function QuickAadhaarPanServices({ onContinue, onRestore }: { onC
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [showResults]);
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || verifiedAnimationActive) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setVerifiedAnimationActive(true);
+        observer.disconnect();
+      }
+    }, { threshold: 0.3 });
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [verifiedAnimationActive]);
+
   const quickEntryUrl = typeof window !== 'undefined' ? `${window.location.origin}/#quick-aadhaar-pan` : 'https://tanshu-online.pages.dev/#quick-aadhaar-pan';
   const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&data=${encodeURIComponent(quickEntryUrl)}`;
 
@@ -136,7 +151,7 @@ export default function QuickAadhaarPanServices({ onContinue, onRestore }: { onC
   const selectedDocuments = selected?.group === 'pan' ? Array.from(new Set([...PAN_DOCUMENTS_2026, ...(selected.documents || [])])) : (selected?.documents || []);
 
   return (
-    <section id="quick-aadhaar-pan" className="relative z-20 mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 lg:px-8" aria-label="Quick Aadhaar, PAN and Document services">
+    <section ref={sectionRef} id="quick-aadhaar-pan" className="relative z-20 mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 lg:px-8" aria-label="Quick Aadhaar, PAN and Document services">
       <div className="relative isolate overflow-visible rounded-[28px] border border-[#d8bd72]/80 bg-[radial-gradient(ellipse_at_12%_0%,rgba(49,91,151,.55),transparent_42%),radial-gradient(ellipse_at_100%_100%,rgba(143,29,53,.34),transparent_38%),linear-gradient(135deg,#07172f_0%,#10284c_52%,#091a34_100%)] p-4 shadow-[0_26px_65px_-24px_rgba(5,17,38,.72)] ring-1 ring-[#f5e6b7]/40 sm:p-6">
         {backdrop?.imageUrl && <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[28px]"><img src={backdrop.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ opacity: backdropOpacity / 100, transform: `scale(${backdropScale / 100})`, mixBlendMode: 'normal' }}/><div className="absolute inset-0 bg-gradient-to-r from-[#07172f]/42 via-[#10284c]/24 to-[#091a34]/38"/></div>}
         <div className="pointer-events-none absolute -right-10 -top-12 h-48 w-48 rounded-full bg-[#d8bd72]/10 blur-3xl"/>
@@ -144,10 +159,10 @@ export default function QuickAadhaarPanServices({ onContinue, onRestore }: { onC
         <div aria-hidden="true" className="pointer-events-none absolute left-0 top-0 h-12 w-12 rounded-tl-[28px] border-l-2 border-t-2 border-[#e7c978]/55"/>
         <div className="relative z-30 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <style>{`@keyframes service-shield-outline-draw { from { stroke-dashoffset: 100; opacity: .35; } to { stroke-dashoffset: 0; opacity: 1; } } @keyframes service-check-mark-draw { from { stroke-dashoffset: 100; opacity: .2; } to { stroke-dashoffset: 0; opacity: 1; } } @keyframes service-check-confirm-glow { 0%,100% { filter: drop-shadow(0 0 0 rgba(74,222,128,0)); } 50% { filter: drop-shadow(0 0 3px rgba(74,222,128,.8)); } } .service-verified-icon { overflow: visible; } .service-verified-shield { stroke-dasharray: 100; stroke-dashoffset: 100; animation: service-shield-outline-draw .65s ease-out both; } .service-verified-check { stroke: #4ade80; stroke-dasharray: 100; stroke-dashoffset: 100; animation: service-check-mark-draw .42s cubic-bezier(.2,.8,.2,1) .72s both, service-check-confirm-glow 2.4s ease-in-out 1.2s infinite; } @media (prefers-reduced-motion: reduce) { .service-verified-shield, .service-verified-check { animation: none; stroke-dashoffset: 0; } }`}</style>
+            <style>{`@keyframes service-shield-outline-draw { from { stroke-dashoffset: 100; opacity: .35; } to { stroke-dashoffset: 0; opacity: 1; } } @keyframes service-check-mark-draw { from { stroke-dashoffset: 100; opacity: .2; } to { stroke-dashoffset: 0; opacity: 1; } } @keyframes service-check-confirm-glow { 0%,100% { filter: drop-shadow(0 0 0 rgba(74,222,128,0)); } 50% { filter: drop-shadow(0 0 3px rgba(74,222,128,.8)); } } .service-verified-icon { overflow: visible; } .service-verified-shield, .service-verified-check { stroke-dasharray: 100; stroke-dashoffset: 0; } .service-verified-check { stroke: #4ade80; } .service-verified-trigger:not(.is-active) .service-verified-shield, .service-verified-trigger:not(.is-active) .service-verified-check { opacity: 1; } .service-verified-trigger.is-active .service-verified-shield { stroke-dashoffset: 100; animation: service-shield-outline-draw .65s ease-out both; } .service-verified-trigger.is-active .service-verified-check { stroke-dashoffset: 100; animation: service-check-mark-draw .42s cubic-bezier(.2,.8,.2,1) .72s both, service-check-confirm-glow 2.4s ease-in-out 1.2s infinite; } @media (prefers-reduced-motion: reduce) { .service-verified-trigger.is-active .service-verified-shield, .service-verified-trigger.is-active .service-verified-check { animation: none; stroke-dashoffset: 0; } }`}</style>
             <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-extrabold uppercase tracking-[.16em]">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d9a45b]/70 bg-gradient-to-r from-[#7f1934] via-[#9e233e] to-[#74172f] px-2.5 py-1 text-[9px] font-extrabold tracking-[.12em] text-white shadow-[0_3px_12px_rgba(143,29,53,.28)]"><svg aria-hidden="true" className="service-verified-icon h-[14px] w-[14px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path className="service-verified-shield" pathLength="100" d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z" /><path className="service-verified-check" pathLength="100" d="m9 12 2 2 4-4" /></svg> {isHindi ? 'त्वरित सरकारी सेवा' : 'QUICK GOVERNMENT SERVICES'}</span>
-              <span className="inline-flex items-center gap-2 text-[#e7c978]"><svg aria-hidden="true" className="service-verified-icon h-[11px] w-[11px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path className="service-verified-shield" pathLength="100" d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z" /><path className="service-verified-check" pathLength="100" d="m9 12 2 2 4-4" /></svg> {isHindi ? 'सुरक्षित सेवाएँ' : 'SECURE SERVICES'}</span>
+              <span onMouseEnter={() => setVerifiedAnimationActive(true)} className={`service-verified-trigger inline-flex items-center gap-1.5 rounded-full border border-[#d9a45b]/70 bg-gradient-to-r from-[#7f1934] via-[#9e233e] to-[#74172f] px-2.5 py-1 text-[9px] font-extrabold tracking-[.12em] text-white shadow-[0_3px_12px_rgba(143,29,53,.28)] ${verifiedAnimationActive ? 'is-active' : ''}`}><svg aria-hidden="true" className="service-verified-icon h-[14px] w-[14px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path className="service-verified-shield" pathLength="100" d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z" /><path className="service-verified-check" pathLength="100" d="m9 12 2 2 4-4" /></svg> {isHindi ? 'त्वरित सरकारी सेवा' : 'QUICK GOVERNMENT SERVICES'}</span>
+              <span onMouseEnter={() => setVerifiedAnimationActive(true)} className={`service-verified-trigger inline-flex items-center gap-2 text-[#e7c978] ${verifiedAnimationActive ? 'is-active' : ''}`}><svg aria-hidden="true" className="service-verified-icon h-[11px] w-[11px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path className="service-verified-shield" pathLength="100" d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z" /><path className="service-verified-check" pathLength="100" d="m9 12 2 2 4-4" /></svg> {isHindi ? 'सुरक्षित सेवाएँ' : 'SECURE SERVICES'}</span>
             </div>
             <h2 className="text-xl font-black tracking-tight text-white drop-shadow-sm sm:text-2xl">
               {isHindi ? 'Aadhaar, PAN और Document सेवाएँ' : 'Aadhaar, PAN & Document Services'}
