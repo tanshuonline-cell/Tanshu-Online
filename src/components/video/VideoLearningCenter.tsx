@@ -25,7 +25,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
   const [dragOffset, setDragOffset] = useState(0);
   const dragStartX = useRef<number | null>(null);
   const dragged = useRef(false);
-  const carouselStep = typeof window !== 'undefined' && window.innerWidth < 640 ? 250 : 290;
+  const carouselStep = typeof window !== 'undefined' && window.innerWidth < 640 ? 165 : 230;
   const moveCarousel = (direction: number) => {
     if (displayedVideos.length) setActiveVideoIndex((current) => (current + direction + displayedVideos.length) % displayedVideos.length);
   };
