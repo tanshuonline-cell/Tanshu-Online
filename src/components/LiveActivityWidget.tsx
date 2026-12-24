@@ -103,8 +103,9 @@ export const LiveActivityWidget: React.FC = () => {
   useEffect(() => {
     void heartbeat();
     void refresh();
-    const heartbeatTimer = window.setInterval(() => { void heartbeat(); }, 20000);
-    const refreshTimer = window.setInterval(() => { void refresh(); }, 10000);
+    // Presence does not need a 10-second poll; slower polling greatly reduces D1 traffic.
+    const heartbeatTimer = window.setInterval(() => { void heartbeat(); }, 60000);
+    const refreshTimer = window.setInterval(() => { void refresh(); }, 30000);
     const onVisible = () => { if (document.visibilityState === 'visible') { void heartbeat(); void refresh(); } };
     document.addEventListener('visibilitychange', onVisible);
     return () => {
