@@ -91,7 +91,7 @@ export default function QuickAadhaarPanServices({ onContinue, onRestore }: { onC
   const { media } = useSiteMedia();
   const backdrop = media['quick-government.background'];
   const backdropScale = Math.min(150, Math.max(70, Number(backdrop?.imageScale) || 100));
-  const backdropOpacity = Math.min(40, Math.max(0, Number(backdrop?.imageOpacity ?? 18)));
+  const backdropOpacity = Math.min(40, Math.max(0, Number(backdrop?.imageOpacity ?? 30)));
   const [search, setSearch] = useState('');
   const [activeGroup, setActiveGroup] = useState<'all' | 'aadhaar' | 'pan' | 'document'>('all');
   const [selectedId, setSelectedId] = useState('');
@@ -138,7 +138,7 @@ export default function QuickAadhaarPanServices({ onContinue, onRestore }: { onC
   return (
     <section id="quick-aadhaar-pan" className="relative z-20 mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 lg:px-8" aria-label="Quick Aadhaar, PAN and Document services">
       <div className="relative isolate overflow-visible rounded-[28px] border border-[#d8bd72]/80 bg-[radial-gradient(ellipse_at_12%_0%,rgba(49,91,151,.55),transparent_42%),radial-gradient(ellipse_at_100%_100%,rgba(143,29,53,.34),transparent_38%),linear-gradient(135deg,#07172f_0%,#10284c_52%,#091a34_100%)] p-4 shadow-[0_26px_65px_-24px_rgba(5,17,38,.72)] ring-1 ring-[#f5e6b7]/40 sm:p-6">
-        {backdrop?.imageUrl && <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[28px]"><img src={backdrop.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ opacity: backdropOpacity / 100, transform: `scale(${backdropScale / 100})`, mixBlendMode: 'soft-light' }}/><div className="absolute inset-0 bg-gradient-to-r from-[#07172f]/85 via-[#10284c]/60 to-[#091a34]/78"/></div>}
+        {backdrop?.imageUrl && <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[28px]"><img src={backdrop.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ opacity: backdropOpacity / 100, transform: `scale(${backdropScale / 100})`, mixBlendMode: 'normal' }}/><div className="absolute inset-0 bg-gradient-to-r from-[#07172f]/42 via-[#10284c]/24 to-[#091a34]/38"/></div>}
         <div className="pointer-events-none absolute -right-10 -top-12 h-48 w-48 rounded-full bg-[#d8bd72]/10 blur-3xl"/>
         <div className="pointer-events-none absolute -bottom-16 left-1/3 h-44 w-64 rounded-full bg-[#a92742]/20 blur-3xl"/>
         <div aria-hidden="true" className="pointer-events-none absolute left-0 top-0 h-12 w-12 rounded-tl-[28px] border-l-2 border-t-2 border-[#e7c978]/55"/>
