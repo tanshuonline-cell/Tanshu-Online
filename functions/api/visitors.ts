@@ -5,14 +5,23 @@ interface Env {
 const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers });
 
+// COUNT(*) is cached briefly per warm isolate so repeated visitor polls do not rescan the table.
+let cachedTotal: number | null = null;
+let cachedAt = 0;
+const TOTAL_CACHE_TTL_MS = 60000;
+
 async function hashVisitorId(value: string): Promise<string> {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
   return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
 async function getTotal(DB: any): Promise<number> {
+  const now = Date.now();
+  if (cachedTotal !== null && now - cachedAt < TOTAL_CACHE_TTL_MS) return cachedTotal;
   const row = await DB.prepare('SELECT COUNT(*) AS total FROM site_unique_visitors').first();
-  return Number(row?.total || 0);
+  cachedTotal = Number(row?.total || 0);
+  cachedAt = Date.now();
+  return cachedTotal;
 }
 
 export async function onRequestGet({ env }: { env: Env }): Promise<Response> {
