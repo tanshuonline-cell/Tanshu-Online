@@ -65,8 +65,13 @@ async function identityKey(phone: string, name: string, email: string): Promise<
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(normalized)));
   return Array.from(digest).map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
+let paidDraftStorageReady: Promise<void> | null = null;
+
 async function ensurePaidDraftStorage(env: Env): Promise<void> {
-  // Idempotent Preview recovery-table setup; does not modify payment or booking data.
+  // Keep the existing lazy schema safeguard, but avoid repeating DDL on every request
+  // handled by the same warm Worker isolate. A failed setup can be retried next time.
+  if (paidDraftStorageReady) return paidDraftStorageReady;
+  paidDraftStorageReady = (async () => {
   await env.DIGITAL_SEVA_DB.prepare(`
     CREATE TABLE IF NOT EXISTS digital_seva_paid_drafts (
       id TEXT PRIMARY KEY,
@@ -82,6 +87,11 @@ async function ensurePaidDraftStorage(env: Env): Promise<void> {
   await env.DIGITAL_SEVA_DB.prepare(
     'CREATE INDEX IF NOT EXISTS idx_digital_seva_paid_drafts_identity ON digital_seva_paid_drafts(identity_key, saved_at DESC)'
   ).run();
+  })().catch((error) => {
+    paidDraftStorageReady = null;
+    throw error;
+  });
+  return paidDraftStorageReady;
 }
 
 async function verifiedPaidOrder(env: Env, orderId: string, serviceId?: string) {
