@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Play, Shield, Lock, AlertCircle, RefreshCw, X, CheckCircle, Clock, BookOpen, ExternalLink } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Play, Shield, Lock, AlertCircle, RefreshCw, X, CheckCircle, Clock, BookOpen, ExternalLink, Maximize2, Minimize2 } from 'lucide-react';
 import { VideoGuide } from '../../types';
 
 interface Props {
@@ -26,6 +26,37 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
   const [activeTab, setActiveTab] = useState<'chapters' | 'about'>('chapters');
   const [isBlurred, setIsBlurred] = useState<boolean>(false);
   const [securityWarning, setSecurityWarning] = useState<string | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const playerContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const syncFullscreenState = () => {
+      setIsFullscreen(document.fullscreenElement === playerContainerRef.current);
+    };
+    document.addEventListener('fullscreenchange', syncFullscreenState);
+    return () => document.removeEventListener('fullscreenchange', syncFullscreenState);
+  }, []);
+
+  const toggleFullscreen = async () => {
+    const player = playerContainerRef.current;
+    if (!player) return;
+    try {
+      if (document.fullscreenElement === player) {
+        await document.exitFullscreen();
+      } else if (!document.fullscreenElement && player.requestFullscreen) {
+        await player.requestFullscreen();
+      } else if (document.fullscreenElement) {
+        await document.exitFullscreen();
+        await player.requestFullscreen();
+      } else {
+        setSecurityWarning('Full Screen is not supported by this browser. Please use a supported browser.');
+        setTimeout(() => setSecurityWarning(null), 3500);
+      }
+    } catch {
+      setSecurityWarning('Full Screen could not be opened. Please try again or use your browser full-screen support.');
+      setTimeout(() => setSecurityWarning(null), 3500);
+    }
+  };
 
   // Screen recording & inspection deterrence listeners
   useEffect(() => {
@@ -168,12 +199,13 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
 
         {/* Video Player Display Area (Protected against right-click, screen grabbing, inspect) */}
         <div
+          ref={playerContainerRef}
           onContextMenu={(e) => {
             e.preventDefault();
             setSecurityWarning('Right-click context menu is disabled for video protection.');
             setTimeout(() => setSecurityWarning(null), 2500);
           }}
-          className="relative aspect-video bg-black flex items-center justify-center overflow-hidden select-none"
+          className={`relative ${isFullscreen ? 'w-screen h-screen max-w-none' : 'aspect-video'} bg-black flex items-center justify-center overflow-hidden select-none`}
         >
           {/* Privacy Blur Overlay when browser loses focus */}
           {isBlurred && authorized && (
@@ -201,16 +233,14 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
                   src={playbackUrl}
                   title={video.title}
                   className="w-full h-full border-0 select-none pointer-events-auto"
-                  allow="autoplay; encrypted-media; picture-in-picture"
-                  allowFullScreen
+                  allow="autoplay; encrypted-media"
                 />
               ) : playbackType === 'cloudflare' && video.streamVideoId && video.streamVideoId.trim() ? (
                 <iframe
                   src={`https://iframe.videodelivery.net/${video.streamVideoId || playbackToken}?poster=${encodeURIComponent(video.thumbnailUrl || '')}&autoplay=true&controls=true&defaultTextTrack=false`}
                   title={video.title}
                   className="w-full h-full border-0 select-none pointer-events-auto"
-                  allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
-                  allowFullScreen
+                  allow="accelerometer; gyroscope; autoplay; encrypted-media;"
                 />
               ) : (
                 <iframe
@@ -224,10 +254,20 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
                   })()}
                   title={video.title}
                   className="w-full h-full border-0 select-none pointer-events-auto"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope"
                 />
               )}
+
+              {/* Website-owned Full Screen control. Provider iframe cannot take over fullscreen. */}
+              <button
+                type="button"
+                onClick={toggleFullscreen}
+                aria-label={isFullscreen ? 'Exit full screen' : 'Enter full screen'}
+                title={isFullscreen ? 'Exit full screen' : 'Full screen'}
+                className="absolute bottom-3 right-3 z-40 flex items-center justify-center w-10 h-10 rounded-lg bg-black/75 hover:bg-black/95 border border-white/20 text-white shadow-lg transition-colors"
+              >
+                {isFullscreen ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
+              </button>
 
               {/* Dynamic Anti-Piracy Watermark Badge (Top Right) */}
               <div className="absolute top-3 right-3 pointer-events-none z-30 px-2.5 py-1 bg-black/75 backdrop-blur-xs border border-white/10 rounded-md text-[10px] font-mono text-slate-300 flex items-center gap-1.5 shadow-lg select-none">
