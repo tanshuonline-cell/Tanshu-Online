@@ -79,17 +79,17 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
                   key={link.id}
                   onClick={() => handleLinkClick(link.id)}
                   className={`inline-flex items-center rounded-lg border px-2.5 py-1.5 whitespace-nowrap shrink-0 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm cursor-pointer ${
-                    isActive ? 'rounded-[5px_16px_5px_16px] border-violet-400 bg-gradient-to-br from-violet-100 to-fuchsia-100 text-violet-950 shadow-[0_3px_10px_rgba(124,58,237,0.16)]' : 'rounded-[5px_16px_5px_16px] border-violet-200 bg-gradient-to-br from-white to-violet-50 text-violet-800 hover:border-violet-300 hover:from-violet-50 hover:to-fuchsia-100'
+                    isActive ? 'rounded-[3px_14px_3px_14px] border-violet-500 bg-[#F3E8FF] text-[#4C1D95] shadow-[inset_3px_0_0_#8B5CF6,0_3px_10px_rgba(109,40,217,0.13)]' : 'rounded-[3px_14px_3px_14px] border-violet-200 bg-white text-[#6D28D9] hover:bg-violet-50 hover:border-violet-400'
                   }`}
                 >
                   {link.label}
                 </button>
               );
             })}
-            <a href="https://www.instagram.com/tanshuonline?obrf=MTY3dmhkNTV2cHk1Mw==" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[15px_5px_15px_5px] border border-pink-200 bg-gradient-to-br from-[#FFF0F6] to-[#FCE7F3] px-2.5 py-1.5 text-xs font-bold text-[#B83269] shadow-[0_2px_7px_rgba(190,24,93,0.10)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"><Instagram className="h-4 w-4" /> Instagram</a>
-            <a href="https://www.facebook.com/share/19bDrHwUdD/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-blue-200 bg-gradient-to-r from-[#EAF4FF] to-[#DCEBFF] px-3 py-1.5 text-xs font-bold text-[#1769AA] shadow-[0_2px_7px_rgba(23,105,170,0.10)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"><Facebook className="h-4 w-4" /> Facebook</a>
-            <a href="https://youtube.com/@tanshuonline?si=MSwlXsajZRAZUl0-" target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[6px_6px_16px_6px] border border-red-200 bg-gradient-to-br from-[#FFF1F0] to-[#FFE1DE] px-2.5 py-1.5 text-xs font-bold text-[#B4232F] shadow-[0_2px_7px_rgba(198,40,40,0.10)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"><Youtube className="h-4 w-4" /> YouTube</a>
-            <a href="https://wa.me/919360714846" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[18px_18px_5px_18px] border border-emerald-200 bg-gradient-to-br from-[#E7FFF5] to-[#D1FAE5] px-2.5 py-1.5 text-xs font-bold text-[#087F5B] shadow-[0_2px_7px_rgba(8,127,91,0.10)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"><MessageCircle className="h-4 w-4" /> WhatsApp</a>
+            <a href="https://www.instagram.com/tanshuonline?obrf=MTY3dmhkNTV2cHk1Mw==" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[18px_5px_18px_5px] border border-[#E9A3C4] bg-[#FFF1F7] px-2.5 py-1.5 text-xs font-bold text-[#B83269] shadow-[0_2px_7px_rgba(190,24,93,0.10)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"><Instagram className="h-4 w-4" /> Instagram</a>
+            <a href="https://www.facebook.com/share/19bDrHwUdD/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[5px_18px_18px_5px] border border-[#9CC7F2] bg-[#EDF6FF] px-3 py-1.5 text-xs font-bold text-[#1769AA] shadow-[0_2px_7px_rgba(23,105,170,0.10)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"><Facebook className="h-4 w-4" /> Facebook</a>
+            <a href="https://youtube.com/@tanshuonline?si=MSwlXsajZRAZUl0-" target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px_4px_15px_4px] border border-[#F2A09A] bg-[#FFF0EE] px-2.5 py-1.5 text-xs font-bold text-[#B4232F] shadow-[0_2px_7px_rgba(198,40,40,0.10)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"><Youtube className="h-4 w-4" /> YouTube</a>
+            <a href="https://wa.me/919360714846" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[18px_18px_18px_4px] border border-[#8ED7B7] bg-[#E9FFF5] px-2.5 py-1.5 text-xs font-bold text-[#087F5B] shadow-[0_2px_7px_rgba(8,127,91,0.10)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"><MessageCircle className="h-4 w-4" /> WhatsApp</a>
           </nav>
 
           {/* Left on Mobile / Tablet: Quick section label */}
@@ -99,7 +99,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* Homepage language switcher styled to match Advanced Passport Photo Studio */}
             <div
-              className="inline-flex items-center gap-1 rounded-xl border border-[#D6B56D]/60 bg-gradient-to-r from-[#0B1C35] via-[#173B61] to-[#244C72] p-1.5 shadow-[0_4px_14px_rgba(11,28,53,0.24)] shadow-slate-900/20 select-none"
+              className="inline-flex items-center gap-1 rounded-[16px_5px_16px_5px] border border-[#D6B56D]/70 bg-[#10243D] p-1.5 shadow-[0_4px_14px_rgba(11,28,53,0.24)] shadow-slate-900/20 select-none"
               title="भाषा बदलें / Switch Language"
               aria-label="Language selection"
             >
@@ -122,7 +122,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
                 className={`inline-flex h-7 w-[52px] shrink-0 items-center justify-center rounded-md px-2 py-1.5 text-[10px] font-extrabold transition-colors duration-200 sm:text-xs ${
                   language === 'en'
                     ? 'rounded-full bg-gradient-to-r from-[#BDEBFF] to-[#78C8F2] text-[#103653] shadow-md'
-                    : 'text-blue-100 hover:bg-white/10 hover:shadow-sm'
+                    : 'rounded-[5px_12px_5px_12px] bg-white/10 text-[#D9F3FF] ring-1 ring-white/15 hover:bg-white/20'
                 }`}
               >
                 EN
@@ -134,7 +134,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               <button
                 type="button"
                 onClick={onOpenCustomerAuth}
-                className="inline-flex h-8 w-9 shrink-0 items-center justify-center gap-1.5 rounded-[8px_18px_8px_18px] border border-blue-300/80 bg-gradient-to-br from-white via-sky-50 to-blue-100 px-2.5 text-xs font-bold text-[#145A91] shadow-[0_2px_8px_rgba(20,90,145,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] transition-all hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-md cursor-pointer sm:w-[132px] sm:px-3"
+                className="inline-flex h-8 w-9 shrink-0 items-center justify-center gap-1.5 rounded-[5px_18px_5px_18px] border border-[#9BC9E9] bg-[#EAF6FF] px-2.5 text-xs font-bold text-[#145A91] shadow-[0_2px_8px_rgba(20,90,145,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] transition-all hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-md cursor-pointer sm:w-[132px] sm:px-3"
                 title={language === 'hi' ? 'ग्राहक लॉगिन एवं वीडियो एक्सेस' : 'Customer Access'}
               >
                 <User className="w-3.5 h-3.5 text-[#C62828] shrink-0" />
@@ -151,7 +151,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               rel="noopener noreferrer"
               aria-label="Open TANSHU DIGITAL TOOLS in a new tab"
               title="TANSHU DIGITAL TOOLS"
-              className="hidden h-8 w-[132px] shrink-0 items-center justify-center gap-1.5 rounded-[18px_8px_18px_8px] border border-rose-800/30 bg-gradient-to-br from-[#F05A55] via-[#D94343] to-[#A91D3A] px-3.5 py-1.5 text-xs font-bold tracking-wide text-white shadow-[0_3px_10px_rgba(185,28,53,0.24),inset_0_1px_0_rgba(255,255,255,0.25)] transition-all hover:-translate-y-0.5 hover:shadow-md hover:brightness-105 whitespace-nowrap sm:inline-flex"
+              className="hidden h-8 w-[132px] shrink-0 items-center justify-center gap-1.5 rounded-[4px_16px_4px_16px] border border-[#A82C37] bg-[#C93645] px-3.5 py-1.5 text-xs font-bold tracking-wide text-white shadow-[0_3px_10px_rgba(185,28,53,0.24),inset_0_1px_0_rgba(255,255,255,0.25)] transition-all hover:-translate-y-0.5 hover:shadow-md hover:brightness-105 whitespace-nowrap sm:inline-flex"
             >
               <span>{isHindi ? 'CSC टूल्स देखें' : 'Explore CSC Tools'}</span>
               <ArrowRight className="w-3.5 h-3.5 tanshu-cta-arrow" />
@@ -164,7 +164,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               rel="noopener noreferrer"
               aria-label="Open Sarkari Talk in a new tab"
               title="Sarkari Talk"
-              className="hidden h-8 shrink-0 items-center justify-center rounded-[5px_16px_5px_16px] border border-emerald-700/30 bg-gradient-to-br from-[#12A982] via-[#0C9676] to-[#06634F] px-2.5 py-1.5 text-[10px] font-extrabold tracking-wide text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md hover:brightness-105 whitespace-nowrap sm:inline-flex"
+              className="hidden h-8 shrink-0 items-center justify-center rounded-[16px_16px_4px_16px] border border-[#08745E] bg-[#087F68] px-2.5 py-1.5 text-[10px] font-extrabold tracking-wide text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md hover:brightness-105 whitespace-nowrap sm:inline-flex"
             >
               <span>{isHindi ? 'सरकारी टॉक' : 'Sarkari Talk'}</span>
             </a>
@@ -187,18 +187,18 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               <button
                 key={link.id}
                 onClick={() => handleLinkClick(link.id)}
-                className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer block ${
-                  activeSection === link.id ? 'bg-red-50 text-[#C62828] font-bold' : 'text-slate-700 hover:bg-red-50 hover:text-[#C62828]'
+                className={`w-full text-left px-4 py-2.5 rounded-[4px_16px_4px_16px] border-l-[3px] text-xs font-bold transition-all cursor-pointer block ${
+                  activeSection === link.id ? 'border-violet-500 bg-violet-50 text-violet-900' : 'border-violet-200 text-slate-700 hover:border-violet-400 hover:bg-violet-50'
                 }`}
               >
                 {link.label}
               </button>
             ))}
             <div className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3">
-              <a href="https://www.instagram.com/tanshuonline?obrf=MTY3dmhkNTV2cHk1Mw==" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-[15px_5px_15px_5px] border border-pink-200 bg-gradient-to-br from-[#FFF0F6] to-[#FCE7F3] px-3 py-2 text-xs font-bold text-[#B83269] shadow-sm hover:-translate-y-0.5 hover:shadow-md"><Instagram className="h-4 w-4" /> Instagram</a>
-              <a href="https://www.facebook.com/share/19bDrHwUdD/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-gradient-to-r from-[#EAF4FF] to-[#DCEBFF] px-3 py-2 text-xs font-bold text-[#1769AA] shadow-sm hover:-translate-y-0.5 hover:shadow-md"><Facebook className="h-4 w-4" /> Facebook</a>
-              <a href="https://youtube.com/@tanshuonline?si=MSwlXsajZRAZUl0-" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-[6px_6px_16px_6px] border border-red-200 bg-gradient-to-br from-[#FFF1F0] to-[#FFE1DE] px-3 py-2 text-xs font-bold text-[#B4232F] shadow-sm hover:-translate-y-0.5 hover:shadow-md"><Youtube className="h-4 w-4" /> YouTube</a>
-              <a href="https://wa.me/919360714846" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-[18px_18px_5px_18px] border border-emerald-200 bg-gradient-to-br from-[#E7FFF5] to-[#D1FAE5] px-3 py-2 text-xs font-bold text-[#087F5B] shadow-sm hover:-translate-y-0.5 hover:shadow-md"><MessageCircle className="h-4 w-4" /> WhatsApp</a>
+              <a href="https://www.instagram.com/tanshuonline?obrf=MTY3dmhkNTV2cHk1Mw==" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-[18px_5px_18px_5px] border border-[#E9A3C4] bg-[#FFF1F7] px-3 py-2 text-xs font-bold text-[#B83269] shadow-sm hover:-translate-y-0.5 hover:shadow-md"><Instagram className="h-4 w-4" /> Instagram</a>
+              <a href="https://www.facebook.com/share/19bDrHwUdD/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-[5px_18px_18px_5px] border border-[#9CC7F2] bg-[#EDF6FF] px-3 py-2 text-xs font-bold text-[#1769AA] shadow-sm hover:-translate-y-0.5 hover:shadow-md"><Facebook className="h-4 w-4" /> Facebook</a>
+              <a href="https://youtube.com/@tanshuonline?si=MSwlXsajZRAZUl0-" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-[4px_4px_15px_4px] border border-[#F2A09A] bg-[#FFF0EE] px-3 py-2 text-xs font-bold text-[#B4232F] shadow-sm hover:-translate-y-0.5 hover:shadow-md"><Youtube className="h-4 w-4" /> YouTube</a>
+              <a href="https://wa.me/919360714846" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-[18px_18px_18px_4px] border border-[#8ED7B7] bg-[#E9FFF5] px-3 py-2 text-xs font-bold text-[#087F5B] shadow-sm hover:-translate-y-0.5 hover:shadow-md"><MessageCircle className="h-4 w-4" /> WhatsApp</a>
             </div>
 
             {/* Mobile Customer Access Trigger */}
@@ -231,7 +231,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
                 href="https://portal.sarkaritalk.workers.dev/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="py-2.5 bg-gradient-to-r from-[#0C9A75] to-[#087F5B] hover:brightness-105 text-white rounded-lg text-xs font-bold text-center block shadow-sm"
+                className="py-2.5 bg-[#087F68] hover:bg-[#066B57] text-white rounded-[16px_16px_4px_16px] border border-emerald-900/20 text-xs font-bold text-center block shadow-sm"
               >
                 {isHindi ? 'सरकारी टॉक' : 'Sarkari Talk'}
               </a>
