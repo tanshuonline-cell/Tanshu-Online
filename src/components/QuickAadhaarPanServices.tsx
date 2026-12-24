@@ -85,7 +85,7 @@ const PAN_DOCUMENTS_2026 = [
   'Exact proof type depends on the correction field and current authorised PAN provider checklist; do not assume every document is accepted for every field'
 ];
 
-export default function QuickAadhaarPanServices() {
+export default function QuickAadhaarPanServices({ onContinue }: { onContinue?: (url: string) => void } = {}) {
   const { isHindi } = useLanguage();
   const [search, setSearch] = useState('');
   const [activeGroup, setActiveGroup] = useState<'all' | 'aadhaar' | 'pan' | 'document'>('all');
@@ -93,6 +93,13 @@ export default function QuickAadhaarPanServices() {
   const [showResults, setShowResults] = useState(false);
   const [copyStatus, setCopyStatus] = useState('');
   const searchAreaRef = useRef<HTMLDivElement>(null);
+
+  const changeGroup = (group: 'all' | 'aadhaar' | 'pan' | 'document') => {
+    setActiveGroup(group);
+    setSearch('');
+    setSelectedId('');
+    setShowResults(true);
+  };
 
   useEffect(() => {
     if (!showResults) return;
@@ -140,10 +147,10 @@ export default function QuickAadhaarPanServices() {
           </div>
           <div className="flex w-full flex-col gap-2 sm:max-w-xl">
             <div className="flex gap-2" role="group" aria-label="Service category">
-              <button type="button" onClick={() => { setActiveGroup('all'); setShowResults(true); }} className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${activeGroup === 'all' ? 'bg-slate-900 text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-slate-400'}`}>{isHindi ? 'सभी' : 'All'}</button>
-              <button type="button" onClick={() => { setActiveGroup('aadhaar'); setShowResults(true); }} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${activeGroup === 'aadhaar' ? 'bg-emerald-700 text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-emerald-300'}`}><Fingerprint size={13} /> Aadhaar</button>
-              <button type="button" onClick={() => { setActiveGroup('pan'); setShowResults(true); }} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${activeGroup === 'pan' ? 'bg-blue-700 text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-blue-300'}`}><CreditCard size={13} /> PAN</button>
-              <button type="button" onClick={() => { setActiveGroup('document'); setShowResults(true); }} className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${activeGroup === 'document' ? 'bg-amber-700 text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-amber-300'}`}>Document</button>
+              <button type="button" onClick={() => changeGroup('all')} className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${activeGroup === 'all' ? 'bg-slate-900 text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-slate-400'}`}>{isHindi ? 'सभी' : 'All'}</button>
+              <button type="button" onClick={() => changeGroup('aadhaar')} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${activeGroup === 'aadhaar' ? 'bg-emerald-700 text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-emerald-300'}`}><Fingerprint size={13} /> Aadhaar</button>
+              <button type="button" onClick={() => changeGroup('pan')} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${activeGroup === 'pan' ? 'bg-blue-700 text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-blue-300'}`}><CreditCard size={13} /> PAN</button>
+              <button type="button" onClick={() => changeGroup('document')} className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${activeGroup === 'document' ? 'bg-amber-700 text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-amber-300'}`}>Document</button>
             </div>
             <div ref={searchAreaRef} className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -190,7 +197,7 @@ export default function QuickAadhaarPanServices() {
             {selected?.id !== 'aadhaar-address-doc' && selectedDocuments.length ? <><p className="mt-2 font-extrabold text-slate-700">{selected?.group === 'pan' ? 'PAN CR-01 / 2026 document options' : 'Document checklist'}</p><ul className="mt-1 list-disc space-y-0.5 pl-4">{selectedDocuments.map((document) => <li key={document}>{document}</li>)}</ul></> : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {selected?.paymentEnabled === false ? <span aria-disabled="true" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-800">{isHindi ? 'भुगतान पुष्टि बाकी' : 'Payment confirmation pending'}</span> : <a href={selected ? `/digital-seva?quickService=${encodeURIComponent(selected.serviceId)}${selected.taskKey ? `&quickTask=${encodeURIComponent(selected.taskKey)}` : ''}&quickTaskLabel=${encodeURIComponent(`${selected.title} / ${selected.hindi}`)}` : '/digital-seva'} className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-extrabold transition ${selected ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white shadow-md hover:from-amber-700 hover:to-amber-800' : 'border border-slate-200 bg-white text-slate-700 hover:border-amber-300 hover:text-amber-800'}`}>
+            {selected?.paymentEnabled === false ? <span aria-disabled="true" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-800">{isHindi ? 'भुगतान पुष्टि बाकी' : 'Payment confirmation pending'}</span> : <a href={selected ? `/?quickService=${encodeURIComponent(selected.serviceId)}${selected.taskKey ? `&quickTask=${encodeURIComponent(selected.taskKey)}` : ''}&quickTaskLabel=${encodeURIComponent(`${selected.title} / ${selected.hindi}`)}` : '/digital-seva'} onClick={(event) => { if (!selected || !onContinue) return; event.preventDefault(); onContinue(event.currentTarget.href); }} className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-extrabold transition ${selected ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white shadow-md hover:from-amber-700 hover:to-amber-800' : 'border border-slate-200 bg-white text-slate-700 hover:border-amber-300 hover:text-amber-800'}`}>
               {isHindi ? 'आगे बढ़ें' : 'Continue'} <ArrowRight className="tanshu-cta-arrow" size={15} />
             </a>}
             <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white/90 p-2">

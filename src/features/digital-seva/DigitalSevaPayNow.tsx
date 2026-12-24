@@ -92,7 +92,7 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
       const draftRaw = window.localStorage.getItem('tanshu-ds-quick-checkout-draft-v1');
       if (draftRaw) {
         const draft = JSON.parse(draftRaw) as { serviceId?: string; name?: string; nameHindi?: string; phone?: string; email?: string; contactConsent?: boolean; termsAccepted?: boolean; refundAccepted?: boolean; termsAcceptedAt?: string; refundAcceptedAt?: string };
-        if ((!quickRequest || draft.serviceId === initialServiceId) && draft.serviceId && SEVA_SERVICES.some((service) => service.id === draft.serviceId)) {
+        if (draft.serviceId && (!initialServiceId || draft.serviceId === initialServiceId) && enabledServices.some((service) => service.id === draft.serviceId)) {
           setSelectedId(draft.serviceId); setName(draft.name || ''); setNameHindi(draft.nameHindi || ''); setPhone(draft.phone || ''); setEmail(draft.email || '');
           setContactConsent(Boolean(draft.contactConsent)); setTermsAccepted(Boolean(draft.termsAccepted)); setRefundAccepted(Boolean(draft.refundAccepted));
           setTermsAcceptedAt(draft.termsAcceptedAt || ''); setRefundAcceptedAt(draft.refundAcceptedAt || '');
@@ -102,8 +102,8 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
       setDraftReady(true);
       if (!saved) return;
       const data = JSON.parse(saved) as { orderId?: string; serviceId?: string; name?: string; nameHindi?: string; phone?: string; email?: string; termsAcceptedAt?: string; refundAcceptedAt?: string; termsPolicyVersion?: string; refundPolicyVersion?: string };
-      if (!data.orderId || !data.serviceId || !SEVA_SERVICES.some((service) => service.id === data.serviceId)) return;
-      if (quickRequest && data.serviceId !== initialServiceId) return;
+      if (!data.orderId || !data.serviceId || !enabledServices.some((service) => service.id === data.serviceId)) return;
+      if (initialServiceId && data.serviceId !== initialServiceId) return;
       setSelectedId(data.serviceId);
       setName(data.name || '');
       setNameHindi(data.nameHindi || '');
