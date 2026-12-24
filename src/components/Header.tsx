@@ -164,7 +164,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               rel="noopener noreferrer"
               aria-label="Open Sarkari Talk in a new tab"
               title="Sarkari Talk"
-              className="hidden h-8 shrink-0 items-center justify-center rounded-lg border border-teal-200 bg-white px-2.5 py-1.5 text-[10px] font-extrabold tracking-wide text-teal-800 shadow-xs transition-colors hover:bg-teal-50 whitespace-nowrap sm:inline-flex"
+              className="hidden h-8 shrink-0 items-center justify-center rounded-lg bg-[#C62828] px-3 py-1.5 text-[10px] font-extrabold tracking-wide text-white shadow-xs transition-colors hover:bg-[#A61F2A] whitespace-nowrap sm:inline-flex"
             >
               <span>{isHindi ? 'सरकारी टॉक' : 'Sarkari Talk'}</span>
             </a>
@@ -231,7 +231,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
                 href="https://portal.sarkaritalk.workers.dev/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="py-2.5 border border-teal-200 bg-white hover:bg-teal-50 text-teal-800 rounded-lg text-xs font-bold text-center block shadow-sm"
+                className="py-2.5 bg-[#C62828] hover:bg-[#A61F2A] text-white rounded-lg text-xs font-bold text-center block shadow-sm"
               >
                 {isHindi ? 'सरकारी टॉक' : 'Sarkari Talk'}
               </a>
