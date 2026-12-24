@@ -119,7 +119,7 @@ export default function DigitalSevaSlipRecovery({ language, onClose, onResumeDra
       <button className="ds-modal-close" onClick={onClose} aria-label="Close"><X size={20} /></button>
       <span className="ds-kicker">{hi ? 'सेवा अनुरोध रिकवरी' : 'SERVICE REQUEST RECOVERY'}</span>
       <h2>{hi ? 'अपना सेवा अनुरोध वापस पाएँ' : 'Recover your service request'}</h2>
-      <p>{hi ? 'वही मोबाइल नंबर, आवेदक का नाम और ईमेल भरें जो अनुरोध के समय दिया था। जमा की गई स्लिप डाउनलोड करें या अधूरा भुगतान-सत्यापित आवेदन वहीं से जारी रखें।' : 'Enter the same mobile number, applicant name and email used for the request. Download a submitted slip or continue a paid application from where you left off.'}</p>
+      <p>{hi ? 'आवेदन के समय दिया गया वही मोबाइल नंबर, पूरा नाम और ईमेल भरें। अधूरा पेमेंट ऑर्डर फिर से खोलें, सफल पेमेंट के बाद आवेदन जारी रखें या जमा की गई स्लिप डाउनलोड करें।' : 'Enter the same mobile number, full name and email used at checkout. Resume an abandoned payment order, continue an application after successful payment, or download a submitted service slip.'}</p>
       <form className="ds-tracking-form" onSubmit={(event) => void recover(event)}>
         <label>{hi ? 'आवेदक का मोबाइल नंबर' : 'Applicant mobile number'}<input inputMode="numeric" autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} maxLength={14} required /></label>
         <label>{hi ? 'आवेदक का पूरा नाम' : 'Applicant full name'}<input autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required /></label>
