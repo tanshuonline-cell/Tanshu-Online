@@ -132,13 +132,13 @@ export default function QuickAadhaarPanServices({ onContinue, onRestore }: { onC
 
   return (
     <section id="quick-aadhaar-pan" className="relative z-20 mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 lg:px-8" aria-label="Quick Aadhaar, PAN and Document services">
-      <div className="overflow-visible rounded-2xl border border-amber-200/80 bg-gradient-to-br from-white via-amber-50/70 to-blue-50/70 p-4 shadow-[0_14px_34px_-24px_rgba(15,23,42,.5)] sm:p-5">
+      <div className="overflow-visible rounded-2xl border border-[#b9c9e8] bg-gradient-to-br from-white via-[#eef4ff] to-[#fff1f2] p-4 shadow-[0_18px_42px_-24px_rgba(15,35,75,.42)] ring-1 ring-white sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <div className="mb-1 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.18em] text-amber-800">
+            <div className="mb-1 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.18em] text-[#9a6b12]">
               <ShieldCheck size={14} /> {isHindi ? 'त्वरित सरकारी सेवा' : 'QUICK GOVERNMENT SERVICES'}
             </div>
-            <h2 className="text-lg font-black tracking-tight text-slate-900 sm:text-xl">
+            <h2 className="text-lg font-black tracking-tight text-[#10264d] sm:text-xl">
               {isHindi ? 'Aadhaar, PAN और Document सेवाएँ' : 'Aadhaar, PAN & Document Services'}
             </h2>
             <p className="mt-0.5 text-xs leading-5 text-slate-600">
@@ -147,10 +147,10 @@ export default function QuickAadhaarPanServices({ onContinue, onRestore }: { onC
           </div>
           <div className="flex w-full flex-col gap-2 sm:max-w-xl">
             <div className="flex gap-2" role="group" aria-label="Service category">
-              <button type="button" onClick={() => changeGroup('all')} className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${activeGroup === 'all' ? 'bg-slate-900 text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-slate-400'}`}>{isHindi ? 'सभी' : 'All'}</button>
-              <button type="button" onClick={() => changeGroup('aadhaar')} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${activeGroup === 'aadhaar' ? 'bg-emerald-700 text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-emerald-300'}`}><Fingerprint size={13} /> Aadhaar</button>
-              <button type="button" onClick={() => changeGroup('pan')} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${activeGroup === 'pan' ? 'bg-blue-700 text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-blue-300'}`}><CreditCard size={13} /> PAN</button>
-              <button type="button" onClick={() => changeGroup('document')} className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${activeGroup === 'document' ? 'bg-amber-700 text-white' : 'border border-slate-200 bg-white text-slate-600 hover:border-amber-300'}`}>Document</button>
+              <button type="button" onClick={() => changeGroup('all')} className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${activeGroup === 'all' ? 'bg-gradient-to-r from-[#10264d] to-[#173e75] text-white shadow-md ring-1 ring-[#d6b35f]' : 'border border-[#d8e1f0] bg-white/95 text-slate-700 hover:border-[#b88b36] hover:text-[#8f1d35]'}`}>{isHindi ? 'सभी' : 'All'}</button>
+              <button type="button" onClick={() => changeGroup('aadhaar')} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${activeGroup === 'aadhaar' ? 'bg-gradient-to-r from-[#0f766e] to-[#115e59] text-white shadow-md' : 'border border-[#d8e1f0] bg-white/95 text-slate-700 hover:border-emerald-400'}`}><Fingerprint size={13} /> Aadhaar</button>
+              <button type="button" onClick={() => changeGroup('pan')} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${activeGroup === 'pan' ? 'bg-gradient-to-r from-[#8f1d35] to-[#b52b45] text-white shadow-md' : 'border border-[#d8e1f0] bg-white/95 text-slate-700 hover:border-[#b52b45] hover:text-[#8f1d35]'}`}><CreditCard size={13} /> PAN</button>
+              <button type="button" onClick={() => changeGroup('document')} className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${activeGroup === 'document' ? 'bg-gradient-to-r from-[#a66a16] to-[#c18a2d] text-white shadow-md' : 'border border-[#d8e1f0] bg-white/95 text-slate-700 hover:border-[#c18a2d]'}`}>Document</button>
             </div>
             <div ref={searchAreaRef} className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -159,7 +159,7 @@ export default function QuickAadhaarPanServices({ onContinue, onRestore }: { onC
                 onChange={(event) => { setSearch(event.target.value); setShowResults(true); setSelectedId(''); }}
                 onFocus={() => setShowResults(true)}
                 placeholder={isHindi ? 'काम खोजें — जैसे आधार पता, PAN DOB, बिहार जाति प्रमाण पत्र…' : 'Search Aadhaar, PAN or a state document — e.g. Bihar caste certificate…'}
-                className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-800 shadow-inner outline-none transition focus:border-amber-400 focus:ring-4 focus:ring-amber-100"
+                className="h-11 w-full rounded-xl border border-[#cbd7ea] bg-white/95 pl-10 pr-4 text-sm text-[#183153] shadow-[inset_0_1px_3px_rgba(16,38,77,.06)] outline-none transition focus:border-[#9b2941] focus:ring-4 focus:ring-[#f8e5e9]"
                 aria-label={isHindi ? 'सेवा खोजें' : 'Search services'}
                 aria-expanded={showResults}
                 aria-controls="quick-aadhaar-pan-search-results"
@@ -190,11 +190,11 @@ export default function QuickAadhaarPanServices({ onContinue, onRestore }: { onC
             </div>
           </div>
         </div>
-        <div className="mt-3 flex flex-col gap-3 border-t border-amber-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-3 flex flex-col gap-3 border-t border-[#d7e1f1] pt-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 text-[11px] leading-5 text-slate-600">
             <style>{`@keyframes restore-arrow-nudge { 0%,100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } } .restore-arrow-motion { animation: restore-arrow-nudge .98s ease-in-out infinite; } .restore-resume-link:hover .restore-arrow-motion, .restore-resume-link:focus-visible .restore-arrow-motion { animation-duration: .2s; } @media (prefers-reduced-motion: reduce) { .restore-arrow-motion { animation: none; } }`}</style>
             <div className="group relative mb-2 inline-flex">
-              <a href="/digital-seva?restore=1" onClick={(event) => { if (!onRestore) return; event.preventDefault(); onRestore(); }} className="restore-resume-link inline-flex items-center gap-2 rounded-lg border border-amber-300/90 bg-white px-3 py-2 text-xs font-extrabold text-amber-900 shadow-sm transition hover:border-amber-500 hover:bg-amber-50 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500" title="फॉर्म वापस पाएं — आपने जहाँ तक फॉर्म भरा है वहाँ से शुरू करें">
+              <a href="/digital-seva?restore=1" onClick={(event) => { if (!onRestore) return; event.preventDefault(); onRestore(); }} className="restore-resume-link inline-flex items-center gap-2 rounded-lg border border-[#d9b65f] bg-gradient-to-r from-[#fff9e9] to-white px-3 py-2 text-xs font-extrabold text-[#8f1d35] shadow-sm transition hover:border-[#a92742] hover:from-[#fff0f2] hover:to-white hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a92742]" title="फॉर्म वापस पाएं — आपने जहाँ तक फॉर्म भरा है वहाँ से शुरू करें">
                 <span aria-hidden="true" className="text-sm">↻</span>
                 <span>{isHindi ? 'Restore / Resume Form · फॉर्म वापस पाएं' : 'Restore / Resume Form'}</span>
                 <ArrowRight size={13} className="restore-arrow-motion" />
@@ -206,10 +206,10 @@ export default function QuickAadhaarPanServices({ onContinue, onRestore }: { onC
             {selected?.id !== 'aadhaar-address-doc' && selectedDocuments.length ? <><p className="mt-2 font-extrabold text-slate-700">{selected?.group === 'pan' ? 'PAN CR-01 / 2026 document options' : 'Document checklist'}</p><ul className="mt-1 list-disc space-y-0.5 pl-4">{selectedDocuments.map((document) => <li key={document}>{document}</li>)}</ul></> : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {selected?.paymentEnabled === false ? <span aria-disabled="true" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-800">{isHindi ? 'भुगतान पुष्टि बाकी' : 'Payment confirmation pending'}</span> : <a href={selected ? `/?quickService=${encodeURIComponent(selected.serviceId)}${selected.taskKey ? `&quickTask=${encodeURIComponent(selected.taskKey)}` : ''}&quickTaskLabel=${encodeURIComponent(`${selected.title} / ${selected.hindi}`)}` : '/digital-seva'} onClick={(event) => { if (!selected || !onContinue) return; event.preventDefault(); onContinue(event.currentTarget.href); }} className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-extrabold transition ${selected ? 'bg-gradient-to-r from-amber-600 to-amber-700 text-white shadow-md hover:from-amber-700 hover:to-amber-800' : 'border border-slate-200 bg-white text-slate-700 hover:border-amber-300 hover:text-amber-800'}`}>
+            {selected?.paymentEnabled === false ? <span aria-disabled="true" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-800">{isHindi ? 'भुगतान पुष्टि बाकी' : 'Payment confirmation pending'}</span> : <a href={selected ? `/?quickService=${encodeURIComponent(selected.serviceId)}${selected.taskKey ? `&quickTask=${encodeURIComponent(selected.taskKey)}` : ''}&quickTaskLabel=${encodeURIComponent(`${selected.title} / ${selected.hindi}`)}` : '/digital-seva'} onClick={(event) => { if (!selected || !onContinue) return; event.preventDefault(); onContinue(event.currentTarget.href); }} className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-extrabold transition ${selected ? 'bg-gradient-to-r from-[#10264d] via-[#173e75] to-[#8f1d35] text-white shadow-lg shadow-[#10264d]/20 hover:from-[#8f1d35] hover:via-[#a92742] hover:to-[#10264d]' : 'border border-[#cbd7ea] bg-white text-[#183153] hover:border-[#a92742] hover:text-[#8f1d35]'}`}>
               {isHindi ? 'आगे बढ़ें' : 'Continue'} <ArrowRight className="tanshu-cta-arrow" size={15} />
             </a>}
-            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white/90 p-2">
+            <div className="flex items-center gap-2 rounded-xl border border-[#d8c8cc] bg-white/95 p-2 shadow-sm">
               <img src={qrImageUrl} alt="TANSHU ONLINE quick Aadhaar and PAN service QR code" width="64" height="64" loading="lazy" referrerPolicy="no-referrer" className="h-16 w-16 rounded-md" />
               <div className="max-w-[130px]">
                 <strong className="block text-[10px] leading-4 text-slate-700">{isHindi ? 'ग्राहक के लिए QR' : 'Customer QR'}</strong>
