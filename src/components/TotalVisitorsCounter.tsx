@@ -69,7 +69,8 @@ export const TotalVisitorsCounter: React.FC<TotalVisitorsCounterProps> = ({ trac
     const observer = new MutationObserver(updateVisibility);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-tanshu-active-tool'] });
     const routeTimer = window.setInterval(updateVisibility, 1000);
-    const refreshTimer = window.setInterval(() => { void refreshTotal(); }, 60000);
+    // The background tracker does not display a counter, so it must not poll the count endpoint.
+    const refreshTimer = trackerOnly ? 0 : window.setInterval(() => { void refreshTotal(); }, 300000);
     const onVisible = () => { if (document.visibilityState === 'visible') { updateVisibility(); void recordVisit(); } };
     window.addEventListener('popstate', updateVisibility);
     document.addEventListener('visibilitychange', onVisible);
@@ -77,11 +78,11 @@ export const TotalVisitorsCounter: React.FC<TotalVisitorsCounterProps> = ({ trac
     return () => {
       observer.disconnect();
       window.clearInterval(routeTimer);
-      window.clearInterval(refreshTimer);
+      if (refreshTimer) window.clearInterval(refreshTimer);
       window.removeEventListener('popstate', updateVisibility);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [recordVisit, refreshTotal, updateVisibility]);
+  }, [recordVisit, refreshTotal, trackerOnly, updateVisibility]);
 
   if (trackerOnly || !visible || total === null) return null;
 
