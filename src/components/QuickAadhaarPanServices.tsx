@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Search, ShieldCheck, Fingerprint, CreditCard, ChevronDown, Landmark } from 'lucide-react';
+import { ArrowRight, Search, ShieldCheck, Fingerprint, CreditCard, ChevronDown } from 'lucide-react';
+import { useSiteMedia } from '../context/SiteMediaContext';
 import { useLanguage } from '../context/LanguageContext';
 
 type QuickService = {
@@ -87,6 +88,10 @@ const PAN_DOCUMENTS_2026 = [
 
 export default function QuickAadhaarPanServices({ onContinue, onRestore }: { onContinue?: (url: string) => void; onRestore?: () => void } = {}) {
   const { isHindi } = useLanguage();
+  const { media } = useSiteMedia();
+  const backdrop = media['quick-government.background'];
+  const backdropScale = Math.min(150, Math.max(70, Number(backdrop?.imageScale) || 100));
+  const backdropOpacity = Math.min(40, Math.max(0, Number(backdrop?.imageOpacity ?? 18)));
   const [search, setSearch] = useState('');
   const [activeGroup, setActiveGroup] = useState<'all' | 'aadhaar' | 'pan' | 'document'>('all');
   const [selectedId, setSelectedId] = useState('');
@@ -132,15 +137,16 @@ export default function QuickAadhaarPanServices({ onContinue, onRestore }: { onC
 
   return (
     <section id="quick-aadhaar-pan" className="relative z-20 mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 lg:px-8" aria-label="Quick Aadhaar, PAN and Document services">
-      <div className="relative isolate overflow-visible rounded-[28px] border border-[#d8bd72]/80 bg-[radial-gradient(ellipse_at_12%_0%,rgba(49,91,151,.55),transparent_42%),radial-gradient(ellipse_at_100%_100%,rgba(143,29,53,.34),transparent_38%),linear-gradient(135deg,#07172f_0%,#10284c_52%,#091a34_100%)] p-4 shadow-[0_26px_65px_-24px_rgba(5,17,38,.72)] ring-1 ring-[#f5e6b7]/40 sm:p-6"><div className="pointer-events-none absolute -right-10 -top-12 h-48 w-48 rounded-full bg-[#d8bd72]/10 blur-3xl"/><div className="pointer-events-none absolute -bottom-16 left-1/3 h-44 w-64 rounded-full bg-[#a92742]/20 blur-3xl"/>
-        <div aria-hidden="true" className="pointer-events-none absolute right-8 top-5 z-0 hidden opacity-[0.10] sm:block"><Landmark size={150} strokeWidth={1.15} className="text-[#f1dda0]"/></div>
-        <div aria-hidden="true" className="pointer-events-none absolute right-5 top-5 z-20 hidden items-center gap-1.5 rounded-full border border-[#e7c978]/45 bg-white/[0.06] px-2.5 py-1 text-[9px] font-extrabold tracking-[.16em] text-[#f1dda0] sm:inline-flex"><ShieldCheck size={12}/> SECURE SERVICES</div>
+      <div className="relative isolate overflow-visible rounded-[28px] border border-[#d8bd72]/80 bg-[radial-gradient(ellipse_at_12%_0%,rgba(49,91,151,.55),transparent_42%),radial-gradient(ellipse_at_100%_100%,rgba(143,29,53,.34),transparent_38%),linear-gradient(135deg,#07172f_0%,#10284c_52%,#091a34_100%)] p-4 shadow-[0_26px_65px_-24px_rgba(5,17,38,.72)] ring-1 ring-[#f5e6b7]/40 sm:p-6">
+        {backdrop?.imageUrl && <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[28px]"><img src={backdrop.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ opacity: backdropOpacity / 100, transform: `scale(${backdropScale / 100})`, mixBlendMode: 'soft-light' }}/><div className="absolute inset-0 bg-gradient-to-r from-[#07172f]/85 via-[#10284c]/60 to-[#091a34]/78"/></div>}
+        <div className="pointer-events-none absolute -right-10 -top-12 h-48 w-48 rounded-full bg-[#d8bd72]/10 blur-3xl"/>
+        <div className="pointer-events-none absolute -bottom-16 left-1/3 h-44 w-64 rounded-full bg-[#a92742]/20 blur-3xl"/>
         <div aria-hidden="true" className="pointer-events-none absolute left-0 top-0 h-12 w-12 rounded-tl-[28px] border-l-2 border-t-2 border-[#e7c978]/55"/>
-        <div aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 h-12 w-12 rounded-br-[28px] border-b-2 border-r-2 border-[#a92742]/70"/>
         <div className="relative z-30 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <div className="mb-1 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.2em] text-[#e7c978]">
-              <ShieldCheck size={14} /> {isHindi ? 'त्वरित सरकारी सेवा' : 'QUICK GOVERNMENT SERVICES'}
+            <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-extrabold uppercase tracking-[.16em] text-[#e7c978]">
+              <span className="inline-flex items-center gap-2"><ShieldCheck size={14} /> {isHindi ? 'त्वरित सरकारी सेवा' : 'QUICK GOVERNMENT SERVICES'}</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e7c978]/35 bg-white/[0.06] px-2 py-0.5 text-[9px] tracking-[.12em] text-[#f1dda0]"><ShieldCheck size={11}/> {isHindi ? 'सुरक्षित सेवाएँ' : 'SECURE SERVICES'}</span>
             </div>
             <h2 className="text-xl font-black tracking-tight text-white drop-shadow-sm sm:text-2xl">
               {isHindi ? 'Aadhaar, PAN और Document सेवाएँ' : 'Aadhaar, PAN & Document Services'}
