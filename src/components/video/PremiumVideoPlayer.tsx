@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Play, Shield, Lock, AlertCircle, RefreshCw, X, CheckCircle, Clock, BookOpen, ExternalLink } from 'lucide-react';
 import { VideoGuide } from '../../types';
+import { useSiteMedia } from '../../context/SiteMediaContext';
 
 interface Props {
   video: VideoGuide;
@@ -17,6 +18,8 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
   onClose,
   onPurchaseAgain,
 }) => {
+  const { media } = useSiteMedia();
+  const brandLogoUrl = media['logo.homepage.header']?.imageUrl;
   const [loading, setLoading] = useState<boolean>(true);
   const [authorized, setAuthorized] = useState<boolean>(false);
   const [playbackToken, setPlaybackToken] = useState<string | null>(null);
@@ -26,10 +29,30 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
   const [activeTab, setActiveTab] = useState<'chapters' | 'about'>('chapters');
   const [isBlurred, setIsBlurred] = useState<boolean>(false);
   const [securityWarning, setSecurityWarning] = useState<string | null>(null);
+  const playerContainerRef = useRef<HTMLDivElement>(null);
+  const isPlayerFullscreen = () => Boolean(
+    playerContainerRef.current &&
+    document.fullscreenElement &&
+    (document.fullscreenElement === playerContainerRef.current ||
+      playerContainerRef.current.contains(document.fullscreenElement))
+  );
+
+  useEffect(() => {
+    const syncFullscreenState = () => {
+      if (isPlayerFullscreen()) {
+        // Keep the native provider fullscreen experience free of site overlays.
+        setIsBlurred(false);
+        setSecurityWarning(null);
+      }
+    };
+    document.addEventListener('fullscreenchange', syncFullscreenState);
+    return () => document.removeEventListener('fullscreenchange', syncFullscreenState);
+  }, []);
 
   // Screen recording & inspection deterrence listeners
   useEffect(() => {
     const handleBlur = () => {
+      if (isPlayerFullscreen()) return;
       setIsBlurred(true);
     };
 
@@ -38,6 +61,7 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
     };
 
     const handleVisibilityChange = () => {
+      if (isPlayerFullscreen()) return;
       if (document.hidden) {
         setIsBlurred(true);
       } else {
@@ -46,6 +70,10 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Fullscreen is a clean viewing/recording surface: no shortcut blocking,
+      // blur overlays, clipboard interference, or capture warning messages.
+      if (isPlayerFullscreen()) return;
+
       // Trap PrintScreen
       if (e.key === 'PrintScreen' || e.keyCode === 44) {
         setIsBlurred(true);
@@ -168,7 +196,9 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
 
         {/* Video Player Display Area (Protected against right-click, screen grabbing, inspect) */}
         <div
+          ref={playerContainerRef}
           onContextMenu={(e) => {
+            if (isPlayerFullscreen()) return;
             e.preventDefault();
             setSecurityWarning('Right-click context menu is disabled for video protection.');
             setTimeout(() => setSecurityWarning(null), 2500);
@@ -197,13 +227,16 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
           ) : authorized ? (
             <div className="relative w-full h-full bg-black">
               {playbackType === 'google_drive' && playbackUrl ? (
-                <iframe
-                  src={playbackUrl}
-                  title={video.title}
-                  className="w-full h-full border-0 select-none pointer-events-auto"
-                  allow="autoplay; encrypted-media; picture-in-picture"
-                  allowFullScreen
-                />
+                <>
+                  <iframe
+                    src={playbackUrl}
+                    title={video.title}
+                    className="w-full h-full border-0 select-none pointer-events-auto"
+                    sandbox="allow-scripts allow-same-origin allow-presentation"
+                    allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                    allowFullScreen
+                  />
+                </>
               ) : playbackType === 'cloudflare' && video.streamVideoId && video.streamVideoId.trim() ? (
                 <iframe
                   src={`https://iframe.videodelivery.net/${video.streamVideoId || playbackToken}?poster=${encodeURIComponent(video.thumbnailUrl || '')}&autoplay=true&controls=true&defaultTextTrack=false`}
@@ -227,6 +260,48 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 />
+              )}
+
+              {/* Animated Tanshu Online brand watermark stays inside the video bounds. */}
+              {brandLogoUrl && (
+                <>
+                  <style>{`
+                    @keyframes tanshu-video-logo-bounce {
+                      0% { left: 3%; top: 8%; }
+                      18% { left: 78%; top: 14%; }
+                      36% { left: 66%; top: 76%; }
+                      54% { left: 8%; top: 68%; }
+                      72% { left: 42%; top: 34%; }
+                      88% { left: 84%; top: 58%; }
+                      100% { left: 3%; top: 8%; }
+                    }
+                    .tanshu-video-logo-bounce {
+                      position: absolute;
+                      z-index: 35;
+                      width: clamp(30px, 4.2vw, 48px);
+                      height: clamp(30px, 4.2vw, 48px);
+                      border-radius: 9999px;
+                      padding: 4px;
+                      object-fit: contain;
+                      background: rgba(0,0,0,.38);
+                      border: 1px solid rgba(255,255,255,.42);
+                      box-shadow: 0 2px 12px rgba(0,0,0,.35);
+                      opacity: .82;
+                      pointer-events: none;
+                      animation: tanshu-video-logo-bounce 24s linear infinite;
+                    }
+                    @media (prefers-reduced-motion: reduce) {
+                      .tanshu-video-logo-bounce { animation: none; left: 3%; top: 8%; }
+                    }
+                  `}</style>
+                  <img
+                    src={brandLogoUrl}
+                    alt="Tanshu Online"
+                    aria-hidden="true"
+                    draggable={false}
+                    className="tanshu-video-logo-bounce"
+                  />
+                </>
               )}
 
               {/* Dynamic Anti-Piracy Watermark Badge (Top Right) */}
