@@ -128,14 +128,21 @@ export default function QuickAadhaarPanServices({ onContinue, onRestore }: { onC
   useEffect(() => {
     const badges = verifiedBadgesRef.current;
     if (!badges || verifiedAnimationActive) return;
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        setVerifiedAnimationActive(true);
-        observer.disconnect();
-      }
-    }, { threshold: 0.25, rootMargin: '0px 0px -8% 0px' });
-    observer.observe(badges);
-    return () => observer.disconnect();
+
+    let previousScrollY = window.scrollY;
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      const scrolledDown = currentScrollY > previousScrollY;
+      previousScrollY = currentScrollY;
+      if (!scrolledDown) return;
+
+      const bounds = badges.getBoundingClientRect();
+      const isVisible = bounds.top < window.innerHeight && bounds.bottom > 0;
+      if (isVisible) setVerifiedAnimationActive(true);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
   }, [verifiedAnimationActive]);
 
   const quickEntryUrl = typeof window !== 'undefined' ? `${window.location.origin}/#quick-aadhaar-pan` : 'https://tanshu-online.pages.dev/#quick-aadhaar-pan';
