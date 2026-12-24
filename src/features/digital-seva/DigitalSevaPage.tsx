@@ -89,7 +89,7 @@ function highlightServiceName(name: string, query: string) {
   return parts.length ? parts : name;
 }
 
-export default function DigitalSevaPage({ onExit }: { onExit?: () => void } = {}) {
+export default function DigitalSevaPage({ onExit, openRestoreOnMount = false }: { onExit?: () => void; openRestoreOnMount?: boolean } = {}) {
   const { media } = useSiteMedia();
   const [language, setLanguage] = useState<'en' | 'hi'>('en');
   const hindi = language === 'hi';
@@ -110,7 +110,15 @@ export default function DigitalSevaPage({ onExit }: { onExit?: () => void } = {}
   const [searchTarget, setSearchTarget] = useState<string | null>(null);
   const [showTrackingInfo, setShowTrackingInfo] = useState(false);
   const [showSlipRecovery, setShowSlipRecovery] = useState(false);
+  const closeSlipRecovery = () => {
+    setShowSlipRecovery(false);
+    if (openRestoreOnMount) onExit?.();
+  };
   useEffect(() => {
+    if (openRestoreOnMount) {
+      setShowSlipRecovery(true);
+      return;
+    }
     const url = new URL(window.location.href);
     if (url.searchParams.get('restore') !== '1') return;
     setShowSlipRecovery(true);
@@ -648,7 +656,7 @@ export default function DigitalSevaPage({ onExit }: { onExit?: () => void } = {}
 
       {!showPaymentSuccess && showBookingForm && selected && <div className="ds-modal-backdrop" role="presentation" onClick={() => setShowBookingForm(false)}><section className="ds-detail-modal ds-booking-modal" role="dialog" aria-modal="true" aria-label={hindi ? 'बुकिंग अनुरोध' : 'Request a booking'} onClick={(event) => event.stopPropagation()}><div className="ds-modal-language-switch" role="group" aria-label={hindi ? 'भाषा चुनें' : 'Choose language'}><button type="button" className={!hindi ? "active" : ""} aria-pressed={!hindi} onClick={() => setLanguage("en")}>English</button><button type="button" className={hindi ? "active" : ""} aria-pressed={hindi} onClick={() => setLanguage("hi")}>हिंदी</button></div><button className="ds-modal-close" onClick={closeBookingForm} aria-label="Close"><X size={20} /></button>{bookingReference ? <><span className="ds-kicker">{hindi ? 'अनुरोध प्राप्त हुआ' : 'REQUEST RECEIVED'}</span><h2>{hindi ? 'आपका बुकिंग अनुरोध सुरक्षित हो गया है' : 'Your booking request is saved'}</h2><p>{hindi ? <>हमने <strong>{selected.hindi}</strong> के लिए आपका अनुरोध दर्ज कर लिया है। यह सहायता का अनुरोध है, सरकारी आवेदन जमा होना नहीं।</> : <>We have recorded your request for <strong>{selected.name}</strong>. This is a request for assistance, not a government application submission.</>}</p><div className="ds-booking-reference"><small>{hindi ? 'आपका बुकिंग रेफरेंस' : 'YOUR BOOKING REFERENCE'}</small><strong>{bookingReference}</strong></div><button type="button" className="ds-modal-book" onClick={openCustomerReceipt} disabled={!bookingReceipt}>{hindi ? 'रसीद डाउनलोड / प्रिंट करें' : 'Download / Print Service Request Slip'} <FileText size={16} /></button><p className="ds-booking-help">{hindi ? 'इस रेफरेंस को सुरक्षित रखें। आप इसी नंबर से अपने काम का स्टेटस देख सकते हैं।' : 'Keep this reference safe. You can use it to check your request status anytime.'}</p><div className="ds-modal-actions"><button className="ds-modal-book" onClick={() => { setTrackingReference(bookingReference); setTrackingResult(null); setTrackingError(''); setShowTrackingInfo(true); closeBookingForm(); }}>{hindi ? 'स्टेटस देखें' : 'Track status'} <ArrowRight className="tanshu-cta-arrow" size={15} /></button><button className="ds-modal-done" onClick={() => { closeBookingForm(); setSelected(null); }}>{hindi ? 'ठीक है' : 'Done'}</button></div></> : <><span className="ds-kicker">{hindi ? 'बुकिंग अनुरोध' : 'BOOKING REQUEST'}</span><h2>{hindi ? 'इस सेवा के लिए अनुरोध करें' : 'Request this service'}</h2><p>{hindi ? 'सेवा:' : 'Service:'} <strong>{hindi ? selected.hindi : selected.name}</strong></p><div className="ds-booking-fee-summary"><strong>{hindi ? 'अनुरोध से पहले शुल्क विवरण' : 'Fee summary before request'}</strong><p><b>{hindi ? 'सरकारी / प्रदाता शुल्क:' : 'Government / provider fee:'}</b> {getServiceFeeDisclosure(selected).governmentFee}</p><p><b>{hindi ? 'TANSHU ONLINE सेवा शुल्क:' : 'TANSHU ONLINE fee:'}</b> {getServiceFeeDisclosure(selected).serviceFee}</p><p>{hindi ? <><b>रिफंड:</b> सरकारी/प्रदाता रिफंड सेवा विवरण में दिए गए आधिकारिक मार्ग के अनुसार होगा। TANSHU शुल्क में समायोजन वास्तव में किए गए काम और नीचे दी गई रिफंड नीति पर आधारित होगा।</> : <><b>Refund:</b> Government/provider refund follows the exact official route shown in the service details. TANSHU fee adjustments are based on work actually completed and the Refund Policy below.</>}</p><small>{hindi ? 'केवल Preview Sandbox परीक्षण है; कोई वास्तविक पैसा नहीं लिया जाता और लाइव भुगतान बंद है।' : 'Preview Sandbox testing only; no real money is collected and live payments are disabled.'}</small></div><DigitalSevaApplicationForm service={selected} language={language} prepaidPayment={paidCheckout} recoveredDraft={recoveredDraft} onSubmitted={(reference, receipt) => { clearDigitalSevaRecoveryMarkers(); setPaidCheckout(null); setRecoveredDraft(null); setBookingReference(reference); setBookingReceipt(receipt); setShowBookingForm(false); setShowSubmissionSuccess(true); }} /></>}</section></div>}
       {creativeStudioCategory && <CreativeServicesStudio category={creativeStudioCategory} language={language} onClose={() => setCreativeStudioCategory(null)} onRequestQuote={(serviceId) => { const service = SEVA_SERVICES.find((item) => item.id === serviceId); if (!service) return; setSelected(service); setCreativeStudioCategory(null); openPayNowCenter(service.id); }} />}
-      {showSlipRecovery && <DigitalSevaSlipRecovery language={language} onClose={() => setShowSlipRecovery(false)} onResumeOrder={async (order) => {
+      {showSlipRecovery && <DigitalSevaSlipRecovery language={language} onClose={closeSlipRecovery} onResumeOrder={async (order) => {
         const service = SEVA_SERVICES.find((item) => item.id === order.serviceId);
         if (!service) return;
         if (order.status === 'PENDING') {
