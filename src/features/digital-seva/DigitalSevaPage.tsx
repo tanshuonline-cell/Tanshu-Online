@@ -110,6 +110,13 @@ export default function DigitalSevaPage({ onExit }: { onExit?: () => void } = {}
   const [searchTarget, setSearchTarget] = useState<string | null>(null);
   const [showTrackingInfo, setShowTrackingInfo] = useState(false);
   const [showSlipRecovery, setShowSlipRecovery] = useState(false);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('restore') !== '1') return;
+    setShowSlipRecovery(true);
+    url.searchParams.delete('restore');
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  }, []);
   const [trackingReference, setTrackingReference] = useState('');
   const [trackingLoading, setTrackingLoading] = useState(false);
   const [trackingError, setTrackingError] = useState('');
