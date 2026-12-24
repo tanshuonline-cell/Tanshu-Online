@@ -25,7 +25,10 @@ export const VideoLearningCenter: React.FC<Props> = ({
   const [dragOffset, setDragOffset] = useState(0);
   const dragStartX = useRef<number | null>(null);
   const dragged = useRef(false);
-  const carouselStep = typeof window !== 'undefined' && window.innerWidth < 640 ? 165 : 230;
+  const isCompactOrbit = typeof window !== 'undefined' && window.innerWidth < 640;
+  const orbitRadiusX = isCompactOrbit ? 176 : 390;
+  const orbitAngleStep = displayedVideos.length > 5 ? Math.min(0.62, (Math.PI * 1.35) / displayedVideos.length) : 0.72;
+  const dragStep = isCompactOrbit ? 150 : 210;
   const moveCarousel = (direction: number) => {
     if (displayedVideos.length) setActiveVideoIndex((current) => (current + direction + displayedVideos.length) % displayedVideos.length);
   };
@@ -33,7 +36,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     dragStartX.current = event.clientX;
     dragged.current = false;
-    (event.target as HTMLElement).setPointerCapture?.(event.pointerId);
+    event.currentTarget.setPointerCapture?.(event.pointerId);
   };
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (dragStartX.current === null) return;
@@ -43,7 +46,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
   };
   const handlePointerEnd = () => {
     if (dragStartX.current !== null && Math.abs(dragOffset) > 45) {
-      const steps = Math.max(1, Math.round(Math.abs(dragOffset) / carouselStep));
+      const steps = Math.max(1, Math.round(Math.abs(dragOffset) / dragStep));
       moveCarousel(dragOffset < 0 ? steps : -steps);
     }
     dragStartX.current = null;
@@ -109,15 +112,19 @@ export const VideoLearningCenter: React.FC<Props> = ({
 .orbit-intro-wrap { position:relative; z-index:5; padding:8px 0 18px; }
 .orbit-intro-wrap > * { filter:drop-shadow(0 14px 28px rgba(15,23,42,.16)); }
 .orbit-carousel-shell { position:relative; isolation:isolate; min-height:390px; padding:14px 0 34px; overflow:hidden; touch-action:pan-y; }
-.orbit-carousel-halo { position:absolute; width:min(92%,980px); height:190px; left:50%; bottom:65px; transform:translateX(-50%); border:2px solid rgba(245,158,11,.48); border-radius:50%; box-shadow:0 0 18px rgba(245,158,11,.18),inset 0 0 24px rgba(245,158,11,.08); pointer-events:none; }
-.orbit-carousel-stage { position:relative; height:330px; perspective:1400px; cursor:grab; user-select:none; -webkit-user-select:none; }
+.orbit-carousel-halo { position:absolute; width:min(92%,980px); height:190px; left:50%; bottom:65px; transform:translateX(-50%) rotateX(62deg); border:2px solid rgba(245,158,11,.48); border-radius:50%; box-shadow:0 0 18px rgba(245,158,11,.18),inset 0 0 24px rgba(245,158,11,.08); pointer-events:none; }
+.orbit-carousel-shell::before { content:""; position:absolute; width:min(78%,760px); height:140px; left:50%; top:42px; transform:translateX(-50%); border-radius:50%; background:radial-gradient(ellipse,rgba(59,130,246,.10),rgba(245,158,11,.06) 45%,transparent 72%); filter:blur(14px); pointer-events:none; }
+.orbit-carousel-stage { position:relative; height:330px; perspective:1600px; transform-style:preserve-3d; cursor:grab; user-select:none; -webkit-user-select:none; }
 .orbit-carousel-stage:active { cursor:grabbing; }
-.orbit-video-card { position:absolute; top:8px; width:min(250px,72vw); min-height:286px; transform-origin:center 85%; box-shadow:0 18px 34px rgba(15,23,42,.18); will-change:transform; }
+.orbit-video-card { position:absolute; top:8px; width:min(250px,72vw); min-height:286px; transform-origin:center 50%; box-shadow:0 22px 42px rgba(15,23,42,.22); will-change:transform; backface-visibility:hidden; }
 .orbit-video-card img { pointer-events:none; }
 .orbit-arrow { position:absolute; top:42%; z-index:40; width:42px; height:42px; border-radius:999px; color:white; background:rgba(15,23,42,.78); border:1px solid rgba(255,255,255,.5); font-size:30px; line-height:1; box-shadow:0 8px 22px rgba(15,23,42,.2); cursor:pointer; transition:transform .2s,background .2s; }
 .orbit-arrow:hover { transform:scale(1.08); background:#1d4ed8; }
 .orbit-arrow-left { left:8px; } .orbit-arrow-right { right:8px; }
 .orbit-carousel-hint { position:relative; z-index:3; text-align:center; margin-top:8px; color:#64748b; font-size:11px; font-weight:700; }
+.orbit-video-card { transition:transform .52s cubic-bezier(.2,.75,.25,1),opacity .35s ease,box-shadow .25s ease; }
+.orbit-video-card:hover { box-shadow:0 26px 48px rgba(15,23,42,.28); }
+@media (max-width:639px) { .orbit-carousel-stage { perspective:1100px; } .orbit-carousel-halo { width:96%; } }
 @media (min-width:768px) { .orbit-carousel-shell { min-height:410px; } .orbit-carousel-stage { height:350px; } .orbit-video-card { width:260px; min-height:300px; } }
 @media (max-width:639px) { .orbit-carousel-shell { min-height:350px; margin-inline:-8px; } .orbit-carousel-stage { height:300px; } .orbit-video-card { width:min(224px,76vw); min-height:270px; } .orbit-carousel-halo { height:150px; bottom:60px; } .orbit-arrow { width:34px; height:34px; font-size:25px; top:40%; } }
 @media (prefers-reduced-motion:reduce) { .orbit-video-card,.orbit-arrow { transition:none !important; } }
@@ -137,10 +144,14 @@ export const VideoLearningCenter: React.FC<Props> = ({
               const isActive39Video = video.id === 'video_1793562264012' && price === 39;
               const relative = getRelativeIndex(index);
               const distance = Math.abs(relative);
-              const offset = relative * carouselStep + dragOffset;
-              const scale = Math.max(0.72, 1 - distance * 0.105);
-              const opacity = distance > 2 ? 0 : Math.max(0.48, 1 - distance * 0.18);
-              const cardStyle: React.CSSProperties = { left:'50%', transform:`translateX(calc(-50% + ${offset}px)) translateY(${distance*17}px) perspective(1000px) rotateY(${relative*-13}deg) scale(${scale})`, zIndex:20-distance, opacity, pointerEvents:distance>2?'none':'auto' };
+              // Move each card along an elliptical front arc instead of a flat horizontal row.
+              const angle = relative * orbitAngleStep + dragOffset / orbitRadiusX;
+              const x = Math.sin(angle) * orbitRadiusX;
+              const y = (1 - Math.cos(angle)) * (isCompactOrbit ? 82 : 112);
+              const scale = 0.82 + Math.max(0, Math.cos(angle)) * 0.18;
+              const opacity = distance > 2 ? 0 : Math.max(0.42, 1 - distance * 0.16);
+              const rotateY = -Math.sin(angle) * 30;
+              const cardStyle: React.CSSProperties = { left:'50%', transform:`translate3d(calc(-50% + ${x}px), ${y}px, 0) perspective(1200px) rotateY(${rotateY}deg) scale(${scale})`, zIndex:30-Math.round(Math.abs(angle)*10), opacity, pointerEvents:distance>2?'none':'auto' };
               return (
                 <div key={video.id} style={cardStyle} className={`orbit-video-card group bg-white rounded-2xl border border-slate-200 hover:border-blue-400 hover:shadow-2xl transition-all duration-300 flex flex-col overflow-hidden ${isActive39Video ? 'video39-active-glow' : ''}`}>
                   <div onClick={() => onSelectVideo(video)} className="relative aspect-video bg-slate-900 overflow-hidden cursor-pointer">
