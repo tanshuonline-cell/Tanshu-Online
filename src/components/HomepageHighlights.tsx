@@ -51,11 +51,11 @@ const highlights: HighlightItem[] = [
   },
   {
     icon: UsersRound,
-    value: '1,275+',
-    titleEn: 'Unique Visitors',
-    titleHi: 'अलग-अलग विज़िटर',
-    detailEn: 'Real visitors recorded on Tanshu Online',
-    detailHi: 'Tanshu Online पर दर्ज वास्तविक विज़िटर',
+    value: '1.275K',
+    titleEn: 'People Reached',
+    titleHi: 'वेबसाइट तक पहुँचे लोग',
+    detailEn: 'Unique visitors recorded on Tanshu Online',
+    detailHi: 'Tanshu Online पर दर्ज अलग-अलग विज़िटर',
   },
 ];
 
