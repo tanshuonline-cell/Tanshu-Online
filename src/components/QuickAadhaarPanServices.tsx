@@ -209,7 +209,6 @@ export default function QuickAadhaarPanServices({ onContinue, onRestore }: { onC
                 <span>{isHindi ? 'Restore / Resume Form · फॉर्म वापस पाएं' : 'Restore / Resume Form'}</span>
                 <ArrowRight size={13} className="restore-arrow-motion" />
               </a>
-              <span className="max-w-[260px] text-[11px] leading-4 text-[#e5d8b5]">आपने जहाँ तक फॉर्म भरा है, वहीं से दोबारा शुरू करें।</span>
             </div>
             <p>{selected ? (selected.paymentEnabled === false ? (isHindi ? `${selected.hindi} — ऑनलाइन भुगतान अभी उपलब्ध नहीं; आधिकारिक सेवा मार्ग की पुष्टि बाकी है।` : `${selected.title} — online payment remains disabled until the official service route is verified.`) : (isHindi ? `चुनी गई सेवा: ${selected.hindi}` : `Selected: ${selected.title}`)) : (isHindi ? 'आधार, PAN और राज्यवार Document सेवाएँ खोजकर चुनें।' : 'Search Aadhaar, PAN and state-wise Document services.')}</p>
             {selected?.feeLabel && <p className="mt-1 font-bold text-[#f0d88e]">{selected.feeLabel}</p>}
