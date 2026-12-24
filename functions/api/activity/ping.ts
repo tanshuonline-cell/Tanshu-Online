@@ -89,7 +89,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     await env.DB.prepare(
       'INSERT INTO site_live_activity (visitor_hash, display_name, tool_label, page_path, last_seen_at) VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP) ON CONFLICT(visitor_hash) DO UPDATE SET display_name = excluded.display_name, tool_label = excluded.tool_label, page_path = excluded.page_path, last_seen_at = CURRENT_TIMESTAMP'
     ).bind(visitorHash, displayName, tool, pagePath).run();
-    await env.DB.prepare("DELETE FROM site_live_activity WHERE last_seen_at < datetime('now', '-5 minutes')").run();
+    // Old rows are cleaned by the throttled read path, not on every heartbeat.
     return json({ success: true });
   } catch {
     return json({ success: false, error: 'Live activity storage is not ready. Apply migration 0017 first.' }, 503);

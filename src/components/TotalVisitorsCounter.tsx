@@ -6,6 +6,7 @@ type VisitorResponse = { success?: boolean; total?: number };
 
 // Display baseline: production visitor count will build on top of 10,000.
 const VISITOR_STARTING_BASELINE = 10_000;
+const VISITOR_DISPLAY_REFRESH_MS = 12 * 60 * 60 * 1000;
 
 function getPersistentVisitorId(): string {
   const key = 'tanshu_unique_visitor_id';
@@ -35,6 +36,16 @@ export const TotalVisitorsCounter: React.FC<TotalVisitorsCounterProps> = ({ trac
     setVisible(!trackerOnly && window.location.pathname === '/' && !document.documentElement.dataset.tanshuActiveTool);
   }, [trackerOnly]);
 
+  const refreshTotal = useCallback(async () => {
+    try {
+      const response = await fetch('/api/visitors', { credentials: 'same-origin', cache: 'no-store' });
+      const data = await response.json() as VisitorResponse;
+      if (response.ok && data.success && Number.isFinite(data.total)) setTotal(VISITOR_STARTING_BASELINE + (data.total as number));
+    } catch {
+      // Keep the last known count if the network is unavailable.
+    }
+  }, []);
+
   const recordVisit = useCallback(async () => {
     if (document.visibilityState === 'hidden') return;
     const path = window.location.pathname;
@@ -49,27 +60,19 @@ export const TotalVisitorsCounter: React.FC<TotalVisitorsCounterProps> = ({ trac
         keepalive: true,
       });
       const data = await response.json() as VisitorResponse;
-      if (response.ok && data.success && Number.isFinite(data.total)) setTotal(VISITOR_STARTING_BASELINE + (data.total as number));
+      // Tracking remains active; only the displayed total is refreshed from the 12-hour cached GET.
+      if (response.ok && data.success && !trackerOnly) void refreshTotal();
     } catch {
       // Visitor counting is best-effort and must never interrupt the site.
     }
-  }, [trackerOnly, visitorId]);
-
-  const refreshTotal = useCallback(async () => {
-    try {
-      const response = await fetch('/api/visitors', { credentials: 'same-origin', cache: 'no-store' });
-      const data = await response.json() as VisitorResponse;
-      if (response.ok && data.success && Number.isFinite(data.total)) setTotal(VISITOR_STARTING_BASELINE + (data.total as number));
-    } catch {
-      // Keep the last known count if the network is unavailable.
-    }
-  }, []);
+  }, [refreshTotal, trackerOnly, visitorId]);
 
   useEffect(() => {
     const observer = new MutationObserver(updateVisibility);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-tanshu-active-tool'] });
     const routeTimer = window.setInterval(updateVisibility, 1000);
-    const refreshTimer = window.setInterval(() => { void refreshTotal(); }, 60000);
+    // The displayed total is refreshed every 12 hours; the API also caches COUNT(*) at the edge.
+    const refreshTimer = trackerOnly ? 0 : window.setInterval(() => { void refreshTotal(); }, VISITOR_DISPLAY_REFRESH_MS);
     const onVisible = () => { if (document.visibilityState === 'visible') { updateVisibility(); void recordVisit(); } };
     window.addEventListener('popstate', updateVisibility);
     document.addEventListener('visibilitychange', onVisible);
@@ -77,11 +80,11 @@ export const TotalVisitorsCounter: React.FC<TotalVisitorsCounterProps> = ({ trac
     return () => {
       observer.disconnect();
       window.clearInterval(routeTimer);
-      window.clearInterval(refreshTimer);
+      if (refreshTimer) window.clearInterval(refreshTimer);
       window.removeEventListener('popstate', updateVisibility);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [recordVisit, refreshTotal, updateVisibility]);
+  }, [recordVisit, refreshTotal, trackerOnly, updateVisibility]);
 
   if (trackerOnly || !visible || total === null) return null;
 
