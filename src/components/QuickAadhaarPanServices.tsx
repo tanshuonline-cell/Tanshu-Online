@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Search, ShieldCheck, Fingerprint, CreditCard, ChevronDown } from 'lucide-react';
+import { ArrowRight, Search, ShieldCheck, Fingerprint, CreditCard, ChevronDown, Check } from 'lucide-react';
 import { useSiteMedia } from '../context/SiteMediaContext';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -144,9 +144,10 @@ export default function QuickAadhaarPanServices({ onContinue, onRestore }: { onC
         <div aria-hidden="true" className="pointer-events-none absolute left-0 top-0 h-12 w-12 rounded-tl-[28px] border-l-2 border-t-2 border-[#e7c978]/55"/>
         <div className="relative z-30 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
+            <style>{`@keyframes service-check-pop { 0% { transform: scale(.35); opacity: 0; } 65% { transform: scale(1.16); opacity: 1; } 100% { transform: scale(1); opacity: 1; } } @keyframes service-check-glow { 0%,100% { box-shadow: 0 0 0 0 rgba(34,197,94,.0), 0 1px 5px rgba(0,0,0,.18); } 50% { box-shadow: 0 0 0 4px rgba(34,197,94,.16), 0 1px 8px rgba(0,0,0,.2); } } .service-check-mark { animation: service-check-pop .55s cubic-bezier(.2,.8,.2,1) both, service-check-glow 2.4s ease-in-out .55s infinite; } @media (prefers-reduced-motion: reduce) { .service-check-mark { animation: none; } }`}</style>
             <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-extrabold uppercase tracking-[.16em]">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d9a45b]/70 bg-gradient-to-r from-[#7f1934] via-[#9e233e] to-[#74172f] px-2.5 py-1 text-[9px] font-extrabold tracking-[.12em] text-white shadow-[0_3px_12px_rgba(143,29,53,.28)]"><ShieldCheck size={14} className="text-[#f3d58c]" /> {isHindi ? 'त्वरित सरकारी सेवा' : 'QUICK GOVERNMENT SERVICES'}</span>
-              <span className="inline-flex items-center gap-2 text-[#e7c978]"><ShieldCheck size={11} /> {isHindi ? 'सुरक्षित सेवाएँ' : 'SECURE SERVICES'}</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d9a45b]/70 bg-gradient-to-r from-[#7f1934] via-[#9e233e] to-[#74172f] px-2.5 py-1 text-[9px] font-extrabold tracking-[.12em] text-white shadow-[0_3px_12px_rgba(143,29,53,.28)]"><ShieldCheck size={14} className="text-[#f3d58c]" /> {isHindi ? 'त्वरित सरकारी सेवा' : 'QUICK GOVERNMENT SERVICES'}<span aria-hidden="true" className="service-check-mark inline-flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-full border border-white/90 bg-gradient-to-br from-[#4ade80] to-[#15803d] text-white"><Check size={11} strokeWidth={3.5}/></span></span>
+              <span className="inline-flex items-center gap-2 text-[#e7c978]"><ShieldCheck size={11} /> {isHindi ? 'सुरक्षित सेवाएँ' : 'SECURE SERVICES'}<span aria-hidden="true" className="service-check-mark inline-flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-full border border-white/90 bg-gradient-to-br from-[#4ade80] to-[#15803d] text-white"><Check size={11} strokeWidth={3.5}/></span></span>
             </div>
             <h2 className="text-xl font-black tracking-tight text-white drop-shadow-sm sm:text-2xl">
               {isHindi ? 'Aadhaar, PAN और Document सेवाएँ' : 'Aadhaar, PAN & Document Services'}
