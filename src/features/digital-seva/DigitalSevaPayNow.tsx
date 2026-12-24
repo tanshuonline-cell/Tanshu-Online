@@ -42,17 +42,25 @@ export interface PrepaidDigitalSevaPayment {
   quickTaskLabel?: string;
   customerPhone: string;
   customerEmail: string;
-  consent: true;
-  termsAccepted: true;
+  consent: boolean;
+  termsAccepted: boolean;
   termsAcceptedAt: string;
-  refundPolicyAccepted: true;
+  refundPolicyAccepted: boolean;
   refundAcceptedAt: string;
   termsPolicyVersion: string;
   refundPolicyVersion: string;
 }
 
+export interface RecoveredDigitalSevaCheckout {
+  orderId: string;
+  serviceId: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string;
+}
 interface Props {
   language: 'en' | 'hi';
+  recoveredCheckout?: RecoveredDigitalSevaCheckout | null;
   onClose: () => void;
   initialServiceId?: string;
   serviceScope?: 'aadhaar-pan';
@@ -62,7 +70,7 @@ interface Props {
   onPaid: (service: SevaService, payment: PrepaidDigitalSevaPayment) => void;
 }
 
-export default function DigitalSevaPayNow({ language, onClose, initialServiceId, serviceScope, quickRequest = false, quickTaskKey, quickTaskLabel, onPaid }: Props) {
+export default function DigitalSevaPayNow({ language, onClose, initialServiceId, serviceScope, quickRequest = false, quickTaskKey, quickTaskLabel, recoveredCheckout, onPaid }: Props) {
   const hi = language === 'hi';
   const [selectedId, setSelectedId] = useState(initialServiceId || (serviceScope === 'aadhaar-pan' ? 'aadhaar-address-doc' : 'pan-new'));
   const [name, setName] = useState('');
@@ -88,11 +96,29 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
   const enabledServices = serviceScope === 'aadhaar-pan' ? SEVA_SERVICES.filter((service) => QUICK_AADHAAR_PAN_IDS.includes(service.id)) : SEVA_SERVICES;
 
   useEffect(() => {
+    if (recoveredCheckout) {
+      const recoveredService = enabledServices.find((service) => service.id === recoveredCheckout.serviceId);
+      if (recoveredService) {
+        setSelectedId(recoveredService.id);
+        setName(recoveredCheckout.customerName);
+        setPhone(recoveredCheckout.customerPhone);
+        setEmail(recoveredCheckout.customerEmail);
+        setPendingOrderId(recoveredCheckout.orderId);
+        setContactConsent(true);
+        // Require the customer to review and accept the current policy versions again.
+        setTermsAccepted(false);
+        setRefundAccepted(false);
+        setTermsAcceptedAt('');
+        setRefundAcceptedAt('');
+      }
+      setDraftReady(true);
+      return;
+    }
     try {
       const draftRaw = window.localStorage.getItem('tanshu-ds-quick-checkout-draft-v1');
       if (draftRaw) {
         const draft = JSON.parse(draftRaw) as { serviceId?: string; name?: string; nameHindi?: string; phone?: string; email?: string; contactConsent?: boolean; termsAccepted?: boolean; refundAccepted?: boolean; termsAcceptedAt?: string; refundAcceptedAt?: string };
-        if ((!quickRequest || draft.serviceId === initialServiceId) && draft.serviceId && SEVA_SERVICES.some((service) => service.id === draft.serviceId)) {
+        if (draft.serviceId && (!initialServiceId || draft.serviceId === initialServiceId) && enabledServices.some((service) => service.id === draft.serviceId)) {
           setSelectedId(draft.serviceId); setName(draft.name || ''); setNameHindi(draft.nameHindi || ''); setPhone(draft.phone || ''); setEmail(draft.email || '');
           setContactConsent(Boolean(draft.contactConsent)); setTermsAccepted(Boolean(draft.termsAccepted)); setRefundAccepted(Boolean(draft.refundAccepted));
           setTermsAcceptedAt(draft.termsAcceptedAt || ''); setRefundAcceptedAt(draft.refundAcceptedAt || '');
@@ -102,8 +128,8 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
       setDraftReady(true);
       if (!saved) return;
       const data = JSON.parse(saved) as { orderId?: string; serviceId?: string; name?: string; nameHindi?: string; phone?: string; email?: string; termsAcceptedAt?: string; refundAcceptedAt?: string; termsPolicyVersion?: string; refundPolicyVersion?: string };
-      if (!data.orderId || !data.serviceId || !SEVA_SERVICES.some((service) => service.id === data.serviceId)) return;
-      if (quickRequest && data.serviceId !== initialServiceId) return;
+      if (!data.orderId || !data.serviceId || !enabledServices.some((service) => service.id === data.serviceId)) return;
+      if (initialServiceId && data.serviceId !== initialServiceId) return;
       setSelectedId(data.serviceId);
       setName(data.name || '');
       setNameHindi(data.nameHindi || '');
@@ -117,7 +143,7 @@ export default function DigitalSevaPayNow({ language, onClose, initialServiceId,
       setTermsAcceptedAt(currentPolicyVersions ? (data.termsAcceptedAt || new Date().toISOString()) : '');
       setRefundAcceptedAt(currentPolicyVersions ? (data.refundAcceptedAt || new Date().toISOString()) : '');
     } catch { /* invalid recovery data is ignored */ }
-  }, []);
+  }, [recoveredCheckout]);
 
   useEffect(() => {
     if (!draftReady) return;

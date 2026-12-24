@@ -176,7 +176,8 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       const phone = normalizePhone(body.phone);
       const name = String(body.name || '').trim().replace(/\s+/g, ' ');
       const email = String(body.email || '').trim().toLowerCase();
-      if (!/^\d{10}$/.test(phone) || name.length < 2 || name.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+      const checkoutName = String(body.checkoutName || name).trim().replace(/\s+/g, ' ');
+      if (!/^\d{10}$/.test(phone) || name.length < 2 || name.length > 100 || checkoutName.length < 2 || checkoutName.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
         return json({ success: false, error: 'Enter the same mobile, full name and email used in the application.' }, 400);
       }
       const identity = await identityKey(phone, name, email);
@@ -203,7 +204,56 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
           draft
         });
       }
-      return json({ success: true, drafts });
+      // Also recover checkout attempts that were created before the customer completed payment.
+      // The local row is only a lookup candidate: identity is rechecked against Cashfree's
+      // authoritative order details before any order reference is returned to the browser.
+      if (!env.CASHFREE_APP_ID || !env.CASHFREE_SECRET_KEY) throw new Error('Cashfree order verification is not configured.');
+      const pendingOrders: Array<Record<string, unknown>> = [];
+      const candidates = await env.DIGITAL_SEVA_DB.prepare(
+        `SELECT order_id, service_id, customer_phone, amount, currency, payment_session_id, status, created_at
+         FROM digital_seva_checkout_orders
+         WHERE customer_phone = ? AND status IN ('PENDING', 'PAID') AND booking_id IS NULL
+         ORDER BY created_at DESC LIMIT 10`
+      ).bind(phone).all();
+      const alreadyListed = new Set(drafts.map((item: any) => String(item.orderId)));
+      for (const candidate of candidates.results || []) {
+        const candidateOrderId = String(candidate.order_id || '');
+        if (!candidateOrderId || alreadyListed.has(candidateOrderId)) continue;
+        const candidateServiceId = String(candidate.service_id || '');
+        const candidateQuote = getAutoPaymentQuote(candidateServiceId);
+        if (!candidateQuote || String(candidate.currency || '').toUpperCase() !== 'INR' ||
+            Math.round(Number(candidate.amount) * 100) !== Math.round(candidateQuote.totalAmount * 100)) continue;
+        let cashfreeOrder: any = {};
+        try {
+          const orderResponse = await fetch(`${cashfreeApiBase(env)}/orders/${encodeURIComponent(candidateOrderId)}`, {
+            headers: { 'x-client-id': env.CASHFREE_APP_ID!, 'x-client-secret': env.CASHFREE_SECRET_KEY!, 'x-api-version': '2022-09-01' }
+          });
+          cashfreeOrder = await orderResponse.json().catch(() => ({}));
+          if (!orderResponse.ok || String(cashfreeOrder.order_id || '') !== candidateOrderId ||
+              String(cashfreeOrder.order_currency || '').toUpperCase() !== 'INR' ||
+              Math.round(Number(cashfreeOrder.order_amount) * 100) !== Math.round(candidateQuote.totalAmount * 100)) continue;
+        } catch { continue; }
+        const customer = cashfreeOrder.customer_details && typeof cashfreeOrder.customer_details === 'object'
+          ? cashfreeOrder.customer_details : {};
+        const cashfreePhone = normalizePhone(customer.customer_phone);
+        const cashfreeName = String(customer.customer_name || '').trim().replace(/\\s+/g, ' ');
+        const cashfreeEmail = String(customer.customer_email || '').trim().toLowerCase();
+        if (cashfreePhone !== phone ||
+            cashfreeName.toLocaleLowerCase('en-IN') !== checkoutName.toLocaleLowerCase('en-IN') ||
+            cashfreeEmail !== email) continue;
+        const cashfreeStatus = String(cashfreeOrder.order_status || '').toUpperCase();
+        if (!['ACTIVE', 'PAID'].includes(cashfreeStatus)) continue;
+        pendingOrders.push({
+          orderId: candidateOrderId,
+          serviceId: candidateServiceId,
+          customerName: cashfreeName,
+          amount: candidateQuote.totalAmount,
+          status: cashfreeStatus === 'PAID' ? 'PAID' : 'PENDING',
+          createdAt: String(candidate.created_at || ''),
+          paymentSessionAvailable: Boolean(candidate.payment_session_id)
+        });
+      }
+      return json({ success: true, drafts, pendingOrders });
     }
     return json({ success: false, error: 'Unknown recovery action.' }, 400);
   } catch (error) {
