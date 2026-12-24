@@ -94,6 +94,7 @@ function AppContent() {
   const displayVideos = catalogVideos.map(applyVideoMedia);
   const [customerAuthOpen, setCustomerAuthOpen] = useState(false);
   const [quickGovernmentServicesOpen, setQuickGovernmentServicesOpen] = useState(false);
+  const [restoreFlowOpen, setRestoreFlowOpen] = useState(false);
 
   useEffect(() => {
     if (new URL(window.location.href).searchParams.has('quickService')) setQuickGovernmentServicesOpen(true);
@@ -629,7 +630,7 @@ function AppContent() {
         <HomepageServiceShortcuts onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} />
 
         {/* Existing Aadhaar & PAN search, QR and Continue flow stays directly below services. */}
-        <QuickAadhaarPanServices onContinue={openQuickGovernmentServiceFlow} />
+        <QuickAadhaarPanServices onContinue={openQuickGovernmentServiceFlow} onRestore={() => setRestoreFlowOpen(true)} />
 
         <HomepageCustomSections />
 
@@ -743,6 +744,12 @@ function AppContent() {
         onClose={() => setCustomerAuthOpen(false)}
         onAdminNavigate={() => navigateTo('admin', '/admin')}
       />
+
+      {restoreFlowOpen && (
+        <div className="fixed inset-0 z-[110] overflow-y-auto bg-white">
+          <DigitalSevaPage openRestoreOnMount onExit={() => setRestoreFlowOpen(false)} />
+        </div>
+      )}
 
       {quickGovernmentServicesOpen && (
         <div className="fixed inset-0 z-[100] overflow-y-auto bg-white">
