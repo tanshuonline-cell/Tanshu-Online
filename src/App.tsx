@@ -4,6 +4,7 @@ import { AdvancedPhotoStudioShell } from './components/tools/AdvancedPhotoStudio
 import { Header, TANSHU_PROFILE_PHOTO } from './components/Header';
 import { CscToolkitSeoPage } from './components/CscToolkitSeoPage';
 import { Hero } from './components/Hero';
+import { HomepageHighlights } from './components/HomepageHighlights';
 import { HomepageCustomSections } from './components/HomepageCustomSections';
 import { BusinessServicesShowcase } from './features/business-services/BusinessServicesShowcase';
 import QuickAadhaarPanServices from './components/QuickAadhaarPanServices';
@@ -625,6 +626,9 @@ function AppContent() {
           onSelectScheme={handleSelectSchemeFromSearch}
           onSelectVideo={handleSelectVideoFromSearch}
         />
+
+        {/* Original Tanshu Online highlights; separate from visitor tracking. */}
+        <HomepageHighlights />
 
         {/* Six main service shortcuts lead to existing demos and the video catalog. */}
         <HomepageServiceShortcuts onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} />

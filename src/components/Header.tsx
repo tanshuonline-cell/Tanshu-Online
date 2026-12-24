@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { Menu, X, ArrowRight, User, Instagram, Facebook, Youtube, MessageCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteMedia } from '../context/SiteMediaContext';
-import { TotalVisitorsCounter } from './TotalVisitorsCounter';
 
 export const TANSHU_PROFILE_PHOTO = '/assets/aistudio/WhatsApp_Image_2026-10-31_at_4.17.05_PM_d70d41a1.jpeg';
 
@@ -169,9 +168,6 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
             >
               <span>{isHindi ? 'सरकारी टॉक' : 'Sarkari Talk'}</span>
             </a>
-
-            {/* Total visitors counter: aligned immediately after Explore Tools. */}
-            <TotalVisitorsCounter />
 
             {/* Mobile Hamburger Menu Toggle */}
             <button
