@@ -31,9 +31,14 @@ interface RecoveredDraft {
   customerPhone: string; customerEmail: string; savedAt: number;
   draft: Record<string, unknown>;
 }
+interface RecoveredCheckoutOrder {
+  orderId: string; serviceId: string; customerName: string; amount: number;
+  status: 'PENDING' | 'PAID'; createdAt: string; paymentSessionAvailable: boolean;
+}
 
 export default function DigitalSevaSlipRecovery({ language, onClose, onResumeDraft }: {
   language: 'en' | 'hi'; onClose: () => void; onResumeDraft: (draft: RecoveredDraft) => void;
+  onResumeOrder: (order: RecoveredCheckoutOrder & { customerPhone: string; customerEmail: string }) => void;
 }) {
   const hi = language === 'hi';
   const [phone, setPhone] = useState('');
@@ -43,10 +48,11 @@ export default function DigitalSevaSlipRecovery({ language, onClose, onResumeDra
   const [error, setError] = useState('');
   const [bookings, setBookings] = useState<RecoveredBooking[]>([]);
   const [drafts, setDrafts] = useState<RecoveredDraft[]>([]);
+  const [pendingOrders, setPendingOrders] = useState<RecoveredCheckoutOrder[]>([]);
 
   const recover = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setLoading(true); setError(''); setBookings([]); setDrafts([]);
+    setLoading(true); setError(''); setBookings([]); setDrafts([]); setPendingOrders([]);
     try {
       const [slipResult, draftResult] = await Promise.allSettled([
         fetch('/api/digital-seva/recover-slip', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone, name, email }) }),
@@ -54,6 +60,7 @@ export default function DigitalSevaSlipRecovery({ language, onClose, onResumeDra
       ]);
       let foundBookings: RecoveredBooking[] = [];
       let foundDrafts: RecoveredDraft[] = [];
+      let foundPendingOrders: RecoveredCheckoutOrder[] = [];
       if (slipResult.status === 'fulfilled') {
         const response = slipResult.value; const data = await response.json().catch(() => ({}));
         if (response.ok && data.success && Array.isArray(data.bookings)) foundBookings = data.bookings;
@@ -61,10 +68,11 @@ export default function DigitalSevaSlipRecovery({ language, onClose, onResumeDra
       if (draftResult.status === 'fulfilled') {
         const response = draftResult.value; const data = await response.json().catch(() => ({}));
         if (response.ok && data.success && Array.isArray(data.drafts)) foundDrafts = data.drafts;
+        if (response.ok && data.success && Array.isArray(data.pendingOrders)) foundPendingOrders = data.pendingOrders;
         else if (!response.ok && !foundBookings.length) throw new Error(data.error || 'Could not recover your saved request.');
       }
-      setBookings(foundBookings); setDrafts(foundDrafts);
-      if (!foundBookings.length && !foundDrafts.length) throw new Error(hi
+      setBookings(foundBookings); setDrafts(foundDrafts); setPendingOrders(foundPendingOrders);
+      if (!foundBookings.length && !foundDrafts.length && !foundPendingOrders.length) throw new Error(hi
         ? 'कोई जमा की गई स्लिप या अधूरा भुगतान-सत्यापित आवेदन नहीं मिला। तीनों विवरण जाँचें।'
         : 'No submitted slip or paid incomplete request was found. Check all three details.');
     } catch (cause: any) {
@@ -131,6 +139,24 @@ export default function DigitalSevaSlipRecovery({ language, onClose, onResumeDra
           </div>;
         })}
         <p className="ds-booking-help">{hi ? 'भुगतान दोबारा नहीं माँगा जाएगा। दूसरे डिवाइस पर पहले चुनी गई फ़ाइलें दोबारा अपलोड करनी पड़ सकती हैं।' : 'You will not be asked to pay again. Files selected on another device may need to be attached again.'}</p>
+      </div>}
+      {pendingOrders.length > 0 && <div className="ds-tracking-result">
+        <h3>{hi ? 'आपके अधूरे पेमेंट ऑर्डर' : 'Your incomplete payment orders'}</h3>
+        {pendingOrders.map((order) => {
+          const service = SEVA_SERVICES.find((item) => item.id === order.serviceId);
+          const paid = order.status === 'PAID';
+          return <div className="ds-tracking-meta" key={order.orderId}>
+            <p><b>{hi ? 'आवेदक:' : 'Customer:'}</b> {order.customerName}</p>
+            <p><b>{hi ? 'सेवा:' : 'Service:'}</b> {hi ? (service?.hindi || order.serviceId) : (service?.name || order.serviceId)}</p>
+            <p><b>{hi ? 'ऑर्डर आईडी:' : 'Order ID:'}</b> {order.orderId}</p>
+            <p><b>{hi ? 'रकम:' : 'Amount:'}</b> ₹{Number(order.amount).toLocaleString('en-IN')}</p>
+            <p><b>{hi ? 'स्थिति:' : 'Status:'}</b> {paid ? (hi ? 'पेमेंट सफल — आवेदन बाकी' : 'Payment successful — application pending') : (hi ? 'पेमेंट अधूरा' : 'Payment pending')}</p>
+            <button type="button" className="ds-modal-book" onClick={() => onResumeOrder({ ...order, customerPhone: phone, customerEmail: email })}>
+              {paid ? (hi ? 'आवेदन जारी रखें' : 'Continue application') : (hi ? 'पेमेंट जारी रखें' : 'Resume payment')}
+            </button>
+          </div>;
+        })}
+        <p className="ds-booking-help">{hi ? 'पेमेंट की स्थिति Cashfree से जाँची जाती है। सफल पेमेंट पर दोबारा भुगतान नहीं कराया जाएगा।' : 'Payment status is checked against Cashfree. A confirmed payment will never be charged again.'}</p>
       </div>}
       {bookings.length > 0 && <div className="ds-tracking-result">
         <h3>{hi ? 'आपके आवेदन मिल गए' : 'Your applications were found'}</h3>
