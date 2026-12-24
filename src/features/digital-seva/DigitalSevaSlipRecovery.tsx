@@ -43,6 +43,7 @@ export default function DigitalSevaSlipRecovery({ language, onClose, onResumeDra
   const hi = language === 'hi';
   const [phone, setPhone] = useState('');
   const [name, setName] = useState('');
+  const [checkoutName, setCheckoutName] = useState('');
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -56,7 +57,7 @@ export default function DigitalSevaSlipRecovery({ language, onClose, onResumeDra
     try {
       const [slipResult, draftResult] = await Promise.allSettled([
         fetch('/api/digital-seva/recover-slip', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone, name, email }) }),
-        fetch('/api/digital-seva/request-draft', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'recover', phone, name, email }) })
+        fetch('/api/digital-seva/request-draft', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'recover', phone, name, checkoutName, email }) })
       ]);
       let foundBookings: RecoveredBooking[] = [];
       let foundDrafts: RecoveredDraft[] = [];
@@ -123,7 +124,8 @@ export default function DigitalSevaSlipRecovery({ language, onClose, onResumeDra
       <form className="ds-tracking-form" onSubmit={(event) => void recover(event)}>
         <label>{hi ? 'आवेदक का मोबाइल नंबर' : 'Applicant mobile number'}<input inputMode="numeric" autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} maxLength={14} required /></label>
         <label>{hi ? 'आवेदक का पूरा नाम' : 'Applicant full name'}<input autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required /></label>
-        <label>{hi ? 'आवेदन में दिया गया ईमेल' : 'Email used in the application'}<input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={254} required /></label>
+        <label>{hi ? 'भुगतान के समय दिया गया नाम (यदि अलग हो)' : 'Name used at checkout (if different)'}<input autoComplete="off" value={checkoutName} onChange={(event) => setCheckoutName(event.target.value)} maxLength={100} placeholder={hi ? 'अलग न हो तो खाली छोड़ें' : 'Leave blank if same as applicant'} /></label>
+        <label>{hi ? 'आवेदन / भुगतान में दिया गया ईमेल' : 'Email used at application / checkout'}<input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={254} required /></label>
         <button className="ds-modal-book" type="submit" disabled={loading}>{loading ? (hi ? 'जाँच हो रही है…' : 'Searching…') : (hi ? 'मेरे अनुरोध खोजें' : 'Find my requests')}</button>
       </form>
       {error && <p className="ds-booking-error" role="alert">{error}</p>}
