@@ -93,6 +93,22 @@ function AppContent() {
   const applyVideoMedia = (video: VideoGuide): VideoGuide => ({ ...video, title: media['video:'+video.id]?.title || video.title, hindiTitle: media['video:'+video.id]?.hindiTitle || video.hindiTitle, thumbnailUrl: media['video:'+video.id]?.imageUrl || video.thumbnailUrl || (video as any).thumbnail_url });
   const displayVideos = catalogVideos.map(applyVideoMedia);
   const [customerAuthOpen, setCustomerAuthOpen] = useState(false);
+  const [quickGovernmentServicesOpen, setQuickGovernmentServicesOpen] = useState(false);
+
+  useEffect(() => {
+    if (new URL(window.location.href).searchParams.has('quickService')) setQuickGovernmentServicesOpen(true);
+  }, []);
+
+  const openQuickGovernmentServiceFlow = (url: string) => {
+    const target = new URL(url, window.location.origin);
+    window.history.pushState({}, '', `${target.pathname}${target.search}${target.hash}`);
+    setQuickGovernmentServicesOpen(true);
+  };
+
+  const closeQuickGovernmentServiceFlow = () => {
+    window.history.replaceState({}, '', '/#quick-aadhaar-pan');
+    setQuickGovernmentServicesOpen(false);
+  };
   
   // Keep browser metadata aligned with the actual public route.
   useEffect(() => {
@@ -613,7 +629,7 @@ function AppContent() {
         <HomepageServiceShortcuts onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} />
 
         {/* Existing Aadhaar & PAN search, QR and Continue flow stays directly below services. */}
-        <QuickAadhaarPanServices />
+        <QuickAadhaarPanServices onContinue={openQuickGovernmentServiceFlow} />
 
         <HomepageCustomSections />
 
@@ -724,6 +740,12 @@ function AppContent() {
         onClose={() => setCustomerAuthOpen(false)}
         onAdminNavigate={() => navigateTo('admin', '/admin')}
       />
+
+      {quickGovernmentServicesOpen && (
+        <div className="fixed inset-0 z-[100] overflow-y-auto bg-white">
+          <DigitalSevaPage onExit={closeQuickGovernmentServiceFlow} />
+        </div>
+      )}
     </div>
   );
 }
