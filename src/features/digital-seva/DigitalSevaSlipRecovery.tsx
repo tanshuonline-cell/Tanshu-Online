@@ -73,8 +73,8 @@ export default function DigitalSevaSlipRecovery({ language, onClose, onResumeDra
       }
       setBookings(foundBookings); setDrafts(foundDrafts); setPendingOrders(foundPendingOrders);
       if (!foundBookings.length && !foundDrafts.length && !foundPendingOrders.length) throw new Error(hi
-        ? 'कोई जमा की गई स्लिप या अधूरा भुगतान-सत्यापित आवेदन नहीं मिला। तीनों विवरण जाँचें।'
-        : 'No submitted slip or paid incomplete request was found. Check all three details.');
+        ? 'कोई स्लिप, पेमेंट ऑर्डर या अधूरा आवेदन नहीं मिला। तीनों विवरण जाँचें।'
+        : 'No submitted slip, payment order or incomplete application was found. Check all three details.');
     } catch (cause: any) {
       setError(cause?.message || 'Could not recover the service request. Please try again.');
     } finally { setLoading(false); }
@@ -148,6 +148,7 @@ export default function DigitalSevaSlipRecovery({ language, onClose, onResumeDra
           return <div className="ds-tracking-meta" key={order.orderId}>
             <p><b>{hi ? 'आवेदक:' : 'Customer:'}</b> {order.customerName}</p>
             <p><b>{hi ? 'सेवा:' : 'Service:'}</b> {hi ? (service?.hindi || order.serviceId) : (service?.name || order.serviceId)}</p>
+            <p><b>{hi ? 'मोबाइल:' : 'Mobile:'}</b> {phone.length >= 4 ? `${phone.slice(0, 2)}••••••${phone.slice(-2)}` : phone}</p>
             <p><b>{hi ? 'ऑर्डर आईडी:' : 'Order ID:'}</b> {order.orderId}</p>
             <p><b>{hi ? 'रकम:' : 'Amount:'}</b> ₹{Number(order.amount).toLocaleString('en-IN')}</p>
             <p><b>{hi ? 'स्थिति:' : 'Status:'}</b> {paid ? (hi ? 'पेमेंट सफल — आवेदन बाकी' : 'Payment successful — application pending') : (hi ? 'पेमेंट अधूरा' : 'Payment pending')}</p>
