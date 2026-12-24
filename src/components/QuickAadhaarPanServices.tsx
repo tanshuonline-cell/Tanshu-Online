@@ -85,7 +85,7 @@ const PAN_DOCUMENTS_2026 = [
   'Exact proof type depends on the correction field and current authorised PAN provider checklist; do not assume every document is accepted for every field'
 ];
 
-export default function QuickAadhaarPanServices({ onContinue }: { onContinue?: (url: string) => void } = {}) {
+export default function QuickAadhaarPanServices({ onContinue, onRestore }: { onContinue?: (url: string) => void; onRestore?: () => void } = {}) {
   const { isHindi } = useLanguage();
   const [search, setSearch] = useState('');
   const [activeGroup, setActiveGroup] = useState<'all' | 'aadhaar' | 'pan' | 'document'>('all');
@@ -192,11 +192,12 @@ export default function QuickAadhaarPanServices({ onContinue }: { onContinue?: (
         </div>
         <div className="mt-3 flex flex-col gap-3 border-t border-amber-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 text-[11px] leading-5 text-slate-600">
+            <style>{`@keyframes restore-arrow-nudge { 0%,100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } } .restore-arrow-motion { animation: restore-arrow-nudge .72s ease-in-out infinite; } .restore-resume-link:hover .restore-arrow-motion, .restore-resume-link:focus-visible .restore-arrow-motion { animation-duration: .2s; } @media (prefers-reduced-motion: reduce) { .restore-arrow-motion { animation: none; } }`}</style>
             <div className="group relative mb-2 inline-flex">
-              <a href="/digital-seva?restore=1" className="inline-flex items-center gap-2 rounded-lg border border-amber-300/90 bg-white px-3 py-2 text-xs font-extrabold text-amber-900 shadow-sm transition hover:border-amber-500 hover:bg-amber-50 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500" title="फॉर्म वापस पाएं — आपने जहाँ तक फॉर्म भरा है वहाँ से शुरू करें">
+              <a href="/digital-seva?restore=1" onClick={(event) => { if (!onRestore) return; event.preventDefault(); onRestore(); }} className="restore-resume-link inline-flex items-center gap-2 rounded-lg border border-amber-300/90 bg-white px-3 py-2 text-xs font-extrabold text-amber-900 shadow-sm transition hover:border-amber-500 hover:bg-amber-50 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500" title="फॉर्म वापस पाएं — आपने जहाँ तक फॉर्म भरा है वहाँ से शुरू करें">
                 <span aria-hidden="true" className="text-sm">↻</span>
                 <span>{isHindi ? 'Restore / Resume Form · फॉर्म वापस पाएं' : 'Restore / Resume Form'}</span>
-                <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" />
+                <ArrowRight size={13} className="restore-arrow-motion" />
               </a>
               <span role="tooltip" className="pointer-events-none absolute bottom-full left-0 z-30 mb-2 w-64 rounded-lg bg-slate-900 px-3 py-2 text-xs font-medium leading-5 text-white opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">फॉर्म वापस पाएं — आपने जहाँ तक फॉर्म भरा है वहाँ से शुरू करें।</span>
             </div>
