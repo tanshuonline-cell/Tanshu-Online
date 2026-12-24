@@ -33,7 +33,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     dragStartX.current = event.clientX;
     dragged.current = false;
-    event.currentTarget.setPointerCapture(event.pointerId);
+    (event.target as HTMLElement).setPointerCapture?.(event.pointerId);
   };
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (dragStartX.current === null) return;
@@ -128,7 +128,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
         {/* Dynamic 3D orbit carousel: all active premium videos are included automatically. */}
         <div className="orbit-carousel-shell">
           <div className="orbit-carousel-halo" aria-hidden="true" />
-          <div className="orbit-carousel-stage" onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerEnd} onPointerCancel={handlePointerEnd}>
+          <div className="orbit-carousel-stage" onClickCapture={(event) => { if (dragged.current) { event.preventDefault(); event.stopPropagation(); dragged.current = false; } }} onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerEnd} onPointerCancel={handlePointerEnd}>
             {displayedVideos.map((video, index) => {
               const price = video.price || 99;
               const originalPrice = (video as any).originalPrice || (video.id === 'video_1793562264012' ? 49 : video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null);
@@ -142,7 +142,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
               const opacity = distance > 2 ? 0 : Math.max(0.48, 1 - distance * 0.18);
               const cardStyle: React.CSSProperties = { left:'50%', transform:`translateX(calc(-50% + ${offset}px)) translateY(${distance*17}px) perspective(1000px) rotateY(${relative*-13}deg) scale(${scale})`, zIndex:20-distance, opacity, pointerEvents:distance>2?'none':'auto' };
               return (
-                <div key={video.id} style={cardStyle} onClickCapture={(event) => { if (dragged.current) { event.preventDefault(); event.stopPropagation(); dragged.current = false; } }} className={`orbit-video-card group bg-white rounded-2xl border border-slate-200 hover:border-blue-400 hover:shadow-2xl transition-all duration-300 flex flex-col overflow-hidden ${isActive39Video ? 'video39-active-glow' : ''}`}>
+                <div key={video.id} style={cardStyle} className={`orbit-video-card group bg-white rounded-2xl border border-slate-200 hover:border-blue-400 hover:shadow-2xl transition-all duration-300 flex flex-col overflow-hidden ${isActive39Video ? 'video39-active-glow' : ''}`}>
                   <div onClick={() => onSelectVideo(video)} className="relative aspect-video bg-slate-900 overflow-hidden cursor-pointer">
                     <img src={video.thumbnailUrl || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=640&q=80'} alt={displayTitle} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-black/20" />
