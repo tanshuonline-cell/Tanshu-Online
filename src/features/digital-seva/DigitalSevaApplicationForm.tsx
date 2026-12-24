@@ -150,12 +150,12 @@ export default function DigitalSevaApplicationForm({ service, language, prepaidP
       }
       if (prepaidPayment && !restoredData) {
         setApplicant({ name: prepaidPayment.customerName, phone: prepaidPayment.customerPhone, email: prepaidPayment.customerEmail });
-        setBookingConsent(true);
+        setBookingConsent(Boolean(prepaidPayment.consent));
         const currentPolicyVersions = prepaidPayment.termsPolicyVersion === TERMS_POLICY_VERSION && prepaidPayment.refundPolicyVersion === REFUND_POLICY_VERSION;
-        setTermsAccepted(currentPolicyVersions);
-        setTermsAcceptedAt(currentPolicyVersions ? prepaidPayment.termsAcceptedAt : null);
-        setRefundAccepted(currentPolicyVersions);
-        setRefundAcceptedAt(currentPolicyVersions ? prepaidPayment.refundAcceptedAt : null);
+        setTermsAccepted(currentPolicyVersions && Boolean(prepaidPayment.termsAccepted));
+        setTermsAcceptedAt(currentPolicyVersions && prepaidPayment.termsAccepted ? prepaidPayment.termsAcceptedAt : null);
+        setRefundAccepted(currentPolicyVersions && Boolean(prepaidPayment.refundPolicyAccepted));
+        setRefundAcceptedAt(currentPolicyVersions && prepaidPayment.refundPolicyAccepted ? prepaidPayment.refundAcceptedAt : null);
         setPaymentMode('AUTO_PAY');
         setPendingCheckoutOrderId(prepaidPayment.orderId);
         setPendingPaymentSessionId('');
@@ -914,7 +914,7 @@ export default function DigitalSevaApplicationForm({ service, language, prepaidP
           </div>}
         </div>
       </div>
-      <div className="ds-booking-privacy"><ShieldCheck size={18}/><span>{hi ? 'Terms & Conditions और Refund Policy पेमेंट से पहले स्वीकार किए जा चुके हैं। पेमेंट सत्यापन सर्वर पर दोबारा होगा।' : 'Terms & Conditions and Refund Policy were accepted before payment. The server verifies the payment again on submission.'}</span></div>
+      <div className="ds-booking-privacy"><ShieldCheck size={18}/><span>{hi ? 'नीचे दिए गए Terms & Conditions, Refund Policy और संपर्क सहमति को ध्यान से जाँचें। आवश्यक सहमति देने के बाद ही आवेदन सबमिट होगा। भुगतान का सत्यापन सर्वर पर दोबारा होगा।' : 'Review the Terms & Conditions, Refund Policy and contact consent below. The application can be submitted only after the required consents are explicitly confirmed. Payment is verified again on the server.'}</span></div>
     </div>
     {error && <p className="ds-booking-error" role="alert">{error}</p>}
     <div className="ds-application-nav"><span>{hi ? 'अंतिम चरण' : 'Final step'}</span>
