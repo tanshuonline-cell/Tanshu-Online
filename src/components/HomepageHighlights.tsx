@@ -7,6 +7,7 @@ type HighlightItem = {
   value?: string;
   valueEn?: string;
   valueHi?: string;
+  active?: boolean;
   titleEn: string;
   titleHi: string;
   detailEn: string;
@@ -17,6 +18,7 @@ const highlights: HighlightItem[] = [
   {
     icon: BriefcaseBusiness,
     value: '7',
+    active: true,
     titleEn: 'CSC & Cyber Cafe Tools',
     titleHi: 'CSC और साइबर कैफे टूल्स',
     detailEn: 'Useful tools for everyday digital service work',
@@ -87,7 +89,7 @@ export const HomepageHighlights: React.FC = () => {
                 <div className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-white/25 bg-white/15 text-white shadow-inner">
                   <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                 </div>
-                <p className="relative mt-4 break-words text-base font-black leading-tight tracking-tight text-white sm:text-lg">{value}</p>
+                <p className="relative mt-4 break-words text-base font-black leading-tight tracking-tight text-white sm:text-lg">{value}{item.active && <span className="ml-1.5 text-emerald-300">Active</span>}</p>
                 <h3 className="relative mt-1 text-xs font-extrabold leading-snug text-white sm:text-sm">{isHindi ? item.titleHi : item.titleEn}</h3>
                 <p className="relative mt-2 text-[10px] leading-5 text-rose-50/90 sm:text-xs">{isHindi ? item.detailHi : item.detailEn}</p>
               </article>
