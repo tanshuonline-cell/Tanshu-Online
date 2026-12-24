@@ -203,13 +203,13 @@ export default function QuickAadhaarPanServices({ onContinue, onRestore }: { onC
         <div className="relative z-10 mt-5 flex flex-col gap-4 border-t border-[#d8bd72]/30 pt-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 text-[11px] leading-5 text-[#d4deed]">
             <style>{`@keyframes restore-arrow-nudge { 0%,100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } } .restore-arrow-motion { animation: restore-arrow-nudge .98s ease-in-out infinite; } .restore-resume-link:hover .restore-arrow-motion, .restore-resume-link:focus-visible .restore-arrow-motion { animation-duration: .2s; } @media (prefers-reduced-motion: reduce) { .restore-arrow-motion { animation: none; } }`}</style>
-            <div className="group relative mb-2 inline-flex">
+            <div className="mb-2 flex flex-wrap items-center gap-2">
               <a href="/digital-seva?restore=1" onClick={(event) => { if (!onRestore) return; event.preventDefault(); onRestore(); }} className="restore-resume-link inline-flex items-center gap-2 rounded-xl border border-[#e1c777] bg-gradient-to-r from-[#8f1d35] via-[#a92742] to-[#c34a60] px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_22px_rgba(143,29,53,.32)] transition hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_12px_28px_rgba(143,29,53,.42)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f0d88e]" title="फॉर्म वापस पाएं — आपने जहाँ तक फॉर्म भरा है वहाँ से शुरू करें">
                 <span aria-hidden="true" className="text-sm">↻</span>
                 <span>{isHindi ? 'Restore / Resume Form · फॉर्म वापस पाएं' : 'Restore / Resume Form'}</span>
                 <ArrowRight size={13} className="restore-arrow-motion" />
               </a>
-              <span role="tooltip" className="pointer-events-none absolute bottom-full left-0 z-30 mb-2 w-64 rounded-lg bg-slate-900 px-3 py-2 text-xs font-medium leading-5 text-white opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">फॉर्म वापस पाएं — आपने जहाँ तक फॉर्म भरा है वहाँ से शुरू करें।</span>
+              <span className="max-w-[260px] text-[11px] leading-4 text-[#e5d8b5]">आपने जहाँ तक फॉर्म भरा है, वहीं से दोबारा शुरू करें।</span>
             </div>
             <p>{selected ? (selected.paymentEnabled === false ? (isHindi ? `${selected.hindi} — ऑनलाइन भुगतान अभी उपलब्ध नहीं; आधिकारिक सेवा मार्ग की पुष्टि बाकी है।` : `${selected.title} — online payment remains disabled until the official service route is verified.`) : (isHindi ? `चुनी गई सेवा: ${selected.hindi}` : `Selected: ${selected.title}`)) : (isHindi ? 'आधार, PAN और राज्यवार Document सेवाएँ खोजकर चुनें।' : 'Search Aadhaar, PAN and state-wise Document services.')}</p>
             {selected?.feeLabel && <p className="mt-1 font-bold text-[#f0d88e]">{selected.feeLabel}</p>}
