@@ -176,7 +176,8 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       const phone = normalizePhone(body.phone);
       const name = String(body.name || '').trim().replace(/\s+/g, ' ');
       const email = String(body.email || '').trim().toLowerCase();
-      if (!/^\d{10}$/.test(phone) || name.length < 2 || name.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+      const checkoutName = String(body.checkoutName || name).trim().replace(/\s+/g, ' ');
+      if (!/^\d{10}$/.test(phone) || name.length < 2 || name.length > 100 || checkoutName.length < 2 || checkoutName.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
         return json({ success: false, error: 'Enter the same mobile, full name and email used in the application.' }, 400);
       }
       const identity = await identityKey(phone, name, email);
@@ -238,7 +239,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
         const cashfreeName = String(customer.customer_name || '').trim().replace(/\\s+/g, ' ');
         const cashfreeEmail = String(customer.customer_email || '').trim().toLowerCase();
         if (cashfreePhone !== phone ||
-            cashfreeName.toLocaleLowerCase('en-IN') !== name.toLocaleLowerCase('en-IN') ||
+            cashfreeName.toLocaleLowerCase('en-IN') !== checkoutName.toLocaleLowerCase('en-IN') ||
             cashfreeEmail !== email) continue;
         const cashfreeStatus = String(cashfreeOrder.order_status || '').toUpperCase();
         if (!['ACTIVE', 'PAID'].includes(cashfreeStatus)) continue;
