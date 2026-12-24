@@ -31,7 +31,13 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
 
   useEffect(() => {
     const syncFullscreenState = () => {
-      setIsFullscreen(document.fullscreenElement === playerContainerRef.current);
+      const fullscreen = document.fullscreenElement === playerContainerRef.current;
+      setIsFullscreen(fullscreen);
+      if (fullscreen) {
+        // Never mask playback or show capture-deterrence warnings in fullscreen.
+        setIsBlurred(false);
+        setSecurityWarning(null);
+      }
     };
     document.addEventListener('fullscreenchange', syncFullscreenState);
     return () => document.removeEventListener('fullscreenchange', syncFullscreenState);
@@ -61,6 +67,7 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
   // Screen recording & inspection deterrence listeners
   useEffect(() => {
     const handleBlur = () => {
+      if (document.fullscreenElement === playerContainerRef.current) return;
       setIsBlurred(true);
     };
 
@@ -69,6 +76,7 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
     };
 
     const handleVisibilityChange = () => {
+      if (document.fullscreenElement === playerContainerRef.current) return;
       if (document.hidden) {
         setIsBlurred(true);
       } else {
@@ -77,6 +85,10 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Fullscreen is a clean viewing/recording surface: no shortcut blocking,
+      // blur overlays, clipboard interference, or capture warning messages.
+      if (document.fullscreenElement === playerContainerRef.current) return;
+
       // Trap PrintScreen
       if (e.key === 'PrintScreen' || e.keyCode === 44) {
         setIsBlurred(true);
@@ -201,6 +213,7 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
         <div
           ref={playerContainerRef}
           onContextMenu={(e) => {
+            if (document.fullscreenElement === playerContainerRef.current) return;
             e.preventDefault();
             setSecurityWarning('Right-click context menu is disabled for video protection.');
             setTimeout(() => setSecurityWarning(null), 2500);
