@@ -144,9 +144,9 @@ export default function QuickAadhaarPanServices({ onContinue, onRestore }: { onC
         <div aria-hidden="true" className="pointer-events-none absolute left-0 top-0 h-12 w-12 rounded-tl-[28px] border-l-2 border-t-2 border-[#e7c978]/55"/>
         <div className="relative z-30 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-extrabold uppercase tracking-[.16em] text-[#e7c978]">
-              <span className="inline-flex items-center gap-2"><ShieldCheck size={14} /> {isHindi ? 'त्वरित सरकारी सेवा' : 'QUICK GOVERNMENT SERVICES'}</span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d9a45b]/70 bg-gradient-to-r from-[#7f1934] via-[#9e233e] to-[#74172f] px-2.5 py-1 text-[9px] font-extrabold tracking-[.12em] text-white shadow-[0_3px_12px_rgba(143,29,53,.28)]"><ShieldCheck size={11} className="text-[#f3d58c]"/> {isHindi ? 'सुरक्षित सेवाएँ' : 'SECURE SERVICES'}</span>
+            <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-extrabold uppercase tracking-[.16em]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d9a45b]/70 bg-gradient-to-r from-[#7f1934] via-[#9e233e] to-[#74172f] px-2.5 py-1 text-[9px] font-extrabold tracking-[.12em] text-white shadow-[0_3px_12px_rgba(143,29,53,.28)]"><ShieldCheck size={14} className="text-[#f3d58c]" /> {isHindi ? 'त्वरित सरकारी सेवा' : 'QUICK GOVERNMENT SERVICES'}</span>
+              <span className="inline-flex items-center gap-2 text-[#e7c978]"><ShieldCheck size={11} /> {isHindi ? 'सुरक्षित सेवाएँ' : 'SECURE SERVICES'}</span>
             </div>
             <h2 className="text-xl font-black tracking-tight text-white drop-shadow-sm sm:text-2xl">
               {isHindi ? 'Aadhaar, PAN और Document सेवाएँ' : 'Aadhaar, PAN & Document Services'}
