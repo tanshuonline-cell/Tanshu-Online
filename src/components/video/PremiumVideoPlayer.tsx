@@ -227,13 +227,34 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
           ) : authorized ? (
             <div className="relative w-full h-full bg-black">
               {playbackType === 'google_drive' && playbackUrl ? (
-                <iframe
-                  src={playbackUrl}
-                  title={video.title}
-                  className="w-full h-full border-0 select-none pointer-events-auto"
-                  allow="autoplay; encrypted-media; picture-in-picture"
-                  allowFullScreen
-                />
+                <>
+                  <iframe
+                    src={playbackUrl}
+                    title={video.title}
+                    className="w-full h-full border-0 select-none pointer-events-auto"
+                    allow="autoplay; encrypted-media; picture-in-picture"
+                    allowFullScreen
+                  />
+                  {/* Cover the Google Drive pop-out/open control in the embedded player.
+                      This small branded shield blocks clicks only in the top-right corner;
+                      playback controls elsewhere remain available. */}
+                  <div
+                    className="absolute top-2 right-2 z-40 flex h-10 min-w-[52px] items-center justify-center rounded-lg border border-white/20 bg-slate-950/95 px-2 shadow-lg pointer-events-auto select-none"
+                    title="Tanshu Online protected player"
+                    aria-label="Tanshu Online protected player"
+                  >
+                    {brandLogoUrl ? (
+                      <img
+                        src={brandLogoUrl}
+                        alt="Tanshu Online"
+                        draggable={false}
+                        className="h-7 max-w-[42px] object-contain"
+                      />
+                    ) : (
+                      <span className="text-[10px] font-black tracking-wide text-amber-400">TANSHU</span>
+                    )}
+                  </div>
+                </>
               ) : playbackType === 'cloudflare' && video.streamVideoId && video.streamVideoId.trim() ? (
                 <iframe
                   src={`https://iframe.videodelivery.net/${video.streamVideoId || playbackToken}?poster=${encodeURIComponent(video.thumbnailUrl || '')}&autoplay=true&controls=true&defaultTextTrack=false`}
