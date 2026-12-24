@@ -690,7 +690,7 @@ function AppContent() {
             </div>
             <div className="flex shrink-0 flex-col gap-2 self-start sm:self-center">
               <a href="/digital-seva" className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-900 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-rose-800">Explore Digital Seva <span aria-hidden="true">→</span></a>
-              <a href="/digital-seva?restore=1" className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 shadow-sm transition-colors hover:border-amber-500 hover:bg-amber-50">Restore / Resume Form <span className="text-xs font-semibold text-slate-500">फॉर्म वापस पाएँ</span></a>
+              <a href="/digital-seva?restore=1" onClick={(event) => { event.preventDefault(); setRestoreFlowOpen(true); }} className="restore-resume-link inline-flex items-center justify-center gap-2 rounded-xl border border-amber-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 shadow-sm transition-colors hover:border-amber-500 hover:bg-amber-50">Restore / Resume Form <span className="text-xs font-semibold text-slate-500">फॉर्म वापस पाएँ</span><span aria-hidden="true" className="restore-arrow-motion inline-flex">→</span></a>
             </div>
           </div>
         </section>
