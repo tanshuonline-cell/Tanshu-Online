@@ -63,18 +63,16 @@ export const HomepageHighlights: React.FC = () => {
   const { isHindi } = useLanguage();
 
   return (
-    <section aria-labelledby="tanshu-highlights-title" className="relative isolate overflow-hidden border-b border-rose-950/30 bg-gradient-to-br from-[#4a102b] via-[#761b43] to-[#9f315d] py-9 sm:py-11">
-      <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-28 h-72 w-72 rounded-full bg-pink-300/10 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-36 right-0 h-80 w-80 rounded-full bg-fuchsia-300/10 blur-3xl" />
-      <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section aria-labelledby="tanshu-highlights-title" className="relative overflow-hidden border-b border-rose-100 bg-white py-9 sm:py-11">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-7 max-w-2xl text-center">
-          <p className="text-[10px] font-extrabold uppercase tracking-[.24em] text-pink-200 sm:text-xs">
+          <p className="text-[10px] font-extrabold uppercase tracking-[.24em] text-rose-800 sm:text-xs">
             {isHindi ? 'TANSHU ONLINE की खासियत' : 'THE TANSHU ONLINE DIFFERENCE'}
           </p>
-          <h2 id="tanshu-highlights-title" className="mt-2 text-xl font-black tracking-tight text-white sm:text-2xl">
+          <h2 id="tanshu-highlights-title" className="mt-2 text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
             {isHindi ? 'एक प्लेटफॉर्म, कई डिजिटल सुविधाएँ' : 'One Platform. Practical Digital Solutions.'}
           </h2>
-          <p className="mx-auto mt-2 max-w-xl text-xs leading-6 text-pink-100/85 sm:text-sm">
+          <p className="mx-auto mt-2 max-w-xl text-xs leading-6 text-slate-600 sm:text-sm">
             {isHindi ? 'डिजिटल काम, सेवा सहायता और सीखने के लिए एक ही जगह।' : 'A simple place to explore digital tools, service assistance and learning.'}
           </p>
         </div>
@@ -84,13 +82,14 @@ export const HomepageHighlights: React.FC = () => {
             const Icon = item.icon;
             const value = isHindi ? (item.valueHi || item.value || item.valueEn) : (item.valueEn || item.value || item.valueHi);
             return (
-              <article key={item.titleEn} className="group min-w-0 rounded-2xl border border-white/60 bg-white/[.96] p-4 shadow-[0_12px_30px_rgba(35,5,20,.18)] transition-all duration-200 hover:-translate-y-1 hover:border-pink-200 hover:bg-white hover:shadow-[0_18px_36px_rgba(35,5,20,.26)] sm:p-5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-800 ring-1 ring-rose-100">
+              <article key={item.titleEn} className="group relative min-w-0 overflow-hidden rounded-2xl border border-rose-200/70 bg-gradient-to-br from-[#76172f] via-[#a51f45] to-[#d94b70] p-4 shadow-[0_10px_26px_rgba(127,29,55,.18)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(127,29,55,.26)] sm:p-5">
+                <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-pink-200/10 blur-2xl" />
+                <div className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-white/25 bg-white/15 text-white shadow-inner">
                   <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                 </div>
-                <p className="mt-4 break-words text-base font-black leading-tight tracking-tight text-slate-900 sm:text-lg">{value}</p>
-                <h3 className="mt-1 text-xs font-extrabold leading-snug text-slate-800 sm:text-sm">{isHindi ? item.titleHi : item.titleEn}</h3>
-                <p className="mt-2 text-[10px] leading-5 text-slate-500 sm:text-xs">{isHindi ? item.detailHi : item.detailEn}</p>
+                <p className="relative mt-4 break-words text-base font-black leading-tight tracking-tight text-white sm:text-lg">{value}</p>
+                <h3 className="relative mt-1 text-xs font-extrabold leading-snug text-white sm:text-sm">{isHindi ? item.titleHi : item.titleEn}</h3>
+                <p className="relative mt-2 text-[10px] leading-5 text-rose-50/90 sm:text-xs">{isHindi ? item.detailHi : item.detailEn}</p>
               </article>
             );
           })}
