@@ -36,7 +36,7 @@ interface RecoveredCheckoutOrder {
   status: 'PENDING' | 'PAID'; createdAt: string; paymentSessionAvailable: boolean;
 }
 
-export default function DigitalSevaSlipRecovery({ language, onClose, onResumeDraft }: {
+export default function DigitalSevaSlipRecovery({ language, onClose, onResumeDraft, onResumeOrder }: {
   language: 'en' | 'hi'; onClose: () => void; onResumeDraft: (draft: RecoveredDraft) => void;
   onResumeOrder: (order: RecoveredCheckoutOrder & { customerPhone: string; customerEmail: string }) => void;
 }) {
