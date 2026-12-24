@@ -28,7 +28,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
   const dragged = useRef(false);
   const isCompactOrbit = typeof window !== 'undefined' && window.innerWidth < 640;
   const orbitRadiusX = isCompactOrbit ? 150 : 390;
-  const orbitRadiusY = isCompactOrbit ? 54 : 88;
+  const orbitRadiusY = isCompactOrbit ? 135 : 178;
   const dragPixelsPerTurn = isCompactOrbit ? 470 : 920;
   const moveCarousel = (direction: number) => {
     if (displayedVideos.length) setActiveVideoIndex((current) => (current + direction + displayedVideos.length) % displayedVideos.length);
@@ -37,6 +37,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     dragStartX.current = event.clientX;
     dragBaseOffset.current = dragOffset;
+    event.currentTarget.classList.add('is-dragging');
     dragged.current = false;
     event.currentTarget.setPointerCapture?.(event.pointerId);
   };
@@ -54,6 +55,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
     }
     dragStartX.current = null;
     dragBaseOffset.current = 0;
+    document.querySelector('.orbit-carousel-stage.is-dragging')?.classList.remove('is-dragging');
     setDragOffset(0);
   };
   const getRelativeIndex = (index: number) => {
@@ -115,9 +117,10 @@ export const VideoLearningCenter: React.FC<Props> = ({
 
 .orbit-intro-wrap { position:relative; z-index:5; padding:8px 0 18px; }
 .orbit-intro-wrap > * { filter:drop-shadow(0 14px 28px rgba(15,23,42,.16)); }
-.orbit-carousel-shell { position:relative; isolation:isolate; min-height:430px; padding:10px 0 30px; overflow:hidden; touch-action:pan-y; }
-.orbit-carousel-stage { position:relative; height:390px; perspective:1500px; transform-style:preserve-3d; cursor:grab; user-select:none; -webkit-user-select:none; touch-action:pan-y; }
+.orbit-carousel-shell { position:relative; isolation:isolate; min-height:510px; padding:10px 0 30px; overflow:hidden; touch-action:pan-y; }
+.orbit-carousel-stage { position:relative; height:470px; perspective:1500px; transform-style:preserve-3d; cursor:grab; user-select:none; -webkit-user-select:none; touch-action:pan-y; }
 .orbit-carousel-stage:active { cursor:grabbing; }
+.orbit-carousel-stage.is-dragging .orbit-video-card { transition:none !important; }
 .orbit-video-card { position:absolute; top:8px; width:min(250px,72vw); min-height:286px; transform-origin:center 50%; box-shadow:0 22px 42px rgba(15,23,42,.22); will-change:transform; backface-visibility:hidden; }
 .orbit-video-card img { pointer-events:none; }
 .orbit-arrow { position:absolute; top:42%; z-index:40; width:42px; height:42px; border-radius:999px; color:white; background:rgba(15,23,42,.78); border:1px solid rgba(255,255,255,.5); font-size:30px; line-height:1; box-shadow:0 8px 22px rgba(15,23,42,.2); cursor:pointer; transition:transform .2s,background .2s; }
@@ -127,8 +130,8 @@ export const VideoLearningCenter: React.FC<Props> = ({
 .orbit-video-card { transition:transform .52s cubic-bezier(.2,.75,.25,1),opacity .35s ease,box-shadow .25s ease; }
 .orbit-video-card:hover { box-shadow:0 26px 48px rgba(15,23,42,.28); }
 @media (max-width:639px) { .orbit-carousel-stage { perspective:1050px; } }
-@media (min-width:768px) { .orbit-carousel-shell { min-height:430px; } .orbit-carousel-stage { height:390px; } .orbit-video-card { width:260px; min-height:300px; } }
-@media (max-width:639px) { .orbit-carousel-shell { min-height:370px; margin-inline:-8px; } .orbit-carousel-stage { height:335px; } .orbit-video-card { width:min(190px,58vw); min-height:250px; } .orbit-arrow { width:34px; height:34px; font-size:25px; top:40%; } }
+@media (min-width:768px) { .orbit-carousel-shell { min-height:510px; } .orbit-carousel-stage { height:470px; } .orbit-video-card { width:260px; min-height:300px; } }
+@media (max-width:639px) { .orbit-carousel-shell { min-height:430px; margin-inline:-8px; } .orbit-carousel-stage { height:390px; } .orbit-video-card { width:min(150px,42vw); min-height:220px; } .orbit-arrow { width:34px; height:34px; font-size:25px; top:40%; } }
 @media (prefers-reduced-motion:reduce) { .orbit-video-card,.orbit-arrow { transition:none !important; } }
 
       `}</style>
@@ -145,7 +148,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
               const isActive39Video = video.id === 'video_1793562264012' && price === 39;
               const count = displayedVideos.length || 1;
               // Every card occupies an equal point on one continuous 360-degree circular orbit.
-              const angle = (index * Math.PI * 2 / count) + (dragOffset / dragPixelsPerTurn * Math.PI * 2);
+              const angle = ((index - activeVideoIndex) * Math.PI * 2 / count) + (dragOffset / dragPixelsPerTurn * Math.PI * 2);
               const depth = Math.cos(angle);
               const x = Math.sin(angle) * orbitRadiusX;
               const y = (1 - depth) * orbitRadiusY;
