@@ -24,6 +24,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
   const [activeVideoIndex, setActiveVideoIndex] = useState(0);
   const [dragOffset, setDragOffset] = useState(0);
   const dragStartX = useRef<number | null>(null);
+  const orbitStageRef = useRef<HTMLDivElement | null>(null);
   const dragBaseOffset = useRef(0);
   const dragged = useRef(false);
   const isCompactOrbit = typeof window !== 'undefined' && window.innerWidth < 640;
@@ -37,6 +38,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     dragStartX.current = event.clientX;
     dragBaseOffset.current = dragOffset;
+    orbitStageRef.current = event.currentTarget;
     event.currentTarget.classList.add('is-dragging');
     dragged.current = false;
     event.currentTarget.setPointerCapture?.(event.pointerId);
@@ -55,7 +57,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
     }
     dragStartX.current = null;
     dragBaseOffset.current = 0;
-    document.querySelector('.orbit-carousel-stage.is-dragging')?.classList.remove('is-dragging');
+    orbitStageRef.current?.classList.remove('is-dragging');
     setDragOffset(0);
   };
   const getRelativeIndex = (index: number) => {
@@ -139,7 +141,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
 
         {/* Dynamic 3D orbit carousel: all active premium videos are included automatically. */}
         <div className="orbit-carousel-shell">
-          <div className="orbit-carousel-stage" onClickCapture={(event) => { if (dragged.current) { event.preventDefault(); event.stopPropagation(); dragged.current = false; } }} onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerEnd} onPointerCancel={handlePointerEnd}>
+          <div ref={orbitStageRef} className="orbit-carousel-stage" onClickCapture={(event) => { if (dragged.current) { event.preventDefault(); event.stopPropagation(); dragged.current = false; } }} onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerEnd} onPointerCancel={handlePointerEnd}>
             {displayedVideos.map((video, index) => {
               const price = video.price || 99;
               const originalPrice = (video as any).originalPrice || (video.id === 'video_1793562264012' ? 49 : video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null);
