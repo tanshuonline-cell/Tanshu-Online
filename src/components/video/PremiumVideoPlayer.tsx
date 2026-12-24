@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Play, Shield, Lock, AlertCircle, RefreshCw, X, CheckCircle, Clock, BookOpen, ExternalLink, Maximize2, Minimize2 } from 'lucide-react';
 import { VideoGuide } from '../../types';
+import { useSiteMedia } from '../../context/SiteMediaContext';
 
 interface Props {
   video: VideoGuide;
@@ -17,6 +18,8 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
   onClose,
   onPurchaseAgain,
 }) => {
+  const { media } = useSiteMedia();
+  const brandLogoUrl = media['logo.homepage.header']?.imageUrl;
   const [loading, setLoading] = useState<boolean>(true);
   const [authorized, setAuthorized] = useState<boolean>(false);
   const [playbackToken, setPlaybackToken] = useState<string | null>(null);
@@ -269,6 +272,48 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
                   className="w-full h-full border-0 select-none pointer-events-auto"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope"
                 />
+              )}
+
+              {/* Animated Tanshu Online brand watermark stays inside the video bounds. */}
+              {brandLogoUrl && (
+                <>
+                  <style>{`
+                    @keyframes tanshu-video-logo-bounce {
+                      0% { left: 3%; top: 8%; }
+                      18% { left: 78%; top: 14%; }
+                      36% { left: 66%; top: 76%; }
+                      54% { left: 8%; top: 68%; }
+                      72% { left: 42%; top: 34%; }
+                      88% { left: 84%; top: 58%; }
+                      100% { left: 3%; top: 8%; }
+                    }
+                    .tanshu-video-logo-bounce {
+                      position: absolute;
+                      z-index: 35;
+                      width: clamp(30px, 4.2vw, 48px);
+                      height: clamp(30px, 4.2vw, 48px);
+                      border-radius: 9999px;
+                      padding: 4px;
+                      object-fit: contain;
+                      background: rgba(0,0,0,.38);
+                      border: 1px solid rgba(255,255,255,.42);
+                      box-shadow: 0 2px 12px rgba(0,0,0,.35);
+                      opacity: .82;
+                      pointer-events: none;
+                      animation: tanshu-video-logo-bounce 24s linear infinite;
+                    }
+                    @media (prefers-reduced-motion: reduce) {
+                      .tanshu-video-logo-bounce { animation: none; left: 3%; top: 8%; }
+                    }
+                  `}</style>
+                  <img
+                    src={brandLogoUrl}
+                    alt="Tanshu Online"
+                    aria-hidden="true"
+                    draggable={false}
+                    className="tanshu-video-logo-bounce"
+                  />
+                </>
               )}
 
               {/* Website-owned Full Screen control. Provider iframe cannot take over fullscreen. */}
