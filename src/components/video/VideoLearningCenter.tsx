@@ -27,7 +27,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
   const dragged = useRef(false);
   const isCompactOrbit = typeof window !== 'undefined' && window.innerWidth < 640;
   const orbitRadiusX = isCompactOrbit ? 176 : 390;
-  const orbitAngleStep = displayedVideos.length > 5 ? Math.min(0.62, (Math.PI * 1.35) / displayedVideos.length) : 0.72;
+  const orbitAngleStep = 0.72;
   const dragStep = isCompactOrbit ? 150 : 210;
   const moveCarousel = (direction: number) => {
     if (displayedVideos.length) setActiveVideoIndex((current) => (current + direction + displayedVideos.length) % displayedVideos.length);
