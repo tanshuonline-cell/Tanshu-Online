@@ -1,8 +1,19 @@
 import React from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { BriefcaseBusiness, Languages, ShieldCheck, PlayCircle } from 'lucide-react';
+import { BriefcaseBusiness, Languages, ShieldCheck, PlayCircle, type LucideIcon } from 'lucide-react';
 
-const highlights = [
+type HighlightItem = {
+  icon: LucideIcon;
+  value?: string;
+  valueEn?: string;
+  valueHi?: string;
+  titleEn: string;
+  titleHi: string;
+  detailEn: string;
+  detailHi: string;
+};
+
+const highlights: HighlightItem[] = [
   {
     icon: BriefcaseBusiness,
     value: '7',
