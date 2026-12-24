@@ -134,7 +134,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               <button
                 type="button"
                 onClick={onOpenCustomerAuth}
-                className="inline-flex h-8 w-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-gradient-to-r from-blue-50 to-sky-100 px-2.5 text-xs font-bold text-[#145A91] shadow-sm transition-all hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md cursor-pointer sm:w-[132px] sm:px-3"
+                className="inline-flex h-8 w-9 shrink-0 items-center justify-center gap-1.5 rounded-[8px_18px_8px_18px] border border-blue-300/80 bg-gradient-to-br from-white via-sky-50 to-blue-100 px-2.5 text-xs font-bold text-[#145A91] shadow-[0_2px_8px_rgba(20,90,145,0.12),inset_0_1px_0_rgba(255,255,255,0.95)] transition-all hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-md cursor-pointer sm:w-[132px] sm:px-3"
                 title={language === 'hi' ? 'ग्राहक लॉगिन एवं वीडियो एक्सेस' : 'Customer Access'}
               >
                 <User className="w-3.5 h-3.5 text-[#C62828] shrink-0" />
@@ -151,7 +151,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               rel="noopener noreferrer"
               aria-label="Open TANSHU DIGITAL TOOLS in a new tab"
               title="TANSHU DIGITAL TOOLS"
-              className="hidden h-8 w-[132px] shrink-0 items-center justify-center gap-1.5 rounded-lg border border-rose-700/20 bg-gradient-to-r from-[#D94343] to-[#B91C35] px-3.5 py-1.5 text-xs font-bold tracking-wide text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md hover:brightness-105 whitespace-nowrap sm:inline-flex"
+              className="hidden h-8 w-[132px] shrink-0 items-center justify-center gap-1.5 rounded-[18px_8px_18px_8px] border border-rose-800/30 bg-gradient-to-br from-[#F05A55] via-[#D94343] to-[#A91D3A] px-3.5 py-1.5 text-xs font-bold tracking-wide text-white shadow-[0_3px_10px_rgba(185,28,53,0.24),inset_0_1px_0_rgba(255,255,255,0.25)] transition-all hover:-translate-y-0.5 hover:shadow-md hover:brightness-105 whitespace-nowrap sm:inline-flex"
             >
               <span>{isHindi ? 'CSC टूल्स देखें' : 'Explore CSC Tools'}</span>
               <ArrowRight className="w-3.5 h-3.5 tanshu-cta-arrow" />
@@ -210,7 +210,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
                     setMobileMenuOpen(false);
                     onOpenCustomerAuth();
                   }}
-                  className="w-full py-2 px-3 border border-blue-200 bg-gradient-to-r from-blue-50 to-sky-100 hover:from-blue-100 hover:to-sky-100 rounded-lg text-xs font-bold text-[#145A91] flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="w-full py-2 px-3 border border-blue-200 bg-gradient-to-r from-blue-50 to-sky-100 hover:from-blue-100 hover:to-sky-100 rounded-[8px_18px_8px_18px] text-xs font-bold text-[#145A91] flex items-center justify-center gap-2 transition-all cursor-pointer"
                 >
                   <User className="w-4 h-4 text-[#C62828]" />
                   <span>{language === 'hi' ? 'ग्राहक लॉगिन एवं वीडियो एक्सेस' : 'Customer Video Access / Sign In'}</span>
@@ -223,7 +223,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
                 href="https://tanshu-digital-tools.pages.dev"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="py-2.5 bg-gradient-to-r from-[#D94343] to-[#B91C35] hover:brightness-105 text-white rounded-lg text-xs font-bold text-center block shadow-sm"
+                className="py-2.5 bg-gradient-to-br from-[#F05A55] via-[#D94343] to-[#A91D3A] hover:brightness-105 text-white rounded-[18px_8px_18px_8px] text-xs font-bold text-center block shadow-sm"
               >
                 {isHindi ? 'CSC टूल्स देखें' : 'Explore CSC Tools'}
               </a>
