@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { Lock, Clock, ArrowRight, GraduationCap } from 'lucide-react';
 import { VideoGuide } from '../../types';
 import { FreeIntroVideoCard } from './FreeIntroVideoCard';
@@ -21,6 +21,43 @@ export const VideoLearningCenter: React.FC<Props> = ({
 }) => {
   const { t, isHindi } = useLanguage();
   const { media } = useSiteMedia();
+  const [activeVideoIndex, setActiveVideoIndex] = useState(0);
+  const [dragOffset, setDragOffset] = useState(0);
+  const dragStartX = useRef<number | null>(null);
+  const dragged = useRef(false);
+  const carouselRef = useRef<HTMLDivElement | null>(null);
+  const carouselStep = typeof window !== 'undefined' && window.innerWidth < 640 ? 250 : 290;
+  const moveCarousel = (direction: number) => {
+    if (!displayedVideos.length) return;
+    setActiveVideoIndex((current) => (current + direction + displayedVideos.length) % displayedVideos.length);
+  };
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    dragStartX.current = event.clientX;
+    dragged.current = false;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (dragStartX.current === null) return;
+    const delta = event.clientX - dragStartX.current;
+    if (Math.abs(delta) > 6) dragged.current = true;
+    setDragOffset(delta);
+  };
+  const handlePointerEnd = () => {
+    if (dragStartX.current !== null && Math.abs(dragOffset) > 45) {
+      const steps = Math.max(1, Math.round(Math.abs(dragOffset) / carouselStep));
+      moveCarousel(dragOffset < 0 ? steps : -steps);
+    }
+    dragStartX.current = null;
+    setDragOffset(0);
+  };
+  const getRelativeIndex = (index: number) => {
+    const count = displayedVideos.length;
+    if (!count) return 0;
+    let relative = (index - activeVideoIndex + count) % count;
+    if (relative > count / 2) relative -= count;
+    return relative;
+  };
   // Show all active premium masterclasses from the live catalog.
   // The approved ₹39 Aadhaar video and the three existing paid thumbnail cards remain intact.
   // Free guides remain stored but are not shown in this premium section.
@@ -70,11 +107,38 @@ export const VideoLearningCenter: React.FC<Props> = ({
 .future-tool-glow::after, .video39-active-glow::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; padding: 2px; background-image: linear-gradient(90deg, transparent 0%, rgba(34,211,238,.98) 24%, rgba(167,139,250,.98) 62%, transparent 100%), linear-gradient(270deg, transparent 0%, rgba(244,114,182,.98) 28%, rgba(56,189,248,.98) 70%, transparent 100%), linear-gradient(180deg, transparent 0%, rgba(167,139,250,.98) 28%, rgba(34,211,238,.98) 70%, transparent 100%), linear-gradient(0deg, transparent 0%, rgba(103,232,249,.98) 28%, rgba(192,132,252,.98) 70%, transparent 100%); background-size: 220% 2px, 220% 2px, 2px 220%, 2px 220%; background-position: -110% 0, 110% 100%, 0 110%, 100% -110%; background-repeat: no-repeat; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: premium-border-flow 5.2s linear infinite; pointer-events: none; }
 .future-tool-glow:hover, .video39-active-glow:hover { box-shadow: 0 0 0 1px rgba(103,232,249,.28), 0 0 30px rgba(34,211,238,.28), 0 0 44px rgba(192,132,252,.18); }
 @media (prefers-reduced-motion: reduce) { .future-tool-glow::before, .video39-active-glow::before, .future-tool-glow::after, .video39-active-glow::after { animation: none; } }
-      `}</style>
-        {introVideo?.isActive && introVideo?.youtubeUrl && <div className="mb-5 flex justify-center"><FreeIntroVideoCard video={introVideo} /></div>}
 
-        {/* Responsive Grid: 4 cards on desktop (lg:grid-cols-4), 3 on tablet (md:grid-cols-3), 2 on mobile (grid-cols-2) */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+.orbit-intro-wrap { position:relative; z-index:5; padding: 8px 0 18px; }
+.orbit-intro-wrap > * { filter: drop-shadow(0 14px 28px rgba(15,23,42,.16)); }
+.orbit-carousel-shell { position:relative; isolation:isolate; min-height:390px; padding:14px 0 34px; overflow:hidden; touch-action:pan-y; }
+.orbit-carousel-halo { position:absolute; width:min(92%,980px); height:190px; left:50%; bottom:65px; transform:translateX(-50%); border:2px solid rgba(245,158,11,.48); border-radius:50%; box-shadow:0 0 18px rgba(245,158,11,.18), inset 0 0 24px rgba(245,158,11,.08); pointer-events:none; }
+.orbit-carousel-stage { position:relative; height:330px; perspective:1400px; cursor:grab; user-select:none; -webkit-user-select:none; }
+.orbit-carousel-stage:active { cursor:grabbing; }
+.orbit-video-card { position:absolute; top:8px; width:min(250px,72vw); min-height:286px; transform-origin:center 85%; box-shadow:0 18px 34px rgba(15,23,42,.18); will-change:transform; }
+.orbit-video-card img { pointer-events:none; }
+.orbit-arrow { position:absolute; top:42%; z-index:40; width:42px; height:42px; border-radius:999px; color:white; background:rgba(15,23,42,.78); border:1px solid rgba(255,255,255,.5); font-size:30px; line-height:1; box-shadow:0 8px 22px rgba(15,23,42,.2); cursor:pointer; transition:transform .2s,background .2s; }
+.orbit-arrow:hover { transform:scale(1.08); background:#1d4ed8; }
+.orbit-arrow-left { left:8px; } .orbit-arrow-right { right:8px; }
+.orbit-carousel-hint { position:relative; z-index:3; text-align:center; margin-top:8px; color:#64748b; font-size:11px; font-weight:700; letter-spacing:.02em; }
+@media (min-width:768px) { .orbit-carousel-shell { min-height:410px; } .orbit-carousel-stage { height:350px; } .orbit-video-card { width:260px; min-height:300px; } }
+@media (max-width:639px) { .orbit-carousel-shell { min-height:350px; margin-inline:-8px; } .orbit-carousel-stage { height:300px; } .orbit-video-card { width:min(224px,76vw); min-height:270px; } .orbit-carousel-halo { height:150px; bottom:60px; } .orbit-arrow { width:34px; height:34px; font-size:25px; top:40%; } }
+@media (prefers-reduced-motion:reduce) { .orbit-video-card,.orbit-arrow { transition:none !important; } }
+      
+      `}</style>
+        {introVideo?.isActive && introVideo?.youtubeUrl && <div className="orbit-intro-wrap mb-2 flex justify-center"><FreeIntroVideoCard video={introVideo} /></div>}
+
+        {/* Dynamic 3D orbit carousel: every active paid video participates automatically. */}
+        <div className="orbit-carousel-shell">
+          <div className="orbit-carousel-halo" aria-hidden="true" />
+          <div ref={carouselRef} className="orbit-carousel-stage" onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerEnd} onPointerCancel={handlePointerEnd}>
+            {displayedVideos.map((video, index) => {
+              const relative = getRelativeIndex(index);
+              const distance = Math.abs(relative);
+              const offset = relative * carouselStep + dragOffset;
+              const scale = Math.max(0.72, 1 - distance * 0.105);
+              const opacity = distance > 2 ? 0 : Math.max(0.48, 1 - distance * 0.18);
+              const cardStyle: React.CSSProperties = { left: '50%', transform: `translateX(calc(-50% + ${offset}px)) translateY(${distance * 17}px) perspective(1000px) rotateY(${relative * -13}deg) scale(${scale})`, zIndex: 20 - distance, opacity, pointerEvents: distance > 2 ? 'none' : 'auto' };
+
           {displayedVideos.map((video) => {
             const price = video.price || 99;
             const originalPrice = (video as any).originalPrice || (video.id === 'video_1793562264012' ? 49 : video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null);
@@ -85,7 +149,9 @@ export const VideoLearningCenter: React.FC<Props> = ({
             return (
               <div
                 key={video.id}
-                className={`group bg-white rounded-xl border border-slate-200 hover:border-blue-400 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden ${isActive39Video ? "video39-active-glow" : ""}`}
+                style={cardStyle}
+                onClickCapture={(event) => { if (dragged.current) { event.preventDefault(); event.stopPropagation(); dragged.current = false; } }}
+                className={`orbit-video-card group bg-white rounded-2xl border border-slate-200 hover:border-blue-400 hover:shadow-2xl transition-all duration-300 flex flex-col overflow-hidden ${isActive39Video ? "video39-active-glow" : ""}`}
               >
                 {/* Compact Thumbnail Container (No preview playback before payment) */}
                 <div
@@ -107,7 +173,11 @@ export const VideoLearningCenter: React.FC<Props> = ({
                   <div className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 bg-black/80 rounded text-[10px] font-mono font-medium text-white flex items-center gap-1">
                     <Clock className="w-2.5 h-2.5 text-slate-300" />
                     <span>{video.duration}</span>
-                  </div>
+                    </div>
+          <button type="button" className="orbit-arrow orbit-arrow-left" aria-label="Previous video" onClick={() => moveCarousel(-1)}>‹</button>
+          <button type="button" className="orbit-arrow orbit-arrow-right" aria-label="Next video" onClick={() => moveCarousel(1)}>›</button>
+          <div className="orbit-carousel-hint">{isHindi ? 'माउस से पकड़कर बाएँ-दाएँ स्लाइड करें' : 'Drag left or right to explore videos'}</div>
+        </div>
 
                   {/* Premium Badge (Top Left) */}
                   <div className="absolute top-1.5 left-1.5 z-10">
