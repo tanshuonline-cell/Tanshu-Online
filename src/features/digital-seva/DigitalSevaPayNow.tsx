@@ -42,10 +42,10 @@ export interface PrepaidDigitalSevaPayment {
   quickTaskLabel?: string;
   customerPhone: string;
   customerEmail: string;
-  consent: true;
-  termsAccepted: true;
+  consent: boolean;
+  termsAccepted: boolean;
   termsAcceptedAt: string;
-  refundPolicyAccepted: true;
+  refundPolicyAccepted: boolean;
   refundAcceptedAt: string;
   termsPolicyVersion: string;
   refundPolicyVersion: string;
