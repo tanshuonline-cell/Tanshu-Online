@@ -239,7 +239,7 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
                       This small branded shield blocks clicks only in the top-right corner;
                       playback controls elsewhere remain available. */}
                   <div
-                    className="absolute top-2 right-2 z-40 flex h-10 min-w-[52px] items-center justify-center rounded-lg border border-white/20 bg-slate-950/95 px-2 shadow-lg pointer-events-auto select-none"
+                    className="absolute top-2 right-2 z-40 flex h-7 w-7 items-center justify-center rounded-full border border-white/25 bg-slate-950/90 p-1 shadow-md pointer-events-auto select-none"
                     title="Tanshu Online protected player"
                     aria-label="Tanshu Online protected player"
                   >
@@ -248,10 +248,10 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
                         src={brandLogoUrl}
                         alt="Tanshu Online"
                         draggable={false}
-                        className="h-7 max-w-[42px] object-contain"
+                        className="h-full w-full rounded-full object-contain"
                       />
                     ) : (
-                      <span className="text-[10px] font-black tracking-wide text-amber-400">TANSHU</span>
+                      <span className="text-[7px] font-black text-amber-400">T</span>
                     )}
                   </div>
                 </>
