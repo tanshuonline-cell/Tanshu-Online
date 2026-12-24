@@ -232,28 +232,10 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
                     src={playbackUrl}
                     title={video.title}
                     className="w-full h-full border-0 select-none pointer-events-auto"
-                    allow="autoplay; encrypted-media; picture-in-picture"
+                    sandbox="allow-scripts allow-same-origin allow-presentation"
+                    allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                     allowFullScreen
                   />
-                  {/* Cover the Google Drive pop-out/open control in the embedded player.
-                      This small branded shield blocks clicks only in the top-right corner;
-                      playback controls elsewhere remain available. */}
-                  <div
-                    className="absolute top-10 right-0 z-50 flex h-14 w-16 items-center justify-center rounded-bl-xl border-b border-l border-white/25 bg-slate-950/95 p-2 shadow-lg pointer-events-auto select-none"
-                    title="Tanshu Online protected player"
-                    aria-label="Tanshu Online protected player"
-                  >
-                    {brandLogoUrl ? (
-                      <img
-                        src={brandLogoUrl}
-                        alt="Tanshu Online"
-                        draggable={false}
-                        className="h-full w-full object-contain"
-                      />
-                    ) : (
-                      <span className="text-[7px] font-black text-amber-400">T</span>
-                    )}
-                  </div>
                 </>
               ) : playbackType === 'cloudflare' && video.streamVideoId && video.streamVideoId.trim() ? (
                 <iframe
@@ -322,9 +304,9 @@ export const PremiumVideoPlayer: React.FC<Props> = ({
                 </>
               )}
 
-              {/* Dynamic Anti-Piracy Watermark Badge (Top Left, away from Drive pop-out control) */}
-              <div className="absolute top-3 left-3 pointer-events-none z-30 px-3 py-1.5 bg-black/80 backdrop-blur-xs border border-white/15 rounded-md text-[12px] font-mono text-slate-100 flex items-center gap-2 shadow-lg select-none">
-                <Shield className="w-4 h-4 text-emerald-400 shrink-0" />
+              {/* Dynamic Anti-Piracy Watermark Badge (Top Right) */}
+              <div className="absolute top-3 right-3 pointer-events-none z-30 px-2.5 py-1 bg-black/75 backdrop-blur-xs border border-white/10 rounded-md text-[10px] font-mono text-slate-300 flex items-center gap-1.5 shadow-lg select-none">
+                <Shield className="w-3 h-3 text-emerald-400 shrink-0" />
                 <span>Licensed to: {maskedPhone}</span>
               </div>
 
