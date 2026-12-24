@@ -27,6 +27,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
   const orbitStageRef = useRef<HTMLDivElement | null>(null);
   const dragBaseOffset = useRef(0);
   const dragged = useRef(false);
+  const wheelDelta = useRef(0);
   const isCompactOrbit = typeof window !== 'undefined' && window.innerWidth < 640;
   const orbitRadiusX = isCompactOrbit ? 150 : 390;
   const orbitRadiusY = isCompactOrbit ? 135 : 178;
@@ -141,7 +142,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
 
         {/* Dynamic 3D orbit carousel: all active premium videos are included automatically. */}
         <div className="orbit-carousel-shell">
-          <div ref={orbitStageRef} className="orbit-carousel-stage" onClickCapture={(event) => { if (dragged.current) { event.preventDefault(); event.stopPropagation(); dragged.current = false; } }} onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerEnd} onPointerCancel={handlePointerEnd}>
+          <div ref={orbitStageRef} className="orbit-carousel-stage" onWheel={(event) => { event.preventDefault(); const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX; wheelDelta.current += delta; while (Math.abs(wheelDelta.current) >= 55) { const direction = wheelDelta.current > 0 ? 1 : -1; moveCarousel(direction); wheelDelta.current -= direction * 55; } }} onClickCapture={(event) => { if (dragged.current) { event.preventDefault(); event.stopPropagation(); dragged.current = false; } }} onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerEnd} onPointerCancel={handlePointerEnd}>
             {displayedVideos.map((video, index) => {
               const price = video.price || 99;
               const originalPrice = (video as any).originalPrice || (video.id === 'video_1793562264012' ? 49 : video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null);
@@ -185,7 +186,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
           </div>
           <button type="button" className="orbit-arrow orbit-arrow-left" aria-label="Previous video" onClick={() => moveCarousel(-1)}>‹</button>
           <button type="button" className="orbit-arrow orbit-arrow-right" aria-label="Next video" onClick={() => moveCarousel(1)}>›</button>
-          <div className="orbit-carousel-hint">{isHindi ? 'माउस या उँगली से पकड़कर गोल घुमाएँ' : 'Click and drag, or swipe, to rotate the video circle'}</div>
+          <div className="orbit-carousel-hint">{isHindi ? 'माउस व्हील घुमाएँ या उँगली से बाएँ-दाएँ Swipe करें' : 'Use mouse wheel or swipe left/right to rotate the video circle'}</div>
         </div>
 
         {/* Mobile View All CTA */}
