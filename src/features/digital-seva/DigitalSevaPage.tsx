@@ -687,8 +687,9 @@ export default function DigitalSevaPage({ onExit, openRestoreOnMount = false }: 
             orderId: order.orderId, customerName: verified.customerName || order.customerName,
             customerPhone: verified.customerPhone || order.customerPhone,
             customerEmail: verified.customerEmail || order.customerEmail,
-            consent: true, termsAccepted: true, termsAcceptedAt: acceptedAt,
-            refundPolicyAccepted: true, refundAcceptedAt: acceptedAt,
+            // Recovery on another browser/device must collect fresh, explicit consent.
+            consent: false, termsAccepted: false, termsAcceptedAt: '',
+            refundPolicyAccepted: false, refundAcceptedAt: '',
             termsPolicyVersion: 'terms-2026-11-15-v2', refundPolicyVersion: 'refund-2026-11-15-v2'
           });
           setRecoveredDraft(null);
