@@ -52,7 +52,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     // This action never creates an entitlement or session token.
     if (body.action === 'list_orders') {
       const found = await env.DB.prepare(
-        `SELECT order_id, cf_order_id, customer_name, order_amount, order_currency, created_at, order_status FROM payment_orders WHERE substr(replace(replace(replace(replace(replace(customer_phone, '+', ''), ' ', ''), '-', ''), '(', ''), ')', ''), -10) = ? AND video_id = ? ORDER BY created_at DESC`
+        `SELECT order_id, cf_order_id, customer_name, raw_verification_json, order_amount, order_currency, created_at, order_status FROM payment_orders WHERE substr(replace(replace(replace(replace(replace(customer_phone, '+', ''), ' ', ''), '-', ''), '(', ''), ')', ''), -10) = ? AND video_id = ? ORDER BY created_at DESC`
       ).bind(phone, videoId).all();
       const orders: any[] = [];
       for (const row of (found?.results || [])) {
@@ -60,7 +60,9 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         if (!candidateId) continue;
         try {
           const snapshot = await getCashfreePaymentSnapshot(base, candidateId, env, Number(row.order_amount), String(row.order_currency || 'INR'));
-          orders.push({ orderId: candidateId, cfOrderId: row.cf_order_id ? String(row.cf_order_id) : null, customerName: String(row.customer_name || 'Customer'), amount: Number(row.order_amount || 0), currency: String(row.order_currency || 'INR'), createdAt: row.created_at || null, status: snapshot.status, paymentAttempts: snapshot.attempts, nameMatches: String(row.customer_name || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-IN') === normalizedCustomerName });
+          const storedVerification = (() => { try { return JSON.parse(String(row.raw_verification_json || '{}')); } catch { return {}; } })();
+          const verifiedName = String(snapshot.order?.customer_details?.customer_name || storedVerification.customer_details?.customer_name || '').normalize('NFKC').trim().replace(/\s+/g, ' ');
+          orders.push({ orderId: candidateId, cfOrderId: row.cf_order_id ? String(row.cf_order_id) : null, customerName: String(row.customer_name || verifiedName || 'Customer'), amount: Number(row.order_amount || 0), currency: String(row.order_currency || 'INR'), createdAt: row.created_at || null, status: snapshot.status, paymentAttempts: snapshot.attempts, nameMatches: Boolean(verifiedName) && verifiedName.toLocaleLowerCase('en-IN') === normalizedCustomerName });
         } catch {
           orders.push({ orderId: candidateId, cfOrderId: row.cf_order_id ? String(row.cf_order_id) : null, customerName: String(row.customer_name || 'Customer'), amount: Number(row.order_amount || 0), currency: String(row.order_currency || 'INR'), createdAt: row.created_at || null, status: 'VERIFICATION_UNAVAILABLE', paymentAttempts: [] });
         }
@@ -70,20 +72,27 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
 
     let order: any = null;
     let cfData: any = null;
+    let verifiedCustomerName = '';
     {
-      order = await env.DB.prepare('SELECT video_id, customer_phone, customer_email, customer_name, order_amount, order_currency FROM payment_orders WHERE order_id = ?').bind(orderId).first();
-      if (!order || String(order.video_id) !== videoId || String(order.customer_phone || '').replace(/\D/g, '').slice(-10) !== phone || String(order.customer_name || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-IN') !== normalizedCustomerName) {
+      order = await env.DB.prepare('SELECT video_id, customer_phone, customer_email, customer_name, raw_verification_json, order_amount, order_currency FROM payment_orders WHERE order_id = ?').bind(orderId).first();
+      if (!order || String(order.video_id) !== videoId || String(order.customer_phone || '').replace(/\D/g, '').slice(-10) !== phone) {
         return new Response(JSON.stringify({ success: false, authorized: false, error: 'Order reference, registered mobile number, or video does not match our records.' }), { status: 403, headers });
       }
       let snapshot: any;
       try { snapshot = await getCashfreePaymentSnapshot(base, orderId, env, Number(order.order_amount), String(order.order_currency || 'INR')); }
       catch { return new Response(JSON.stringify({ success: false, authorized: false, error: 'Cashfree could not verify this order and its payment attempts right now. No access was restored.' }), { status: 502, headers }); }
       cfData = snapshot.order;
+      const storedVerification = (() => { try { return JSON.parse(String(order.raw_verification_json || '{}')); } catch { return {}; } })();
+      const verifiedName = String(cfData?.customer_details?.customer_name || storedVerification.customer_details?.customer_name || '').normalize('NFKC').trim().replace(/\s+/g, ' ');
+      if (!verifiedName || verifiedName.toLocaleLowerCase('en-IN') !== normalizedCustomerName) {
+        return new Response(JSON.stringify({ success: false, authorized: false, error: 'Customer name does not match the name verified by Cashfree for this payment.' }), { status: 403, headers });
+      }
+      verifiedCustomerName = verifiedName;
       if (snapshot.status !== 'PAID_CONFIRMED' || !snapshot.successfulPayment) return new Response(JSON.stringify({ success: false, authorized: false, error: 'Cashfree has not confirmed a matching successful payment attempt. No access was restored.' }), { status: 409, headers });
       cfData.cf_payment_id = snapshot.successfulPayment.cfPaymentId;
     }
     const accessId = `acc_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    await env.DB.prepare("UPDATE payment_orders SET order_status = 'PAID', cf_payment_id = ?, payment_method = 'Cashfree Checkout', raw_verification_json = ?, updated_at = CURRENT_TIMESTAMP WHERE order_id = ?").bind(cfData.cf_payment_id ? String(cfData.cf_payment_id) : null, JSON.stringify(cfData), orderId).run();
+    await env.DB.prepare("UPDATE payment_orders SET order_status = 'PAID', customer_name = COALESCE(NULLIF(customer_name, ''), ?), cf_payment_id = ?, payment_method = 'Cashfree Checkout', raw_verification_json = ?, updated_at = CURRENT_TIMESTAMP WHERE order_id = ?").bind(verifiedCustomerName, cfData.cf_payment_id ? String(cfData.cf_payment_id) : null, JSON.stringify(cfData), orderId).run();
     await env.DB.prepare(`INSERT INTO customer_video_access (id, customer_phone, customer_email, video_id, order_id, is_revoked) VALUES (?, ?, ?, ?, ?, 0) ON CONFLICT(customer_phone, video_id) DO UPDATE SET order_id = excluded.order_id, is_revoked = 0, updated_at = CURRENT_TIMESTAMP`).bind(accessId, phone, order.customer_email || null, videoId, orderId).run();
     const payload = btoa(JSON.stringify({ p: phone, v: videoId, o: orderId, t: Date.now(), exp: Date.now() + 30 * 24 * 60 * 60 * 1000 }));
     const token = payload + '.' + await createSignature(payload, env.ADMIN_SECRET_TOKEN);
