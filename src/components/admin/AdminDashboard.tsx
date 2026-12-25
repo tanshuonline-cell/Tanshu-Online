@@ -91,6 +91,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
     try {
       const resp = await fetch('/api/admin/videos', {
         credentials: 'include',
+        cache: 'no-store',
       });
       if (resp.ok) {
         const data = await resp.json();
@@ -351,18 +352,29 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
 
       const data = await response.json();
 
-      if (response.ok && data.success) {
-        showNotification('success', editingVideo ? 'Video updated successfully!' : 'New video added to catalog!');
-        // Update local list
-        setVideos((prev) => {
-          const index = prev.findIndex((v) => v.id === videoId);
-          if (index >= 0) {
-            const updated = [...prev];
-            updated[index] = videoPayload;
-            return updated;
-          }
-          return [videoPayload, ...prev];
+      if (response.ok && data.success && data.verified === true) {
+        // Confirm the persisted record through a fresh, non-cached Admin GET before
+        // showing success or leaving the edit form.
+        const verifyResponse = await fetch('/api/admin/videos', {
+          credentials: 'include',
+          cache: 'no-store',
         });
+        if (!verifyResponse.ok) throw new Error('Save response received, but the database read-back could not be completed. Please do not assume the source was saved.');
+        const verifyData = await verifyResponse.json();
+        const savedVideo = Array.isArray(verifyData.videos)
+          ? verifyData.videos.find((item: any) => item.id === videoId)
+          : null;
+        const expectedDriveId = formVideoSource === 'google-drive'
+          ? (formGoogleDriveUrl.match(/\\/file\\/d\\/([A-Za-z0-9_-]+)/)?.[1] || null)
+          : null;
+        const savedDriveId = typeof savedVideo?.googleDriveUrl === 'string'
+          ? (savedVideo.googleDriveUrl.match(/\\/file\\/d\\/([A-Za-z0-9_-]+)/)?.[1] || null)
+          : null;
+        if (!savedVideo || savedDriveId !== expectedDriveId) {
+          throw new Error('Database read-back did not match the Google Drive source just submitted. The Admin form will remain open; do not make another payment or change the video.');
+        }
+        setVideos(verifyData.videos);
+        showNotification('success', 'Video saved and confirmed from the database.');
         setActiveTab('manage');
       } else {
         showNotification('error', data.error || 'Failed to save video record.');
