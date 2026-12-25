@@ -91,6 +91,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
     try {
       const resp = await fetch('/api/admin/videos', {
         credentials: 'include',
+        cache: 'no-store',
       });
       if (resp.ok) {
         const data = await resp.json();
@@ -351,21 +352,30 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
 
       const data = await response.json();
 
-      if (response.ok && data.success) {
-        showNotification('success', editingVideo ? 'Video updated successfully!' : 'New video added to catalog!');
-        // Update local list
-        setVideos((prev) => {
-          const index = prev.findIndex((v) => v.id === videoId);
-          if (index >= 0) {
-            const updated = [...prev];
-            updated[index] = videoPayload;
-            return updated;
-          }
-          return [videoPayload, ...prev];
+      if (response.ok && data.success && data.verified === true) {
+        // Confirm the saved record through a fresh, uncached read before leaving the editor.
+        const verifyResponse = await fetch('/api/admin/videos', {
+          credentials: 'include',
+          cache: 'no-store',
         });
+        const verifyData = await verifyResponse.json();
+        const savedVideo = verifyResponse.ok && verifyData.success && Array.isArray(verifyData.videos)
+          ? verifyData.videos.find((item: any) => item.id === videoId)
+          : null;
+        const expectedDriveId = formIsPremium && formVideoSource === 'google-drive'
+          ? (formGoogleDriveUrl.match(/\/file\/d\/([A-Za-z0-9_-]+)/)?.[1] || null)
+          : null;
+        const savedDriveId = typeof savedVideo?.googleDriveUrl === 'string'
+          ? (savedVideo.googleDriveUrl.match(/\/file\/d\/([A-Za-z0-9_-]+)/)?.[1] || null)
+          : null;
+        if (!savedVideo || savedDriveId !== expectedDriveId) {
+          throw new Error('Database read-back did not match the video source just submitted. The form remains open; no further action is needed.');
+        }
+        setVideos(verifyData.videos);
+        showNotification('success', editingVideo ? 'Video updated and verified successfully!' : 'New video added and verified!');
         setActiveTab('manage');
       } else {
-        showNotification('error', data.error || 'Failed to save video record.');
+        showNotification('error', data.error || 'Video save could not be verified. The form remains open.');
       }
     } catch (err: any) {
       showNotification('error', err.message || 'Network error saving video.');
