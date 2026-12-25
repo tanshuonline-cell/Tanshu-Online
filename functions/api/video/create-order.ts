@@ -151,19 +151,50 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         catch { return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'A previous order or its payment attempts could not be verified with Cashfree. No new payment was created.' }), { status: 409, headers: corsHeaders }); }
         if (snapshot.status === 'ORDER_DETAILS_MISMATCH') return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'A previous payment record does not match Cashfree order/payment details. No new payment was created.' }), { status: 409, headers: corsHeaders });
         if (snapshot.status === 'PAID_CONFIRMED') return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'Cashfree confirms a previous successful payment. Restore that payment before making another purchase. No new payment was created.' }), { status: 409, headers: corsHeaders });
-                if (['TERMINAL_ATTEMPTS_ACTIVE', 'ACTIVE_NO_PAYMENT_ATTEMPTS'].includes(snapshot.status)) {
-          // Close the old payable order only after Cashfree confirms every attempt is terminal.
-          // If Cashfree reports termination requested or any ambiguity, keep checkout blocked.
+        if (['TERMINAL_ATTEMPTS_ACTIVE', 'ACTIVE_NO_PAYMENT_ATTEMPTS'].includes(snapshot.status)) {
+          // Cashfree can acknowledge termination asynchronously. Never create another
+          // payable order until a follow-up GET confirms the exact order is TERMINATED.
           try {
-            const terminateResponse = await fetch(cashfreeBase + encodeURIComponent(previousOrderId), { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'x-api-version': '2023-08-01', 'x-client-id': env.CASHFREE_APP_ID, 'x-client-secret': env.CASHFREE_SECRET_KEY }, body: JSON.stringify({ order_status: 'TERMINATE' }) });
+            const cashfreeHeaders = { 'x-api-version': '2023-08-01', 'x-client-id': env.CASHFREE_APP_ID!, 'x-client-secret': env.CASHFREE_SECRET_KEY! };
+            const terminateResponse = await fetch(cashfreeBase + encodeURIComponent(previousOrderId), {
+              method: 'PATCH',
+              headers: { ...cashfreeHeaders, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ order_status: 'TERMINATE' }),
+            });
             const terminateData = await terminateResponse.json().catch(() => ({})) as any;
-            if (!terminateResponse.ok || String(terminateData.order_status || '').toUpperCase() !== 'TERMINATED') throw new Error('Cashfree did not confirm order termination');
-            const confirmResponse = await fetch(cashfreeBase + encodeURIComponent(previousOrderId), { headers: { 'x-api-version': '2023-08-01', 'x-client-id': env.CASHFREE_APP_ID, 'x-client-secret': env.CASHFREE_SECRET_KEY } });
-            const confirmed = await confirmResponse.json().catch(() => ({})) as any;
-            if (!confirmResponse.ok || String(confirmed.order_id || '') !== previousOrderId || String(confirmed.order_status || '').toUpperCase() !== 'TERMINATED') throw new Error('Cashfree termination is not final yet');
+            if (!terminateResponse.ok) throw new Error('Cashfree termination request failed');
+            if (terminateData.order_id && String(terminateData.order_id) !== previousOrderId) throw new Error('Cashfree returned a different order reference');
+
+            let finalOrderStatus = String(terminateData.order_status || '').toUpperCase();
+            // TERMINATION_REQUESTED is not final. Poll for at most ~6 seconds.
+            for (let poll = 0; poll < 7 && finalOrderStatus !== 'TERMINATED'; poll++) {
+              if (finalOrderStatus === 'PAID') throw new Error('PAID_ORDER_RESTORE_REQUIRED');
+              if (poll > 0 || finalOrderStatus === 'TERMINATION_REQUESTED' || !finalOrderStatus) {
+                if (poll > 0) await new Promise(resolve => setTimeout(resolve, 1000));
+                const confirmResponse = await fetch(cashfreeBase + encodeURIComponent(previousOrderId), { headers: cashfreeHeaders });
+                const confirmed = await confirmResponse.json().catch(() => ({})) as any;
+                if (!confirmResponse.ok || String(confirmed.order_id || '') !== previousOrderId) throw new Error('Cashfree order status could not be confirmed');
+                finalOrderStatus = String(confirmed.order_status || '').toUpperCase();
+              }
+              if (finalOrderStatus === 'PAID') throw new Error('PAID_ORDER_RESTORE_REQUIRED');
+              if (!['TERMINATED', 'TERMINATION_REQUESTED', 'ACTIVE', ''].includes(finalOrderStatus)) throw new Error('Cashfree returned an unrecognized order status');
+              if (finalOrderStatus === 'ACTIVE' && poll === 0) {
+                // Give Cashfree a bounded opportunity to process the request.
+                await new Promise(resolve => setTimeout(resolve, 1000));
+              }
+            }
+            if (finalOrderStatus !== 'TERMINATED') throw new Error('Cashfree termination is not final yet');
             await env.DB.prepare("UPDATE payment_orders SET order_status = 'TERMINATED', updated_at = CURRENT_TIMESTAMP WHERE order_id = ?").bind(previousOrderId).run();
-          } catch {
-            return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'A previous payment attempt was dropped, but Cashfree has not confirmed that its old order is fully closed. No new payment was created. Please wait or contact support.' }), { status: 409, headers: corsHeaders });
+          } catch (terminationError: any) {
+            const paidOrder = String(terminationError?.message || '') === 'PAID_ORDER_RESTORE_REQUIRED';
+            return new Response(JSON.stringify({
+              success: false,
+              alreadyPurchased: true,
+              orderId: previousOrderId,
+              error: paidOrder
+                ? 'Cashfree reports this earlier order as PAID. Do not pay again; use Already Purchased? Restore to recover access.'
+                : 'A previous payment attempt was dropped, but Cashfree has not yet confirmed that its old order is fully closed. No new payment was created. Please wait briefly and try Restore/check again, or contact support.',
+            }), { status: 409, headers: corsHeaders });
           }
         } else if (!['EXPIRED', 'TERMINATED'].includes(snapshot.status)) {
           return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'A previous order is still active, pending, or has an unrecognized payment status. No new payment was created.' }), { status: 409, headers: corsHeaders });
