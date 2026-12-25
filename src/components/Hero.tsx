@@ -73,8 +73,8 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
 
       <div className="mx-auto flex min-h-[440px] w-full max-w-[1600px] flex-col items-start justify-center px-5 pb-10 pt-[250px] text-left sm:min-h-[500px] sm:px-8 sm:py-14 lg:min-h-[540px] lg:px-12">
         <div className="w-full max-w-[760px]">
-          <div className="hero-newsbar mb-4 flex w-full max-w-[760px] items-center gap-2 overflow-hidden rounded-xl border border-amber-300/75 bg-gradient-to-r from-[#3b0710] via-[#650b18] to-[#310710] px-2.5 py-2 shadow-[0_0_18px_rgba(245,158,11,.16),inset_0_1px_0_rgba(255,255,255,.12)] sm:mb-5 sm:gap-3 sm:rounded-2xl sm:px-3.5 sm:py-2.5" aria-label="Platform highlights">
-            <span className="hero-newsbar-badge inline-flex shrink-0 items-center gap-1.5 rounded-full border border-amber-300/80 bg-gradient-to-r from-[#8f101b] to-[#bd2530] px-2.5 py-1.5 text-[8px] font-black uppercase tracking-[.08em] text-amber-50 shadow-[0_0_12px_rgba(251,191,36,.2)] sm:gap-2 sm:px-3.5 sm:text-[10px]">
+          <div className="hero-newsbar mb-3 flex h-5 w-full max-w-[760px] items-center gap-2 overflow-hidden rounded-lg border border-amber-300/75 bg-gradient-to-r from-[#3b0710] via-[#650b18] to-[#310710] px-2.5 py-0 shadow-[0_0_18px_rgba(245,158,11,.16),inset_0_1px_0_rgba(255,255,255,.12)] sm:mb-3.5 sm:gap-3 sm:rounded-xl sm:px-3.5" aria-label="Platform highlights">
+            <span className="hero-newsbar-badge inline-flex shrink-0 items-center gap-1.5 rounded-full border border-amber-300/80 bg-gradient-to-r from-[#8f101b] to-[#bd2530] px-2.5 py-0.5 text-[8px] font-black uppercase tracking-[.08em] text-amber-50 shadow-[0_0_12px_rgba(251,191,36,.2)] sm:gap-2 sm:px-3.5 sm:text-[10px]">
               <span aria-hidden="true">✦</span>
               SMART DIGITAL PLATFORM
             </span>
