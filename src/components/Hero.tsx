@@ -73,16 +73,10 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
 
       <div className="mx-auto flex min-h-[440px] w-full max-w-[1600px] flex-col items-start justify-center px-5 pb-10 pt-[250px] text-left sm:min-h-[500px] sm:px-8 sm:py-14 lg:min-h-[540px] lg:px-12">
         <div className="w-full max-w-[760px]">
-          <div className="mb-2 flex max-w-full items-start gap-2.5 sm:mb-2.5">
-            <span className="mt-0.5 h-10 w-[3px] shrink-0 rounded-full bg-amber-300 shadow-[0_0_10px_rgba(245,158,11,.45)]" aria-hidden="true" />
-            <div className="min-w-0 flex-1">
-              <p className="text-[8px] font-black uppercase tracking-[.14em] text-amber-200 sm:text-[9px]">THE TANSHU ONLINE DIFFERENCE</p>
-              <p className="mt-0.5 text-base font-extrabold leading-tight tracking-tight text-white sm:text-lg">Explore. Learn. Grow.</p>
-              <p className="mt-0.5 text-[8px] font-semibold tracking-[.045em] text-slate-200/85 sm:text-[9px]">Digital Tools <span className="text-amber-300">·</span> Service Assistants <span className="text-amber-300">·</span> Learning</p>
-            </div>
-            <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-amber-300/45 bg-slate-950/30 text-amber-200" aria-hidden="true">
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3 1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3Z" /><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" /></svg>
-            </span>
+          <div className="mb-2 w-full max-w-[440px] border border-amber-300/65 bg-gradient-to-r from-[#3b0710]/95 via-[#650b18]/95 to-[#310710]/95 px-3 py-2 shadow-[0_0_14px_rgba(245,158,11,.12),inset_0_1px_0_rgba(255,255,255,.08)] sm:mb-2.5 sm:px-4 sm:py-2.5">
+            <p className="border-b border-amber-200/25 pb-1 text-[8px] font-black uppercase tracking-[.16em] text-amber-200 sm:text-[9px]">THE TANSHU ONLINE DIFFERENCE</p>
+            <p className="pt-1 text-base font-extrabold leading-tight tracking-tight text-white sm:text-lg">Explore. Learn. Grow.</p>
+            <p className="pt-0.5 text-[8px] font-semibold tracking-[.045em] text-amber-50/85 sm:text-[9px]">Digital Tools <span className="text-amber-300">·</span> Service Assistants <span className="text-amber-300">·</span> Learning</p>
           </div>
           <button type="button" onClick={() => selectServicePoint('CSC Tools and Digital Services')} className="hero-newsbar group mb-3 flex h-6 w-full max-w-[760px] items-center overflow-hidden rounded-full border border-amber-300/70 bg-gradient-to-r from-[#3b0710] via-[#650b18] to-[#310710] px-3 text-left shadow-[0_0_14px_rgba(245,158,11,.12),inset_0_1px_0_rgba(255,255,255,.1)] transition hover:border-amber-200 hover:shadow-[0_0_18px_rgba(245,158,11,.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:mb-3.5 sm:h-7 sm:px-3.5" aria-label="Explore The Tanshu Online Difference: a simple place for digital tools, service assistants and learning, including seven active CSC tools, Digital Seva, bilingual experience, video learning and customers and visitors.">
             <span className="min-w-0 flex-1 overflow-hidden whitespace-nowrap text-[9px] font-bold tracking-wide text-amber-50 sm:text-[10px]">
