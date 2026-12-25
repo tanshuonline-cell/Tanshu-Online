@@ -312,13 +312,13 @@ export const UniversalSmartSearch: React.FC<Props> = ({
       ref={containerRef}
       className={`search-glass-anchor w-full max-w-2xl relative transition-all duration-300 ${isOpen ? 'z-50' : 'z-10'}`}
     >
-      {/* Long, Slim, Professional PVC-Card-Inspired Search Bar */}
+      {/* Premium floating search dock — visual-only refresh; search behavior stays unchanged */}
       <form
         onSubmit={handleFormSubmit}
-        className="relative z-30 w-full bg-white rounded-xl border border-slate-300 hover:border-slate-400 focus-within:border-blue-600 focus-within:ring-3 focus-within:ring-blue-100/80 shadow-xs focus-within:shadow-md transition-all duration-200 p-1 sm:p-1.5 flex items-center gap-2"
+        className="relative z-30 flex w-full items-center gap-2 rounded-[1.35rem] border border-[#d9b85f]/70 bg-[#10233f]/95 p-2 shadow-[0_12px_34px_rgba(2,8,23,.32),inset_0_1px_0_rgba(255,255,255,.12)] backdrop-blur-xl transition-all duration-200 focus-within:border-amber-300 focus-within:shadow-[0_0_0_3px_rgba(245,196,83,.18),0_14px_36px_rgba(2,8,23,.36)] sm:gap-2.5 sm:p-2.5"
       >
-        <div className="ml-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-amber-200/70 bg-gradient-to-br from-slate-50 to-amber-50 text-slate-500 shadow-[0_1px_4px_rgba(15,23,42,.10)] sm:ml-1.5 sm:h-8 sm:w-8">
-          <Search className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#263b63]" strokeWidth={2.2} />
+        <div className="ml-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-200/80 bg-gradient-to-br from-[#ffe9a6] via-[#f2c65d] to-[#dca83b] text-[#14233d] shadow-[0_3px_10px_rgba(0,0,0,.22)] sm:ml-1 sm:h-11 sm:w-11">
+          <Search className="h-[18px] w-[18px] sm:h-5 sm:w-5" strokeWidth={2.5} />
         </div>
 
         <input
@@ -335,7 +335,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
           aria-label={isHindi ? "सभी सेवाओं में खोजें" : "Universal Search"}
           autoComplete="off"
           spellCheck="false"
-          className="flex-1 w-full bg-transparent text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none px-1 py-1 font-medium"
+          className="min-w-0 flex-1 w-full bg-transparent px-1 py-2 text-xs font-semibold text-white placeholder:text-slate-300/80 focus:outline-none sm:text-sm"
         />
 
         {query && (
@@ -363,7 +363,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
 
         <button
           type="submit"
-          className="px-4 sm:px-5 py-2 sm:py-2.5 bg-[#0B1A3D] hover:bg-[#13285C] text-white rounded-lg text-xs font-bold tracking-wide transition-all cursor-pointer shadow-2xs flex items-center gap-1.5 shrink-0 hover:shadow-xs"
+          className="flex shrink-0 items-center gap-1.5 rounded-xl border border-amber-200/80 bg-gradient-to-b from-[#f8d778] to-[#dcae43] px-3.5 py-2.5 text-xs font-extrabold tracking-wide text-[#14233d] shadow-[0_3px_10px_rgba(0,0,0,.22)] transition-all hover:-translate-y-0.5 hover:from-[#ffe49a] hover:to-[#edc35d] hover:shadow-[0_6px_14px_rgba(0,0,0,.25)] cursor-pointer sm:px-5 sm:py-3"
         >
           <span>{t('hero.searchBtn', 'Search')}</span>
           <ArrowRight className="w-3.5 h-3.5 tanshu-cta-arrow" />
@@ -410,8 +410,8 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                         key={`${item.type}-${item.id}`}
                         onClick={() => handleSelectItem(item)}
                         onMouseEnter={() => setSelectedIndex(idx)}
-                        className={`px-4 py-3 cursor-pointer transition-colors flex items-center justify-between gap-3 group ${
-                          isSelected ? 'bg-cyan-300/15 border-l-4 border-cyan-300 pl-3' : 'hover:bg-white/[.09]'
+                        className={`mx-2 my-1.5 cursor-pointer rounded-xl border px-3 py-3 transition-all duration-200 flex items-center justify-between gap-3 group ${
+                          isSelected ? 'border-amber-200/55 bg-amber-200/15 shadow-[0_4px_14px_rgba(0,0,0,.16)]' : 'border-white/10 bg-white/[.045] hover:border-white/20 hover:bg-white/[.09]'
                         }`}
                       >
                         <div className="min-w-0 flex-1">
@@ -479,7 +479,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                 <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                 <span>{isHindi ? 'लोकप्रिय खोज सुझाव' : 'Popular Search Suggestions'}</span>
               </div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {quickSuggestions.map((sug, i) => (
                   <button
                     key={i}
@@ -488,9 +488,15 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                       setQuery(sug.q);
                       setIsOpen(true);
                     }}
-                    className="flex cursor-pointer items-center gap-1 rounded-full border border-white/20 bg-white/[.10] px-3 py-1.5 text-xs font-medium text-white/90 transition-all hover:border-cyan-200/60 hover:bg-white/[.18] hover:text-white"
+                    className="group flex min-w-0 cursor-pointer items-center justify-between gap-2 rounded-xl border border-white/15 bg-gradient-to-r from-white/[.11] to-white/[.05] px-3 py-2.5 text-left text-xs font-semibold text-white/95 shadow-[inset_0_1px_0_rgba(255,255,255,.07)] transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-200/60 hover:from-amber-200/15 hover:to-white/[.09] hover:shadow-[0_5px_14px_rgba(0,0,0,.18)]"
                   >
-                    <span>{isHindi ? sug.hi : sug.label}</span>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-amber-200/25 bg-amber-200/10 text-amber-200">
+                        <Sparkles className="h-3.5 w-3.5" />
+                      </span>
+                      <span className="truncate">{isHindi ? sug.hi : sug.label}</span>
+                    </span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-amber-200/70 transition-transform group-hover:translate-x-0.5 group-hover:text-amber-100" />
                   </button>
                 ))}
               </div>
