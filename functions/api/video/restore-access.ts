@@ -89,7 +89,24 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     const token = payload + '.' + await createSignature(payload, env.ADMIN_SECRET_TOKEN);
     const responseHeaders = new Headers(headers);
     responseHeaders.set('Set-Cookie', `tanshu_video_${videoId}_access=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`);
-    return new Response(JSON.stringify({ success: true, authorized: true, videoId, customerPhone: phone, sessionToken: token, message: 'Cashfree payment re-verified. Your video access has been restored.' }), { status: 200, headers: responseHeaders });
+    const successfulPayment = snapshot.successfulPayment;
+    const paymentDate = successfulPayment.paymentTime || cfData.order_time || order.created_at || null;
+    return new Response(JSON.stringify({
+      success: true,
+      authorized: true,
+      videoId,
+      customerPhone: phone,
+      sessionToken: token,
+      receipt: {
+        customerName: String(order.customer_name || customerName),
+        customerPhone: phone,
+        orderId,
+        amount: Number(order.order_amount),
+        paymentDate,
+        cfPaymentId: successfulPayment.cfPaymentId,
+      },
+      message: 'Cashfree payment re-verified. Your video access has been restored.',
+    }), { status: 200, headers: responseHeaders });
   } catch (error: any) {
     console.error('Video access restoration failed:', error);
     return new Response(JSON.stringify({ success: false, authorized: false, error: 'Could not restore access right now. Please contact support with your Cashfree order reference.' }), { status: 500, headers });
