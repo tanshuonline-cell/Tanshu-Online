@@ -134,7 +134,6 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         ? 'https://api.cashfree.com/pg/orders/'
         : 'https://sandbox.cashfree.com/pg/orders/';
       const enteredName = String(customerName || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-IN');
-      const terminalStatuses = new Set(['FAILED', 'EXPIRED', 'TERMINATED', 'USER_DROPPED', 'CANCELLED', 'CANCELED']);
 
       for (const previous of (previousOrders?.results || [])) {
         const previousOrderId = String(previous.order_id || '');
