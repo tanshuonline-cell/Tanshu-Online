@@ -70,7 +70,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     // Check if customer already has unrevoked access in D1
     try {
       const existingAccess = await env.DB.prepare(
-        'SELECT id, order_id FROM customer_video_access WHERE customer_phone = ? AND video_id = ? AND is_revoked = 0'
+        `SELECT id, order_id FROM customer_video_access WHERE substr(replace(replace(replace(replace(replace(customer_phone, '+', ''), ' ', ''), '-', ''), '(', ''), ')', ''), -10) = ? AND video_id = ? AND is_revoked = 0`
       ).bind(sanitizedPhone, videoId).first();
 
       if (existingAccess) {
@@ -88,7 +88,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       // Also block a second charge if Cashfree marked an earlier order PAID
       // but the entitlement write was interrupted. The order reference can restore it.
       const paidOrder = await env.DB.prepare(
-        "SELECT order_id FROM payment_orders WHERE customer_phone = ? AND video_id = ? AND order_status = 'PAID' ORDER BY updated_at DESC LIMIT 1"
+        `SELECT order_id FROM payment_orders WHERE substr(replace(replace(replace(replace(replace(customer_phone, '+', ''), ' ', ''), '-', ''), '(', ''), ')', ''), -10) = ? AND video_id = ? AND order_status = 'PAID' ORDER BY updated_at DESC LIMIT 1`
       ).bind(sanitizedPhone, videoId).first();
 
       if (paidOrder?.order_id) {
@@ -106,12 +106,12 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       // Server-side duplicate-charge gate: re-check EVERY prior order for this phone/video
       // with Cashfree. Never trust a stale D1 status or a frontend-only preflight.
       const previousOrders = await env.DB.prepare(
-        'SELECT order_id, customer_name FROM payment_orders WHERE customer_phone = ? AND video_id = ? ORDER BY created_at DESC'
+        `SELECT order_id, customer_name, order_amount, order_currency FROM payment_orders WHERE substr(replace(replace(replace(replace(replace(customer_phone, '+', ''), ' ', ''), '-', ''), '(', ''), ')', ''), -10) = ? AND video_id = ? ORDER BY created_at DESC`
       ).bind(sanitizedPhone, videoId).all();
       const cashfreeBase = env.CASHFREE_ENVIRONMENT === 'PRODUCTION'
         ? 'https://api.cashfree.com/pg/orders/'
         : 'https://sandbox.cashfree.com/pg/orders/';
-      const enteredName = String(customerName || '').normalize('NFKC').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('en-IN');
+      const enteredName = String(customerName || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-IN');
       const terminalStatuses = new Set(['FAILED', 'EXPIRED', 'TERMINATED', 'USER_DROPPED', 'CANCELLED', 'CANCELED']);
 
       for (const previous of (previousOrders?.results || [])) {
@@ -119,7 +119,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         if (!previousOrderId) {
           return new Response(JSON.stringify({ success: false, alreadyPurchased: true, error: 'A previous payment record could not be identified. Please contact support; no new payment was created.' }), { status: 409, headers: corsHeaders });
         }
-        const storedName = String(previous.customer_name || '').normalize('NFKC').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('en-IN');
+        const storedName = String(previous.customer_name || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-IN');
         if (!storedName || storedName !== enteredName) {
           return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'A previous payment attempt exists for this mobile number. Enter the same customer name used for that payment and review payment recovery before starting another payment.' }), { status: 409, headers: corsHeaders });
         }
@@ -133,6 +133,14 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           if (!check.ok || String(gateway.order_id || '') !== previousOrderId) throw new Error('Cashfree order verification unavailable');
         } catch {
           return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'A previous payment could not be verified with Cashfree. Please use Find My Payment & Restore Access or contact support. No new payment was created.' }), { status: 409, headers: corsHeaders });
+        }
+
+        const amountMatches = Number.isFinite(Number(gateway.order_amount)) &&
+          Math.abs(Number(gateway.order_amount) - Number(previous.order_amount)) <= 0.01;
+        const currencyMatches = String(gateway.order_currency || '').toUpperCase() === String(previous.order_currency || 'INR').toUpperCase() &&
+          String(previous.order_currency || 'INR').toUpperCase() === 'INR';
+        if (!amountMatches || !currencyMatches) {
+          return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'A previous payment record does not match the Cashfree amount or currency. Please contact support; no new payment was created.' }), { status: 409, headers: corsHeaders });
         }
 
         if (gateway.order_status === 'PAID') {
