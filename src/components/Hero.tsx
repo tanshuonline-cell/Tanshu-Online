@@ -90,7 +90,7 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
   return (
     <section ref={heroSectionRef} id="home" className={`tanshu-home-hero relative isolate w-full overflow-hidden border-b border-slate-900 bg-[#06132c] text-white ${heroMotionActive ? 'hero-motion-active' : ''}`}>
       <div className="absolute inset-0 -z-20">
-        <img src={heroImage} alt="" aria-hidden="true" className="hero-background-image absolute right-0 top-0 h-[250px] w-[52%] object-cover object-right sm:h-full sm:w-full sm:object-contain" fetchPriority="high" />
+        <img src={heroImage} alt="" aria-hidden="true" className="hero-background-image absolute right-0 top-0 h-[230px] w-full object-contain object-right sm:h-full sm:w-auto" fetchPriority="high" />
 
       </div>
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(105deg,rgba(3,10,28,.24)_0%,rgba(4,17,43,.12)_48%,rgba(3,13,35,.04)_100%)]" />
