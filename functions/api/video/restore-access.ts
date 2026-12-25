@@ -75,7 +75,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     let verifiedCustomerName = '';
     {
       order = await env.DB.prepare('SELECT video_id, customer_phone, customer_email, customer_name, raw_verification_json, order_amount, order_currency FROM payment_orders WHERE order_id = ?').bind(orderId).first();
-      if (!order || String(order.video_id) !== videoId || String(order.customer_phone || '').replace(/\D/g, '').slice(-10) !== phone || String(order.customer_name || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-IN') !== normalizedCustomerName) {
+      if (!order || String(order.video_id) !== videoId || String(order.customer_phone || '').replace(/\D/g, '').slice(-10) !== phone) {
         return new Response(JSON.stringify({ success: false, authorized: false, error: 'Order reference, registered mobile number, or video does not match our records.' }), { status: 403, headers });
       }
       let snapshot: any;
