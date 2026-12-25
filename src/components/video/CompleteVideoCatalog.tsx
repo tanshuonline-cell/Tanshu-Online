@@ -102,6 +102,9 @@ export const CompleteVideoCatalog: React.FC<Props> = ({
               const price = video.price || 99;
               const originalPrice = (video as any).originalPrice || (video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null);
               const discountPercent = originalPrice ? Math.round((1 - price / originalPrice) * 100) : 0;
+              const displayDescription = isHindi
+                ? ((video as any).aboutHi || video.hindiDescription || video.description)
+                : ((video as any).aboutEn || video.description);
 
               return (
                 <div
@@ -152,9 +155,9 @@ export const CompleteVideoCatalog: React.FC<Props> = ({
                       <h3 className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-blue-700 transition-colors line-clamp-2 leading-snug mb-2">
                         {video.title}
                       </h3>
-                      {video.id !== 'video_1793562264012' && (
+                      {displayDescription && (
                         <p className="text-[11px] text-slate-600 line-clamp-2 leading-relaxed">
-                          {video.description}
+                          {displayDescription}
                         </p>
                       )}
                     </div>

@@ -96,6 +96,8 @@ export async function onRequestGet(context: { request: Request; env: Env }): Pro
       googleDriveUrl: row.google_drive_url || undefined,
       thumbnailUrl: row.thumbnail_url || undefined,
       isActive: Boolean(row.is_active),
+      aboutHi: row.about_hi || '',
+      aboutEn: row.about_en || '',
     }));
 
     return new Response(JSON.stringify({ success: true, videos: adminVideos }), {
@@ -138,6 +140,8 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       category,
       instructor,
       description,
+      aboutHi,
+      aboutEn,
       topics,
       accessType,
       isPremium,
@@ -208,16 +212,18 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     if (env.DB) {
       await env.DB.prepare(
         `INSERT INTO videos (
-           id, title, duration, category, instructor, description, topics_json,
+           id, title, duration, category, instructor, description, about_hi, about_en, topics_json,
            access_type, is_premium, price, currency, stream_video_id, youtube_url, google_drive_url,
            level, thumbnail_url, is_active, updated_at
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
          ON CONFLICT(id) DO UPDATE SET
            title = excluded.title,
            duration = excluded.duration,
            category = excluded.category,
            instructor = excluded.instructor,
            description = excluded.description,
+           about_hi = excluded.about_hi,
+           about_en = excluded.about_en,
            topics_json = excluded.topics_json,
            access_type = excluded.access_type,
            is_premium = excluded.is_premium,
@@ -238,6 +244,8 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           category,
           instructor,
           description || '',
+          typeof aboutHi === 'string' ? aboutHi : '',
+          typeof aboutEn === 'string' ? aboutEn : '',
           topicsJson,
           finalAccessType,
           finalIsPremium,
@@ -254,9 +262,9 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
 
       // Read the record back from the same D1 binding before reporting success.
       const savedRow = await env.DB.prepare(
-        'SELECT id, google_drive_url FROM videos WHERE id = ? LIMIT 1'
+        'SELECT id, google_drive_url, about_hi, about_en FROM videos WHERE id = ? LIMIT 1'
       ).bind(videoId).first();
-      if (!savedRow || (savedRow.google_drive_url || null) !== (normalizedDriveUrl || null)) {
+      if (!savedRow || (savedRow.google_drive_url || null) !== (normalizedDriveUrl || null) || (savedRow.about_hi || '') !== (typeof aboutHi === 'string' ? aboutHi : '') || (savedRow.about_en || '') !== (typeof aboutEn === 'string' ? aboutEn : '')) {
         return new Response(JSON.stringify({
           success: false,
           error: 'SAVE_VERIFICATION_FAILED: The video source could not be confirmed in the connected database.',
