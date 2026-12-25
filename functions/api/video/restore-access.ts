@@ -28,7 +28,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     // This action never creates an entitlement or session token.
     if (body.action === 'list_orders') {
       const found = await env.DB.prepare(
-        'SELECT order_id, customer_name, order_amount, order_currency, created_at, order_status FROM payment_orders WHERE customer_phone = ? AND video_id = ? ORDER BY created_at DESC LIMIT 50'
+        `SELECT order_id, customer_name, order_amount, order_currency, created_at, order_status FROM payment_orders WHERE substr(replace(replace(replace(replace(replace(customer_phone, '+', ''), ' ', ''), '-', ''), '(', ''), ')', ''), -10) = ? AND video_id = ? ORDER BY created_at DESC`
       ).bind(phone, videoId).all();
       const orders: any[] = [];
       for (const row of (found?.results || [])) {
