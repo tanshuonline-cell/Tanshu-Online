@@ -102,6 +102,24 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           { status: 409, headers: corsHeaders }
         );
       }
+
+      // Prevent a second charge while a recent Cashfree order is still awaiting final confirmation.
+      // The recovery screen will search all recent orders and verify them with Cashfree.
+      const recentPendingOrder = await env.DB.prepare(
+        "SELECT order_id FROM payment_orders WHERE customer_phone = ? AND video_id = ? AND order_status = 'PENDING' AND created_at >= datetime('now', '-2 hours') ORDER BY created_at DESC LIMIT 1"
+      ).bind(sanitizedPhone, videoId).first();
+
+      if (recentPendingOrder?.order_id) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            alreadyPurchased: true,
+            orderId: recentPendingOrder.order_id,
+            error: 'A recent payment attempt is still being checked. No second payment was created. Use Find My Payment & Restore Access to verify your previous Cashfree payment.',
+          }),
+          { status: 409, headers: corsHeaders }
+        );
+      }
     } catch (dbErr) {
       console.error('D1 entitlement lookup failed:', dbErr);
       return new Response(JSON.stringify({ success: false, error: 'Could not verify existing video access. Please try again later.' }), { status: 503, headers: corsHeaders });
