@@ -248,7 +248,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
     } catch (err: any) { setStep('form'); setErrorMessage(err.message || 'Network error while restoring access.'); }
   };
 
-  const canStartNewPayment = priorOrders.length > 0 && priorOrders.every((order) => order.nameMatches === true && ['FAILED', 'EXPIRED', 'TERMINATED', 'USER_DROPPED', 'CANCELLED', 'CANCELED'].includes(String(order.status).toUpperCase()));
+  const canStartNewPayment = priorOrders.length > 0 && priorOrders.every((order) => order.nameMatches === true && ['EXPIRED', 'TERMINATED', 'TERMINAL_ATTEMPTS_ACTIVE'].includes(String(order.status).toUpperCase()));
 
   const videoPrice = video.price || 99;
 
@@ -512,11 +512,11 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                       })}
                       {canStartNewPayment && (
                         <button type="button" onClick={() => { setAllowNewPurchase(true); setActiveTab('purchase'); setErrorMessage(null); setStep('form'); }} className="w-full rounded-lg border border-amber-300 bg-amber-50 px-3 py-2.5 text-[11px] font-bold text-amber-900">
-                          No paid or pending order — Continue with a new payment
+                          Previous attempts are terminal — Close old order and continue
                         </button>
                       )}
                       {priorOrders.some((order) => ['PENDING', 'ACTIVE'].includes(String(order.status).toUpperCase())) && (
-                        <p className="text-[10px] text-amber-800">A payment is still pending. Please wait for Cashfree confirmation; a new charge is blocked to prevent duplication.</p>
+                        <p className="text-[10px] text-amber-800">A payment is still pending or the old Cashfree order is still open. A new charge remains blocked until Cashfree confirms it is safe to close.</p>
                       )}
                       {priorOrders.some((order) => order.status === 'VERIFICATION_UNAVAILABLE') && (
                         <p className="text-[10px] text-red-700">Some orders could not be checked with Cashfree. Please retry before making another payment.</p>
