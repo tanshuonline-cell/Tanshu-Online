@@ -64,7 +64,6 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           orders.push({ orderId: candidateId, customerName: String(row.customer_name || 'Customer'), amount: Number(row.order_amount || 0), currency: String(row.order_currency || 'INR'), createdAt: row.created_at || null, status: 'VERIFICATION_UNAVAILABLE', paymentAttempts: [] });
         }
         }
-      }
       return new Response(JSON.stringify({ success: true, orders }), { status: 200, headers });
     }
 
