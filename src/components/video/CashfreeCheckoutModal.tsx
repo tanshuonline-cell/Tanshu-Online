@@ -11,6 +11,7 @@ interface Props {
 
 type ModalTab = 'purchase' | 'restore';
 type PaymentStep = 'form' | 'creating' | 'cashfree_checkout' | 'verifying' | 'success' | 'failed';
+type RestoreOrder = { orderId: string; customerName: string; amount: number; currency: string; createdAt: string | null; status: string };
 
 export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPaymentSuccess }) => {
   const [activeTab, setActiveTab] = useState<ModalTab>('purchase');
@@ -28,6 +29,8 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
   const [refundPolicyAccepted, setRefundPolicyAccepted] = useState(false);
   const [receiptInfo, setReceiptInfo] = useState<VideoPaymentReceiptData | null>(null);
   const [receiptSessionToken, setReceiptSessionToken] = useState<string>('');
+  const [priorOrders, setPriorOrders] = useState<RestoreOrder[]>([]);
+  const [allowNewPurchase, setAllowNewPurchase] = useState(false);
 
 
   // Validate 10-digit Indian mobile number
@@ -45,10 +48,28 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
     }
 
     setErrorMessage(null);
-    setStep('creating');
-    setStatusMessage('Initiating secure Cashfree payment order...');
+    setStep('verifying');
+    setStatusMessage('Checking previous payments first to prevent a duplicate charge...');
 
     try {
+      if (!allowNewPurchase) {
+        const historyResponse = await fetch('/api/video/restore-access', {
+          method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'list_orders', videoId: video.id, customerPhone: sanitizedPhone }),
+        });
+        const history = await historyResponse.json();
+        if (!historyResponse.ok || !history.success) throw new Error(history.error || 'Previous payment check is unavailable. No new payment was started.');
+        const foundOrders = Array.isArray(history.orders) ? history.orders as RestoreOrder[] : [];
+        if (foundOrders.length) {
+          setPriorOrders(foundOrders);
+          setActiveTab('restore');
+          setStep('form');
+          setStatusMessage('Previous payment attempts were found. Select a Cashfree-confirmed paid order to restore, or continue only if none is paid or pending.');
+          return;
+        }
+      }
+      setStep('creating');
+      setStatusMessage('Initiating secure Cashfree payment order...');
       const response = await fetch('/api/video/create-order', {
         method: 'POST',
         credentials: 'include',
@@ -69,12 +90,10 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
       const data = await response.json();
 
       // A duplicate purchase must never create another charge or unlock by phone alone.
-      // Route the customer to the Cashfree order-reference recovery flow instead.
       if (data.alreadyPurchased) {
         setActiveTab('restore');
-        if (data.orderId) setRestoreOrderId(String(data.orderId));
         setStep('form');
-        setErrorMessage('A previous purchase was found. Verify the saved Cashfree order to restore access. No new payment was created.');
+        setErrorMessage('A previous purchase was found. Review the payment list and restore the confirmed order. No new payment was created.');
         return;
       }
 
@@ -196,23 +215,40 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
     }
   };
 
-  // Find previous orders by registered phone and video, then let the server verify each with Cashfree.
+  // List matching orders without granting access; each Restore action re-verifies its selected order.
   const handleRestoreAccess = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isPhoneValid) { setErrorMessage('Enter the same 10-digit mobile number used during payment.'); return; }
-    setStep('verifying'); setStatusMessage('Finding your previous order and verifying payment securely with Cashfree...'); setErrorMessage(null);
+    setStep('verifying'); setStatusMessage('Finding your payment attempts and checking each with Cashfree...'); setErrorMessage(null);
     try {
       const response = await fetch('/api/video/restore-access', {
         method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'restore_by_phone', videoId: video.id, customerPhone: sanitizedPhone }),
+        body: JSON.stringify({ action: 'list_orders', videoId: video.id, customerPhone: sanitizedPhone }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.error || 'Could not retrieve payment history.');
+      setPriorOrders(Array.isArray(data.orders) ? data.orders : []);
+      setStep('form');
+      setStatusMessage(data.orders?.length ? 'Choose the exact payment you want to restore.' : 'No previous payment attempts were found for this video and mobile number.');
+    } catch (err: any) { setStep('form'); setErrorMessage(err.message || 'Network error while checking payment history.'); }
+  };
+
+  const handleRestoreSelectedOrder = async (orderId: string) => {
+    setStep('verifying'); setStatusMessage('Re-verifying the selected order directly with Cashfree...'); setErrorMessage(null);
+    try {
+      const response = await fetch('/api/video/restore-access', {
+        method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'restore_by_order', orderId, videoId: video.id, customerPhone: sanitizedPhone }),
       });
       const data = await response.json();
       if (response.ok && data.success && data.authorized && data.sessionToken) {
-        setStep('success'); setStatusMessage('Payment re-verified. Your video access is restored.');
+        setStep('success'); setStatusMessage('Selected Cashfree payment verified. Your video access is restored.');
         setTimeout(() => onPaymentSuccess(video.id, sanitizedPhone, data.sessionToken), 700);
-      } else { setStep('form'); setErrorMessage(data.error || 'We could not verify this paid order. Check the order reference and mobile number.'); }
+      } else { setStep('form'); setErrorMessage(data.error || 'The selected payment could not be verified. No access was restored.'); }
     } catch (err: any) { setStep('form'); setErrorMessage(err.message || 'Network error while restoring access.'); }
   };
+
+  const canStartNewPayment = priorOrders.length > 0 && priorOrders.every((order) => !['PAID_CONFIRMED', 'PENDING', 'ACTIVE'].includes(String(order.status).toUpperCase()));
 
   const videoPrice = video.price || 99;
 
@@ -439,6 +475,47 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                       <span>Find My Payment & Restore Access</span><ArrowRight className="w-4 h-4 tanshu-cta-arrow" />
                     </button>
                   </form>
+                  {priorOrders.length > 0 && (
+                    <div className="space-y-3 pt-2">
+                      <div className="text-xs font-extrabold text-slate-900">Your payment attempts ({priorOrders.length})</div>
+                      {priorOrders.map((order) => {
+                        const paid = order.status === 'PAID_CONFIRMED';
+                        const pending = order.status === 'PENDING' || order.status === 'ACTIVE';
+                        const unavailable = order.status === 'VERIFICATION_UNAVAILABLE';
+                        return (
+                          <div key={order.orderId} className="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <div className="text-xs font-bold text-slate-900">{order.customerName}</div>
+                                <div className="mt-1 break-all text-[10px] font-mono text-slate-600">Order ID: {order.orderId}</div>
+                                <div className="mt-1 text-[10px] text-slate-500">{order.createdAt ? new Date(order.createdAt.replace(' ', 'T') + (order.createdAt.includes('Z') ? '' : 'Z')).toLocaleString('en-IN') : 'Date unavailable'}</div>
+                              </div>
+                              <div className="shrink-0 text-right">
+                                <div className="text-sm font-black text-slate-900">₹{order.amount}</div>
+                                <div className={`mt-1 text-[9px] font-extrabold uppercase ${paid ? 'text-emerald-700' : pending ? 'text-amber-700' : unavailable ? 'text-red-700' : 'text-slate-500'}`}>{paid ? 'Paid — Cashfree Confirmed' : pending ? 'Pending' : unavailable ? 'Could Not Verify' : order.status}</div>
+                              </div>
+                            </div>
+                            {paid && (
+                              <button type="button" onClick={() => handleRestoreSelectedOrder(order.orderId)} className="w-full rounded-lg bg-emerald-700 px-3 py-2 text-[11px] font-bold text-white hover:bg-emerald-800">
+                                Restore this payment
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })}
+                      {canStartNewPayment && (
+                        <button type="button" onClick={() => { setAllowNewPurchase(true); setActiveTab('purchase'); setErrorMessage(null); setStep('form'); }} className="w-full rounded-lg border border-amber-300 bg-amber-50 px-3 py-2.5 text-[11px] font-bold text-amber-900">
+                          No paid or pending order — Continue with a new payment
+                        </button>
+                      )}
+                      {priorOrders.some((order) => ['PENDING', 'ACTIVE'].includes(String(order.status).toUpperCase())) && (
+                        <p className="text-[10px] text-amber-800">A payment is still pending. Please wait for Cashfree confirmation; a new charge is blocked to prevent duplication.</p>
+                      )}
+                      {priorOrders.some((order) => order.status === 'VERIFICATION_UNAVAILABLE') && (
+                        <p className="text-[10px] text-red-700">Some orders could not be checked with Cashfree. Please retry before making another payment.</p>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
             </>
