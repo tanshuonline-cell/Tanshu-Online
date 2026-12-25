@@ -52,6 +52,8 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-admin-token',
   'Content-Type': 'application/json',
+  'Cache-Control': 'no-store, no-cache, must-revalidate, private',
+  'Pragma': 'no-cache',
 };
 
 // GET: Retrieve all videos with access metrics for admin dashboard
@@ -249,13 +251,26 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           isActive === false ? 0 : 1
         )
         .run();
+
+      // Read the record back from the same D1 binding before reporting success.
+      const savedRow = await env.DB.prepare(
+        'SELECT id, google_drive_url FROM videos WHERE id = ? LIMIT 1'
+      ).bind(videoId).first();
+      if (!savedRow || (savedRow.google_drive_url || null) !== (normalizedDriveUrl || null)) {
+        return new Response(JSON.stringify({
+          success: false,
+          error: 'SAVE_VERIFICATION_FAILED: The video source could not be confirmed in the connected database.',
+        }), { status: 500, headers: corsHeaders });
+      }
     }
 
     return new Response(
       JSON.stringify({
         success: true,
+        verified: true,
         videoId,
-        message: 'Video saved successfully in catalog.',
+        googleDriveUrl: normalizedDriveUrl || null,
+        message: 'Video saved and verified in the connected database.',
       }),
       { status: 200, headers: corsHeaders }
     );
