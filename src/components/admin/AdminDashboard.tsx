@@ -364,7 +364,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
         const savedVideo = Array.isArray(verifyData.videos)
           ? verifyData.videos.find((item: any) => item.id === videoId)
           : null;
-        const expectedDriveId = formVideoSource === 'google-drive'
+        const expectedDriveId = formIsPremium && formVideoSource === 'google-drive'
           ? (formGoogleDriveUrl.match(/\/file\/d\/([A-Za-z0-9_-]+)/)?.[1] || null)
           : null;
         const savedDriveId = typeof savedVideo?.googleDriveUrl === 'string'
