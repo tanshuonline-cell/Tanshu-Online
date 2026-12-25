@@ -68,7 +68,7 @@ export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; 
     padding: 1.5px;
     border-radius: inherit;
     pointer-events: none;
-    background: conic-gradient(from var(--core-border-angle), transparent 0deg, transparent 250deg, rgba(14,116,144,.12) 282deg, rgba(255,255,255,.92) 310deg, rgba(14,116,144,.52) 332deg, transparent 360deg);
+    background: conic-gradient(from var(--core-border-angle), transparent 0deg, transparent 238deg, #7c3aed 252deg, #db2777 270deg, #dc2626 286deg, #f59e0b 302deg, #06b6d4 320deg, #2563eb 338deg, #ffffff 346deg, transparent 360deg);
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
