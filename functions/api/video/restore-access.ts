@@ -52,7 +52,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     // This action never creates an entitlement or session token.
     if (body.action === 'list_orders') {
       const found = await env.DB.prepare(
-        `SELECT order_id, customer_name, order_amount, order_currency, created_at, order_status FROM payment_orders WHERE substr(replace(replace(replace(replace(replace(customer_phone, '+', ''), ' ', ''), '-', ''), '(', ''), ')', ''), -10) = ? AND video_id = ? ORDER BY created_at DESC`
+        `SELECT order_id, cf_order_id, customer_name, order_amount, order_currency, created_at, order_status FROM payment_orders WHERE substr(replace(replace(replace(replace(replace(customer_phone, '+', ''), ' ', ''), '-', ''), '(', ''), ')', ''), -10) = ? AND video_id = ? ORDER BY created_at DESC`
       ).bind(phone, videoId).all();
       const orders: any[] = [];
       for (const row of (found?.results || [])) {
@@ -60,9 +60,9 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         if (!candidateId) continue;
         try {
           const snapshot = await getCashfreePaymentSnapshot(base, candidateId, env, Number(row.order_amount), String(row.order_currency || 'INR'));
-          orders.push({ orderId: candidateId, customerName: String(row.customer_name || 'Customer'), amount: Number(row.order_amount || 0), currency: String(row.order_currency || 'INR'), createdAt: row.created_at || null, status: snapshot.status, paymentAttempts: snapshot.attempts, nameMatches: String(row.customer_name || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-IN') === normalizedCustomerName });
+          orders.push({ orderId: candidateId, cfOrderId: row.cf_order_id ? String(row.cf_order_id) : null, customerName: String(row.customer_name || 'Customer'), amount: Number(row.order_amount || 0), currency: String(row.order_currency || 'INR'), createdAt: row.created_at || null, status: snapshot.status, paymentAttempts: snapshot.attempts, nameMatches: String(row.customer_name || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-IN') === normalizedCustomerName });
         } catch {
-          orders.push({ orderId: candidateId, customerName: String(row.customer_name || 'Customer'), amount: Number(row.order_amount || 0), currency: String(row.order_currency || 'INR'), createdAt: row.created_at || null, status: 'VERIFICATION_UNAVAILABLE', paymentAttempts: [] });
+          orders.push({ orderId: candidateId, cfOrderId: row.cf_order_id ? String(row.cf_order_id) : null, customerName: String(row.customer_name || 'Customer'), amount: Number(row.order_amount || 0), currency: String(row.order_currency || 'INR'), createdAt: row.created_at || null, status: 'VERIFICATION_UNAVAILABLE', paymentAttempts: [] });
         }
         }
       return new Response(JSON.stringify({ success: true, orders }), { status: 200, headers });
