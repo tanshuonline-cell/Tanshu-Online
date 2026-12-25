@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { UniversalSmartSearch } from './UniversalSmartSearch';
 import { ToolItem, GovernmentService, GovernmentScheme, VideoGuide } from '../types';
@@ -22,6 +22,25 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
   const [content, setContent] = useState<{ heroImage?: string }>({});
   const [typedLine, setTypedLine] = useState(0);
   const [typedCharacters, setTypedCharacters] = useState(0);
+  const [heroMotionActive, setHeroMotionActive] = useState(false);
+  const heroSectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const section = heroSectionRef.current;
+    if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let delayTimer: number | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        window.clearTimeout(delayTimer);
+        delayTimer = window.setTimeout(() => setHeroMotionActive(true), 1200);
+      } else {
+        window.clearTimeout(delayTimer);
+        setHeroMotionActive(false);
+      }
+    }, { threshold: 0.28 });
+    observer.observe(section);
+    return () => { window.clearTimeout(delayTimer); observer.disconnect(); };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -62,7 +81,7 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
   const heroImage = heroMedia?.imageUrl || content.heroImage || HERO_IMAGE;
 
   return (
-    <section id="home" className="relative isolate w-full overflow-hidden border-b border-slate-900 bg-[#06132c] text-white">
+    <section ref={heroSectionRef} id="home" className={`relative isolate w-full overflow-hidden border-b border-slate-900 bg-[#06132c] text-white ${heroMotionActive ? 'hero-motion-active' : ''}`}>
       <div className="absolute inset-0 -z-20">
         <img src={heroImage} alt="" aria-hidden="true" className="absolute right-0 top-0 h-[230px] w-full object-contain object-right sm:h-full" fetchPriority="high" />
 
@@ -105,7 +124,7 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
               </span>
             </span>
           </button>
-          <style>{" .hero-newsbar{animation:heroNewsbarEnter .85s cubic-bezier(.2,.8,.2,1) both}.hero-newsbar-track{animation:heroNewsTicker 34s linear 1s infinite}.hero-headline-gold-sweep{background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.08) 38%,rgba(255,255,255,.72) 50%,rgba(255,255,255,.08) 62%,transparent 100%);transform:translateX(-150%);animation:heroPanelSweep 5.8s ease-in-out 1s infinite}.hero-headline-blue-sweep{background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.04) 42%,rgba(125,180,255,.2) 50%,rgba(255,255,255,.04) 58%,transparent 100%);transform:translateX(-120%);animation:heroPanelSweep 7s ease-in-out 1.8s infinite}.hero-headline-reveal{animation:heroHeadlineReveal 1.2s cubic-bezier(.19,1,.22,1) both}.hero-word-enter{display:inline-block;opacity:0;animation:heroWordArrive 1.05s cubic-bezier(.19,1,.22,1) both}.hero-word-enter-1{animation-delay:.16s}.hero-word-enter-2{animation-delay:.34s}.hero-word-enter-3{animation-delay:.52s}.hero-text-enter{opacity:0;animation:heroTextArrive 1.05s cubic-bezier(.19,1,.22,1) both}.hero-text-enter-1{animation-delay:.08s}.hero-text-enter-3{animation-delay:.68s}.hero-text-enter-4{animation-delay:.82s}.hero-text-enter-5{animation-delay:.96s}@keyframes heroWordArrive{from{opacity:0;transform:translate3d(34px,0,0);filter:blur(5px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}@keyframes heroTextArrive{from{opacity:0;transform:translate3d(26px,0,0);filter:blur(4px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}@keyframes heroNewsbarEnter{from{opacity:0;transform:translate3d(-24px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}@keyframes heroNewsTicker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}@keyframes heroPanelSweep{0%,18%{transform:translateX(-120%)}58%,100%{transform:translateX(145%)}}@keyframes heroHeadlineReveal{from{opacity:0;transform:translate3d(-18px,0,0);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}@media(prefers-reduced-motion:reduce){.hero-newsbar,.hero-newsbar-track,.hero-headline-gold-sweep,.hero-headline-blue-sweep,.hero-headline-reveal,.hero-word-enter,.hero-text-enter{animation:none;transform:none;filter:none;opacity:1}}"}</style>
+          <style>{" .hero-newsbar{animation:heroNewsbarEnter .85s cubic-bezier(.2,.8,.2,1) both}.hero-newsbar-track{animation:heroNewsTicker 34s linear 1s infinite}.hero-headline-gold-sweep{background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.08) 38%,rgba(255,255,255,.72) 50%,rgba(255,255,255,.08) 62%,transparent 100%);transform:translateX(-150%);animation:heroPanelSweep 5.8s ease-in-out 1s infinite}.hero-headline-blue-sweep{background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.04) 42%,rgba(125,180,255,.2) 50%,rgba(255,255,255,.04) 58%,transparent 100%);transform:translateX(-120%);animation:heroPanelSweep 7s ease-in-out 1.8s infinite} .hero-word-enter{display:inline-block}.hero-motion-active .hero-headline-reveal{animation:heroHeadlineReveal 1.2s cubic-bezier(.19,1,.22,1) both}.hero-motion-active .hero-word-enter{opacity:0;animation:heroWordArrive 1.05s cubic-bezier(.19,1,.22,1) both}.hero-motion-active .hero-word-enter-1{animation-delay:.16s}.hero-motion-active .hero-word-enter-2{animation-delay:.34s}.hero-motion-active .hero-word-enter-3{animation-delay:.52s}.hero-motion-active .hero-text-enter{opacity:0;animation:heroTextArrive 1.05s cubic-bezier(.19,1,.22,1) both}.hero-motion-active .hero-text-enter-1{animation-delay:.08s}.hero-motion-active .hero-text-enter-3{animation-delay:.68s}.hero-motion-active .hero-text-enter-4{animation-delay:.82s}.hero-motion-active .hero-text-enter-5{animation-delay:.96s}@keyframes heroWordArrive{from{opacity:0;transform:translate3d(34px,0,0);filter:blur(5px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}@keyframes heroTextArrive{from{opacity:0;transform:translate3d(26px,0,0);filter:blur(4px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}@keyframes heroNewsbarEnter{from{opacity:0;transform:translate3d(-24px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}@keyframes heroNewsTicker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}@keyframes heroPanelSweep{0%,18%{transform:translateX(-120%)}58%,100%{transform:translateX(145%)}}@keyframes heroHeadlineReveal{from{opacity:0;transform:translate3d(-18px,0,0);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}@media(prefers-reduced-motion:reduce){.hero-newsbar,.hero-newsbar-track,.hero-headline-gold-sweep,.hero-headline-blue-sweep, .hero-headline-reveal,.hero-word-enter,.hero-text-enter{animation:none;transform:none;filter:none;opacity:1}}"}</style>
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-200/35 bg-slate-950/35 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[.2em] text-amber-200 shadow-lg backdrop-blur-md sm:text-xs">
             <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,.9)]" />
             <span className="hero-text-enter hero-text-enter-4">{isHindi ? 'डिजिटल बिज़नेस और ऑनलाइन सेवाएँ' : 'DIGITAL BUSINESS · CREATIVE SOLUTIONS'}</span>
