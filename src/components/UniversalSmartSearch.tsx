@@ -317,8 +317,8 @@ export const UniversalSmartSearch: React.FC<Props> = ({
         onSubmit={handleFormSubmit}
         className="relative z-30 w-full bg-white rounded-xl border border-slate-300 hover:border-slate-400 focus-within:border-blue-600 focus-within:ring-3 focus-within:ring-blue-100/80 shadow-xs focus-within:shadow-md transition-all duration-200 p-1 sm:p-1.5 flex items-center gap-2"
       >
-        <div className="pl-3 sm:pl-3.5 text-slate-400 flex items-center shrink-0">
-          <Search className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-slate-500" />
+        <div className="ml-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-amber-200/70 bg-gradient-to-br from-slate-50 to-amber-50 text-slate-500 shadow-[0_1px_4px_rgba(15,23,42,.10)] sm:ml-1.5 sm:h-8 sm:w-8">
+          <Search className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#263b63]" strokeWidth={2.2} />
         </div>
 
         <input
