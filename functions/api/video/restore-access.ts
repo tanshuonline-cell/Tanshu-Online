@@ -30,13 +30,18 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       const candidates = await env.DB.prepare(
         'SELECT order_id, video_id, customer_phone, customer_email, order_amount, order_currency FROM payment_orders WHERE customer_phone = ? AND video_id = ? ORDER BY created_at DESC LIMIT 20'
       ).bind(phone, videoId).all();
-      for (const candidate of (candidates?.results || [])) {
+      // Limit the gateway checks to the 20 most recent orders, then inspect that window
+      // from oldest to newest so a duplicate charge does not replace the first paid order.
+      const orderedCandidates = [...(candidates?.results || [])].reverse();
+      let verificationUnavailable = false;
+      for (const candidate of orderedCandidates) {
         const candidateId = String(candidate.order_id || '');
         if (!candidateId) continue;
         const check = await fetch(base + encodeURIComponent(candidateId), { headers: { 'x-api-version': '2023-08-01', 'x-client-id': env.CASHFREE_APP_ID, 'x-client-secret': env.CASHFREE_SECRET_KEY } });
         const data = await check.json().catch(() => ({})) as any;
         if (!check.ok) {
-          return new Response(JSON.stringify({ success: false, authorized: false, error: 'Cashfree is temporarily unable to verify your previous payment. Please try again shortly; do not pay again.' }), { status: 502, headers });
+          verificationUnavailable = true;
+          continue;
         }
         const matches = String(data.order_id || '') === candidateId &&
           data.order_status === 'PAID' &&
@@ -44,7 +49,12 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           Math.abs(Number(data.order_amount) - Number(candidate.order_amount)) <= 0.01 &&
           String(data.order_currency || '').toUpperCase() === String(candidate.order_currency || 'INR').toUpperCase() &&
           String(candidate.order_currency || 'INR').toUpperCase() === 'INR';
-        if (matches) { orderId = candidateId; order = candidate; cfData = data; break; }
+        if (matches && !order) { orderId = candidateId; order = candidate; cfData = data; }
+      }
+      // If any candidate could not be checked, we cannot safely determine which paid order
+      // should own the entitlement. Fail closed rather than silently selecting a duplicate.
+      if (verificationUnavailable) {
+        return new Response(JSON.stringify({ success: false, authorized: false, error: 'Cashfree is temporarily unable to verify every previous order. No access or new payment was created. Please try again shortly.' }), { status: 502, headers });
       }
       if (!order || !cfData) {
         return new Response(JSON.stringify({ success: false, authorized: false, error: 'We could not find a Cashfree-confirmed successful payment for this video and mobile number. Please do not make another payment yet; contact support so the payment can be checked.' }), { status: 409, headers });
