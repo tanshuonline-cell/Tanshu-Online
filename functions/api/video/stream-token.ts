@@ -218,7 +218,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
          INNER JOIN payment_orders p ON p.order_id = a.order_id
          WHERE a.customer_phone = ? AND a.video_id = ? AND a.order_id = ?
            AND a.is_revoked = 0
-           AND (a.expires_at IS NULL OR datetime(a.expires_at) > CURRENT_TIMESTAMP)
+           AND datetime(COALESCE(a.expires_at, datetime(a.granted_at, '+365 days'))) > CURRENT_TIMESTAMP
            AND p.order_status = 'PAID'`
       )
         .bind(sanitizedPhone, videoId, String(JSON.parse(atob(tokenToValidate.split('.')[0])).o || ''))
