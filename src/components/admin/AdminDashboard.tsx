@@ -365,10 +365,10 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
           ? verifyData.videos.find((item: any) => item.id === videoId)
           : null;
         const expectedDriveId = formVideoSource === 'google-drive'
-          ? (formGoogleDriveUrl.match(/\\/file\\/d\\/([A-Za-z0-9_-]+)/)?.[1] || null)
+          ? (formGoogleDriveUrl.match(/\/file\/d\/([A-Za-z0-9_-]+)/)?.[1] || null)
           : null;
         const savedDriveId = typeof savedVideo?.googleDriveUrl === 'string'
-          ? (savedVideo.googleDriveUrl.match(/\\/file\\/d\\/([A-Za-z0-9_-]+)/)?.[1] || null)
+          ? (savedVideo.googleDriveUrl.match(/\/file\/d\/([A-Za-z0-9_-]+)/)?.[1] || null)
           : null;
         if (!savedVideo || savedDriveId !== expectedDriveId) {
           throw new Error('Database read-back did not match the Google Drive source just submitted. The Admin form will remain open; do not make another payment or change the video.');
