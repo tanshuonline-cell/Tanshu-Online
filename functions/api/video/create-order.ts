@@ -103,22 +103,44 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         );
       }
 
-      // Prevent a second charge while a recent Cashfree order is still awaiting final confirmation.
-      // The recovery screen will search all recent orders and verify them with Cashfree.
-      const recentPendingOrder = await env.DB.prepare(
-        "SELECT order_id FROM payment_orders WHERE customer_phone = ? AND video_id = ? AND order_status = 'PENDING' AND created_at >= datetime('now', '-2 hours') ORDER BY created_at DESC LIMIT 1"
-      ).bind(sanitizedPhone, videoId).first();
+      // Server-side duplicate-charge gate: re-check EVERY prior order for this phone/video
+      // with Cashfree. Never trust a stale D1 status or a frontend-only preflight.
+      const previousOrders = await env.DB.prepare(
+        'SELECT order_id, customer_name FROM payment_orders WHERE customer_phone = ? AND video_id = ? ORDER BY created_at DESC'
+      ).bind(sanitizedPhone, videoId).all();
+      const cashfreeBase = env.CASHFREE_ENVIRONMENT === 'PRODUCTION'
+        ? 'https://api.cashfree.com/pg/orders/'
+        : 'https://sandbox.cashfree.com/pg/orders/';
+      const enteredName = String(customerName || '').normalize('NFKC').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('en-IN');
+      const terminalStatuses = new Set(['FAILED', 'EXPIRED', 'TERMINATED', 'USER_DROPPED', 'CANCELLED', 'CANCELED']);
 
-      if (recentPendingOrder?.order_id) {
-        return new Response(
-          JSON.stringify({
-            success: false,
-            alreadyPurchased: true,
-            orderId: recentPendingOrder.order_id,
-            error: 'A recent payment attempt is still being checked. No second payment was created. Use Find My Payment & Restore Access to verify your previous Cashfree payment.',
-          }),
-          { status: 409, headers: corsHeaders }
-        );
+      for (const previous of (previousOrders?.results || [])) {
+        const previousOrderId = String(previous.order_id || '');
+        if (!previousOrderId) {
+          return new Response(JSON.stringify({ success: false, alreadyPurchased: true, error: 'A previous payment record could not be identified. Please contact support; no new payment was created.' }), { status: 409, headers: corsHeaders });
+        }
+        const storedName = String(previous.customer_name || '').normalize('NFKC').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('en-IN');
+        if (!storedName || storedName !== enteredName) {
+          return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'A previous payment attempt exists for this mobile number. Enter the same customer name used for that payment and review payment recovery before starting another payment.' }), { status: 409, headers: corsHeaders });
+        }
+
+        let gateway: any;
+        try {
+          const check = await fetch(cashfreeBase + encodeURIComponent(previousOrderId), {
+            headers: { 'x-api-version': '2023-08-01', 'x-client-id': env.CASHFREE_APP_ID, 'x-client-secret': env.CASHFREE_SECRET_KEY },
+          });
+          gateway = await check.json().catch(() => ({})) as any;
+          if (!check.ok || String(gateway.order_id || '') !== previousOrderId) throw new Error('Cashfree order verification unavailable');
+        } catch {
+          return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'A previous payment could not be verified with Cashfree. Please use Find My Payment & Restore Access or contact support. No new payment was created.' }), { status: 409, headers: corsHeaders });
+        }
+
+        if (gateway.order_status === 'PAID') {
+          return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'Cashfree confirms a previous successful payment. Restore that payment before making another purchase. No new payment was created.' }), { status: 409, headers: corsHeaders });
+        }
+        if (!terminalStatuses.has(String(gateway.order_status || '').toUpperCase())) {
+          return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'A previous payment is still pending or has an unrecognized status. Please wait or contact support; no new payment was created.' }), { status: 409, headers: corsHeaders });
+        }
       }
     } catch (dbErr) {
       console.error('D1 entitlement lookup failed:', dbErr);
