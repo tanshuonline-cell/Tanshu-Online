@@ -310,14 +310,14 @@ export const UniversalSmartSearch: React.FC<Props> = ({
   return (
     <div
       ref={containerRef}
-      className={`search-glass-anchor w-full max-w-2xl relative transition-all duration-300 ${isOpen ? 'z-50' : 'z-10'}`}
+      className={`search-glass-anchor w-full max-w-xl relative transition-all duration-300 ${isOpen ? 'z-50' : 'z-10'}`}
     >
       {/* Premium floating search dock — visual-only refresh; search behavior stays unchanged */}
       <form
         onSubmit={handleFormSubmit}
-        className="relative z-30 flex w-full items-center gap-2 rounded-[1.35rem] border border-[#d9b85f]/70 bg-[#10233f]/95 p-2 shadow-[0_12px_34px_rgba(2,8,23,.32),inset_0_1px_0_rgba(255,255,255,.12)] backdrop-blur-xl transition-all duration-200 focus-within:border-amber-300 focus-within:shadow-[0_0_0_3px_rgba(245,196,83,.18),0_14px_36px_rgba(2,8,23,.36)] sm:gap-2.5 sm:p-2.5"
+        className="relative z-30 flex w-full items-center gap-1.5 rounded-full border border-[#d9b85f]/70 bg-[#10233f]/95 p-1.5 shadow-[0_10px_28px_rgba(2,8,23,.28),inset_0_1px_0_rgba(255,255,255,.12)] backdrop-blur-xl transition-all duration-200 focus-within:border-amber-300 focus-within:shadow-[0_0_0_3px_rgba(245,196,83,.16),0_12px_30px_rgba(2,8,23,.32)] sm:gap-2 sm:p-1.5"
       >
-        <div className="ml-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-200/80 bg-gradient-to-br from-[#ffe9a6] via-[#f2c65d] to-[#dca83b] text-[#14233d] shadow-[0_3px_10px_rgba(0,0,0,.22)] sm:ml-1 sm:h-11 sm:w-11">
+        <div className="ml-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-amber-200/80 bg-gradient-to-br from-[#ffe9a6] via-[#f2c65d] to-[#dca83b] text-[#14233d] shadow-[0_2px_7px_rgba(0,0,0,.18)] sm:ml-1 sm:h-9 sm:w-9">
           <Search className="h-[18px] w-[18px] sm:h-5 sm:w-5" strokeWidth={2.5} />
         </div>
 
@@ -335,14 +335,14 @@ export const UniversalSmartSearch: React.FC<Props> = ({
           aria-label={isHindi ? "सभी सेवाओं में खोजें" : "Universal Search"}
           autoComplete="off"
           spellCheck="false"
-          className="min-w-0 flex-1 w-full bg-transparent px-1 py-2 text-xs font-semibold text-white placeholder:text-slate-300/80 focus:outline-none sm:text-sm"
+          className="min-w-0 flex-1 w-full bg-transparent px-1 py-1.5 text-xs font-semibold text-white placeholder:text-slate-300/80 focus:outline-none sm:text-sm"
         />
 
         {query && (
           <button
             type="button"
             onClick={handleClear}
-            className="p-1 text-slate-400 hover:text-slate-700 rounded-md hover:bg-slate-100 transition-colors cursor-pointer"
+            className="flex h-7 w-7 items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
             aria-label={isHindi ? "खोज साफ़ करें" : "Clear Search"}
             title={isHindi ? 'खोज साफ़ करें' : 'Clear search'}
           >
@@ -354,7 +354,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => setIsOpen(false)}
-            className="hidden sm:inline-flex px-2 py-1 text-[11px] font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-md transition-colors cursor-pointer"
+            className="hidden sm:inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
             title={isHindi ? "परिणाम बंद करें" : "Close results"}
           >
             {isHindi ? 'बंद करें' : 'Close'}
@@ -363,7 +363,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
 
         <button
           type="submit"
-          className="flex shrink-0 items-center gap-1.5 rounded-xl border border-amber-200/80 bg-gradient-to-b from-[#f8d778] to-[#dcae43] px-3.5 py-2.5 text-xs font-extrabold tracking-wide text-[#14233d] shadow-[0_3px_10px_rgba(0,0,0,.22)] transition-all hover:-translate-y-0.5 hover:from-[#ffe49a] hover:to-[#edc35d] hover:shadow-[0_6px_14px_rgba(0,0,0,.25)] cursor-pointer sm:px-5 sm:py-3"
+          className="flex shrink-0 items-center gap-1 rounded-full border border-amber-200/80 bg-gradient-to-b from-[#f8d778] to-[#dcae43] px-3.5 py-2 text-[11px] font-extrabold tracking-wide text-[#14233d] shadow-[0_2px_7px_rgba(0,0,0,.18)] transition-all hover:-translate-y-0.5 hover:from-[#ffe49a] hover:to-[#edc35d] hover:shadow-[0_5px_12px_rgba(0,0,0,.22)] cursor-pointer sm:px-4 sm:py-2.5"
         >
           <span>{t('hero.searchBtn', 'Search')}</span>
           <ArrowRight className="w-3.5 h-3.5 tanshu-cta-arrow" />
