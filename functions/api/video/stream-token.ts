@@ -187,16 +187,9 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         );
       }
 
-      if (parsed.exp && parsed.exp < Date.now()) {
-        return new Response(
-          JSON.stringify({
-            authorized: false,
-            error: 'Session has expired. Please verify your payment to renew your access.',
-          }),
-          { status: 401, headers: corsHeaders }
-        );
-      }
-
+      // Session signatures prove the original server-issued purchase session. A session
+      // may outlive its 30-day cookie/token window; the live D1 entitlement below is
+      // the authority for continued playback and enforces revocation and purchase expiry.
       isSessionValid = true;
     } catch (e: any) {
       return new Response(
@@ -221,10 +214,14 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     // Step 2b: D1 entitlement is mandatory. Database errors must never fall through to playback.
     try {
       const accessRecord = await env.DB.prepare(
-        `SELECT id, is_revoked FROM customer_video_access
-         WHERE customer_phone = ? AND video_id = ? AND is_revoked = 0`
+        `SELECT a.id, a.order_id FROM customer_video_access a
+         INNER JOIN payment_orders p ON p.order_id = a.order_id
+         WHERE a.customer_phone = ? AND a.video_id = ? AND a.order_id = ?
+           AND a.is_revoked = 0
+           AND (a.expires_at IS NULL OR datetime(a.expires_at) > CURRENT_TIMESTAMP)
+           AND p.order_status = 'PAID'`
       )
-        .bind(sanitizedPhone, videoId)
+        .bind(sanitizedPhone, videoId, String(JSON.parse(atob(tokenToValidate.split('.')[0])).o || ''))
         .first();
 
       if (!accessRecord) {
