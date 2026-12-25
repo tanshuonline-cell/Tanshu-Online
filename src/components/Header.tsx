@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Menu, X, ArrowRight, User, Instagram, Facebook, Youtube, MessageCircle } from 'lucide-react';
+import { Menu, X, ArrowRight, User, Instagram, Facebook, Youtube, Info } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteMedia } from '../context/SiteMediaContext';
 
@@ -15,91 +15,105 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
   const { media } = useSiteMedia();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [homepageBrand, setHomepageBrand] = useState<{ profilePhoto?: string }>({});
-  useEffect(() => { fetch('/api/homepage-content').then(r => r.ok ? r.json() : null).then(data => { if (data?.success) setHomepageBrand(data.content || {}); }).catch(() => {}); }, []);
-  const { language, setLanguage, t, isHindi } = useLanguage();
-  const navLinks = [
-    { id: 'about', label: t('nav.about', 'About') },
-  ];
 
+  useEffect(() => {
+    fetch('/api/homepage-content')
+      .then(r => r.ok ? r.json() : null)
+      .then(data => { if (data?.success) setHomepageBrand(data.content || {}); })
+      .catch(() => {});
+  }, []);
+
+  const { language, setLanguage, t, isHindi } = useLanguage();
+  const navLinks = [{ id: 'about', label: t('nav.about', 'About') }];
   const handleLinkClick = (id: string) => {
     onNavigate(id);
     setMobileMenuOpen(false);
   };
 
+  const WhatsAppMark: React.FC<{ className?: string }> = ({ className }) => (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M20.52 3.48A11.86 11.86 0 0 0 12.08 0C5.5 0 .15 5.35.15 11.93c0 2.1.55 4.15 1.6 5.96L.05 24l6.26-1.64a11.9 11.9 0 0 0 5.77 1.47h.01c6.58 0 11.93-5.35 11.93-11.93 0-3.19-1.24-6.19-3.5-8.42ZM12.09 21.8a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.72.98.99-3.63-.23-.37a9.85 9.85 0 0 1-1.51-5.26c0-5.45 4.43-9.88 9.88-9.88 2.64 0 5.12 1.03 6.98 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.43 9.88-9.88 9.88Zm5.42-7.4c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.08 4.49.71.31 1.27.5 1.7.64.71.23 1.36.2 1.87.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z" />
+    </svg>
+  );
+
+  const socialLinks = [
+    { label: 'Instagram', href: 'https://www.instagram.com/tanshuonline?obrf=MTY3dmhkNTV2cHk1Mw==', Icon: Instagram, hoverClass: 'hover:border-transparent hover:bg-gradient-to-tr hover:from-[#FEDA75] hover:via-[#D62976] hover:to-[#4F5BD5] hover:text-white' },
+    { label: 'Facebook', href: 'https://www.facebook.com/share/19bDrHwUdD/', Icon: Facebook, hoverClass: 'hover:border-[#1877F2] hover:bg-[#1877F2] hover:text-white' },
+    { label: 'YouTube', href: 'https://youtube.com/@tanshuonline?si=MSwlXsajZRAZUl0-', Icon: Youtube, hoverClass: 'hover:border-[#FF0033] hover:bg-[#FF0033] hover:text-white' },
+    { label: 'WhatsApp', href: 'https://wa.me/919360714846', Icon: WhatsAppMark, hoverClass: 'hover:border-[#25D366] hover:bg-[#25D366] hover:text-white' },
+  ];
+
+  const customerLabel = language === 'hi' ? 'ग्राहक लॉगिन' : 'Customer Access';
+  const toolsLabel = isHindi ? 'CSC टूल्स देखें' : 'Explore CSC Tools';
+  const sarkariLabel = isHindi ? 'सरकारी टॉक' : 'Sarkari Talk';
+
   return (
-    <div className="sticky top-0 z-40 w-full shadow-xs">
-      {/* 1. BRAND ROW: existing profile photo and name with Indian tricolor Digital Seva Hub mark */}
-      <div className="bg-[#0A1324] text-white border-b border-slate-800/90 px-3 sm:px-6 lg:px-8 py-2">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          {/* Left: Original Profile Photo + Branding: "TANSHU ONLINE" */}
-          <div
+    <div className="sticky top-0 z-40 w-full">
+      <header className="relative overflow-visible border-b border-[#D4B66F]/45 bg-[linear-gradient(110deg,#071426_0%,#10253D_48%,#09182B_100%)] text-white shadow-[0_12px_34px_rgba(3,10,22,.28)]">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F3D58F]/80 to-transparent" />
+        <div className="mx-auto flex min-h-[76px] max-w-[1440px] items-center justify-between gap-1 px-2 py-2.5 sm:gap-3 sm:px-5 lg:px-7 2xl:px-8">
+          <button
+            type="button"
             onClick={() => handleLinkClick('home')}
-            className="flex items-center gap-2.5 sm:gap-3 cursor-pointer select-none shrink-0 group"
+            className="group flex min-w-0 shrink-0 items-center gap-2 text-left sm:gap-3"
+            aria-label="Tanshu Online home"
           >
-            {/* Small circular profile photo using exact original image */}
-            <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden border-2 border-blue-500/70 shadow-xs shrink-0 bg-slate-800">
+            <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border-2 border-[#D8B96D] bg-[#13243A] shadow-[0_0_0_3px_rgba(216,185,109,.12),0_5px_15px_rgba(0,0,0,.25)] sm:h-11 sm:w-11">
               <img
                 src={media['brand.header']?.imageUrl || homepageBrand.profilePhoto || TANSHU_PROFILE_PHOTO}
                 alt="Tanshu Online Founder & Instructor"
-                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
-                style={{ borderRadius: '50%' }}
+                className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
                 loading="eager"
               />
-            </div>
-
-            {/* Brand symbol is an optional image; the official name is always kept as text. */}
-            <div className="flex items-center gap-2 font-sans tracking-tight">
-              {media['logo.homepage.header']?.imageUrl && <img src={media['logo.homepage.header'].imageUrl} alt="TANSHU ONLINE logo" className="h-7 w-7 shrink-0 object-contain" />}
-              <span className="whitespace-nowrap text-sm font-black tracking-wide text-white sm:text-base">
-                TANSHU <span className="text-blue-400">ONLINE</span>
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1.5">
-            <span className="flex flex-col gap-[3px] overflow-hidden rounded-sm">
-              <span className="h-1 w-5 rounded-full bg-[#FF9933]" />
-              <span className="h-1 w-5 rounded-full bg-white" />
-              <span className="h-1 w-5 rounded-full bg-[#138808]" />
             </span>
-            <span className="text-[10px] sm:text-xs font-black uppercase tracking-[.12em] text-white">Digital Seva Hub</span>
-          </div>
-        </div>
-      </div>
+            <span className="flex min-w-0 flex-col justify-center">
+              <span className="whitespace-nowrap text-[12px] font-black tracking-[0.055em] text-white sm:text-[15px] sm:tracking-[0.075em]">
+                TANSHU <span className="text-[#E7C77F]">ONLINE</span>
+              </span>
+              <span className="mt-0.5 hidden text-[9px] font-semibold tracking-[0.19em] text-[#AFC2D5] sm:block">DIGITAL SEVA • LEARN • GROW</span>
+            </span>
+            <span className="ml-1 hidden h-8 w-px bg-gradient-to-b from-transparent via-[#D8B96D]/60 to-transparent xl:block" />
+            <span className="hidden items-center gap-2 rounded-full border border-[#D8B96D]/25 bg-white/[0.045] px-3 py-2 xl:inline-flex">
+              <span className="flex flex-col gap-[3px] overflow-hidden rounded-sm">
+                <span className="h-[3px] w-4 rounded-full bg-[#FF9933]" />
+                <span className="h-[3px] w-4 rounded-full bg-white" />
+                <span className="h-[3px] w-4 rounded-full bg-[#138808]" />
+              </span>
+              <span className="whitespace-nowrap text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#F1DFB4]">Digital Seva Hub</span>
+            </span>
+          </button>
 
-      {/* 2. MAIN NAVIGATION BAR: Clean White Bar (No duplicated branding) */}
-      <header className="bg-white/98 backdrop-blur-md border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
-          {/* Navigation Links (Desktop) */}
-          <nav className="hidden lg:flex items-center gap-3 xl:gap-5 text-xs font-semibold text-slate-700">
-            {navLinks.map((link) => {
-              const isActive = activeSection === link.id;
-              return (
-                <button
-                  key={link.id}
-                  onClick={() => handleLinkClick(link.id)}
-                  className={`inline-flex items-center rounded-lg border px-2.5 py-1.5 whitespace-nowrap shrink-0 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm cursor-pointer ${
-                    isActive ? 'rounded-[4px_14px_4px_14px] border-[#B99A55] bg-[#18283D] text-[#F7E7B4] shadow-[inset_3px_0_0_#D6B56D,0_4px_12px_rgba(15,31,52,0.18)]' : 'rounded-[4px_14px_4px_14px] border-[#D8CBAE] bg-[#FFFEFA] text-[#31445C] shadow-[0_2px_6px_rgba(30,41,59,0.05)] hover:border-[#B99A55] hover:bg-[#FBF7EC]'
-                  }`}
-                >
-                  {link.label}
-                </button>
-              );
-            })}
-            <a href="https://www.instagram.com/tanshuonline?obrf=MTY3dmhkNTV2cHk1Mw==" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[18px_5px_18px_5px] border border-[#D8A0B6] bg-[#FFF8F7] shadow-[inset_0_1px_0_white,0_3px_9px_rgba(123,44,78,0.10)] px-2.5 py-1.5 text-xs font-bold text-[#91365D] shadow-[0_3px_9px_rgba(123,44,78,0.13)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"><Instagram className="h-4 w-4" /> Instagram</a>
-            <a href="https://www.facebook.com/share/19bDrHwUdD/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[5px_18px_18px_5px] border border-[#8EAFCB] bg-[#F3F8FC] shadow-[inset_0_1px_0_white,0_3px_9px_rgba(37,82,125,0.10)] px-3 py-1.5 text-xs font-bold text-[#285B82] shadow-[0_3px_9px_rgba(37,82,125,0.13)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"><Facebook className="h-4 w-4" /> Facebook</a>
-            <a href="https://youtube.com/@tanshuonline?si=MSwlXsajZRAZUl0-" target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px_4px_15px_4px] border border-[#D99B8C] bg-[#FFF8F3] shadow-[inset_0_1px_0_white,0_3px_9px_rgba(153,55,43,0.10)] px-2.5 py-1.5 text-xs font-bold text-[#A13D32] shadow-[0_3px_9px_rgba(153,55,43,0.13)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"><Youtube className="h-4 w-4" /> YouTube</a>
-            <a href="https://wa.me/919360714846" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[18px_18px_18px_4px] border border-[#80BCA2] bg-[#F2FBF5] shadow-[inset_0_1px_0_white,0_3px_9px_rgba(28,105,77,0.10)] px-2.5 py-1.5 text-xs font-bold text-[#176B4F] shadow-[0_3px_9px_rgba(28,105,77,0.13)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"><MessageCircle className="h-4 w-4" /> WhatsApp</a>
+          <nav className="hidden shrink-0 items-center gap-1 xl:flex" aria-label="Main navigation">
+            {navLinks.map(link => (
+              <button
+                key={link.id}
+                type="button"
+                onClick={() => handleLinkClick(link.id)}
+                aria-current={activeSection === link.id ? 'page' : undefined}
+                className={`inline-flex h-10 items-center gap-2 rounded-full px-3 text-[12px] font-bold transition-colors duration-150 ${
+                  activeSection === link.id
+                    ? 'bg-white/10 text-[#F4D995] ring-1 ring-inset ring-[#D8B96D]/45'
+                    : 'text-[#D7E2ED] hover:bg-white/[0.07] hover:text-white'
+                }`}
+              ><Info className="h-4 w-4 text-[#D8B96D]" />{link.label}</button>
+            ))}
+            <span className="mx-1 h-6 w-px bg-white/15" />
+            {socialLinks.map(({ label, href, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                title={label}
+                className={`grid h-9 w-9 place-items-center rounded-full border border-white/10 bg-white/[0.045] text-[#DCE7F1] transition-all duration-150 hover:-translate-y-0.5 ${socialLinks.find(item => item.label === label)?.hoverClass || ''}`}
+              ><Icon className="h-4 w-4" /></a>
+            ))}
           </nav>
 
-          {/* Left on Mobile / Tablet: Quick section label */}
-          <div className="lg:hidden flex items-center gap-1.5 text-xs font-bold text-slate-800"><span>{isHindi ? 'संपर्क' : 'Contact'}</span></div>
-
-          {/* Right: Language Switcher ("हिंदी | English") + Customer Access + Explore Tools Action */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Homepage language switcher styled to match Advanced Passport Photo Studio */}
+          <div className="flex min-w-0 shrink-0 items-center justify-end gap-1 sm:gap-2.5">
             <div
-              className="inline-flex items-center gap-1 rounded-[16px_5px_16px_5px] border border-[#C7A45C] bg-gradient-to-br from-[#0B1B30] via-[#142E49] to-[#203D58] p-1.5 shadow-[0_5px_16px_rgba(11,28,53,0.28)] ring-1 ring-[#E7D4A2]/25 select-none"
+              className="inline-flex h-10 w-[96px] shrink-0 items-center gap-0.5 rounded-full border border-[#D6B66C]/70 bg-[#081629] p-1 shadow-[inset_0_1px_4px_rgba(0,0,0,.35)] sm:w-[104px]"
               title="भाषा बदलें / Switch Language"
               aria-label="Language selection"
             >
@@ -107,177 +121,108 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
                 type="button"
                 onClick={() => setLanguage('hi')}
                 aria-pressed={language === 'hi'}
-                className={`inline-flex h-7 w-[52px] shrink-0 items-center justify-center rounded-md px-2 py-1.5 text-[10px] font-extrabold transition-colors duration-200 sm:text-xs ${
-                  language === 'hi'
-                    ? 'rounded-[5px_12px_5px_12px] bg-gradient-to-br from-[#FFE7A8] to-[#E4B34F] text-[#17233F] shadow-md'
-                    : 'rounded-full bg-gradient-to-r from-[#7DD3FC]/20 to-[#A5F3FC]/20 text-[#E0F2FE] ring-1 ring-cyan-200/30 hover:bg-white/15 hover:shadow-sm'
+                className={`flex h-8 w-[45px] shrink-0 items-center justify-center rounded-full px-1 text-[11px] font-extrabold leading-none transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8C979] sm:w-[49px] ${
+                  language === 'hi' ? 'bg-gradient-to-b from-[#F8E5B2] to-[#D6AD58] text-[#142238] shadow-sm' : 'text-[#E7D9B8] hover:bg-white/10'
                 }`}
-              >
-                हिंदी
-              </button>
+              >हिंदी</button>
               <button
                 type="button"
                 onClick={() => setLanguage('en')}
                 aria-pressed={language === 'en'}
-                className={`inline-flex h-7 w-[52px] shrink-0 items-center justify-center rounded-md px-2 py-1.5 text-[10px] font-extrabold transition-colors duration-200 sm:text-xs ${
-                  language === 'en'
-                    ? 'rounded-full bg-gradient-to-r from-[#BDEBFF] to-[#78C8F2] text-[#103653] shadow-md'
-                    : 'rounded-[5px_12px_5px_12px] bg-white/10 text-[#D9F3FF] ring-1 ring-white/15 hover:bg-white/20'
+                className={`flex h-8 w-[41px] shrink-0 items-center justify-center rounded-full px-1 text-[11px] font-extrabold leading-none transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8C979] sm:w-[45px] ${
+                  language === 'en' ? 'bg-gradient-to-b from-[#D9F1FF] to-[#8DCDF0] text-[#12334D] shadow-sm' : 'text-[#D8EAF5] hover:bg-white/10'
                 }`}
-              >
-                EN
-              </button>
+              >EN</button>
             </div>
 
-            {/* Customer Access / Login Trigger */}
             {onOpenCustomerAuth && (
               <button
                 type="button"
                 onClick={onOpenCustomerAuth}
-                className="inline-flex h-8 w-9 shrink-0 items-center justify-center gap-1.5 rounded-[5px_18px_5px_18px] border border-[#B99A55] bg-gradient-to-br from-[#172B43] to-[#263F5A] text-[#F8E9C1] shadow-[0_4px_12px_rgba(15,31,52,0.18)] px-2.5 text-xs font-bold text-[#F8E9C1] shadow-[0_4px_12px_rgba(15,31,52,0.18),inset_0_1px_0_rgba(255,255,255,0.12)] transition-all hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-md cursor-pointer sm:w-[132px] sm:px-3"
                 title={language === 'hi' ? 'ग्राहक लॉगिन एवं वीडियो एक्सेस' : 'Customer Access'}
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded-full border border-[#E1C47C] bg-gradient-to-b from-[#F3D995] to-[#C99C45] px-0 text-[#17263A] shadow-[0_4px_14px_rgba(0,0,0,.2)] transition-all duration-150 hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4D995] sm:w-[148px] sm:px-3"
               >
-                <User className="w-3.5 h-3.5 text-[#E7C77F] shrink-0" />
-                <span className="hidden sm:inline">
-                  {language === 'hi' ? 'ग्राहक लॉगिन' : 'Customer Access'}
-                </span>
+                <User className="h-4 w-4 shrink-0" />
+                <span className="hidden whitespace-nowrap text-[11px] font-extrabold sm:inline">{customerLabel}</span>
               </button>
             )}
 
-            {/* Explore CSC Tools now opens the sibling digital-tools platform directly. */}
             <a
               href="https://tanshu-digital-tools.pages.dev"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Open TANSHU DIGITAL TOOLS in a new tab"
               title="TANSHU DIGITAL TOOLS"
-              className="hidden h-8 w-[132px] shrink-0 items-center justify-center gap-1.5 rounded-[4px_16px_4px_16px] border border-[#8D2633] bg-gradient-to-br from-[#D94B50] via-[#B72F40] to-[#84283B] px-3.5 py-1.5 text-xs font-bold tracking-wide text-white shadow-[0_3px_10px_rgba(185,28,53,0.24),inset_0_1px_0_rgba(255,255,255,0.25)] transition-all hover:-translate-y-0.5 hover:shadow-md hover:brightness-105 whitespace-nowrap sm:inline-flex"
-            >
-              <span>{isHindi ? 'CSC टूल्स देखें' : 'Explore CSC Tools'}</span>
-              <ArrowRight className="w-3.5 h-3.5 tanshu-cta-arrow" />
-            </a>
+              className="hidden h-10 w-[148px] shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#E4B5A0]/65 bg-gradient-to-r from-[#8D3441] to-[#632B3D] px-3 text-[11px] font-extrabold text-[#FFF2E8] shadow-[0_4px_13px_rgba(0,0,0,.18)] transition-all hover:-translate-y-0.5 hover:brightness-110 2xl:inline-flex"
+            >{toolsLabel}<ArrowRight className="h-3.5 w-3.5 shrink-0" /></a>
 
-            {/* Compact Sarkari Talk shortcut beside Explore CSC Tools. */}
             <a
               href="https://portal.sarkaritalk.workers.dev/"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Open Sarkari Talk in a new tab"
               title="Sarkari Talk"
-              className="hidden h-8 shrink-0 items-center justify-center rounded-[16px_16px_4px_16px] border border-[#0A5D4E] bg-gradient-to-br from-[#159879] to-[#075B50] px-2.5 py-1.5 text-[10px] font-extrabold tracking-wide text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md hover:brightness-105 whitespace-nowrap sm:inline-flex"
-            >
-              <span>{isHindi ? 'सरकारी टॉक' : 'Sarkari Talk'}</span>
-            </a>
+              className="hidden h-10 w-[112px] shrink-0 items-center justify-center rounded-full border border-[#65B8A1]/55 bg-[#0D594E]/75 px-3 text-[11px] font-extrabold text-[#D7F5E9] transition-all hover:-translate-y-0.5 hover:bg-[#11715F] 2xl:inline-flex"
+            >{sarkariLabel}</a>
 
-            {/* Mobile Hamburger Menu Toggle */}
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 text-slate-700 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors"
-              aria-label="Toggle Navigation"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+              type="button"
+              onClick={() => setMobileMenuOpen(open => !open)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="tanshu-mobile-navigation"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#D8B96D]/45 bg-white/[0.06] text-[#F2D995] transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4D995] 2xl:hidden"
+            >{mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
           </div>
         </div>
 
-        {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden bg-white border-t border-slate-200 px-4 py-4 space-y-2 shadow-lg animate-fadeIn">
-            {navLinks.map((link) => (
-              <button
-                key={link.id}
-                onClick={() => handleLinkClick(link.id)}
-                className={`w-full text-left px-4 py-2.5 rounded-[4px_16px_4px_16px] border-l-[3px] text-xs font-bold transition-all cursor-pointer block ${
-                  activeSection === link.id ? 'border-violet-500 bg-violet-50 text-violet-900' : 'border-violet-200 text-slate-700 hover:border-violet-400 hover:bg-violet-50'
-                }`}
-              >
-                {link.label}
-              </button>
-            ))}
-            <div className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3">
-              <a href="https://www.instagram.com/tanshuonline?obrf=MTY3dmhkNTV2cHk1Mw==" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-[18px_5px_18px_5px] border border-[#E9A3C4] bg-[#FFF1F7] px-3 py-2 text-xs font-bold text-[#B83269] shadow-sm hover:-translate-y-0.5 hover:shadow-md"><Instagram className="h-4 w-4" /> Instagram</a>
-              <a href="https://www.facebook.com/share/19bDrHwUdD/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-[5px_18px_18px_5px] border border-[#9CC7F2] bg-[#EDF6FF] px-3 py-2 text-xs font-bold text-[#1769AA] shadow-sm hover:-translate-y-0.5 hover:shadow-md"><Facebook className="h-4 w-4" /> Facebook</a>
-              <a href="https://youtube.com/@tanshuonline?si=MSwlXsajZRAZUl0-" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-[4px_4px_15px_4px] border border-[#F2A09A] bg-[#FFF0EE] px-3 py-2 text-xs font-bold text-[#B4232F] shadow-sm hover:-translate-y-0.5 hover:shadow-md"><Youtube className="h-4 w-4" /> YouTube</a>
-              <a href="https://wa.me/919360714846" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-[18px_18px_18px_4px] border border-[#8ED7B7] bg-[#E9FFF5] px-3 py-2 text-xs font-bold text-[#087F5B] shadow-sm hover:-translate-y-0.5 hover:shadow-md"><MessageCircle className="h-4 w-4" /> WhatsApp</a>
-            </div>
-
-            {/* Mobile Customer Access Trigger */}
-            {onOpenCustomerAuth && (
-              <div className="pt-2 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onOpenCustomerAuth();
-                  }}
-                  className="w-full py-2.5 px-3 border border-[#B99A55] bg-gradient-to-r from-[#172B43] to-[#263F5A] hover:brightness-110 rounded-[5px_18px_5px_18px] text-xs font-bold text-[#F8E9C1] flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
-                >
-                  <User className="w-4 h-4 text-[#C62828]" />
-                  <span>{language === 'hi' ? 'ग्राहक लॉगिन एवं वीडियो एक्सेस' : 'Customer Video Access / Sign In'}</span>
-                </button>
+          <div id="tanshu-mobile-navigation" className="border-t border-[#D8B96D]/25 bg-[#0A192C] px-3 py-4 shadow-[0_18px_28px_rgba(0,0,0,.28)] sm:px-5 2xl:hidden">
+            <div className="mx-auto max-w-[1400px] space-y-3">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {navLinks.map(link => (
+                  <button
+                    key={link.id}
+                    type="button"
+                    onClick={() => handleLinkClick(link.id)}
+                    className={`flex min-h-11 items-center gap-2 rounded-xl border px-4 py-3 text-left text-sm font-bold transition-colors ${
+                      activeSection === link.id ? 'border-[#D8B96D]/70 bg-white/10 text-[#F4D995]' : 'border-white/10 bg-white/[0.035] text-[#E0EAF3] hover:border-[#D8B96D]/40 hover:bg-white/[0.07]'
+                    }`}
+                  ><Info className="h-4 w-4 text-[#D8B96D]" />{link.label}</button>
+                ))}
               </div>
-            )}
 
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <a
-                href="https://tanshu-digital-tools.pages.dev"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="py-2.5 bg-gradient-to-br from-[#D94B50] via-[#B72F40] to-[#84283B] hover:brightness-110 text-white rounded-[4px_16px_4px_16px] border border-rose-900/30 text-xs font-bold text-center block shadow-sm"
-              >
-                {isHindi ? 'CSC टूल्स देखें' : 'Explore CSC Tools'}
-              </a>
-              <a
-                href="https://portal.sarkaritalk.workers.dev/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="py-2.5 bg-[#087F68] hover:bg-[#066B57] text-white rounded-[16px_16px_4px_16px] border border-emerald-900/20 text-xs font-bold text-center block shadow-sm"
-              >
-                {isHindi ? 'सरकारी टॉक' : 'Sarkari Talk'}
-              </a>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {socialLinks.map(({ label, href, Icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.045] px-2 py-2.5 text-xs font-bold text-[#E0EAF3] transition-colors ${socialLinks.find(item => item.label === label)?.hoverClass || ''}`}
+                  ><Icon className="h-4 w-4 text-[#E5C77D]" />{label}</a>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <a
+                  href="https://tanshu-digital-tools.pages.dev"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#D68B82]/60 bg-gradient-to-r from-[#8D3441] to-[#632B3D] px-3 py-3 text-sm font-extrabold text-[#FFF2E8] shadow-sm transition-all hover:brightness-110"
+                >{toolsLabel}<ArrowRight className="h-4 w-4" /></a>
+                <a
+                  href="https://portal.sarkaritalk.workers.dev/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-12 items-center justify-center rounded-xl border border-[#65B8A1]/45 bg-[#0D594E]/75 px-3 py-3 text-sm font-extrabold text-[#D7F5E9] transition-all hover:bg-[#11715F]"
+                >{sarkariLabel}</a>
+              </div>
             </div>
           </div>
         )}
 
-        {/* Existing animated decorative strip retained below the navigation. */}
-        <style>{`
-          @keyframes tanshu-tricolor-flow {
-            0% { background-position: 0% 50%; }
-            100% { background-position: 200% 50%; }
-          }
-          .tanshu-tricolor-wrap {
-            isolation: isolate;
-            position: relative;
-            z-index: 0;
-            cursor: default;
-          }
-          .tanshu-tricolor-base {
-            background: linear-gradient(90deg, #ff9933 0%, #ffb35e 18%, #fff 38%, #fff 58%, #138808 78%, #21a51b 100%);
-            background-size: 220% 100%;
-            animation: tanshu-tricolor-flow 6s linear infinite alternate;
-          }
-          .tanshu-tricolor-pointer {
-            background: radial-gradient(115px circle at var(--tanshu-pointer-x, 50%) 50%, rgba(255,255,255,.95), rgba(255,153,51,.55) 22%, rgba(19,136,8,.35) 48%, transparent 76%);
-            mix-blend-mode: screen;
-            opacity: .9;
-          }
-          @media (prefers-reduced-motion: reduce) {
-            .tanshu-tricolor-base { animation: none; }
-          }
-        `}</style>
-        <div
-          className="tanshu-tricolor-wrap h-[2.5px] w-full"
-          onPointerMove={(event) => {
-            const bounds = event.currentTarget.getBoundingClientRect();
-            const x = Math.max(0, Math.min(bounds.width, event.clientX - bounds.left));
-            event.currentTarget.style.setProperty('--tanshu-pointer-x', `${(x / bounds.width) * 100}%`);
-          }}
-          onPointerLeave={(event) => event.currentTarget.style.removeProperty('--tanshu-pointer-x')}
-          aria-hidden="true"
-        >
-          <div className="tanshu-tricolor-base absolute inset-0" />
-          <div className="tanshu-tricolor-pointer absolute inset-x-0 -top-[8px] -bottom-[8px] pointer-events-none" />
-        </div>
+        <div className="h-[3px] w-full bg-[linear-gradient(90deg,#FF9933_0%,#F7F3E9_48%,#138808_100%)] shadow-[0_1px_5px_rgba(255,255,255,.12)]" />
       </header>
     </div>
   );
