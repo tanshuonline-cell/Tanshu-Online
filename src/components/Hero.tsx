@@ -81,7 +81,7 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
               <span className="text-white/75">CSC TOOLS · DIGITAL SERVICES · LEARN & GROW</span>
             </div>
           </div>
-          <style>{".hero-highlight-message{display:inline-block;animation:heroHighlightGlide 5.8s ease-in-out infinite;will-change:transform,opacity}@keyframes heroHighlightGlide{0%,12%{opacity:0;transform:translate3d(-13px,0,0)}22%,76%{opacity:1;transform:translate3d(0,0,0)}88%,100%{opacity:0;transform:translate3d(13px,0,0)}}@media(prefers-reduced-motion:reduce){.hero-highlight-message{animation:none;opacity:1;transform:none}}"} </style>
+          <style>{".hero-highlight-message{display:inline-block;animation:heroHighlightGlide 5.8s ease-in-out infinite alternate;will-change:transform,opacity}@keyframes heroHighlightGlide{0%,12%{opacity:0;transform:translate3d(-13px,0,0)}22%,76%{opacity:1;transform:translate3d(0,0,0)}88%,100%{opacity:0;transform:translate3d(13px,0,0)}}@media(prefers-reduced-motion:reduce){.hero-highlight-message{animation:none;opacity:1;transform:none}}"} </style>
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-200/35 bg-slate-950/35 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[.2em] text-amber-200 shadow-lg backdrop-blur-md sm:text-xs">
             <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,.9)]" />
             {isHindi ? 'डिजिटल बिज़नेस और ऑनलाइन सेवाएँ' : 'DIGITAL BUSINESS · CREATIVE SOLUTIONS'}
