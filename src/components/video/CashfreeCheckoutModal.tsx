@@ -11,7 +11,7 @@ interface Props {
 
 type ModalTab = 'purchase' | 'restore';
 type PaymentStep = 'form' | 'creating' | 'cashfree_checkout' | 'verifying' | 'success' | 'failed';
-type RestoreOrder = { orderId: string; customerName: string; amount: number; currency: string; createdAt: string | null; status: string; nameMatches?: boolean; paymentAttempts?: { cfPaymentId?: string | null; status: string; paymentTime?: string | null; amount: number; currency: string }[] };
+type RestoreOrder = { orderId: string; cfOrderId?: string | null; customerName: string; amount: number; currency: string; createdAt: string | null; status: string; nameMatches?: boolean; paymentAttempts?: { cfPaymentId?: string | null; status: string; paymentTime?: string | null; amount: number; currency: string }[] };
 
 export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPaymentSuccess }) => {
   const [activeTab, setActiveTab] = useState<ModalTab>('purchase');
@@ -493,6 +493,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                               <div className="min-w-0">
                                 <div className="text-xs font-bold text-slate-900">{order.customerName}</div>
                                 <div className="mt-1 break-all text-[10px] font-mono text-slate-600">Order ID: {order.orderId}</div>
+                                {order.cfOrderId && <div className="mt-1 break-all text-[10px] font-mono text-slate-600">Cashfree Order ID: {order.cfOrderId}</div>}
                                 <div className="mt-1 text-[10px] text-slate-500">{order.createdAt ? new Date(order.createdAt.replace(' ', 'T') + (order.createdAt.includes('Z') ? '' : 'Z')).toLocaleString('en-IN') : 'Date unavailable'}</div>
                               </div>
                               <div className="shrink-0 text-right">
