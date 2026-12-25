@@ -75,8 +75,9 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
         <div className="w-full max-w-[760px]">
           <div className="relative mb-3 w-full max-w-[690px] sm:mb-3.5">
             <div className="relative max-w-[570px] overflow-hidden bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 px-4 py-1.5 shadow-[0_5px_18px_rgba(245,158,11,.2)] sm:px-6 sm:py-2" style={{ clipPath: 'polygon(5% 0, 100% 0, 95% 100%, 0 100%)' }}>
-              <span aria-hidden="true" className="absolute inset-y-0 left-[5%] w-[3px] bg-rose-600/90" />
-              <p className="text-[10px] font-black italic uppercase tracking-[.08em] text-[#111827] sm:text-sm">THE TANSHU ONLINE DIFFERENCE</p>
+              <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-rose-500/80 via-rose-600/90 to-rose-500/80" />
+              <span aria-hidden="true" className="hero-headline-gold-sweep pointer-events-none absolute inset-y-0 left-0 w-1/3" />
+              <p className="relative text-[10px] font-black italic uppercase tracking-[.08em] text-[#111827] sm:text-sm">THE TANSHU ONLINE DIFFERENCE</p>
               <span aria-hidden="true" className="absolute right-[-1px] top-0 flex h-full items-center gap-2 pr-3 sm:pr-5">
                 <i className="block h-8 w-[7px] -skew-x-[28deg] bg-amber-500/90" />
                 <i className="block h-8 w-[7px] -skew-x-[28deg] bg-amber-500/70" />
@@ -85,13 +86,14 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
             </div>
             <div className="relative mt-1 max-w-[670px] border-b border-amber-300/55 pb-1.5 pl-3 sm:pb-2 sm:pl-5">
               <span aria-hidden="true" className="absolute bottom-0 left-0 top-0 w-[3px] -skew-x-[18deg] bg-gradient-to-b from-rose-500 to-amber-300" />
-              <p className="text-[clamp(2rem,5vw,3.55rem)] font-black italic leading-[1.02] tracking-[-.045em] text-white drop-shadow-[0_3px_12px_rgba(0,0,0,.45)]">
+              <p className="hero-headline-reveal text-[clamp(2rem,5vw,3.55rem)] font-black italic leading-[1.02] tracking-[-.045em] text-white drop-shadow-[0_3px_12px_rgba(0,0,0,.45)]">
                 Explore. <span className="text-yellow-400">Learn.</span> Grow.
               </p>
               <span aria-hidden="true" className="absolute -bottom-[2px] right-[5%] h-[3px] w-24 -skew-x-[35deg] bg-gradient-to-r from-amber-300 to-yellow-100" />
             </div>
             <div className="relative mt-1 max-w-[650px] overflow-hidden bg-gradient-to-r from-[#102b5b]/95 via-[#123a78]/90 to-[#0b2147]/75 px-4 py-1.5 shadow-[0_5px_15px_rgba(2,8,23,.22)] sm:px-5 sm:py-2" style={{ clipPath: 'polygon(0 0, 100% 0, 94% 100%, 0 100%, 2% 50%)' }}>
               <p className="text-[11px] font-semibold italic tracking-[.015em] text-white sm:text-lg">Digital Tools, Service, Assistant, Learning</p>
+              <span aria-hidden="true" className="hero-headline-blue-sweep pointer-events-none absolute inset-0" />
               <span aria-hidden="true" className="absolute bottom-0 left-0 h-[3px] w-[58%] bg-gradient-to-r from-amber-300 via-yellow-200 to-transparent" />
             </div>
           </div>
@@ -103,7 +105,7 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
               </span>
             </span>
           </button>
-          <style>{" .hero-newsbar{animation:heroNewsbarEnter .85s cubic-bezier(.2,.8,.2,1) both}.hero-newsbar-track{animation:heroNewsTicker 34s linear 1s infinite}@keyframes heroNewsbarEnter{from{opacity:0;transform:translate3d(-24px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}@keyframes heroNewsTicker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){.hero-newsbar,.hero-newsbar-track{animation:none;transform:none}}"}</style>
+          <style>{" .hero-newsbar{animation:heroNewsbarEnter .85s cubic-bezier(.2,.8,.2,1) both}.hero-newsbar-track{animation:heroNewsTicker 34s linear 1s infinite}.hero-headline-gold-sweep{background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.08) 38%,rgba(255,255,255,.72) 50%,rgba(255,255,255,.08) 62%,transparent 100%);transform:translateX(-150%);animation:heroPanelSweep 5.8s ease-in-out 1s infinite}.hero-headline-blue-sweep{background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.04) 42%,rgba(125,180,255,.2) 50%,rgba(255,255,255,.04) 58%,transparent 100%);transform:translateX(-120%);animation:heroPanelSweep 7s ease-in-out 1.8s infinite}.hero-headline-reveal{animation:heroHeadlineReveal 1.05s cubic-bezier(.2,.75,.25,1) both}@keyframes heroNewsbarEnter{from{opacity:0;transform:translate3d(-24px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}@keyframes heroNewsTicker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}@keyframes heroPanelSweep{0%,18%{transform:translateX(-120%)}58%,100%{transform:translateX(145%)}}@keyframes heroHeadlineReveal{from{opacity:0;transform:translate3d(-18px,0,0);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}@media(prefers-reduced-motion:reduce){.hero-newsbar,.hero-newsbar-track,.hero-headline-gold-sweep,.hero-headline-blue-sweep,.hero-headline-reveal{animation:none;transform:none;filter:none;opacity:1}}"}</style>
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-200/35 bg-slate-950/35 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[.2em] text-amber-200 shadow-lg backdrop-blur-md sm:text-xs">
             <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,.9)]" />
             {isHindi ? 'डिजिटल बिज़नेस और ऑनलाइन सेवाएँ' : 'DIGITAL BUSINESS · CREATIVE SOLUTIONS'}
