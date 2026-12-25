@@ -15,7 +15,8 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     const phone = String(body.customerPhone || '').replace(/\D/g, '').slice(-10);
     const videoId = String(body.videoId || '').trim();
     const restoreByPhone = body.action === 'restore_by_phone';
-    if ((!restoreByPhone && body.action !== 'restore_by_order') || (!restoreByPhone && (!orderId || orderId.length > 64)) || phone.length !== 10 || !videoId) {
+    const listOrders = body.action === 'list_orders';
+    if ((!restoreByPhone && !listOrders && body.action !== 'restore_by_order') || (body.action === 'restore_by_order' && (!orderId || orderId.length > 64)) || phone.length !== 10 || !videoId) {
       return new Response(JSON.stringify({ success: false, authorized: false, error: 'Enter the registered 10-digit mobile number to find and verify your previous payment.' }), { status: 400, headers });
     }
     if (!env.DB || !env.CASHFREE_APP_ID || !env.CASHFREE_SECRET_KEY || !env.ADMIN_SECRET_TOKEN || env.CASHFREE_APP_ID.includes('YOUR_') || env.ADMIN_SECRET_TOKEN.includes('YOUR_')) {
