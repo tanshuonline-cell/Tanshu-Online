@@ -10,13 +10,15 @@ const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Meth
 export async function onRequestPost(context: { request: Request; env: Env }): Promise<Response> {
   const { request, env } = context;
   try {
-    const body = await request.json().catch(() => ({})) as { action?: string; orderId?: string; customerPhone?: string; videoId?: string };
+    const body = await request.json().catch(() => ({})) as { action?: string; orderId?: string; customerPhone?: string; customerName?: string; videoId?: string };
     let orderId = String(body.orderId || '').trim();
     const phone = String(body.customerPhone || '').replace(/\D/g, '').slice(-10);
     const videoId = String(body.videoId || '').trim();
+    const customerName = String(body.customerName || '').normalize('NFKC').trim().replace(/\s+/g, ' ');
+    const normalizedCustomerName = customerName.toLocaleLowerCase('en-IN');
     const restoreByPhone = body.action === 'restore_by_phone';
     const listOrders = body.action === 'list_orders';
-    if ((!restoreByPhone && !listOrders && body.action !== 'restore_by_order') || (body.action === 'restore_by_order' && (!orderId || orderId.length > 64)) || phone.length !== 10 || !videoId) {
+    if ((!restoreByPhone && !listOrders && body.action !== 'restore_by_order') || (body.action === 'restore_by_order' && (!orderId || orderId.length > 64)) || ((listOrders || body.action === 'restore_by_order') && (!customerName || customerName.length > 100)) || phone.length !== 10 || !videoId) {
       return new Response(JSON.stringify({ success: false, authorized: false, error: 'Enter the registered 10-digit mobile number to find and verify your previous payment.' }), { status: 400, headers });
     }
     if (!env.DB || !env.CASHFREE_APP_ID || !env.CASHFREE_SECRET_KEY || !env.ADMIN_SECRET_TOKEN || env.CASHFREE_APP_ID.includes('YOUR_') || env.ADMIN_SECRET_TOKEN.includes('YOUR_')) {
@@ -55,7 +57,8 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
             amount: Number(row.order_amount || 0),
             currency: String(row.order_currency || 'INR'),
             createdAt: row.created_at || null,
-            status: paymentStatus
+            status: paymentStatus,
+            nameMatches: String(row.customer_name || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-IN') === normalizedCustomerName
           });
         } catch {
           orders.push({
@@ -109,8 +112,8 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         return new Response(JSON.stringify({ success: false, authorized: false, error: 'We could not find a Cashfree-confirmed successful payment for this video and mobile number. Please do not make another payment yet; contact support so the payment can be checked.' }), { status: 409, headers });
       }
     } else {
-      order = await env.DB.prepare('SELECT video_id, customer_phone, customer_email, order_amount, order_currency FROM payment_orders WHERE order_id = ?').bind(orderId).first();
-      if (!order || String(order.video_id) !== videoId || String(order.customer_phone || '').replace(/\D/g, '').slice(-10) !== phone) {
+      order = await env.DB.prepare('SELECT video_id, customer_phone, customer_email, customer_name, order_amount, order_currency FROM payment_orders WHERE order_id = ?').bind(orderId).first();
+      if (!order || String(order.video_id) !== videoId || String(order.customer_phone || '').replace(/\D/g, '').slice(-10) !== phone || String(order.customer_name || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-IN') !== normalizedCustomerName) {
         return new Response(JSON.stringify({ success: false, authorized: false, error: 'Order reference, registered mobile number, or video does not match our records.' }), { status: 403, headers });
       }
       const cfResponse = await fetch(base + encodeURIComponent(orderId), { headers: { 'x-api-version': '2023-08-01', 'x-client-id': env.CASHFREE_APP_ID, 'x-client-secret': env.CASHFREE_SECRET_KEY } });
