@@ -45,9 +45,9 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
               Math.abs(Number(gateway.order_amount) - Number(row.order_amount)) <= 0.01;
             const currencyMatches = String(gateway.order_currency || '').toUpperCase() === String(row.order_currency || 'INR').toUpperCase() &&
               String(row.order_currency || 'INR').toUpperCase() === 'INR';
-            paymentStatus = gateway.order_status === 'PAID' && amountMatches && currencyMatches
-              ? 'PAID_CONFIRMED'
-              : (String(gateway.order_status || 'UNKNOWN').toUpperCase());
+            paymentStatus = amountMatches && currencyMatches
+              ? (gateway.order_status === 'PAID' ? 'PAID_CONFIRMED' : String(gateway.order_status || 'UNKNOWN').toUpperCase())
+              : 'ORDER_DETAILS_MISMATCH';
           }
           orders.push({
             orderId: candidateId,
