@@ -22,6 +22,54 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       return new Response(JSON.stringify({ success: false, authorized: false, error: 'Secure access restoration is not configured. Please contact support with your Cashfree receipt.' }), { status: 503, headers });
     }
     const base = env.CASHFREE_ENVIRONMENT === 'PRODUCTION' ? 'https://api.cashfree.com/pg/orders/' : 'https://sandbox.cashfree.com/pg/orders/';
+
+    // Read-only discovery: return every matching order with a fresh Cashfree status.
+    // This action never creates an entitlement or session token.
+    if (body.action === 'list_orders') {
+      const found = await env.DB.prepare(
+        'SELECT order_id, customer_name, order_amount, order_currency, created_at, order_status FROM payment_orders WHERE customer_phone = ? AND video_id = ? ORDER BY created_at DESC LIMIT 50'
+      ).bind(phone, videoId).all();
+      const orders: any[] = [];
+      for (const row of (found?.results || [])) {
+        const candidateId = String(row.order_id || '');
+        if (!candidateId) continue;
+        try {
+          const check = await fetch(base + encodeURIComponent(candidateId), {
+            headers: { 'x-api-version': '2023-08-01', 'x-client-id': env.CASHFREE_APP_ID, 'x-client-secret': env.CASHFREE_SECRET_KEY }
+          });
+          const gateway = await check.json().catch(() => ({})) as any;
+          let paymentStatus = 'VERIFICATION_UNAVAILABLE';
+          if (check.ok && String(gateway.order_id || '') === candidateId) {
+            const amountMatches = Number.isFinite(Number(gateway.order_amount)) &&
+              Math.abs(Number(gateway.order_amount) - Number(row.order_amount)) <= 0.01;
+            const currencyMatches = String(gateway.order_currency || '').toUpperCase() === String(row.order_currency || 'INR').toUpperCase() &&
+              String(row.order_currency || 'INR').toUpperCase() === 'INR';
+            paymentStatus = gateway.order_status === 'PAID' && amountMatches && currencyMatches
+              ? 'PAID_CONFIRMED'
+              : (String(gateway.order_status || 'UNKNOWN').toUpperCase());
+          }
+          orders.push({
+            orderId: candidateId,
+            customerName: String(row.customer_name || 'Customer'),
+            amount: Number(row.order_amount || 0),
+            currency: String(row.order_currency || 'INR'),
+            createdAt: row.created_at || null,
+            status: paymentStatus
+          });
+        } catch {
+          orders.push({
+            orderId: candidateId,
+            customerName: String(row.customer_name || 'Customer'),
+            amount: Number(row.order_amount || 0),
+            currency: String(row.order_currency || 'INR'),
+            createdAt: row.created_at || null,
+            status: 'VERIFICATION_UNAVAILABLE'
+          });
+        }
+      }
+      return new Response(JSON.stringify({ success: true, orders }), { status: 200, headers });
+    }
+
     let order: any = null;
     let cfData: any = null;
     if (restoreByPhone) {
