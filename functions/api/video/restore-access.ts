@@ -10,29 +10,85 @@ const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Meth
 export async function onRequestPost(context: { request: Request; env: Env }): Promise<Response> {
   const { request, env } = context;
   try {
-    const body = await request.json().catch(() => ({})) as { action?: string; orderId?: string; customerPhone?: string; videoId?: string };
-    const orderId = String(body.orderId || '').trim();
+    const body = await request.json().catch(() => ({})) as { action?: string; orderId?: string; customerPhone?: string; customerName?: string; videoId?: string };
+    let orderId = String(body.orderId || '').trim();
     const phone = String(body.customerPhone || '').replace(/\D/g, '').slice(-10);
     const videoId = String(body.videoId || '').trim();
-    if (body.action !== 'restore_by_order' || !orderId || orderId.length > 64 || phone.length !== 10 || !videoId) {
-      return new Response(JSON.stringify({ success: false, authorized: false, error: 'Enter the Cashfree order reference and the registered 10-digit mobile number.' }), { status: 400, headers });
+    const customerName = String(body.customerName || '').normalize('NFKC').trim().replace(/\s+/g, ' ');
+    const normalizedCustomerName = customerName.toLocaleLowerCase('en-IN');
+    const listOrders = body.action === 'list_orders';
+    if ((!listOrders && body.action !== 'restore_by_order') || (body.action === 'restore_by_order' && (!orderId || orderId.length > 64)) || ((listOrders || body.action === 'restore_by_order') && (!customerName || customerName.length > 100)) || phone.length !== 10 || !videoId) {
+      return new Response(JSON.stringify({ success: false, authorized: false, error: 'Enter the registered 10-digit mobile number to find and verify your previous payment.' }), { status: 400, headers });
     }
     if (!env.DB || !env.CASHFREE_APP_ID || !env.CASHFREE_SECRET_KEY || !env.ADMIN_SECRET_TOKEN || env.CASHFREE_APP_ID.includes('YOUR_') || env.ADMIN_SECRET_TOKEN.includes('YOUR_')) {
       return new Response(JSON.stringify({ success: false, authorized: false, error: 'Secure access restoration is not configured. Please contact support with your Cashfree receipt.' }), { status: 503, headers });
     }
-    const order = await env.DB.prepare('SELECT video_id, customer_phone, customer_email, order_amount, order_currency FROM payment_orders WHERE order_id = ?').bind(orderId).first();
-    if (!order || String(order.video_id) !== videoId || String(order.customer_phone || '').replace(/\D/g, '').slice(-10) !== phone) {
-      return new Response(JSON.stringify({ success: false, authorized: false, error: 'Order reference, registered mobile number, or video does not match our records.' }), { status: 403, headers });
-    }
     const base = env.CASHFREE_ENVIRONMENT === 'PRODUCTION' ? 'https://api.cashfree.com/pg/orders/' : 'https://sandbox.cashfree.com/pg/orders/';
-    const cfResponse = await fetch(base + encodeURIComponent(orderId), { headers: { 'x-api-version': '2023-08-01', 'x-client-id': env.CASHFREE_APP_ID, 'x-client-secret': env.CASHFREE_SECRET_KEY } });
-    const cfData = await cfResponse.json().catch(() => ({})) as any;
-    if (!cfResponse.ok) return new Response(JSON.stringify({ success: false, authorized: false, error: 'Cashfree could not verify this order right now. Please try again later.' }), { status: 502, headers });
-    if (String(cfData.order_id || '') !== orderId || cfData.order_status !== 'PAID' ||
-        !Number.isFinite(Number(cfData.order_amount)) || Math.abs(Number(cfData.order_amount) - Number(order.order_amount)) > 0.01 ||
-        String(cfData.order_currency || '').toUpperCase() !== String(order.order_currency || 'INR').toUpperCase() ||
-        String(order.order_currency || 'INR').toUpperCase() !== 'INR') {
-      return new Response(JSON.stringify({ success: false, authorized: false, error: 'Cashfree has not confirmed a matching paid order. No access was restored.' }), { status: 409, headers });
+
+    // Read-only discovery: return every matching order with a fresh Cashfree status.
+    // This action never creates an entitlement or session token.
+    if (body.action === 'list_orders') {
+      const found = await env.DB.prepare(
+        `SELECT order_id, customer_name, order_amount, order_currency, created_at, order_status FROM payment_orders WHERE substr(replace(replace(replace(replace(replace(customer_phone, '+', ''), ' ', ''), '-', ''), '(', ''), ')', ''), -10) = ? AND video_id = ? ORDER BY created_at DESC`
+      ).bind(phone, videoId).all();
+      const orders: any[] = [];
+      for (const row of (found?.results || [])) {
+        const candidateId = String(row.order_id || '');
+        if (!candidateId) continue;
+        try {
+          const check = await fetch(base + encodeURIComponent(candidateId), {
+            headers: { 'x-api-version': '2023-08-01', 'x-client-id': env.CASHFREE_APP_ID, 'x-client-secret': env.CASHFREE_SECRET_KEY }
+          });
+          const gateway = await check.json().catch(() => ({})) as any;
+          let paymentStatus = 'VERIFICATION_UNAVAILABLE';
+          if (check.ok && String(gateway.order_id || '') === candidateId) {
+            const amountMatches = Number.isFinite(Number(gateway.order_amount)) &&
+              Math.abs(Number(gateway.order_amount) - Number(row.order_amount)) <= 0.01;
+            const currencyMatches = String(gateway.order_currency || '').toUpperCase() === String(row.order_currency || 'INR').toUpperCase() &&
+              String(row.order_currency || 'INR').toUpperCase() === 'INR';
+            paymentStatus = amountMatches && currencyMatches
+              ? (gateway.order_status === 'PAID' ? 'PAID_CONFIRMED' : String(gateway.order_status || 'UNKNOWN').toUpperCase())
+              : 'ORDER_DETAILS_MISMATCH';
+          }
+          orders.push({
+            orderId: candidateId,
+            customerName: String(row.customer_name || 'Customer'),
+            amount: Number(row.order_amount || 0),
+            currency: String(row.order_currency || 'INR'),
+            createdAt: row.created_at || null,
+            status: paymentStatus,
+            nameMatches: String(row.customer_name || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-IN') === normalizedCustomerName
+          });
+        } catch {
+          orders.push({
+            orderId: candidateId,
+            customerName: String(row.customer_name || 'Customer'),
+            amount: Number(row.order_amount || 0),
+            currency: String(row.order_currency || 'INR'),
+            createdAt: row.created_at || null,
+            status: 'VERIFICATION_UNAVAILABLE'
+          });
+        }
+      }
+      return new Response(JSON.stringify({ success: true, orders }), { status: 200, headers });
+    }
+
+    let order: any = null;
+    let cfData: any = null;
+    {
+      order = await env.DB.prepare('SELECT video_id, customer_phone, customer_email, customer_name, order_amount, order_currency FROM payment_orders WHERE order_id = ?').bind(orderId).first();
+      if (!order || String(order.video_id) !== videoId || String(order.customer_phone || '').replace(/\D/g, '').slice(-10) !== phone || String(order.customer_name || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-IN') !== normalizedCustomerName) {
+        return new Response(JSON.stringify({ success: false, authorized: false, error: 'Order reference, registered mobile number, or video does not match our records.' }), { status: 403, headers });
+      }
+      const cfResponse = await fetch(base + encodeURIComponent(orderId), { headers: { 'x-api-version': '2023-08-01', 'x-client-id': env.CASHFREE_APP_ID, 'x-client-secret': env.CASHFREE_SECRET_KEY } });
+      cfData = await cfResponse.json().catch(() => ({})) as any;
+      if (!cfResponse.ok) return new Response(JSON.stringify({ success: false, authorized: false, error: 'Cashfree could not verify this order right now. Please try again later.' }), { status: 502, headers });
+      if (String(cfData.order_id || '') !== orderId || cfData.order_status !== 'PAID' ||
+          !Number.isFinite(Number(cfData.order_amount)) || Math.abs(Number(cfData.order_amount) - Number(order.order_amount)) > 0.01 ||
+          String(cfData.order_currency || '').toUpperCase() !== String(order.order_currency || 'INR').toUpperCase() ||
+          String(order.order_currency || 'INR').toUpperCase() !== 'INR') {
+        return new Response(JSON.stringify({ success: false, authorized: false, error: 'Cashfree has not confirmed a matching paid order. No access was restored.' }), { status: 409, headers });
+      }
     }
     const accessId = `acc_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     await env.DB.prepare("UPDATE payment_orders SET order_status = 'PAID', cf_payment_id = ?, payment_method = 'Cashfree Checkout', raw_verification_json = ?, updated_at = CURRENT_TIMESTAMP WHERE order_id = ?").bind(cfData.cf_payment_id ? String(cfData.cf_payment_id) : null, JSON.stringify(cfData), orderId).run();
