@@ -73,10 +73,18 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
 
       <div className="mx-auto flex min-h-[440px] w-full max-w-[1600px] flex-col items-start justify-center px-5 pb-10 pt-[250px] text-left sm:min-h-[500px] sm:px-8 sm:py-14 lg:min-h-[540px] lg:px-12">
         <div className="w-full max-w-[760px]">
-          <div className="mb-2 w-full max-w-[440px] border border-amber-300/65 bg-gradient-to-r from-[#3b0710]/95 via-[#650b18]/95 to-[#310710]/95 px-3 py-2 shadow-[0_0_14px_rgba(245,158,11,.12),inset_0_1px_0_rgba(255,255,255,.08)] sm:mb-2.5 sm:px-4 sm:py-2.5">
-            <p className="border-b border-amber-200/25 pb-1 text-[8px] font-black uppercase tracking-[.16em] text-amber-200 sm:text-[9px]">THE TANSHU ONLINE DIFFERENCE</p>
-            <p className="pt-1 text-base font-extrabold leading-tight tracking-tight text-white sm:text-lg">Explore. Learn. Grow.</p>
-            <p className="pt-0.5 text-[8px] font-semibold tracking-[.045em] text-amber-50/85 sm:text-[9px]">Digital Tools <span className="text-amber-300">·</span> Service Assistants <span className="text-amber-300">·</span> Learning</p>
+          <div className="relative mb-2 w-full max-w-[440px] sm:mb-2.5">
+            <div className="relative overflow-hidden bg-gradient-to-r from-amber-300/90 via-amber-200/75 to-amber-400/90 p-[1px] shadow-[0_0_16px_rgba(245,158,11,.16)]" style={{ clipPath: 'polygon(0 0, 95% 0, 100% 42%, 96% 100%, 0 100%, 2.5% 50%)' }}>
+              <div className="relative overflow-hidden bg-gradient-to-r from-[#3b0710]/[.98] via-[#650b18]/[.98] to-[#310710]/[.98] py-2 pl-4 pr-9 sm:py-2.5 sm:pl-5 sm:pr-11" style={{ clipPath: 'polygon(0 0, 95% 0, 100% 42%, 96% 100%, 0 100%, 2.5% 50%)' }}>
+                <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[4px] bg-gradient-to-b from-amber-200 via-amber-400 to-amber-200" />
+                <span aria-hidden="true" className="absolute -left-3 top-0 h-full w-7 -skew-x-[24deg] border-r border-amber-200/45 bg-amber-300/10" />
+                <p className="border-b border-amber-200/25 pb-1 text-[8px] font-black uppercase tracking-[.16em] text-amber-200 sm:text-[9px]">THE TANSHU ONLINE DIFFERENCE</p>
+                <p className="pt-1 text-base font-extrabold leading-tight tracking-tight text-white sm:text-lg">Explore. Learn. Grow.</p>
+                <p className="pt-0.5 text-[8px] font-semibold tracking-[.045em] text-amber-50/85 sm:text-[9px]">Digital Tools <span className="text-amber-300">·</span> Service Assistants <span className="text-amber-300">·</span> Learning</p>
+                <span aria-hidden="true" className="absolute right-5 top-0 h-full w-px rotate-[18deg] bg-amber-200/25" />
+              </div>
+            </div>
+            <span aria-hidden="true" className="absolute bottom-[-3px] left-5 h-[3px] w-16 skew-x-[-35deg] bg-amber-300/90" />
           </div>
           <button type="button" onClick={() => selectServicePoint('CSC Tools and Digital Services')} className="hero-newsbar group mb-3 flex h-6 w-full max-w-[760px] items-center overflow-hidden rounded-full border border-amber-300/70 bg-gradient-to-r from-[#3b0710] via-[#650b18] to-[#310710] px-3 text-left shadow-[0_0_14px_rgba(245,158,11,.12),inset_0_1px_0_rgba(255,255,255,.1)] transition hover:border-amber-200 hover:shadow-[0_0_18px_rgba(245,158,11,.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:mb-3.5 sm:h-7 sm:px-3.5" aria-label="Explore The Tanshu Online Difference: a simple place for digital tools, service assistants and learning, including seven active CSC tools, Digital Seva, bilingual experience, video learning and customers and visitors.">
             <span className="min-w-0 flex-1 overflow-hidden whitespace-nowrap text-[9px] font-bold tracking-wide text-amber-50 sm:text-[10px]">
