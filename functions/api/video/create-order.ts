@@ -159,8 +159,8 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
             const terminateResponse = await fetch(cashfreeBase + encodeURIComponent(previousOrderId), {
               method: 'PATCH',
               headers: { ...cashfreeHeaders, 'Content-Type': 'application/json' },
-              // Cashfree's documented request value is TERMINATED (not TERMINATE).
-              body: JSON.stringify({ order_status: 'TERMINATED' }),
+              // Cashfree termination request uses TERMINATE; the final GET must confirm TERMINATED.
+              body: JSON.stringify({ order_status: 'TERMINATE' }),
             });
             const terminateData = await terminateResponse.json().catch(() => ({})) as any;
             if (!terminateResponse.ok) throw new Error('Cashfree termination request failed');
