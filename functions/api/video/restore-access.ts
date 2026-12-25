@@ -28,7 +28,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       // Search recent server-created orders for this exact video and registered phone.
       // Every candidate is independently verified with Cashfree; phone alone never grants access.
       const candidates = await env.DB.prepare(
-        'SELECT order_id, video_id, customer_phone, customer_email, order_amount, order_currency FROM payment_orders WHERE customer_phone = ? AND video_id = ? ORDER BY created_at DESC LIMIT 20'
+        'SELECT order_id, video_id, customer_phone, customer_email, order_amount, order_currency FROM payment_orders WHERE customer_phone = ? AND video_id = ? AND order_status IN ('PENDING', 'PAID') ORDER BY created_at DESC LIMIT 20'
       ).bind(phone, videoId).all();
       // Limit the gateway checks to the 20 most recent orders, then inspect that window
       // from oldest to newest so a duplicate charge does not replace the first paid order.
