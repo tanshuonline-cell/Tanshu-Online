@@ -11,7 +11,7 @@ interface Props {
 
 type ModalTab = 'purchase' | 'restore';
 type PaymentStep = 'form' | 'creating' | 'cashfree_checkout' | 'verifying' | 'success' | 'failed';
-type RestoreOrder = { orderId: string; customerName: string; amount: number; currency: string; createdAt: string | null; status: string; nameMatches?: boolean };
+type RestoreOrder = { orderId: string; customerName: string; amount: number; currency: string; createdAt: string | null; status: string; nameMatches?: boolean; paymentAttempts?: { cfPaymentId?: string | null; status: string; paymentTime?: string | null; amount: number; currency: string }[] };
 
 export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPaymentSuccess }) => {
   const [activeTab, setActiveTab] = useState<ModalTab>('purchase');
@@ -500,6 +500,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                                 <div className={`mt-1 text-[9px] font-extrabold uppercase ${paid ? 'text-emerald-700' : pending ? 'text-amber-700' : unavailable ? 'text-red-700' : 'text-slate-500'}`}>{paid ? 'Paid — Cashfree Confirmed' : pending ? 'Pending' : unavailable ? 'Could Not Verify' : order.status}</div>
                               </div>
                             </div>
+                            {order.paymentAttempts?.length ? <div className="space-y-1 border-t border-slate-100 pt-2">{order.paymentAttempts.map((attempt, index) => <div key={order.orderId + '-' + (attempt.cfPaymentId || index)} className="flex items-center justify-between gap-2 text-[10px] text-slate-600"><span>{attempt.paymentTime ? new Date(attempt.paymentTime).toLocaleString('en-IN') : 'Payment attempt ' + (index + 1)}</span><span className={attempt.status === 'SUCCESS' ? 'font-bold text-emerald-700' : attempt.status === 'PENDING' ? 'font-bold text-amber-700' : 'font-semibold text-slate-500'}>{attempt.status}{attempt.cfPaymentId ? ' · ' + attempt.cfPaymentId : ''}</span></div>)}</div> : null}
                             {paid && nameMatches && (
                               <button type="button" onClick={() => handleRestoreSelectedOrder(order.orderId)} className="w-full rounded-lg bg-emerald-700 px-3 py-2 text-[11px] font-bold text-white hover:bg-emerald-800">
                                 Restore this payment
