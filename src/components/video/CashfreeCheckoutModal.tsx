@@ -197,7 +197,6 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
   };
 
   // Find previous orders by registered phone and video, then let the server verify each with Cashfree.
-  const [restoreOrderId, setRestoreOrderId] = useState<string>('');
   const handleRestoreAccess = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isPhoneValid) { setErrorMessage('Enter the same 10-digit mobile number used during payment.'); return; }
