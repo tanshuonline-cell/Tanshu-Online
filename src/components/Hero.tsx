@@ -73,18 +73,27 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
 
       <div className="mx-auto flex min-h-[440px] w-full max-w-[1600px] flex-col items-start justify-center px-5 pb-10 pt-[250px] text-left sm:min-h-[500px] sm:px-8 sm:py-14 lg:min-h-[540px] lg:px-12">
         <div className="w-full max-w-[760px]">
-          <div className="relative mb-2 w-full max-w-[440px] sm:mb-2.5">
-            <div className="relative overflow-hidden bg-gradient-to-r from-amber-300/90 via-amber-200/75 to-amber-400/90 p-[1px] shadow-[0_0_16px_rgba(245,158,11,.16)]" style={{ clipPath: 'polygon(0 0, 95% 0, 100% 42%, 96% 100%, 0 100%, 2.5% 50%)' }}>
-              <div className="relative overflow-hidden bg-gradient-to-r from-[#3b0710]/[.98] via-[#650b18]/[.98] to-[#310710]/[.98] py-2 pl-4 pr-9 sm:py-2.5 sm:pl-5 sm:pr-11" style={{ clipPath: 'polygon(0 0, 95% 0, 100% 42%, 96% 100%, 0 100%, 2.5% 50%)' }}>
-                <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[4px] bg-gradient-to-b from-amber-200 via-amber-400 to-amber-200" />
-                <span aria-hidden="true" className="absolute -left-3 top-0 h-full w-7 -skew-x-[24deg] border-r border-amber-200/45 bg-amber-300/10" />
-                <p className="border-b border-amber-200/25 pb-1 text-[8px] font-black uppercase tracking-[.16em] text-amber-200 sm:text-[9px]">THE TANSHU ONLINE DIFFERENCE</p>
-                <p className="pt-1 text-base font-extrabold leading-tight tracking-tight text-white sm:text-lg">Explore. Learn. Grow.</p>
-                <p className="pt-0.5 text-[8px] font-semibold tracking-[.045em] text-amber-50/85 sm:text-[9px]">Digital Tools <span className="text-amber-300">·</span> Service Assistants <span className="text-amber-300">·</span> Learning</p>
-                <span aria-hidden="true" className="absolute right-5 top-0 h-full w-px rotate-[18deg] bg-amber-200/25" />
-              </div>
+          <div className="relative mb-3 w-full max-w-[690px] sm:mb-3.5">
+            <div className="relative max-w-[570px] overflow-hidden bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 px-4 py-1.5 shadow-[0_5px_18px_rgba(245,158,11,.2)] sm:px-6 sm:py-2" style={{ clipPath: 'polygon(5% 0, 100% 0, 95% 100%, 0 100%)' }}>
+              <span aria-hidden="true" className="absolute inset-y-0 left-[5%] w-[3px] bg-rose-600/90" />
+              <p className="text-[10px] font-black italic uppercase tracking-[.08em] text-[#111827] sm:text-sm">THE TANSHU ONLINE DIFFERENCE</p>
+              <span aria-hidden="true" className="absolute right-[-1px] top-0 flex h-full items-center gap-2 pr-3 sm:pr-5">
+                <i className="block h-8 w-[7px] -skew-x-[28deg] bg-amber-500/90" />
+                <i className="block h-8 w-[7px] -skew-x-[28deg] bg-amber-500/70" />
+                <i className="block h-8 w-[7px] -skew-x-[28deg] bg-amber-500/50" />
+              </span>
             </div>
-            <span aria-hidden="true" className="absolute bottom-[-3px] left-5 h-[3px] w-16 skew-x-[-35deg] bg-amber-300/90" />
+            <div className="relative mt-1 max-w-[670px] border-b border-amber-300/55 pb-1.5 pl-3 sm:pb-2 sm:pl-5">
+              <span aria-hidden="true" className="absolute bottom-0 left-0 top-0 w-[3px] -skew-x-[18deg] bg-gradient-to-b from-rose-500 to-amber-300" />
+              <p className="text-[clamp(2rem,5vw,3.55rem)] font-black italic leading-[1.02] tracking-[-.045em] text-white drop-shadow-[0_3px_12px_rgba(0,0,0,.45)]">
+                Explore. <span className="text-yellow-400">Learn.</span> Grow.
+              </p>
+              <span aria-hidden="true" className="absolute -bottom-[2px] right-[5%] h-[3px] w-24 -skew-x-[35deg] bg-gradient-to-r from-amber-300 to-yellow-100" />
+            </div>
+            <div className="relative mt-1 max-w-[650px] overflow-hidden bg-gradient-to-r from-[#102b5b]/95 via-[#123a78]/90 to-[#0b2147]/75 px-4 py-1.5 shadow-[0_5px_15px_rgba(2,8,23,.22)] sm:px-5 sm:py-2" style={{ clipPath: 'polygon(0 0, 100% 0, 94% 100%, 0 100%, 2% 50%)' }}>
+              <p className="text-[11px] font-semibold italic tracking-[.015em] text-white sm:text-lg">Digital Tools, Service, Assistant, Learning</p>
+              <span aria-hidden="true" className="absolute bottom-0 left-0 h-[3px] w-[58%] bg-gradient-to-r from-amber-300 via-yellow-200 to-transparent" />
+            </div>
           </div>
           <button type="button" onClick={() => selectServicePoint('CSC Tools and Digital Services')} className="hero-newsbar group mb-3 flex h-6 w-full max-w-[760px] items-center overflow-hidden rounded-full border border-amber-300/70 bg-gradient-to-r from-[#3b0710] via-[#650b18] to-[#310710] px-3 text-left shadow-[0_0_14px_rgba(245,158,11,.12),inset_0_1px_0_rgba(255,255,255,.1)] transition hover:border-amber-200 hover:shadow-[0_0_18px_rgba(245,158,11,.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:mb-3.5 sm:h-7 sm:px-3.5" aria-label="Explore The Tanshu Online Difference: a simple place for digital tools, service assistants and learning, including seven active CSC tools, Digital Seva, bilingual experience, video learning and customers and visitors.">
             <span className="min-w-0 flex-1 overflow-hidden whitespace-nowrap text-[9px] font-bold tracking-wide text-amber-50 sm:text-[10px]">
