@@ -46,14 +46,39 @@ export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; 
     78% { opacity: .95; }
     100% { opacity: 0; transform: translate3d(-28px, var(--rise), 0) rotate(-42deg) scale(1.12); }
   }
+  @property --core-border-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+  }
+  @keyframes core-service-border-rotate {
+    to { --core-border-angle: 360deg; }
+  }
   .core-services-title { position: relative; z-index: 1; white-space: nowrap; animation: core-services-title-enter 1050ms cubic-bezier(.2,.75,.25,1) both; }
   .core-services-shards { position: absolute; z-index: 2; inset: -9px -8px; overflow: visible; pointer-events: none; }
   .core-shard { position: absolute; top: var(--top); display: block; width: var(--size); height: calc(var(--size) * 1.55); opacity: 0; border: 1px solid rgba(255,255,255,.95); background: linear-gradient(135deg, #fff 0%, #f8d477 38%, #8bc5ff 72%, rgba(255,255,255,.2) 100%); box-shadow: 0 0 7px rgba(245,190,75,.7), 0 0 12px rgba(96,165,250,.35); clip-path: polygon(50% 0, 100% 38%, 72% 100%, 0 68%); }
   .shard-left { left: var(--left); --rise: var(--y); animation: core-shard-left 1250ms cubic-bezier(.16,.72,.22,1) var(--delay) both; }
   .shard-right { right: var(--right); --rise: var(--y); animation: core-shard-right 1250ms cubic-bezier(.16,.72,.22,1) var(--delay) both; }
+  .core-service-card { isolation: isolate; }
+  .core-service-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    padding: 1.5px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: conic-gradient(from var(--core-border-angle), transparent 0deg, transparent 250deg, rgba(14,116,144,.12) 282deg, rgba(255,255,255,.92) 310deg, rgba(14,116,144,.52) 332deg, transparent 360deg);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: core-service-border-rotate 7s linear infinite;
+  }
+  .core-service-card:hover::before { animation-duration: 4.5s; }
   @media (prefers-reduced-motion: reduce) {
-    .core-services-title, .core-shard { animation: none !important; }
+    .core-services-title, .core-shard, .core-service-card::before { animation: none !important; }
     .core-shard { display: none; }
+    .core-service-card::before { background: rgba(255,255,255,.65); }
   }
 `}</style>
   <div className="relative mb-5 flex items-center justify-center gap-2.5 sm:gap-5">
@@ -72,7 +97,7 @@ export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; 
    <span aria-hidden="true" className="h-px w-7 bg-gradient-to-l from-transparent to-amber-400 sm:w-20"/>
   </div>
   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-   {items.map(item=><button key={item.id} type="button" onClick={()=>open(item.id)} className={`group relative flex min-h-[142px] overflow-hidden rounded-2xl border border-white/90 bg-gradient-to-br ${item.tone} p-3 text-left shadow-[0_2px_8px_rgba(15,23,42,.08),inset_0_1px_0_rgba(255,255,255,.72)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_12px_24px_rgba(15,23,42,.14),inset_0_1px_0_rgba(255,255,255,.9)] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 before:pointer-events-none before:absolute before:inset-[5px] before:z-20 before:rounded-[12px] before:border before:border-white/70 before:content-[''] before:transition-colors before:duration-200 group-hover:before:border-white/95 sm:min-h-[158px]`}>
+   {items.map(item=><button key={item.id} type="button" onClick={()=>open(item.id)} className={`core-service-card group relative flex min-h-[142px] overflow-hidden rounded-2xl border border-white/55 bg-gradient-to-br ${item.tone} p-3 text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:min-h-[158px]`}>
     <div className="relative z-10 flex w-[58%] flex-col items-start">
      <span className="mb-2 grid h-10 w-10 place-items-center rounded-xl bg-white/90 text-blue-900 shadow-md">{item.icon}</span>
      <strong className="text-sm font-black leading-5 text-slate-950 sm:text-base">{isHindi?item.hindi:item.title}</strong>
