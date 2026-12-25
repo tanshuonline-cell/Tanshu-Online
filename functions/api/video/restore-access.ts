@@ -70,8 +70,9 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
 
     let order: any = null;
     let cfData: any = null;
+    let successfulPayment: any = null;
     {
-      order = await env.DB.prepare('SELECT video_id, customer_phone, customer_email, customer_name, order_amount, order_currency FROM payment_orders WHERE order_id = ?').bind(orderId).first();
+      order = await env.DB.prepare('SELECT video_id, customer_phone, customer_email, customer_name, order_amount, order_currency, created_at FROM payment_orders WHERE order_id = ?').bind(orderId).first();
       if (!order || String(order.video_id) !== videoId || String(order.customer_phone || '').replace(/\D/g, '').slice(-10) !== phone || String(order.customer_name || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-IN') !== normalizedCustomerName) {
         return new Response(JSON.stringify({ success: false, authorized: false, error: 'Order reference, registered mobile number, or video does not match our records.' }), { status: 403, headers });
       }
@@ -79,6 +80,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       try { snapshot = await getCashfreePaymentSnapshot(base, orderId, env, Number(order.order_amount), String(order.order_currency || 'INR')); }
       catch { return new Response(JSON.stringify({ success: false, authorized: false, error: 'Cashfree could not verify this order and its payment attempts right now. No access was restored.' }), { status: 502, headers }); }
       cfData = snapshot.order;
+      successfulPayment = snapshot.successfulPayment;
       if (snapshot.status !== 'PAID_CONFIRMED' || !snapshot.successfulPayment) return new Response(JSON.stringify({ success: false, authorized: false, error: 'Cashfree has not confirmed a matching successful payment attempt. No access was restored.' }), { status: 409, headers });
       cfData.cf_payment_id = snapshot.successfulPayment.cfPaymentId;
     }
@@ -89,7 +91,23 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     const token = payload + '.' + await createSignature(payload, env.ADMIN_SECRET_TOKEN);
     const responseHeaders = new Headers(headers);
     responseHeaders.set('Set-Cookie', `tanshu_video_${videoId}_access=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`);
-    return new Response(JSON.stringify({ success: true, authorized: true, videoId, customerPhone: phone, sessionToken: token, message: 'Cashfree payment re-verified. Your video access has been restored.' }), { status: 200, headers: responseHeaders });
+    const paymentDate = successfulPayment.paymentTime || cfData.order_time || order.created_at || null;
+    return new Response(JSON.stringify({
+      success: true,
+      authorized: true,
+      videoId,
+      customerPhone: phone,
+      sessionToken: token,
+      receipt: {
+        customerName: String(order.customer_name || customerName),
+        customerPhone: phone,
+        orderId,
+        amount: Number(order.order_amount),
+        paymentDate,
+        cfPaymentId: successfulPayment.cfPaymentId,
+      },
+      message: 'Cashfree payment re-verified. Your video access has been restored.',
+    }), { status: 200, headers: responseHeaders });
   } catch (error: any) {
     console.error('Video access restoration failed:', error);
     return new Response(JSON.stringify({ success: false, authorized: false, error: 'Could not restore access right now. Please contact support with your Cashfree order reference.' }), { status: 500, headers });

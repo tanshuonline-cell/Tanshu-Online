@@ -241,9 +241,21 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
         body: JSON.stringify({ action: 'restore_by_order', orderId, videoId: video.id, customerPhone: sanitizedPhone, customerName: customerName.trim() }),
       });
       const data = await response.json();
-      if (response.ok && data.success && data.authorized && data.sessionToken) {
-        setStep('success'); setStatusMessage('Selected Cashfree payment verified. Your video access is restored.');
-        setTimeout(() => onPaymentSuccess(video.id, sanitizedPhone, data.sessionToken), 700);
+      if (response.ok && data.success && data.authorized && data.sessionToken && data.receipt) {
+        setReceiptSessionToken(data.sessionToken);
+        setReceiptInfo({
+          customerName: String(data.receipt.customerName || customerName.trim()),
+          customerPhone: String(data.receipt.customerPhone || sanitizedPhone),
+          orderId: String(data.receipt.orderId || orderId),
+          paymentDate: data.receipt.paymentDate
+            ? new Date(data.receipt.paymentDate).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
+            : 'Date unavailable',
+          amount: Number(data.receipt.amount),
+          videoTitle: video.title,
+          declarationAccepted: true,
+        });
+        setStep('success');
+        setStatusMessage('Cashfree payment re-verified. Your video access is restored. Download your original payment receipt or continue to the video.');
       } else { setStep('form'); setErrorMessage(data.error || 'The selected payment could not be verified. No access was restored.'); }
     } catch (err: any) { setStep('form'); setErrorMessage(err.message || 'Network error while restoring access.'); }
   };
@@ -607,7 +619,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
 
           {/* State: Success */}
           {step === 'success' && (
-            activeTab === 'purchase' && receiptInfo ? (
+            receiptInfo ? (
               <VideoPaymentReceipt receipt={receiptInfo} onPlayNow={() => onPaymentSuccess(video.id, sanitizedPhone, receiptSessionToken)} />
             ) : (
               <div className="py-6 flex flex-col items-center justify-center text-center gap-3 text-emerald-700">
