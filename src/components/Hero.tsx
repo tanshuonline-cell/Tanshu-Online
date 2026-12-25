@@ -73,6 +73,15 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
 
       <div className="mx-auto flex min-h-[440px] w-full max-w-[1600px] flex-col items-start justify-center px-5 pb-10 pt-[250px] text-left sm:min-h-[500px] sm:px-8 sm:py-14 lg:min-h-[540px] lg:px-12">
         <div className="w-full max-w-[760px]">
+          <div className="mb-3 flex h-5 items-center overflow-hidden sm:mb-3.5" aria-live="off">
+            <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[.19em] text-amber-100/90 sm:text-[10px]">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-300 shadow-[0_0_10px_rgba(103,232,249,.8)]" aria-hidden="true" />
+              <span className="hero-highlight-message">SMART DIGITAL PLATFORM</span>
+              <span className="text-white/35" aria-hidden="true">✦</span>
+              <span className="text-white/75">CSC TOOLS · DIGITAL SERVICES · LEARN & GROW</span>
+            </div>
+          </div>
+          <style>{".hero-highlight-message{display:inline-block;animation:heroHighlightGlide 5.8s ease-in-out infinite;will-change:transform,opacity}@keyframes heroHighlightGlide{0%,12%{opacity:0;transform:translate3d(-13px,0,0)}22%,76%{opacity:1;transform:translate3d(0,0,0)}88%,100%{opacity:0;transform:translate3d(13px,0,0)}}@media(prefers-reduced-motion:reduce){.hero-highlight-message{animation:none;opacity:1;transform:none}}"} </style>
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-200/35 bg-slate-950/35 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[.2em] text-amber-200 shadow-lg backdrop-blur-md sm:text-xs">
             <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,.9)]" />
             {isHindi ? 'डिजिटल बिज़नेस और ऑनलाइन सेवाएँ' : 'DIGITAL BUSINESS · CREATIVE SOLUTIONS'}
