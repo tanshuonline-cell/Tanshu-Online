@@ -92,26 +92,26 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
 
       <div className="mx-auto flex min-h-[440px] w-full max-w-[1600px] flex-col items-start justify-center px-5 pb-10 pt-[250px] text-left sm:min-h-[500px] sm:px-8 sm:py-14 lg:min-h-[540px] lg:px-12">
         <div className="w-full max-w-[760px]">
-          <div className="relative mb-3 w-full max-w-[690px] sm:mb-3.5">
-            <div className="relative max-w-[570px] overflow-hidden bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 px-4 py-1 shadow-[0_5px_18px_rgba(245,158,11,.2)] sm:px-5 sm:py-1.5" style={{ clipPath: 'polygon(5% 0, 100% 0, 95% 100%, 0 100%)' }}>
+          <div className="relative mb-3 w-full max-w-[630px] sm:mb-3.5">
+            <div className="relative max-w-[520px] overflow-hidden bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 px-3.5 py-0.5 shadow-[0_5px_18px_rgba(245,158,11,.2)] sm:px-4 sm:py-1" style={{ clipPath: 'polygon(5% 0, 100% 0, 95% 100%, 0 100%)' }}>
               <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-rose-500/80 via-rose-600/90 to-rose-500/80" />
               <span aria-hidden="true" className="hero-headline-gold-sweep pointer-events-none absolute inset-y-0 left-0 w-1/3" />
-              <p className="hero-text-enter hero-text-enter-1 relative text-[9px] font-black italic uppercase tracking-[.07em] text-[#111827] sm:text-xs">THE TANSHU ONLINE DIFFERENCE</p>
+              <p className="hero-text-enter hero-text-enter-1 relative text-[8px] font-black italic uppercase tracking-[.06em] text-[#111827] sm:text-[11px]">THE TANSHU ONLINE DIFFERENCE</p>
               <span aria-hidden="true" className="absolute right-[-1px] top-0 flex h-full items-center gap-2 pr-3 sm:pr-5">
                 <i className="block h-8 w-[7px] -skew-x-[28deg] bg-amber-500/90" />
                 <i className="block h-8 w-[7px] -skew-x-[28deg] bg-amber-500/70" />
                 <i className="block h-8 w-[7px] -skew-x-[28deg] bg-amber-500/50" />
               </span>
             </div>
-            <div className="relative mt-1 max-w-[670px] border-b border-amber-300/55 pb-1.5 pl-3 sm:pb-2 sm:pl-5">
+            <div className="relative mt-1 max-w-[610px] border-b border-amber-300/55 pb-1 pl-3 sm:pb-1.5 sm:pl-4">
               <span aria-hidden="true" className="absolute bottom-0 left-0 top-0 w-[3px] -skew-x-[18deg] bg-gradient-to-b from-rose-500 to-amber-300" />
-              <p className="hero-headline-reveal text-[clamp(1.75rem,4.2vw,3.05rem)] font-black italic leading-[1.02] tracking-[-.045em] text-white drop-shadow-[0_3px_12px_rgba(0,0,0,.45)]">
+              <p className="hero-headline-reveal text-[clamp(1.55rem,3.8vw,2.7rem)] font-black italic leading-[1.02] tracking-[-.045em] text-white drop-shadow-[0_3px_12px_rgba(0,0,0,.45)]">
                 <span className="hero-word-enter hero-word-enter-1">Explore.</span> <span className="hero-word-enter hero-word-enter-2 text-yellow-400">Learn.</span> <span className="hero-word-enter hero-word-enter-3">Grow.</span>
               </p>
               <span aria-hidden="true" className="absolute -bottom-[2px] right-[5%] h-[3px] w-24 -skew-x-[35deg] bg-gradient-to-r from-amber-300 to-yellow-100" />
             </div>
-            <div className="relative mt-1 max-w-[650px] overflow-hidden bg-gradient-to-r from-[#102b5b]/95 via-[#123a78]/90 to-[#0b2147]/75 px-4 py-1 shadow-[0_5px_15px_rgba(2,8,23,.22)] sm:px-5 sm:py-1.5" style={{ clipPath: 'polygon(0 0, 100% 0, 94% 100%, 0 100%, 2% 50%)' }}>
-              <p className="hero-text-enter hero-text-enter-3 text-[10px] font-semibold italic tracking-[.015em] text-white sm:text-base">Digital Tools, Service, Assistant, Learning</p>
+            <div className="relative mt-1 max-w-[590px] overflow-hidden bg-gradient-to-r from-[#102b5b]/95 via-[#123a78]/90 to-[#0b2147]/75 px-3.5 py-0.5 shadow-[0_5px_15px_rgba(2,8,23,.22)] sm:px-4 sm:py-1" style={{ clipPath: 'polygon(0 0, 100% 0, 94% 100%, 0 100%, 2% 50%)' }}>
+              <p className="hero-text-enter hero-text-enter-3 text-[9px] font-semibold italic tracking-[.01em] text-white sm:text-sm">Digital Tools, Service, Assistant, Learning</p>
               <span aria-hidden="true" className="hero-headline-blue-sweep pointer-events-none absolute inset-0" />
               <span aria-hidden="true" className="absolute bottom-0 left-0 h-[3px] w-[58%] bg-gradient-to-r from-amber-300 via-yellow-200 to-transparent" />
             </div>
