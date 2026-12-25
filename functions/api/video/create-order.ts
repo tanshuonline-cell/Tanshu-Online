@@ -30,6 +30,7 @@ async function getCashfreePaymentSnapshot(base: string, orderId: string, env: En
   const terminal = new Set(['FAILED', 'USER_DROPPED', 'VOID', 'CANCELLED']);
   if (attempts.length > 0 && attempts.every((payment: any) => terminal.has(payment.status))) return { order, attempts, successfulPayment: null, status: ['EXPIRED', 'TERMINATED'].includes(String(order.order_status || '').toUpperCase()) ? String(order.order_status).toUpperCase() : 'TERMINAL_ATTEMPTS_ACTIVE' };
   const orderStatus = String(order.order_status || 'UNKNOWN').toUpperCase();
+  if (orderStatus === 'ACTIVE' && attempts.length === 0) return { order, attempts, successfulPayment: null, status: 'ACTIVE_NO_PAYMENT_ATTEMPTS' };
   return { order, attempts, successfulPayment: null, status: ['EXPIRED', 'TERMINATED'].includes(orderStatus) ? orderStatus : orderStatus === 'ACTIVE' ? 'ACTIVE' : 'UNKNOWN' };
 }
 
@@ -150,7 +151,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         catch { return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'A previous order or its payment attempts could not be verified with Cashfree. No new payment was created.' }), { status: 409, headers: corsHeaders }); }
         if (snapshot.status === 'ORDER_DETAILS_MISMATCH') return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'A previous payment record does not match Cashfree order/payment details. No new payment was created.' }), { status: 409, headers: corsHeaders });
         if (snapshot.status === 'PAID_CONFIRMED') return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'Cashfree confirms a previous successful payment. Restore that payment before making another purchase. No new payment was created.' }), { status: 409, headers: corsHeaders });
-                if (snapshot.status === 'TERMINAL_ATTEMPTS_ACTIVE') {
+                if (['TERMINAL_ATTEMPTS_ACTIVE', 'ACTIVE_NO_PAYMENT_ATTEMPTS'].includes(snapshot.status)) {
           // Close the old payable order only after Cashfree confirms every attempt is terminal.
           // If Cashfree reports termination requested or any ambiguity, keep checkout blocked.
           try {
