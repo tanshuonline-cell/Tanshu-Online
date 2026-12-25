@@ -196,16 +196,16 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
     }
   };
 
-  // Restore only after matching the Cashfree order and registered phone.
+  // Find previous orders by registered phone and video, then let the server verify each with Cashfree.
   const [restoreOrderId, setRestoreOrderId] = useState<string>('');
   const handleRestoreAccess = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isPhoneValid || !restoreOrderId.trim()) { setErrorMessage('Enter the registered mobile number and Cashfree order reference.'); return; }
-    setStep('verifying'); setStatusMessage('Re-checking your paid order securely with Cashfree...'); setErrorMessage(null);
+    if (!isPhoneValid) { setErrorMessage('Enter the same 10-digit mobile number used during payment.'); return; }
+    setStep('verifying'); setStatusMessage('Finding your previous order and verifying payment securely with Cashfree...'); setErrorMessage(null);
     try {
       const response = await fetch('/api/video/restore-access', {
         method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'restore_by_order', orderId: restoreOrderId.trim(), videoId: video.id, customerPhone: sanitizedPhone }),
+        body: JSON.stringify({ action: 'restore_by_phone', videoId: video.id, customerPhone: sanitizedPhone }),
       });
       const data = await response.json();
       if (response.ok && data.success && data.authorized && data.sessionToken) {
@@ -426,7 +426,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                 <div className="space-y-4">
                   <div className="p-3 bg-blue-50/70 border border-blue-200 rounded-xl text-[11px] text-blue-900 leading-relaxed">
                     <strong className="block font-bold text-blue-950 mb-0.5">Secure purchase recovery:</strong>
-                    Enter the Cashfree order reference from your payment receipt and the same mobile number used at checkout. We verify the paid order directly with Cashfree before restoring access.
+                    Enter the same mobile number used during payment. We will automatically find recent orders for this video and verify them directly with Cashfree. Your video unlocks only after a successful payment is confirmed.
                   </div>
                   <form onSubmit={handleRestoreAccess} className="space-y-4">
                     <div>
@@ -436,13 +436,8 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                         <input type="tel" maxLength={10} required value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="98765 43210" className="w-full pl-12 pr-3 py-2.5 bg-white border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 rounded-xl text-xs font-mono font-semibold text-slate-900 placeholder:text-slate-400 transition-all outline-hidden" />
                       </div>
                     </div>
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Cashfree Order Reference <span className="text-red-500">*</span></label>
-                      <input type="text" required maxLength={64} value={restoreOrderId} onChange={(e) => setRestoreOrderId(e.target.value)} placeholder="TANSHU_..." className="w-full px-3 py-2.5 bg-white border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 rounded-xl text-xs font-mono font-semibold text-slate-900 placeholder:text-slate-400 outline-hidden" />
-                      <p className="text-[10px] text-slate-500 mt-1">Find this reference in your Cashfree payment confirmation or receipt.</p>
-                    </div>
-                    <button type="submit" disabled={!isPhoneValid || !restoreOrderId.trim()} className="w-full py-3 px-4 bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white font-bold text-xs rounded-xl shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed">
-                      <span>Verify Paid Order & Restore Access</span><ArrowRight className="w-4 h-4 tanshu-cta-arrow" />
+                    <button type="submit" disabled={!isPhoneValid} className="w-full py-3 px-4 bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white font-bold text-xs rounded-xl shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed">
+                      <span>Find My Payment & Restore Access</span><ArrowRight className="w-4 h-4 tanshu-cta-arrow" />
                     </button>
                   </form>
                 </div>
