@@ -90,15 +90,15 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
   return (
     <section ref={heroSectionRef} id="home" className={`relative isolate w-full overflow-hidden border-b border-slate-900 bg-[#06132c] text-white ${heroMotionActive ? 'hero-motion-active' : ''}`}>
       <div className="absolute inset-0 -z-20">
-        <img src={heroImage} alt="" aria-hidden="true" className="absolute right-0 top-0 h-[190px] w-full object-contain object-right sm:h-full" fetchPriority="high" />
+        <img src={heroImage} alt="" aria-hidden="true" className="absolute right-0 top-0 h-[250px] w-[52%] object-cover object-right sm:h-full sm:w-full sm:object-contain" fetchPriority="high" />
 
       </div>
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(105deg,rgba(3,10,28,.24)_0%,rgba(4,17,43,.12)_48%,rgba(3,13,35,.04)_100%)]" />
       <div className="absolute inset-y-0 left-0 -z-10 w-full bg-[linear-gradient(90deg,rgba(3,10,28,.78)_0%,rgba(4,17,43,.58)_52%,rgba(3,13,35,.24)_72%,transparent_100%)] lg:w-[68%]" />
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_18%_8%,rgba(37,99,235,.12),transparent_48%),linear-gradient(0deg,rgba(2,8,23,.16),transparent_40%)]" />
 
-      <div className="mx-auto flex min-h-[440px] w-full max-w-[1600px] flex-col items-start justify-center px-3 pb-7 pt-[198px] text-left sm:min-h-[500px] sm:px-8 sm:px-8 sm:py-14 lg:min-h-[540px] lg:px-12">
-        <div className="w-[55%] max-w-[760px] min-w-0 sm:w-full">
+      <div className="mx-auto flex min-h-[440px] w-full max-w-[1600px] flex-col items-start justify-center px-3 pb-6 pt-4 text-left sm:min-h-[500px] sm:px-8 sm:px-8 sm:py-14 lg:min-h-[540px] lg:px-12">
+        <div className="w-[48%] max-w-[760px] min-w-0 sm:w-full">
           <div className="relative mb-2 w-full min-w-0 max-w-[630px] sm:mb-3.5">
             <div className="relative w-full max-w-[520px] overflow-hidden bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 px-3.5 py-0.5 shadow-[0_5px_18px_rgba(245,158,11,.2)] sm:px-4 sm:py-1" style={{ clipPath: 'polygon(5% 0, 100% 0, 95% 100%, 0 100%)' }}>
               <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-rose-500/80 via-rose-600/90 to-rose-500/80" />
