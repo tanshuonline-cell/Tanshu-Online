@@ -41,43 +41,18 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
   const toolsLabel = isHindi ? 'CSC टूल्स देखें' : 'Explore CSC Tools';
   const sarkariLabel = isHindi ? 'सरकारी टॉक' : 'Sarkari Talk';
 
-  const LanguageSwitch = () => (
-    <div
-      className="inline-flex h-10 w-[104px] shrink-0 items-center gap-0.5 rounded-full border border-[#D6B66C]/70 bg-[#081629] p-1 shadow-[inset_0_1px_4px_rgba(0,0,0,.35)]"
-      title="भाषा बदलें / Switch Language"
-      aria-label="Language selection"
-    >
-      <button
-        type="button"
-        onClick={() => setLanguage('hi')}
-        aria-pressed={language === 'hi'}
-        className={`flex h-8 w-[49px] shrink-0 items-center justify-center rounded-full px-1 text-[11px] font-extrabold leading-none transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8C979] ${
-          language === 'hi' ? 'bg-gradient-to-b from-[#F8E5B2] to-[#D6AD58] text-[#142238] shadow-sm' : 'text-[#E7D9B8] hover:bg-white/10'
-        }`}
-      >हिंदी</button>
-      <button
-        type="button"
-        onClick={() => setLanguage('en')}
-        aria-pressed={language === 'en'}
-        className={`flex h-8 w-[45px] shrink-0 items-center justify-center rounded-full px-1 text-[11px] font-extrabold leading-none transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8C979] ${
-          language === 'en' ? 'bg-gradient-to-b from-[#D9F1FF] to-[#8DCDF0] text-[#12334D] shadow-sm' : 'text-[#D8EAF5] hover:bg-white/10'
-        }`}
-      >EN</button>
-    </div>
-  );
-
   return (
     <div className="sticky top-0 z-40 w-full">
       <header className="relative overflow-visible border-b border-[#D4B66F]/45 bg-[linear-gradient(110deg,#071426_0%,#10253D_48%,#09182B_100%)] text-white shadow-[0_12px_34px_rgba(3,10,22,.28)]">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F3D58F]/80 to-transparent" />
-        <div className="mx-auto flex min-h-[76px] max-w-[1440px] items-center justify-between gap-3 px-3 py-2.5 sm:px-5 lg:px-7 2xl:px-8">
+        <div className="mx-auto flex min-h-[76px] max-w-[1440px] items-center justify-between gap-1 px-2 py-2.5 sm:gap-3 sm:px-5 lg:px-7 2xl:px-8">
           <button
             type="button"
             onClick={() => handleLinkClick('home')}
-            className="group flex min-w-0 shrink-0 items-center gap-2.5 text-left sm:gap-3"
+            className="group flex min-w-0 shrink-0 items-center gap-2 text-left sm:gap-3"
             aria-label="Tanshu Online home"
           >
-            <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-[#D8B96D] bg-[#13243A] shadow-[0_0_0_3px_rgba(216,185,109,.12),0_5px_15px_rgba(0,0,0,.25)] sm:h-11 sm:w-11">
+            <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border-2 border-[#D8B96D] bg-[#13243A] shadow-[0_0_0_3px_rgba(216,185,109,.12),0_5px_15px_rgba(0,0,0,.25)] sm:h-11 sm:w-11">
               <img
                 src={media['brand.header']?.imageUrl || homepageBrand.profilePhoto || TANSHU_PROFILE_PHOTO}
                 alt="Tanshu Online Founder & Instructor"
@@ -86,7 +61,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               />
             </span>
             <span className="flex min-w-0 flex-col justify-center">
-              <span className="whitespace-nowrap text-[13px] font-black tracking-[0.075em] text-white sm:text-[15px]">
+              <span className="whitespace-nowrap text-[12px] font-black tracking-[0.055em] text-white sm:text-[15px] sm:tracking-[0.075em]">
                 TANSHU <span className="text-[#E7C77F]">ONLINE</span>
               </span>
               <span className="mt-0.5 hidden text-[9px] font-semibold tracking-[0.19em] text-[#AFC2D5] sm:block">DIGITAL SEVA • LEARN • GROW</span>
@@ -130,8 +105,29 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
             ))}
           </nav>
 
-          <div className="flex min-w-0 shrink-0 items-center justify-end gap-2 sm:gap-2.5">
-            <LanguageSwitch />
+          <div className="flex min-w-0 shrink-0 items-center justify-end gap-1 sm:gap-2.5">
+            <div
+              className="inline-flex h-10 w-[96px] shrink-0 items-center gap-0.5 rounded-full border border-[#D6B66C]/70 bg-[#081629] p-1 shadow-[inset_0_1px_4px_rgba(0,0,0,.35)] sm:w-[104px]"
+              title="भाषा बदलें / Switch Language"
+              aria-label="Language selection"
+            >
+              <button
+                type="button"
+                onClick={() => setLanguage('hi')}
+                aria-pressed={language === 'hi'}
+                className={`flex h-8 w-[45px] shrink-0 items-center justify-center rounded-full px-1 text-[11px] font-extrabold leading-none transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8C979] sm:w-[49px] ${
+                  language === 'hi' ? 'bg-gradient-to-b from-[#F8E5B2] to-[#D6AD58] text-[#142238] shadow-sm' : 'text-[#E7D9B8] hover:bg-white/10'
+                }`}
+              >हिंदी</button>
+              <button
+                type="button"
+                onClick={() => setLanguage('en')}
+                aria-pressed={language === 'en'}
+                className={`flex h-8 w-[41px] shrink-0 items-center justify-center rounded-full px-1 text-[11px] font-extrabold leading-none transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8C979] sm:w-[45px] ${
+                  language === 'en' ? 'bg-gradient-to-b from-[#D9F1FF] to-[#8DCDF0] text-[#12334D] shadow-sm' : 'text-[#D8EAF5] hover:bg-white/10'
+                }`}
+              >EN</button>
+            </div>
 
             {onOpenCustomerAuth && (
               <button
