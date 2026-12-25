@@ -81,7 +81,6 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       cfData = snapshot.order;
       if (snapshot.status !== 'PAID_CONFIRMED' || !snapshot.successfulPayment) return new Response(JSON.stringify({ success: false, authorized: false, error: 'Cashfree has not confirmed a matching successful payment attempt. No access was restored.' }), { status: 409, headers });
       cfData.cf_payment_id = snapshot.successfulPayment.cfPaymentId;
-      }
     }
     const accessId = `acc_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     await env.DB.prepare("UPDATE payment_orders SET order_status = 'PAID', cf_payment_id = ?, payment_method = 'Cashfree Checkout', raw_verification_json = ?, updated_at = CURRENT_TIMESTAMP WHERE order_id = ?").bind(cfData.cf_payment_id ? String(cfData.cf_payment_id) : null, JSON.stringify(cfData), orderId).run();
