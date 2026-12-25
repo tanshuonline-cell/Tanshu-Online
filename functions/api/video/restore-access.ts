@@ -16,9 +16,8 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     const videoId = String(body.videoId || '').trim();
     const customerName = String(body.customerName || '').normalize('NFKC').trim().replace(/\s+/g, ' ');
     const normalizedCustomerName = customerName.toLocaleLowerCase('en-IN');
-    const restoreByPhone = body.action === 'restore_by_phone';
     const listOrders = body.action === 'list_orders';
-    if ((!restoreByPhone && !listOrders && body.action !== 'restore_by_order') || (body.action === 'restore_by_order' && (!orderId || orderId.length > 64)) || ((listOrders || body.action === 'restore_by_order') && (!customerName || customerName.length > 100)) || phone.length !== 10 || !videoId) {
+    if ((!listOrders && body.action !== 'restore_by_order') || (body.action === 'restore_by_order' && (!orderId || orderId.length > 64)) || ((listOrders || body.action === 'restore_by_order') && (!customerName || customerName.length > 100)) || phone.length !== 10 || !videoId) {
       return new Response(JSON.stringify({ success: false, authorized: false, error: 'Enter the registered 10-digit mobile number to find and verify your previous payment.' }), { status: 400, headers });
     }
     if (!env.DB || !env.CASHFREE_APP_ID || !env.CASHFREE_SECRET_KEY || !env.ADMIN_SECRET_TOKEN || env.CASHFREE_APP_ID.includes('YOUR_') || env.ADMIN_SECRET_TOKEN.includes('YOUR_')) {
@@ -76,42 +75,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
 
     let order: any = null;
     let cfData: any = null;
-    if (restoreByPhone) {
-      // Search recent server-created orders for this exact video and registered phone.
-      // Every candidate is independently verified with Cashfree; phone alone never grants access.
-      const candidates = await env.DB.prepare(
-        `SELECT order_id, video_id, customer_phone, customer_email, order_amount, order_currency FROM payment_orders WHERE customer_phone = ? AND video_id = ? AND order_status IN ('PENDING', 'PAID') ORDER BY created_at DESC LIMIT 20`
-      ).bind(phone, videoId).all();
-      // Limit the gateway checks to the 20 most recent orders, then inspect that window
-      // from oldest to newest so a duplicate charge does not replace the first paid order.
-      const orderedCandidates = [...(candidates?.results || [])].reverse();
-      let verificationUnavailable = false;
-      for (const candidate of orderedCandidates) {
-        const candidateId = String(candidate.order_id || '');
-        if (!candidateId) continue;
-        const check = await fetch(base + encodeURIComponent(candidateId), { headers: { 'x-api-version': '2023-08-01', 'x-client-id': env.CASHFREE_APP_ID, 'x-client-secret': env.CASHFREE_SECRET_KEY } });
-        const data = await check.json().catch(() => ({})) as any;
-        if (!check.ok) {
-          verificationUnavailable = true;
-          continue;
-        }
-        const matches = String(data.order_id || '') === candidateId &&
-          data.order_status === 'PAID' &&
-          Number.isFinite(Number(data.order_amount)) &&
-          Math.abs(Number(data.order_amount) - Number(candidate.order_amount)) <= 0.01 &&
-          String(data.order_currency || '').toUpperCase() === String(candidate.order_currency || 'INR').toUpperCase() &&
-          String(candidate.order_currency || 'INR').toUpperCase() === 'INR';
-        if (matches && !order) { orderId = candidateId; order = candidate; cfData = data; }
-      }
-      // If any candidate could not be checked, we cannot safely determine which paid order
-      // should own the entitlement. Fail closed rather than silently selecting a duplicate.
-      if (verificationUnavailable) {
-        return new Response(JSON.stringify({ success: false, authorized: false, error: 'Cashfree is temporarily unable to verify every previous order. No access or new payment was created. Please try again shortly.' }), { status: 502, headers });
-      }
-      if (!order || !cfData) {
-        return new Response(JSON.stringify({ success: false, authorized: false, error: 'We could not find a Cashfree-confirmed successful payment for this video and mobile number. Please do not make another payment yet; contact support so the payment can be checked.' }), { status: 409, headers });
-      }
-    } else {
+    {
       order = await env.DB.prepare('SELECT video_id, customer_phone, customer_email, customer_name, order_amount, order_currency FROM payment_orders WHERE order_id = ?').bind(orderId).first();
       if (!order || String(order.video_id) !== videoId || String(order.customer_phone || '').replace(/\D/g, '').slice(-10) !== phone || String(order.customer_name || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-IN') !== normalizedCustomerName) {
         return new Response(JSON.stringify({ success: false, authorized: false, error: 'Order reference, registered mobile number, or video does not match our records.' }), { status: 403, headers });
