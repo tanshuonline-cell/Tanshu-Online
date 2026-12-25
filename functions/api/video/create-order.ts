@@ -11,6 +11,29 @@ interface Env {
   [key: string]: any;
 }
 
+async function getCashfreePaymentSnapshot(base: string, orderId: string, env: Env, expectedAmount: number, expectedCurrency: string) {
+  const headers = { 'x-api-version': '2023-08-01', 'x-client-id': env.CASHFREE_APP_ID!, 'x-client-secret': env.CASHFREE_SECRET_KEY! };
+  const orderResponse = await fetch(base + encodeURIComponent(orderId), { headers });
+  const order = await orderResponse.json().catch(() => ({})) as any;
+  if (!orderResponse.ok || String(order.order_id || '') !== orderId) throw new Error('Cashfree order verification unavailable');
+  const amountMatches = Number.isFinite(Number(order.order_amount)) && Math.abs(Number(order.order_amount) - expectedAmount) <= 0.01;
+  const currencyMatches = String(order.order_currency || '').toUpperCase() === expectedCurrency.toUpperCase() && expectedCurrency.toUpperCase() === 'INR';
+  if (!amountMatches || !currencyMatches) return { order, attempts: [], successfulPayment: null, status: 'ORDER_DETAILS_MISMATCH' };
+  const paymentsResponse = await fetch(base + encodeURIComponent(orderId) + '/payments', { headers });
+  const payments = await paymentsResponse.json().catch(() => null) as any;
+  if (!paymentsResponse.ok || !Array.isArray(payments)) throw new Error('Cashfree payment attempts could not be verified');
+  const attempts = payments.filter((payment: any) => String(payment.order_id || orderId) === orderId).map((payment: any) => ({ cfPaymentId: payment.cf_payment_id ? String(payment.cf_payment_id) : null, status: String(payment.payment_status || 'UNKNOWN').toUpperCase(), paymentTime: payment.payment_time || null, amount: Number(payment.payment_amount ?? payment.order_amount ?? 0), currency: String(payment.payment_currency || payment.order_currency || 'INR').toUpperCase() }));
+  const successfulPayment = attempts.find((payment: any) => payment.status === 'SUCCESS' && Math.abs(payment.amount - expectedAmount) <= 0.01 && payment.currency === 'INR') || null;
+  if (String(order.order_status || '').toUpperCase() === 'PAID' && successfulPayment) return { order, attempts, successfulPayment, status: 'PAID_CONFIRMED' };
+  if (String(order.order_status || '').toUpperCase() === 'PAID' || attempts.some((payment: any) => payment.status === 'SUCCESS')) return { order, attempts, successfulPayment, status: 'ORDER_DETAILS_MISMATCH' };
+  if (attempts.some((payment: any) => payment.status === 'PENDING')) return { order, attempts, successfulPayment: null, status: 'PENDING' };
+  const terminal = new Set(['FAILED', 'USER_DROPPED', 'VOID', 'CANCELLED']);
+  if (attempts.length > 0 && attempts.every((payment: any) => terminal.has(payment.status))) return { order, attempts, successfulPayment: null, status: ['EXPIRED', 'TERMINATED'].includes(String(order.order_status || '').toUpperCase()) ? String(order.order_status).toUpperCase() : 'TERMINAL_ATTEMPTS_ACTIVE' };
+  const orderStatus = String(order.order_status || 'UNKNOWN').toUpperCase();
+  if (orderStatus === 'ACTIVE' && attempts.length === 0) return { order, attempts, successfulPayment: null, status: 'ACTIVE_NO_PAYMENT_ATTEMPTS' };
+  return { order, attempts, successfulPayment: null, status: ['EXPIRED', 'TERMINATED'].includes(orderStatus) ? orderStatus : orderStatus === 'ACTIVE' ? 'ACTIVE' : 'UNKNOWN' };
+}
+
 export async function onRequestPost(context: { request: Request; env: Env }): Promise<Response> {
   const { request, env } = context;
 
@@ -112,7 +135,6 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         ? 'https://api.cashfree.com/pg/orders/'
         : 'https://sandbox.cashfree.com/pg/orders/';
       const enteredName = String(customerName || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-IN');
-      const terminalStatuses = new Set(['FAILED', 'EXPIRED', 'TERMINATED', 'USER_DROPPED', 'CANCELLED', 'CANCELED']);
 
       for (const previous of (previousOrders?.results || [])) {
         const previousOrderId = String(previous.order_id || '');
@@ -124,30 +146,53 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'A previous payment attempt exists for this mobile number. Enter the same customer name used for that payment and review payment recovery before starting another payment.' }), { status: 409, headers: corsHeaders });
         }
 
-        let gateway: any;
-        try {
-          const check = await fetch(cashfreeBase + encodeURIComponent(previousOrderId), {
-            headers: { 'x-api-version': '2023-08-01', 'x-client-id': env.CASHFREE_APP_ID, 'x-client-secret': env.CASHFREE_SECRET_KEY },
-          });
-          gateway = await check.json().catch(() => ({})) as any;
-          if (!check.ok || String(gateway.order_id || '') !== previousOrderId) throw new Error('Cashfree order verification unavailable');
-        } catch {
-          return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'A previous payment could not be verified with Cashfree. Please use Find My Payment & Restore Access or contact support. No new payment was created.' }), { status: 409, headers: corsHeaders });
-        }
+        let snapshot: any;
+        try { snapshot = await getCashfreePaymentSnapshot(cashfreeBase, previousOrderId, env, Number(previous.order_amount), String(previous.order_currency || 'INR')); }
+        catch { return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'A previous order or its payment attempts could not be verified with Cashfree. No new payment was created.' }), { status: 409, headers: corsHeaders }); }
+        if (snapshot.status === 'ORDER_DETAILS_MISMATCH') return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'A previous payment record does not match Cashfree order/payment details. No new payment was created.' }), { status: 409, headers: corsHeaders });
+        if (snapshot.status === 'PAID_CONFIRMED') return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'Cashfree confirms a previous successful payment. Restore that payment before making another purchase. No new payment was created.' }), { status: 409, headers: corsHeaders });
+        if (['TERMINAL_ATTEMPTS_ACTIVE', 'ACTIVE_NO_PAYMENT_ATTEMPTS'].includes(snapshot.status)) {
+          // Cashfree acknowledges termination asynchronously. Keep checkout blocked until
+          // a fresh GET confirms this exact order has reached the final TERMINATED state.
+          try {
+            const cashfreeHeaders = { 'x-api-version': '2023-08-01', 'x-client-id': env.CASHFREE_APP_ID!, 'x-client-secret': env.CASHFREE_SECRET_KEY! };
+            const terminateResponse = await fetch(cashfreeBase + encodeURIComponent(previousOrderId), {
+              method: 'PATCH',
+              headers: { ...cashfreeHeaders, 'Content-Type': 'application/json' },
+              // Cashfree termination request uses TERMINATE; the final GET must confirm TERMINATED.
+              body: JSON.stringify({ order_status: 'TERMINATE' }),
+            });
+            const terminateData = await terminateResponse.json().catch(() => ({})) as any;
+            if (!terminateResponse.ok) throw new Error('Cashfree termination request failed');
+            if (terminateData.order_id && String(terminateData.order_id) !== previousOrderId) throw new Error('Cashfree returned a different order reference');
 
-        const amountMatches = Number.isFinite(Number(gateway.order_amount)) &&
-          Math.abs(Number(gateway.order_amount) - Number(previous.order_amount)) <= 0.01;
-        const currencyMatches = String(gateway.order_currency || '').toUpperCase() === String(previous.order_currency || 'INR').toUpperCase() &&
-          String(previous.order_currency || 'INR').toUpperCase() === 'INR';
-        if (!amountMatches || !currencyMatches) {
-          return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'A previous payment record does not match the Cashfree amount or currency. Please contact support; no new payment was created.' }), { status: 409, headers: corsHeaders });
-        }
-
-        if (gateway.order_status === 'PAID') {
-          return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'Cashfree confirms a previous successful payment. Restore that payment before making another purchase. No new payment was created.' }), { status: 409, headers: corsHeaders });
-        }
-        if (!terminalStatuses.has(String(gateway.order_status || '').toUpperCase())) {
-          return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'A previous payment is still pending or has an unrecognized status. Please wait or contact support; no new payment was created.' }), { status: 409, headers: corsHeaders });
+            let finalOrderStatus = '';
+            // Always re-fetch, even if PATCH claims TERMINATED. Bound polling to ~6 seconds.
+            for (let poll = 0; poll < 7; poll++) {
+              if (poll > 0) await new Promise(resolve => setTimeout(resolve, 1000));
+              const confirmResponse = await fetch(cashfreeBase + encodeURIComponent(previousOrderId), { headers: cashfreeHeaders });
+              const confirmed = await confirmResponse.json().catch(() => ({})) as any;
+              if (!confirmResponse.ok || String(confirmed.order_id || '') !== previousOrderId) throw new Error('Cashfree order status could not be confirmed');
+              finalOrderStatus = String(confirmed.order_status || '').toUpperCase();
+              if (finalOrderStatus === 'PAID') throw new Error('PAID_ORDER_RESTORE_REQUIRED');
+              if (finalOrderStatus === 'TERMINATED') break;
+              if (!['TERMINATION_REQUESTED', 'ACTIVE'].includes(finalOrderStatus)) throw new Error('Cashfree returned an unrecognized order status');
+            }
+            if (finalOrderStatus !== 'TERMINATED') throw new Error('Cashfree termination is not final yet');
+            await env.DB.prepare("UPDATE payment_orders SET order_status = 'TERMINATED', updated_at = CURRENT_TIMESTAMP WHERE order_id = ?").bind(previousOrderId).run();
+          } catch (terminationError: any) {
+            const paidOrder = String(terminationError?.message || '') === 'PAID_ORDER_RESTORE_REQUIRED';
+            return new Response(JSON.stringify({
+              success: false,
+              alreadyPurchased: true,
+              orderId: previousOrderId,
+              error: paidOrder
+                ? 'Cashfree reports this earlier order as PAID. Do not pay again; use Already Purchased? Restore to recover access.'
+                : 'A previous payment attempt was dropped, but Cashfree has not yet confirmed that its old order is fully closed. No new payment was created. Please wait briefly and try Restore/check again, or contact support.',
+            }), { status: 409, headers: corsHeaders });
+          }
+        } else if (!['EXPIRED', 'TERMINATED'].includes(snapshot.status)) {
+          return new Response(JSON.stringify({ success: false, alreadyPurchased: true, orderId: previousOrderId, error: 'A previous order is still active, pending, or has an unrecognized payment status. No new payment was created.' }), { status: 409, headers: corsHeaders });
         }
       }
     } catch (dbErr) {

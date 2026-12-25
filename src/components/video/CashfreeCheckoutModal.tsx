@@ -11,7 +11,7 @@ interface Props {
 
 type ModalTab = 'purchase' | 'restore';
 type PaymentStep = 'form' | 'creating' | 'cashfree_checkout' | 'verifying' | 'success' | 'failed';
-type RestoreOrder = { orderId: string; customerName: string; amount: number; currency: string; createdAt: string | null; status: string; nameMatches?: boolean };
+type RestoreOrder = { orderId: string; cfOrderId?: string | null; customerName: string; amount: number; currency: string; createdAt: string | null; status: string; nameMatches?: boolean; paymentAttempts?: { cfPaymentId?: string | null; status: string; paymentTime?: string | null; amount: number; currency: string }[] };
 
 export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPaymentSuccess }) => {
   const [activeTab, setActiveTab] = useState<ModalTab>('purchase');
@@ -248,7 +248,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
     } catch (err: any) { setStep('form'); setErrorMessage(err.message || 'Network error while restoring access.'); }
   };
 
-  const canStartNewPayment = priorOrders.length > 0 && priorOrders.every((order) => order.nameMatches === true && ['FAILED', 'EXPIRED', 'TERMINATED', 'USER_DROPPED', 'CANCELLED', 'CANCELED'].includes(String(order.status).toUpperCase()));
+  const canStartNewPayment = priorOrders.length > 0 && priorOrders.every((order) => order.nameMatches === true && ['EXPIRED', 'TERMINATED', 'TERMINAL_ATTEMPTS_ACTIVE', 'ACTIVE_NO_PAYMENT_ATTEMPTS'].includes(String(order.status).toUpperCase()));
 
   const videoPrice = video.price || 99;
 
@@ -493,6 +493,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                               <div className="min-w-0">
                                 <div className="text-xs font-bold text-slate-900">{order.customerName}</div>
                                 <div className="mt-1 break-all text-[10px] font-mono text-slate-600">Order ID: {order.orderId}</div>
+                                {order.cfOrderId && <div className="mt-1 break-all text-[10px] font-mono text-slate-600">Cashfree Order ID: {order.cfOrderId}</div>}
                                 <div className="mt-1 text-[10px] text-slate-500">{order.createdAt ? new Date(order.createdAt.replace(' ', 'T') + (order.createdAt.includes('Z') ? '' : 'Z')).toLocaleString('en-IN') : 'Date unavailable'}</div>
                               </div>
                               <div className="shrink-0 text-right">
@@ -500,6 +501,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                                 <div className={`mt-1 text-[9px] font-extrabold uppercase ${paid ? 'text-emerald-700' : pending ? 'text-amber-700' : unavailable ? 'text-red-700' : 'text-slate-500'}`}>{paid ? 'Paid — Cashfree Confirmed' : pending ? 'Pending' : unavailable ? 'Could Not Verify' : order.status}</div>
                               </div>
                             </div>
+                            {order.paymentAttempts?.length ? <div className="space-y-1 border-t border-slate-100 pt-2">{order.paymentAttempts.map((attempt, index) => <div key={order.orderId + '-' + (attempt.cfPaymentId || index)} className="flex items-center justify-between gap-2 text-[10px] text-slate-600"><span>{attempt.paymentTime ? new Date(attempt.paymentTime).toLocaleString('en-IN') : 'Payment attempt ' + (index + 1)}</span><span className={attempt.status === 'SUCCESS' ? 'font-bold text-emerald-700' : attempt.status === 'PENDING' ? 'font-bold text-amber-700' : 'font-semibold text-slate-500'}>{attempt.status}{attempt.cfPaymentId ? ' · ' + attempt.cfPaymentId : ''}</span></div>)}</div> : null}
                             {paid && nameMatches && (
                               <button type="button" onClick={() => handleRestoreSelectedOrder(order.orderId)} className="w-full rounded-lg bg-emerald-700 px-3 py-2 text-[11px] font-bold text-white hover:bg-emerald-800">
                                 Restore this payment
@@ -511,11 +513,11 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                       })}
                       {canStartNewPayment && (
                         <button type="button" onClick={() => { setAllowNewPurchase(true); setActiveTab('purchase'); setErrorMessage(null); setStep('form'); }} className="w-full rounded-lg border border-amber-300 bg-amber-50 px-3 py-2.5 text-[11px] font-bold text-amber-900">
-                          No paid or pending order — Continue with a new payment
+                          No payment is pending — Close old order and continue
                         </button>
                       )}
                       {priorOrders.some((order) => ['PENDING', 'ACTIVE'].includes(String(order.status).toUpperCase())) && (
-                        <p className="text-[10px] text-amber-800">A payment is still pending. Please wait for Cashfree confirmation; a new charge is blocked to prevent duplication.</p>
+                        <p className="text-[10px] text-amber-800">A payment is still pending or the old Cashfree order is still open. A new charge remains blocked until Cashfree confirms it is safe to close.</p>
                       )}
                       {priorOrders.some((order) => order.status === 'VERIFICATION_UNAVAILABLE') && (
                         <p className="text-[10px] text-red-700">Some orders could not be checked with Cashfree. Please retry before making another payment.</p>
