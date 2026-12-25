@@ -248,7 +248,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
     } catch (err: any) { setStep('form'); setErrorMessage(err.message || 'Network error while restoring access.'); }
   };
 
-  const canStartNewPayment = priorOrders.length > 0 && priorOrders.every((order) => !['PAID_CONFIRMED', 'PENDING', 'ACTIVE'].includes(String(order.status).toUpperCase()));
+  const canStartNewPayment = priorOrders.length > 0 && priorOrders.every((order) => ['FAILED', 'EXPIRED', 'TERMINATED', 'USER_DROPPED', 'CANCELLED', 'CANCELED'].includes(String(order.status).toUpperCase()));
 
   const videoPrice = video.price || 99;
 
