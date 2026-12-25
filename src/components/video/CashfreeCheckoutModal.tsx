@@ -248,7 +248,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
     } catch (err: any) { setStep('form'); setErrorMessage(err.message || 'Network error while restoring access.'); }
   };
 
-  const canStartNewPayment = priorOrders.length > 0 && priorOrders.every((order) => ['FAILED', 'EXPIRED', 'TERMINATED', 'USER_DROPPED', 'CANCELLED', 'CANCELED'].includes(String(order.status).toUpperCase()));
+  const canStartNewPayment = priorOrders.length > 0 && priorOrders.every((order) => order.nameMatches === true && ['FAILED', 'EXPIRED', 'TERMINATED', 'USER_DROPPED', 'CANCELLED', 'CANCELED'].includes(String(order.status).toUpperCase()));
 
   const videoPrice = video.price || 99;
 
@@ -386,7 +386,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                         type="text"
                         required
                         value={customerName}
-                        onChange={(e) => setCustomerName(e.target.value)}
+                        onChange={(e) => { setCustomerName(e.target.value); setAllowNewPurchase(false); setPriorOrders([]); }}
                         placeholder="Ramesh Kumar"
                         className="w-full px-3 py-2 bg-white border border-slate-300 focus:border-amber-500 rounded-xl text-xs text-slate-900 outline-hidden"
                       />
