@@ -72,7 +72,7 @@ export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; 
    <span aria-hidden="true" className="h-px w-7 bg-gradient-to-l from-transparent to-amber-400 sm:w-20"/>
   </div>
   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-   {items.map(item=><button key={item.id} type="button" onClick={()=>open(item.id)} className={`group relative flex min-h-[142px] overflow-hidden rounded-2xl border border-white/80 bg-gradient-to-br ${item.tone} p-3 text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:min-h-[158px]`}>
+   {items.map(item=><button key={item.id} type="button" onClick={()=>open(item.id)} className={`group relative flex min-h-[142px] overflow-hidden rounded-2xl border border-white/90 bg-gradient-to-br ${item.tone} p-3 text-left shadow-[0_2px_8px_rgba(15,23,42,.08),inset_0_1px_0_rgba(255,255,255,.72)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_12px_24px_rgba(15,23,42,.14),inset_0_1px_0_rgba(255,255,255,.9)] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 before:pointer-events-none before:absolute before:inset-[5px] before:z-20 before:rounded-[12px] before:border before:border-white/70 before:content-[''] before:transition-colors before:duration-200 group-hover:before:border-white/95 sm:min-h-[158px]`}>
     <div className="relative z-10 flex w-[58%] flex-col items-start">
      <span className="mb-2 grid h-10 w-10 place-items-center rounded-xl bg-white/90 text-blue-900 shadow-md">{item.icon}</span>
      <strong className="text-sm font-black leading-5 text-slate-950 sm:text-base">{isHindi?item.hindi:item.title}</strong>
