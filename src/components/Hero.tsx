@@ -73,15 +73,32 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
 
       <div className="mx-auto flex min-h-[440px] w-full max-w-[1600px] flex-col items-start justify-center px-5 pb-10 pt-[250px] text-left sm:min-h-[500px] sm:px-8 sm:py-14 lg:min-h-[540px] lg:px-12">
         <div className="w-full max-w-[760px]">
-          <div className="mb-3 flex h-5 items-center overflow-hidden sm:mb-3.5" aria-live="off">
-            <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[.19em] text-amber-100/90 sm:text-[10px]">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-300 shadow-[0_0_10px_rgba(103,232,249,.8)]" aria-hidden="true" />
-              <span className="hero-highlight-message">SMART DIGITAL PLATFORM</span>
-              <span className="text-white/35" aria-hidden="true">✦</span>
-              <span className="text-white/75">CSC TOOLS · DIGITAL SERVICES · LEARN & GROW</span>
-            </div>
+          <div className="hero-newsbar mb-4 flex w-full max-w-[760px] items-center gap-2 overflow-hidden rounded-xl border border-amber-300/75 bg-gradient-to-r from-[#3b0710] via-[#650b18] to-[#310710] px-2.5 py-2 shadow-[0_0_18px_rgba(245,158,11,.16),inset_0_1px_0_rgba(255,255,255,.12)] sm:mb-5 sm:gap-3 sm:rounded-2xl sm:px-3.5 sm:py-2.5" aria-label="Platform highlights">
+            <span className="hero-newsbar-badge inline-flex shrink-0 items-center gap-1.5 rounded-full border border-amber-300/80 bg-gradient-to-r from-[#8f101b] to-[#bd2530] px-2.5 py-1.5 text-[8px] font-black uppercase tracking-[.08em] text-amber-50 shadow-[0_0_12px_rgba(251,191,36,.2)] sm:gap-2 sm:px-3.5 sm:text-[10px]">
+              <span aria-hidden="true">✦</span>
+              SMART DIGITAL PLATFORM
+            </span>
+            <span className="h-5 w-px shrink-0 bg-amber-200/35" aria-hidden="true" />
+            <span className="min-w-0 flex-1 overflow-hidden whitespace-nowrap text-[9px] font-bold tracking-wide text-amber-50 sm:text-[11px]" aria-label="One platform, practical digital solution; seven active CSC and cyber cafe tools; Digital Seva Service Assistant; Hindi and English billing; Video Learning and Learn and Grow">
+              <span className="hero-newsbar-track inline-flex w-max items-center" aria-hidden="true">
+                <span className="inline-flex items-center gap-5 pr-5 sm:gap-7 sm:pr-7">
+                  <span>ONE PLATFORM · PRACTICAL DIGITAL SOLUTION</span><span className="text-amber-300">✦</span>
+                  <span>7 ACTIVE CSC &amp; CYBER CAFE TOOLS</span><span className="text-amber-300">✦</span>
+                  <span>DIGITAL SEVA SERVICE ASSISTANT</span><span className="text-amber-300">✦</span>
+                  <span>HINDI &amp; ENGLISH BILLING</span><span className="text-amber-300">✦</span>
+                  <span>VIDEO LEARNING · LEARN &amp; GROW</span><span className="text-amber-300">✦</span>
+                </span>
+                <span className="inline-flex items-center gap-5 pr-5 sm:gap-7 sm:pr-7">
+                  <span>ONE PLATFORM · PRACTICAL DIGITAL SOLUTION</span><span className="text-amber-300">✦</span>
+                  <span>7 ACTIVE CSC &amp; CYBER CAFE TOOLS</span><span className="text-amber-300">✦</span>
+                  <span>DIGITAL SEVA SERVICE ASSISTANT</span><span className="text-amber-300">✦</span>
+                  <span>HINDI &amp; ENGLISH BILLING</span><span className="text-amber-300">✦</span>
+                  <span>VIDEO LEARNING · LEARN &amp; GROW</span><span className="text-amber-300">✦</span>
+                </span>
+              </span>
+            </span>
           </div>
-          <style>{".hero-highlight-message{display:inline-block;animation:heroHighlightGlide 5.8s ease-in-out infinite alternate;will-change:transform,opacity}@keyframes heroHighlightGlide{0%,12%{opacity:0;transform:translate3d(-13px,0,0)}22%,76%{opacity:1;transform:translate3d(0,0,0)}88%,100%{opacity:0;transform:translate3d(13px,0,0)}}@media(prefers-reduced-motion:reduce){.hero-highlight-message{animation:none;opacity:1;transform:none}}"} </style>
+          <style>{" .hero-newsbar{animation:heroNewsbarEnter .85s cubic-bezier(.2,.8,.2,1) both}.hero-newsbar-badge{animation:heroNewsBadgeGlow 5s ease-in-out 1.2s infinite}.hero-newsbar-track{animation:heroNewsTicker 34s ease-in-out 1s infinite}@keyframes heroNewsbarEnter{from{opacity:0;transform:translate3d(-24px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}@keyframes heroNewsTicker{0%,12%{transform:translateX(0)}52%,64%{transform:translateX(-50%)}100%{transform:translateX(-50%)}}@keyframes heroNewsBadgeGlow{0%,78%,100%{filter:brightness(1)}88%{filter:brightness(1.22)}}@media(prefers-reduced-motion:reduce){.hero-newsbar,.hero-newsbar-badge,.hero-newsbar-track{animation:none;transform:none;filter:none}}" } </style>
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-200/35 bg-slate-950/35 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[.2em] text-amber-200 shadow-lg backdrop-blur-md sm:text-xs">
             <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,.9)]" />
             {isHindi ? 'डिजिटल बिज़नेस और ऑनलाइन सेवाएँ' : 'DIGITAL BUSINESS · CREATIVE SOLUTIONS'}
