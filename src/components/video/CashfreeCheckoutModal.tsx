@@ -248,7 +248,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
     } catch (err: any) { setStep('form'); setErrorMessage(err.message || 'Network error while restoring access.'); }
   };
 
-  const canStartNewPayment = priorOrders.length > 0 && priorOrders.every((order) => order.nameMatches === true && ['EXPIRED', 'TERMINATED', 'TERMINAL_ATTEMPTS_ACTIVE'].includes(String(order.status).toUpperCase()));
+  const canStartNewPayment = priorOrders.length > 0 && priorOrders.every((order) => order.nameMatches === true && ['EXPIRED', 'TERMINATED', 'TERMINAL_ATTEMPTS_ACTIVE', 'ACTIVE_NO_PAYMENT_ATTEMPTS'].includes(String(order.status).toUpperCase()));
 
   const videoPrice = video.price || 99;
 
@@ -512,7 +512,7 @@ export const CashfreeCheckoutModal: React.FC<Props> = ({ video, onClose, onPayme
                       })}
                       {canStartNewPayment && (
                         <button type="button" onClick={() => { setAllowNewPurchase(true); setActiveTab('purchase'); setErrorMessage(null); setStep('form'); }} className="w-full rounded-lg border border-amber-300 bg-amber-50 px-3 py-2.5 text-[11px] font-bold text-amber-900">
-                          Previous attempts are terminal — Close old order and continue
+                          No payment is pending — Close old order and continue
                         </button>
                       )}
                       {priorOrders.some((order) => ['PENDING', 'ACTIVE'].includes(String(order.status).toUpperCase())) && (
