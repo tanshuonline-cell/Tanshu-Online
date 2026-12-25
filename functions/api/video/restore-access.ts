@@ -26,6 +26,7 @@ async function getCashfreePaymentSnapshot(base: string, orderId: string, env: En
   const terminal = new Set(['FAILED', 'USER_DROPPED', 'VOID', 'CANCELLED']);
   if (attempts.length > 0 && attempts.every((payment: any) => terminal.has(payment.status))) return { order, attempts, successfulPayment: null, status: ['EXPIRED', 'TERMINATED'].includes(String(order.order_status || '').toUpperCase()) ? String(order.order_status).toUpperCase() : 'TERMINAL_ATTEMPTS_ACTIVE' };
   const orderStatus = String(order.order_status || 'UNKNOWN').toUpperCase();
+  if (orderStatus === 'ACTIVE' && attempts.length === 0) return { order, attempts, successfulPayment: null, status: 'ACTIVE_NO_PAYMENT_ATTEMPTS' };
   return { order, attempts, successfulPayment: null, status: ['EXPIRED', 'TERMINATED'].includes(orderStatus) ? orderStatus : orderStatus === 'ACTIVE' ? 'ACTIVE' : 'UNKNOWN' };
 }
 
