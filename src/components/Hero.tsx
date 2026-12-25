@@ -73,30 +73,6 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
 
       <div className="mx-auto flex min-h-[440px] w-full max-w-[1600px] flex-col items-start justify-center px-5 pb-10 pt-[250px] text-left sm:min-h-[500px] sm:px-8 sm:py-14 lg:min-h-[540px] lg:px-12">
         <div className="w-full max-w-[760px]">
-          <div className="relative mb-3 w-full max-w-[690px] sm:mb-3.5">
-            <div className="relative max-w-[570px] overflow-hidden bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 px-4 py-1.5 shadow-[0_5px_18px_rgba(245,158,11,.2)] sm:px-6 sm:py-2" style={{ clipPath: 'polygon(5% 0, 100% 0, 95% 100%, 0 100%)' }}>
-              <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-rose-500/80 via-rose-600/90 to-rose-500/80" />
-              <span aria-hidden="true" className="hero-headline-gold-sweep pointer-events-none absolute inset-y-0 left-0 w-1/3" />
-              <p className="relative text-[10px] font-black italic uppercase tracking-[.08em] text-[#111827] sm:text-sm">THE TANSHU ONLINE DIFFERENCE</p>
-              <span aria-hidden="true" className="absolute right-[-1px] top-0 flex h-full items-center gap-2 pr-3 sm:pr-5">
-                <i className="block h-8 w-[7px] -skew-x-[28deg] bg-amber-500/90" />
-                <i className="block h-8 w-[7px] -skew-x-[28deg] bg-amber-500/70" />
-                <i className="block h-8 w-[7px] -skew-x-[28deg] bg-amber-500/50" />
-              </span>
-            </div>
-            <div className="relative mt-1 max-w-[670px] border-b border-amber-300/55 pb-1.5 pl-3 sm:pb-2 sm:pl-5">
-              <span aria-hidden="true" className="absolute bottom-0 left-0 top-0 w-[3px] -skew-x-[18deg] bg-gradient-to-b from-rose-500 to-amber-300" />
-              <p className="hero-headline-reveal text-[clamp(2rem,5vw,3.55rem)] font-black italic leading-[1.02] tracking-[-.045em] text-white drop-shadow-[0_3px_12px_rgba(0,0,0,.45)]">
-                Explore. <span className="text-yellow-400">Learn.</span> Grow.
-              </p>
-              <span aria-hidden="true" className="absolute -bottom-[2px] right-[5%] h-[3px] w-24 -skew-x-[35deg] bg-gradient-to-r from-amber-300 to-yellow-100" />
-            </div>
-            <div className="relative mt-1 max-w-[650px] overflow-hidden bg-gradient-to-r from-[#102b5b]/95 via-[#123a78]/90 to-[#0b2147]/75 px-4 py-1.5 shadow-[0_5px_15px_rgba(2,8,23,.22)] sm:px-5 sm:py-2" style={{ clipPath: 'polygon(0 0, 100% 0, 94% 100%, 0 100%, 2% 50%)' }}>
-              <p className="text-[11px] font-semibold italic tracking-[.015em] text-white sm:text-lg">Digital Tools, Service, Assistant, Learning</p>
-              <span aria-hidden="true" className="hero-headline-blue-sweep pointer-events-none absolute inset-0" />
-              <span aria-hidden="true" className="absolute bottom-0 left-0 h-[3px] w-[58%] bg-gradient-to-r from-amber-300 via-yellow-200 to-transparent" />
-            </div>
-          </div>
           <button type="button" onClick={() => selectServicePoint('CSC Tools and Digital Services')} className="hero-newsbar group mb-3 flex h-6 w-full max-w-[760px] items-center overflow-hidden rounded-full border border-amber-300/70 bg-gradient-to-r from-[#3b0710] via-[#650b18] to-[#310710] px-3 text-left shadow-[0_0_14px_rgba(245,158,11,.12),inset_0_1px_0_rgba(255,255,255,.1)] transition hover:border-amber-200 hover:shadow-[0_0_18px_rgba(245,158,11,.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:mb-3.5 sm:h-7 sm:px-3.5" aria-label="Explore The Tanshu Online Difference: a simple place for digital tools, service assistants and learning, including seven active CSC tools, Digital Seva, bilingual experience, video learning and customers and visitors.">
             <span className="min-w-0 flex-1 overflow-hidden whitespace-nowrap text-[9px] font-bold tracking-wide text-amber-50 sm:text-[10px]">
               <span className="hero-newsbar-track inline-flex w-max items-center" aria-hidden="true">
@@ -114,13 +90,6 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
           <p className="max-w-3xl text-xl font-extrabold leading-tight tracking-tight text-white drop-shadow-[0_3px_16px_rgba(0,0,0,.65)] sm:text-3xl lg:text-4xl">
             One place for your <span className="bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent">digital business</span> and online service
           </p>
-          <div className="mt-4 grid w-full max-w-[760px] grid-cols-2 gap-1.5 sm:mt-5 sm:grid-cols-3 lg:grid-cols-5">
-            <button type="button" onClick={() => selectServicePoint('CSC Tools')} className="flex min-h-9 items-center gap-1.5 rounded-lg border border-amber-200/25 bg-slate-950/55 px-2 py-2 text-left text-[9px] font-bold leading-tight text-amber-50 shadow-sm backdrop-blur-sm transition hover:border-amber-200/70 hover:bg-slate-900/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:text-[10px]"><span className="shrink-0 text-amber-300">✦</span><span>7 Active CSC &amp; Cyber Cafe Tools</span></button>
-            <button type="button" onClick={() => selectServicePoint('Digital Seva Service Assistant')} className="flex min-h-9 items-center gap-1.5 rounded-lg border border-amber-200/25 bg-slate-950/55 px-2 py-2 text-left text-[9px] font-bold leading-tight text-amber-50 shadow-sm backdrop-blur-sm transition hover:border-amber-200/70 hover:bg-slate-900/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:text-[10px]"><span className="shrink-0 text-amber-300">✦</span><span>Digital Seva Service Assistant</span></button>
-            <button type="button" onClick={() => selectServicePoint('Hindi English Bilingual Experience')} className="flex min-h-9 items-center gap-1.5 rounded-lg border border-amber-200/25 bg-slate-950/55 px-2 py-2 text-left text-[9px] font-bold leading-tight text-amber-50 shadow-sm backdrop-blur-sm transition hover:border-amber-200/70 hover:bg-slate-900/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:text-[10px]"><span className="shrink-0 text-amber-300">✦</span><span>Hindi &amp; English Bilingual Experience</span></button>
-            <button type="button" onClick={() => selectServicePoint('Video Learning Learn and Grow')} className="flex min-h-9 items-center gap-1.5 rounded-lg border border-amber-200/25 bg-slate-950/55 px-2 py-2 text-left text-[9px] font-bold leading-tight text-amber-50 shadow-sm backdrop-blur-sm transition hover:border-amber-200/70 hover:bg-slate-900/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:text-[10px]"><span className="shrink-0 text-amber-300">✦</span><span>Video Learning · Learn &amp; Grow</span></button>
-            <div className="col-span-2 flex min-h-9 items-center gap-1.5 rounded-lg border border-amber-200/35 bg-gradient-to-r from-[#3b0710]/90 to-[#17223b]/90 px-2 py-2 text-[9px] font-extrabold leading-tight text-amber-100 shadow-sm sm:col-span-1 sm:text-[10px]"><span className="shrink-0 text-amber-300">✦</span><span>1.275K+ Customers &amp; Visitors</span></div>
-          </div>
           <div className="relative z-40 mt-7 w-full max-w-2xl sm:mt-8" data-tanshu-hero-search>
             <UniversalSmartSearch
               onSelectTool={onSelectTool}
