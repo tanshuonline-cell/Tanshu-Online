@@ -155,7 +155,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           // Close the old payable order only after Cashfree confirms every attempt is terminal.
           // If Cashfree reports termination requested or any ambiguity, keep checkout blocked.
           try {
-            const terminateResponse = await fetch(cashfreeBase + encodeURIComponent(previousOrderId), { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'x-api-version': '2023-08-01', 'x-client-id': env.CASHFREE_APP_ID, 'x-client-secret': env.CASHFREE_SECRET_KEY }, body: JSON.stringify({ order_status: 'TERMINATED' }) });
+            const terminateResponse = await fetch(cashfreeBase + encodeURIComponent(previousOrderId), { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'x-api-version': '2023-08-01', 'x-client-id': env.CASHFREE_APP_ID, 'x-client-secret': env.CASHFREE_SECRET_KEY }, body: JSON.stringify({ order_status: 'TERMINATE' }) });
             const terminateData = await terminateResponse.json().catch(() => ({})) as any;
             if (!terminateResponse.ok || String(terminateData.order_status || '').toUpperCase() !== 'TERMINATED') throw new Error('Cashfree did not confirm order termination');
             const confirmResponse = await fetch(cashfreeBase + encodeURIComponent(previousOrderId), { headers: { 'x-api-version': '2023-08-01', 'x-client-id': env.CASHFREE_APP_ID, 'x-client-secret': env.CASHFREE_SECRET_KEY } });
