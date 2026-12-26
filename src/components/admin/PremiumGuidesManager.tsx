@@ -102,7 +102,7 @@ export const PremiumGuidesManager: React.FC = () => {
         <div className="mb-4 flex items-center gap-2"><Headphones className="text-violet-600"/><h3 className="font-extrabold text-slate-900">Audio lesson</h3></div>
         <label className="flex items-center gap-2 text-sm font-semibold text-slate-700"><input type="checkbox" checked={guide.audio_enabled} onChange={e=>patch({audio_enabled:e.target.checked})}/> Audio available</label>
         <div className="mt-3 grid gap-3 md:grid-cols-2"><div><label className={label}>Audio source</label><select className={field} value={guide.audio_source_type} onChange={e=>patch({audio_source_type:e.target.value as Guide['audio_source_type']})}><option value="">Choose source</option><option value="google-drive">Google Drive</option><option value="youtube">YouTube</option><option value="external">External HTTPS</option></select></div><div><label className={label}>Audio URL</label><input className={field} value={guide.audio_source_url} onChange={e=>patch({audio_source_url:e.target.value})} placeholder="https://..."/></div></div>
-        <p className="mt-2 text-xs text-slate-500">Audio availability is independent; it is not automatically made paid.</p>
+        <p className="mt-2 text-xs text-slate-500">Audio availability is independent. The current setup publishes the audio link to visitors; do not put private/paid audio here.</p>
       </section>
     </div>
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
