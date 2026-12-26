@@ -95,35 +95,16 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       thumbnail_url: lesson.thumbnail_url ? validHttpsUrl(lesson.thumbnail_url) : null,
       is_published: lesson.is_published === false ? 0 : 1
     }));
-    if (lessons.some((lesson: any) => !lesson.title || !lesson.source_type || !lesson.source_url || (lesson.thumbnail_url === null && rawLessons[lessons.indexOf(lesson)]?.thumbnail_url))) {
-      return reply({ success: false, error: 'हर प्रकाशित lesson के लिए title, supported source और valid HTTPS video URL जरूरी है।' }, 400);
+    if (lessons.some((lesson: any) => lesson.is_published && (!lesson.title || !lesson.source_type || !lesson.source_url)) ||
+        (toBool(body.is_published) && toBool(body.video_enabled) && !lessons.some((lesson: any) => lesson.is_published && lesson.title && lesson.source_type && lesson.source_url))) {
+      return reply({ success: false, error: 'हर प्रकाशित course में कम-से-कम एक complete published lesson जरूरी है; published lesson के लिए title, source और valid HTTPS URL भरें।' }, 400);
     }
+    const savedLessons = lessons.filter((lesson: any) => lesson.title && lesson.source_type && lesson.source_url);
     if (body.video_source_url && !videoUrl) return reply({ success: false, error: 'Video source must be a valid HTTPS URL.' }, 400);
     if (body.audio_source_url && !audioUrl) return reply({ success: false, error: 'Audio source must be a valid HTTPS URL.' }, 400);
     if (body.video_thumbnail_url && !thumb) return reply({ success: false, error: 'Thumbnail must be a valid HTTPS URL.' }, 400);
-    if (toBool(body.is_published) && body.video_enabled && (!videoSource || !videoUrl)) return reply({ success: false, error: 'Publish करने से पहले enabled video के लिए supported source और HTTPS URL जरूरी है।' }, 400);
+
     if (toBool(body.is_published) && body.audio_enabled && (!audioSource || !audioUrl)) return reply({ success: false, error: 'Publish करने से पहले enabled audio के लिए supported source और HTTPS URL जरूरी है।' }, 400);
-    await env.DB.prepare(`INSERT INTO premium_guides (
-      id, slug, title, description, is_published, homepage_featured,
-      blog_enabled, blog_access_mode, blog_price_paise, blog_content_json,
-      audio_enabled, audio_source_type, audio_source_url,
-      video_enabled, video_access_mode, video_price_paise, video_title, video_description,
-      video_source_type, video_source_url, video_thumbnail_url, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
-    ON CONFLICT(id) DO UPDATE SET slug=excluded.slug, title=excluded.title, description=excluded.description,
-      is_published=excluded.is_published, homepage_featured=excluded.homepage_featured,
-      blog_enabled=excluded.blog_enabled, blog_access_mode=excluded.blog_access_mode,
-      blog_price_paise=excluded.blog_price_paise, blog_content_json=excluded.blog_content_json,
-      audio_enabled=excluded.audio_enabled, audio_source_type=excluded.audio_source_type, audio_source_url=excluded.audio_source_url,
-      video_enabled=excluded.video_enabled, video_access_mode=excluded.video_access_mode, video_price_paise=excluded.video_price_paise,
-      video_title=excluded.video_title, video_description=excluded.video_description,
-      video_source_type=excluded.video_source_type, video_source_url=excluded.video_source_url,
-      video_thumbnail_url=excluded.video_thumbnail_url, updated_at=CURRENT_TIMESTAMP`)
-      .bind(id, slug, title, String(body.description || '').slice(0, 2000), toBool(body.is_published), toBool(body.homepage_featured),
-        toBool(body.blog_enabled), blogMode, blogPrice, blogJson,
-        toBool(body.audio_enabled), audioSource, audioUrl,
-        toBool(body.video_enabled), videoMode, videoPrice, String(body.video_title || '').slice(0, 180),
-        String(body.video_description || '').slice(0, 2000), videoSource, videoUrl, thumb);
     const guideSave = env.DB.prepare(`INSERT INTO premium_guides (
       id, slug, title, description, is_published, homepage_featured,
       blog_enabled, blog_access_mode, blog_price_paise, blog_content_json,
@@ -144,7 +125,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
         toBool(body.audio_enabled), audioSource, audioUrl,
         toBool(body.video_enabled), videoMode, videoPrice, String(body.video_title || '').slice(0, 180),
         String(body.video_description || '').slice(0, 2000), videoSource, videoUrl, thumb);
-    const lessonStatements = lessons.map((lesson: any) => env.DB.prepare(`INSERT INTO premium_guide_video_lessons
+    const lessonStatements = savedLessons.map((lesson: any) => env.DB.prepare(`INSERT INTO premium_guide_video_lessons
       (id, guide_id, lesson_number, title, description, source_type, source_url, thumbnail_url, is_published, updated_at)
       VALUES(?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)`).bind(lesson.id, id, lesson.lesson_number, lesson.title, lesson.description,
       lesson.source_type, lesson.source_url, lesson.thumbnail_url, lesson.is_published));
