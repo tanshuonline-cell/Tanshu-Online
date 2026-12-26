@@ -177,6 +177,49 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
   useEffect(() => () => {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   }, [language]);
+
+  useEffect(() => {
+    const root = document.querySelector('.reader-body');
+    if (!root) return;
+    const headings = root.querySelectorAll('section > h2, .media-plan-heading h3, .reader-demo-form .demo-form-title');
+    const cleanups: Array<() => void> = [];
+    headings.forEach((heading, index) => {
+      if (heading.querySelector('.heading-speak-button')) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'heading-speak-button';
+      button.title = hi ? 'इस सेक्शन को सुनें' : 'Listen to this section';
+      button.setAttribute('aria-label', button.title);
+      const paint = () => {
+        button.innerHTML = activeSpeechTarget === 'heading-' + index && speechState === 'speaking' ? 'Ⅱ' : activeSpeechTarget === 'heading-' + index && speechState === 'paused' ? '▶' : '◖))';
+        button.title = activeSpeechTarget === 'heading-' + index && speechState === 'speaking' ? (hi ? 'रोकें' : 'Pause') : activeSpeechTarget === 'heading-' + index && speechState === 'paused' ? (hi ? 'जारी रखें' : 'Resume') : (hi ? 'इस सेक्शन को सुनें' : 'Listen to this section');
+        button.setAttribute('aria-label', button.title);
+      };
+      paint();
+      const handler = (event: Event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const targetId = 'heading-' + index;
+        if (activeSpeechTarget === targetId && speechState === 'speaking' && window.speechSynthesis.speaking) {
+          window.speechSynthesis.pause(); setSpeechState('paused'); return;
+        }
+        if (activeSpeechTarget === targetId && speechState === 'paused' && window.speechSynthesis.paused) {
+          window.speechSynthesis.resume(); setSpeechState('speaking'); return;
+        }
+        const section = heading.closest('section') || heading.parentElement;
+        if (!section) return;
+        const clone = section.cloneNode(true) as HTMLElement;
+        clone.querySelectorAll('button, a').forEach(node => node.remove());
+        speakText(clone.textContent || '', targetId);
+      };
+      button.addEventListener('click', handler);
+      heading.appendChild(button);
+      const unsubscribe = () => { button.removeEventListener('click', handler); button.remove(); };
+      cleanups.push(unsubscribe);
+    });
+    return () => cleanups.forEach(cleanup => cleanup());
+  }, [language, selectedCase, activeSpeechTarget, speechState]);
+
   const [selectedCase, setSelectedCase] = useState(0);
   const toggleRouteReading = (event: MouseEvent<HTMLButtonElement>, targetId: string) => {
     event.preventDefault();
