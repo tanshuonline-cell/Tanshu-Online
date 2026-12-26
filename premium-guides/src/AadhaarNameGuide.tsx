@@ -101,7 +101,6 @@ function WhatsAppHelp({ hi, topic, download = false }: { hi: boolean; topic: str
     : `Hello Tanshu Online, I need help with "${topic}" in the Aadhaar Name Correction guide. Please share the relevant link/PDF or help me download it.`;
   const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
   const actionLabel = hi ? `WhatsApp पर ${topic} की मदद लें` : `Get WhatsApp help for ${topic}`;
-  const shortLabel = hi ? 'WhatsApp पर मदद लें' : 'WhatsApp help';
   return <div className="guide-whatsapp-help">
     <a className="guide-whatsapp-icon-link" href={href} target="_blank" rel="noreferrer" aria-label={actionLabel} title={actionLabel}>
       <MessageCircle size={18} strokeWidth={2.4} aria-hidden="true" />
