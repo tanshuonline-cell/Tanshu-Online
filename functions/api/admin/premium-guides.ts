@@ -14,7 +14,7 @@ async function isAdmin(request: Request, env: Env): Promise<boolean> {
   const secret = String(env.ADMIN_SECRET_TOKEN || '');
   if (!secret || secret.includes('YOUR_')) return false;
   const cookie = request.headers.get('Cookie') || '';
-  const match = cookie.match(/(?:^|;\\s*)tanshu_admin_session=([^;]+)/);
+  const match = cookie.match(/(?:^|;\s*)tanshu_admin_session=([^;]+)/);
   const token = match?.[1];
   if (!token) return false;
   const [payload, signature, extra] = token.split('.');
