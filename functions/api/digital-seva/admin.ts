@@ -538,8 +538,16 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     const url = await createPrivateDocumentUrl(env, String(doc.object_key), 300, downloadName);
     return json({ success: true, url, expiresIn: 300 });
   } catch (error) {
+    const detail = error instanceof Error ? error.message : 'Unknown server error.';
     console.error('Digital Seva admin document operation failed at stage:', operationStage, error);
-    return json({ success: false, error: 'Could not securely store or open this document. The failure stage has been logged; please retry after review.' }, 503);
+    // Return a concise, non-secret diagnostic so the admin can identify the failed
+    // upload stage without opening browser developer tools. Never return request headers or credentials.
+    const safeDetail = detail.replace(/https?:\/\/\S+/gi, '[external service]').slice(0, 240);
+    return json({
+      success: false,
+      error: `Completion document upload failed during ${operationStage}: ${safeDetail}`,
+      stage: operationStage
+    }, 503);
   }
 }
 
