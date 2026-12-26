@@ -40,7 +40,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
       order_id:orderId, order_amount:amount, order_currency:'INR',
       customer_details:customerDetails,
       order_note:('Premium Guide '+contentType+' - '+String(guide.title)).slice(0,250),
-      order_meta:{notify_url:undefined}
+      order_meta:{return_url:origin+'/?pg_order_id={order_id}'}
     })});
     if(String(cf.order_id||'')!==orderId||!cf.payment_session_id) throw new Error('Cashfree did not return the expected order and payment session.');
     await env.DB.prepare(`INSERT INTO premium_guide_orders
