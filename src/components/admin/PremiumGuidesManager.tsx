@@ -3,12 +3,13 @@ import { BookOpen, Headphones, Video, Image as ImageIcon, ShieldCheck, Lock, Inf
 
 type AccessMode = 'free' | 'paid';
 type VideoSource = 'google-drive' | 'youtube-unlisted' | 'youtube-public' | 'cloudflare-stream';
+type VideoLesson = { id?:string; lesson_number?:number; title:string; description:string; source_type:VideoSource; source_url:string; thumbnail_url:string; is_published:boolean };
 type Guide = {
   id?: string; slug: string; title: string; description: string; is_published: boolean; homepage_featured: boolean;
   blog_enabled: boolean; blog_access_mode: AccessMode; blog_price: number; blog_content: unknown;
   audio_enabled: boolean; audio_source_type: 'google-drive'|'youtube'|'external'|''; audio_source_url: string;
   video_enabled: boolean; video_access_mode: AccessMode; video_price: number; video_title: string; video_description: string;
-  video_source_type: VideoSource; video_source_url: string; video_thumbnail_url: string;
+  video_source_type: VideoSource; video_source_url: string; video_thumbnail_url: string; video_lessons: VideoLesson[];
 };
 const blankGuide = (): Guide => ({
   slug:'aadhaar-name-surname-correction', title:'Aadhaar Name & Surname Correction', description:'',
@@ -142,6 +143,17 @@ export const PremiumGuidesManager: React.FC = () => {
       <div className="mt-4 grid gap-4 md:grid-cols-2"><div><label className={label}>Video link / source ID (HTTPS URL)</label><input className={field} value={guide.video_source_url} onChange={e=>patch({video_source_url:e.target.value})} placeholder="https://drive.google.com/..."/></div><div><label className={label}>Thumbnail image URL</label><input className={field} value={guide.video_thumbnail_url} onChange={e=>patch({video_thumbnail_url:e.target.value})} placeholder="https://..."/></div></div>
       {guide.video_source_type==='cloudflare-stream'&&<div className="mt-3 flex items-start gap-2 rounded-xl bg-sky-50 p-3 text-xs text-sky-800"><Info size={16}/>Cloudflare Stream is reserved as a future option; configuration is not required now.</div>}
       {(guide.video_source_type==='google-drive'||guide.video_source_type==='youtube-unlisted')&&<div className="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-900"><Info size={16}/>Google Drive and Unlisted YouTube links can be forwarded by viewers; this is access gating, not copy-proof DRM.</div>}
+    </section>
+    <section className="rounded-2xl border border-rose-200 bg-white p-5 shadow-sm">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-extrabold text-slate-900">Paid video course lessons</h3><p className="mt-1 text-xs text-slate-500">One guide-level payment unlocks every published lesson. Lesson names and links stay private until Cashfree confirms payment.</p></div><button type="button" onClick={()=>patch({video_lessons:[...(guide.video_lessons||[]),{lesson_number:(guide.video_lessons||[]).length+1,title:'Lesson '+((guide.video_lessons||[]).length+1),description:'',source_type:'google-drive',source_url:'',thumbnail_url:'',is_published:true}]})} className="rounded-xl bg-rose-600 px-3 py-2 text-xs font-bold text-white">+ Add lesson</button></div>
+      <div className="space-y-4">{(guide.video_lessons||[]).map((lesson,index)=><div key={lesson.id||index} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <div className="mb-3 flex items-center justify-between gap-3"><strong className="text-sm text-slate-800">Lesson {index+1}</strong><button type="button" disabled={(guide.video_lessons||[]).length===1} onClick={()=>patch({video_lessons:guide.video_lessons.filter((_,i)=>i!==index).map((item,i)=>({...item,lesson_number:i+1}))})} className="text-xs font-bold text-rose-700 disabled:opacity-40">Remove</button></div>
+        <div className="grid gap-3 md:grid-cols-2"><div><label className={label}>Lesson title</label><input className={field} value={lesson.title} onChange={e=>patch({video_lessons:guide.video_lessons.map((item,i)=>i===index?{...item,title:e.target.value}:item)})}/></div><div><label className={label}>Video source</label><select className={field} value={lesson.source_type} onChange={e=>patch({video_lessons:guide.video_lessons.map((item,i)=>i===index?{...item,source_type:e.target.value as VideoSource}:item)})}>{Object.entries(sourceLabels).map(([value,labelText])=><option key={value} value={value}>{labelText}</option>)}</select></div></div>
+        <div className="mt-3"><label className={label}>Lesson video URL (HTTPS)</label><input className={field} value={lesson.source_url} onChange={e=>patch({video_lessons:guide.video_lessons.map((item,i)=>i===index?{...item,source_url:e.target.value}:item)})} placeholder="https://drive.google.com/..."/></div>
+        <div className="mt-3 grid gap-3 md:grid-cols-2"><div><label className={label}>Lesson description</label><textarea className={field} rows={2} value={lesson.description} onChange={e=>patch({video_lessons:guide.video_lessons.map((item,i)=>i===index?{...item,description:e.target.value}:item)})}/></div><div><label className={label}>Lesson thumbnail URL (optional)</label><input className={field} value={lesson.thumbnail_url} onChange={e=>patch({video_lessons:guide.video_lessons.map((item,i)=>i===index?{...item,thumbnail_url:e.target.value}:item)})} placeholder="https://..."/></div></div>
+        <label className="mt-3 flex items-center gap-2 text-xs font-semibold text-slate-600"><input type="checkbox" checked={lesson.is_published} onChange={e=>patch({video_lessons:guide.video_lessons.map((item,i)=>i===index?{...item,is_published:e.target.checked}:item)})}/> Published lesson (visible after course purchase)</label>
+      </div>)}</div>
+      <p className="mt-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-900">नए lessons जोड़ने पर पहले से खरीदे गए ग्राहकों को भी उसी course access में नए published lessons मिलेंगे। ग्राहक को दोबारा भुगतान नहीं करना होगा।</p>
     </section>
     <section className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
       <div className="mb-3 flex items-center gap-2"><ImageIcon className="text-amber-600"/><h3 className="font-extrabold text-slate-900">Written guide content</h3></div>
