@@ -73,8 +73,8 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     if (body.video_source_url && !videoUrl) return reply({ success: false, error: 'Video source must be a valid HTTPS URL.' }, 400);
     if (body.audio_source_url && !audioUrl) return reply({ success: false, error: 'Audio source must be a valid HTTPS URL.' }, 400);
     if (body.video_thumbnail_url && !thumb) return reply({ success: false, error: 'Thumbnail must be a valid HTTPS URL.' }, 400);
-    if (body.video_enabled && (!videoSource || !videoUrl)) return reply({ success: false, error: 'An enabled video needs a supported source type and HTTPS source URL.' }, 400);
-    if (body.audio_enabled && (!audioSource || !audioUrl)) return reply({ success: false, error: 'Enabled audio needs a supported source type and HTTPS source URL.' }, 400);
+    if (toBool(body.is_published) && body.video_enabled && (!videoSource || !videoUrl)) return reply({ success: false, error: 'Publish करने से पहले enabled video के लिए supported source और HTTPS URL जरूरी है।' }, 400);
+    if (toBool(body.is_published) && body.audio_enabled && (!audioSource || !audioUrl)) return reply({ success: false, error: 'Publish करने से पहले enabled audio के लिए supported source और HTTPS URL जरूरी है।' }, 400);
     await env.DB.prepare(`INSERT INTO premium_guides (
       id, slug, title, description, is_published, homepage_featured,
       blog_enabled, blog_access_mode, blog_price_paise, blog_content_json,
