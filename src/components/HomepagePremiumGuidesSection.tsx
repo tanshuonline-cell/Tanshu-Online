@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, BookOpenCheck, CalendarDays, FileCheck2, Headphones, RefreshCw, ShieldCheck, UserRoundPen, Video } from 'lucide-react';
+import { ArrowRight, AudioLines, BookOpen, BookOpenCheck, CalendarDays, Check, FileCheck2, Headphones, Play, RefreshCw, ShieldCheck, UserRoundPen, Video } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 const PREMIUM_GUIDES_URL = 'https://8fee5643.tanshu-premium-guides.pages.dev';
@@ -18,7 +18,29 @@ export const HomepagePremiumGuidesSection: React.FC = () => {
   return <section id="premium-guides-intro" aria-labelledby="premium-guides-home-title" className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
     <div className="relative overflow-hidden rounded-[28px] border border-amber-300/70 bg-gradient-to-br from-[#101c38] via-[#172744] to-[#260f2d] p-5 shadow-[0_22px_60px_-28px_rgba(8,16,38,.75)] sm:p-8 lg:p-10">
       <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-rose-500/20 blur-3xl"/>
-      <div className="relative">
+      <div className="relative">\n    <style>{`
+      @keyframes pg-book-open { 0%,100% { transform: perspective(90px) rotateY(0deg) scale(1); } 35%,65% { transform: perspective(90px) rotateY(-24deg) scale(1.04); } }
+      @keyframes pg-check-pop { 0%,24% { opacity:0; transform:scale(.35) rotate(-18deg); } 42% { opacity:1; transform:scale(1.18) rotate(7deg); } 55%,100% { opacity:1; transform:scale(1) rotate(0); } }
+      @keyframes pg-audio-wave { 0%,100% { transform:scaleY(.55); opacity:.72; } 50% { transform:scaleY(1.25); opacity:1; } }
+      @keyframes pg-video-pulse { 0%,100% { transform:scale(1); filter:drop-shadow(0 0 0 rgba(255,255,255,0)); } 50% { transform:scale(1.13); filter:drop-shadow(0 0 7px rgba(255,255,255,.65)); } }
+      @keyframes pg-icon-float { 0%,100% { transform:translateY(0) rotate(0); } 35% { transform:translateY(-3px) rotate(-4deg); } 70% { transform:translateY(1px) rotate(3deg); } }
+      @keyframes pg-check-draw { 0%,18% { stroke-dashoffset:22; opacity:.35; } 55%,100% { stroke-dashoffset:0; opacity:1; } }
+      .pg-format-card { position:relative; isolation:isolate; overflow:hidden; border:1px solid rgba(255,255,255,.22); box-shadow:0 8px 18px -12px rgba(15,23,42,.65); transition:transform .2s ease,box-shadow .2s ease; }
+      .pg-format-card:hover { transform:translateY(-3px); box-shadow:0 13px 24px -12px rgba(15,23,42,.7); }
+      .pg-book-motion { animation:pg-book-open 3.4s ease-in-out infinite; transform-origin:center; }
+      .pg-check-motion { animation:pg-check-pop 3.4s ease-out infinite; transform-origin:center; }
+      .pg-audio-motion { animation:pg-audio-wave 1.05s ease-in-out infinite; transform-origin:center; }
+      .pg-video-motion { animation:pg-video-pulse 1.8s ease-in-out infinite; transform-origin:center; }
+      .pg-topic-icon { animation:pg-icon-float 3.8s ease-in-out infinite; transform-origin:center; }
+      .pg-topic-card:nth-child(2) .pg-topic-icon { animation-delay:.25s; }
+      .pg-topic-card:nth-child(3) .pg-topic-icon { animation-delay:.5s; }
+      .pg-topic-card:nth-child(4) .pg-topic-icon { animation-delay:.75s; }
+      .pg-topic-card:nth-child(5) .pg-topic-icon { animation-delay:1s; }
+      .pg-topic-card:nth-child(6) .pg-topic-icon { animation-delay:1.25s; }
+      .pg-topic-card:nth-child(4) .pg-topic-icon svg path { stroke-dasharray:22; animation:pg-check-draw 3.8s ease-in-out infinite; }
+      @media (prefers-reduced-motion:reduce) { .pg-format-card,.pg-book-motion,.pg-check-motion,.pg-audio-motion,.pg-video-motion,.pg-topic-icon,.pg-topic-icon svg path { animation:none!important; transition:none!important; } }
+    `}</style>
+
         <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/50 bg-rose-950/70 px-3 py-1 text-[10px] font-extrabold tracking-[.16em] text-amber-200 shadow-sm"><BookOpenCheck size={14}/> TANSHU ONLINE • PREMIUM GUIDES</div>
         <div className="mt-4 grid gap-6 lg:grid-cols-[1.1fr_.9fr] lg:items-end">
           <div>
@@ -32,16 +54,25 @@ export const HomepagePremiumGuidesSection: React.FC = () => {
               <div><div className="text-sm font-extrabold text-slate-900">{hi ? 'एक जगह सीखने के तीन तरीके' : 'Three ways to learn in one place'}</div><div className="mt-1 text-xs text-slate-500">{hi ? 'अपनी सुविधा के अनुसार चुनें' : 'Choose the format that suits you'}</div></div>
             </div>
             <div className="mt-4 grid grid-cols-3 gap-2">
-              <div className="rounded-xl bg-amber-50 p-3 text-center"><BookOpenCheck className="mx-auto text-amber-800" size={20}/><div className="mt-2 text-[11px] font-bold text-slate-800">{hi ? 'लिखित गाइड' : 'Written Guide'}</div></div>
-              <div className="rounded-xl bg-sky-50 p-3 text-center"><Headphones className="mx-auto text-sky-800" size={20}/><div className="mt-2 text-[11px] font-bold text-slate-800">{hi ? 'ऑडियो' : 'Audio'}</div></div>
-              <div className="rounded-xl bg-violet-50 p-3 text-center"><Video className="mx-auto text-violet-800" size={20}/><div className="mt-2 text-[11px] font-bold text-slate-800">{hi ? 'वीडियो' : 'Video'}</div></div>
+              <div className="pg-format-card rounded-xl bg-gradient-to-br from-[#5b1238] via-[#861747] to-[#3c1748] p-3 text-center text-white">
+                <span className="relative mx-auto grid h-8 w-9 place-items-center text-amber-200"><BookOpen size={25} className="pg-book-motion"/><Check size={13} className="pg-check-motion absolute -right-1 -top-1 rounded-full bg-emerald-400 p-[2px] text-white"/></span>
+                <div className="mt-2 text-[11px] font-extrabold text-white">{hi ? 'लिखित गाइड' : 'Written Guide'}</div><div className="mt-1 text-[9px] font-semibold text-rose-100/90">{hi ? 'पढ़ें और समझें' : 'Read & understand'}</div>
+              </div>
+              <div className="pg-format-card rounded-xl bg-gradient-to-br from-[#075985] via-[#0e7490] to-[#164e63] p-3 text-center text-white">
+                <span className="mx-auto flex h-8 items-center justify-center gap-[3px] text-cyan-100"><i className="pg-audio-motion h-3 w-[3px] rounded-full bg-current"/><i className="pg-audio-motion h-6 w-[3px] rounded-full bg-current"/><i className="pg-audio-motion h-4 w-[3px] rounded-full bg-current"/><i className="pg-audio-motion h-7 w-[3px] rounded-full bg-current"/><i className="pg-audio-motion h-3 w-[3px] rounded-full bg-current"/><AudioLines size={19} className="ml-1"/></span>
+                <div className="mt-2 text-[11px] font-extrabold text-white">{hi ? 'ऑडियो' : 'Audio'}</div><div className="mt-1 text-[9px] font-semibold text-cyan-100/90">{hi ? 'सुनकर सीखें' : 'Listen & learn'}</div>
+              </div>
+              <div className="pg-format-card rounded-xl bg-gradient-to-br from-[#86104b] via-[#be185d] to-[#701a75] p-3 text-center text-white">
+                <span className="relative mx-auto grid h-8 w-9 place-items-center text-pink-100"><Video size={25} className="pg-video-motion"/><Play size={10} className="absolute text-white"/></span>
+                <div className="mt-2 text-[11px] font-extrabold text-white">{hi ? 'वीडियो' : 'Video'}</div><div className="mt-1 text-[9px] font-semibold text-pink-100/90">{hi ? 'देखकर सीखें' : 'Watch & learn'}</div>
+              </div>
             </div>
             <a href={PREMIUM_GUIDES_URL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#790b3b] via-[#9b1249] to-[#6f123e] px-5 py-3 text-sm font-extrabold text-white shadow-md shadow-rose-900/20 transition hover:from-[#5b082c] hover:to-[#4b1235]">{hi ? 'सभी प्रीमियम गाइड देखें' : 'Explore Premium Guides'} <ArrowRight size={16}/></a>
           </div>
         </div>
         <div className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {topics.map((topic) => <a key={topic.title} href={PREMIUM_GUIDES_URL} target="_blank" rel="noopener noreferrer" className={`group rounded-2xl border border-white/90 bg-gradient-to-br ${topic.tone} p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600`}>
-            <div className={`flex items-center gap-3 ${topic.ink}`}><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/85 shadow-sm">{topic.icon}</span><h3 className="text-sm font-extrabold leading-5 text-slate-950">{hi ? topic.hindi : topic.title}</h3></div>
+          {topics.map((topic) => <a key={topic.title} href={PREMIUM_GUIDES_URL} target="_blank" rel="noopener noreferrer" className={`pg-topic-card group rounded-2xl border border-white/90 bg-gradient-to-br ${topic.tone} p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600`}>
+            <div className={`flex items-center gap-3 ${topic.ink}`}><span className="pg-topic-icon grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/90 shadow-sm">{topic.icon}</span><h3 className="text-sm font-extrabold leading-5 text-slate-950">{hi ? topic.hindi : topic.title}</h3></div>
             <p className="mt-3 text-xs leading-6 text-slate-700">{hi ? topic.hiDesc : topic.desc}</p>
             <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-extrabold text-slate-900">{hi ? 'गाइड देखें' : 'Explore guide'} <ArrowRight size={13} className="transition-transform group-hover:translate-x-1"/></span>
           </a>)}
