@@ -802,3 +802,7 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 .guide-read-button{background:linear-gradient(120deg,#183f69,#28608d);color:#fff;box-shadow:0 7px 18px #183f6924}
 .guide-card-content .guide-card-bottom{margin-top:auto}
 @media(max-width:680px){.guide-card{grid-template-columns:1fr}.guide-card-media,.guide-card-media>img{min-height:190px;max-height:210px}.guide-card-content{padding:18px}.guide-card-actions{grid-template-columns:1fr 1fr;gap:8px}.guide-card-actions button{font-size:10px;padding:9px 7px}}
+
+/* Visibility safety: never leave page sections hidden if scroll-reveal observation is missed. */
+.home-reveal{opacity:1;transform:none;filter:none}
+.home-reveal.is-visible{opacity:1;transform:none;filter:none}
