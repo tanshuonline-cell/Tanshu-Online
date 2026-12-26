@@ -65,7 +65,8 @@ function App() {
     const selectedState=stateMap[state];
     return guides.filter(g=>{
       const cat=category==='सभी गाइड'||g.category===category;
-      const st=state===ALL_STATES||state==='अन्य राज्य' ? state===ALL_STATES||(!['Bihar','Uttar Pradesh','Jharkhand','Odisha','Madhya Pradesh','Rajasthan'].includes(g.states[0]) && g.states[0]!=='All India') : g.states.includes('All India')||g.states.includes(selectedState);
+      const namedStates=['Bihar','Uttar Pradesh','Jharkhand','Odisha','Madhya Pradesh','Rajasthan'];
+      const st=state===ALL_STATES ? true : state==='अन्य राज्य' ? g.states.includes('All India')||g.states.some(s=>!namedStates.includes(s)) : g.states.includes('All India')||g.states.includes(selectedState ?? '');
       const hay=[g.title,g.hindi,g.category,g.categoryHindi,g.description,g.descriptionHindi,...g.keywords,...g.topics].join(' ').toLocaleLowerCase();
       return cat&&st&&(!q||hay.includes(q));
     });
