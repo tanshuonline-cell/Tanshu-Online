@@ -884,81 +884,37 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 @media(max-width:560px){.pg-video-offer-backdrop{padding:10px;align-items:flex-start}.pg-video-offer-modal{max-height:calc(100vh - 20px);border-radius:16px}.pg-video-offer-header{padding:18px 17px 15px}.pg-video-offer-header h2{font-size:19px}.pg-video-offer-body{padding:16px 16px 19px}.pg-video-offer-course h3{font-size:15px}.pg-video-offer-facts{gap:8px}.pg-video-offer-facts>div{padding:10px;gap:8px}.pg-video-offer-facts b{font-size:11px}.pg-video-offer-pricing>div{font-size:12px}}
 
 
-
-/* Single-card design sample: adapt the exact Digital Seva category-card
-   perimeter animation. Remaining 30 guide cards keep their current appearance. */
-@property --pg-sample-border-angle{
-  syntax:"<angle>";
-  inherits:false;
-  initial-value:0deg;
+/* Animated perimeter for all 31 Premium Guides cards: a single moving light,
+   while card content and the existing card shape remain still. */
+@property --guide-border-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
 }
-.guide-card-sample{
-  background:linear-gradient(145deg,#24252b 0%,#321f25 52%,#1d2027 100%);
-  color:#f7f2ed;
-  border:1px solid #514047;
-  box-shadow:0 12px 30px -20px #160b0dbb;
-  --pg-sample-accent:#d7a15e;
-  --pg-sample-border-soft:#f5d5a0;
-  --pg-sample-border-bright:#fff7e8;
-  --pg-sample-glow:#d7a15e42;
-  transition:box-shadow .28s ease,border-color .28s ease;
-}
-.guide-card-sample:hover,
-.guide-card-sample:focus-within{
-  border-color:var(--pg-sample-accent);
-  box-shadow:0 15px 30px -14px #160b0dbb,0 5px 16px var(--pg-sample-glow);
-}
-.guide-card-sample::before{
+.guide-card::before{
   content:"";
   position:absolute;
   inset:0;
   z-index:2;
-  padding:2px;
+  padding:1.6px;
   border-radius:inherit;
-  background:conic-gradient(from var(--pg-sample-border-angle),transparent 0deg 238deg,var(--pg-sample-border-soft) 266deg,var(--pg-sample-border-bright) 290deg,var(--pg-sample-accent) 318deg,transparent 350deg 360deg);
-  opacity:0;
   pointer-events:none;
+  background:conic-gradient(from var(--guide-border-angle),
+    transparent 0deg,
+    transparent 265deg,
+    #2f86bd 292deg,
+    #8bc8e8 309deg,
+    #e8c77d 324deg,
+    #2f86bd 337deg,
+    transparent 360deg);
   -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
   -webkit-mask-composite:xor;
   mask-composite:exclude;
-  transition:opacity .22s ease;
+  animation:guide-border-orbit 5.8s linear infinite;
 }
-.guide-card-sample::after{
-  content:"";
-  position:absolute;
-  inset:-9px;
-  z-index:-1;
-  border-radius:23px;
-  background:radial-gradient(ellipse at 50% 78%,var(--pg-sample-glow) 0%,transparent 72%);
-  filter:blur(13px);
-  opacity:0;
-  pointer-events:none;
-  transition:opacity .28s ease;
-}
-.guide-card-sample:hover::before,
-.guide-card-sample:focus-within::before{
-  opacity:1;
-  animation:pg-sample-border-spin 3.8s linear infinite;
-}
-.guide-card-sample:hover::after,
-.guide-card-sample:focus-within::after{opacity:1}
-@keyframes pg-sample-border-spin{to{--pg-sample-border-angle:360deg}}
-.guide-card-sample .guide-card-top,
-.guide-card-sample .guide-card-media,
-.guide-card-sample .guide-card-content{position:relative;z-index:1}
-.guide-card-sample .guide-number{background:#3a3030;border-color:#70583e;color:#f0c27d}
-.guide-card-sample .status-pill{background:#39353a;color:#e8d6c2}
-.guide-card-sample .status-pill.researching{background:#4b3929;color:#f0c27d}
-.guide-card-sample .guide-category{color:#e0b878}
-.guide-card-sample h3{color:#fff4e7}
-.guide-card-sample>p{color:#d0c5c1}
-.guide-card-sample .guide-card-price{color:#e6c38e}
-.guide-card-sample .guide-card-bottom{color:#d0c5c1}
-.guide-card-sample .coming-label{color:#f0c27d}
-@media(hover:none){
-  .guide-card-sample:active::before{opacity:1;animation:pg-sample-border-spin 3.8s linear infinite}
-  .guide-card-sample:active::after{opacity:1}
+@keyframes guide-border-orbit{
+  to{--guide-border-angle:360deg}
 }
 @media(prefers-reduced-motion:reduce){
-  .guide-card-sample::before{animation:none!important}
+  .guide-card::before{animation:none;background:conic-gradient(from 20deg,transparent 0deg,#8bc8e8 35deg,#e8c77d 52deg,transparent 75deg,transparent 360deg)}
 }
