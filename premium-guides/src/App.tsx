@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import AadhaarNameGuide from './AadhaarNameGuide';
 import {
   ArrowRight, BookOpenCheck, CheckCircle2, ChevronDown, Clock3, FileCheck2,
@@ -104,7 +104,16 @@ function App() {
   const [mobileMenu,setMobileMenu]=useState(false);
   const [language,setLanguage]=useState<'hi'|'en'>('hi');
   const [expanded,setExpanded]=useState<string|null>(null);
-  const [selectedGuide,setSelectedGuide]=useState<string|null>(null);
+  const [selectedGuide,setSelectedGuide]=useState<string|null>(() => window.location.hash === '#guide/aadhaar-name' ? 'aadhaar-name' : null);
+  useEffect(()=>{
+    const syncGuideRoute=()=>setSelectedGuide(window.location.hash==='#guide/aadhaar-name'?'aadhaar-name':null);
+    window.addEventListener('hashchange',syncGuideRoute);
+    window.addEventListener('popstate',syncGuideRoute);
+    return ()=>{
+      window.removeEventListener('hashchange',syncGuideRoute);
+      window.removeEventListener('popstate',syncGuideRoute);
+    };
+  },[]);
   const [listening,setListening]=useState(false);
   const [voiceStatus,setVoiceStatus]=useState<'idle'|'listening'|'processing'>('idle');
   const recognitionRef=useRef<SpeechRecognizer|null>(null);
@@ -171,7 +180,7 @@ function App() {
     setListening(true);setVoiceStatus('listening');
     try{recognition.start();}catch{setListening(false);setVoiceStatus('idle');recognitionRef.current=null;}
   };
-  if(selectedGuide==='aadhaar-name') return <AadhaarNameGuide language={language} onLanguageChange={()=>setLanguage(language==='hi'?'en':'hi')} onClose={()=>setSelectedGuide(null)} />;
+  if(selectedGuide==='aadhaar-name') return <AadhaarNameGuide language={language} onLanguageChange={()=>setLanguage(language==='hi'?'en':'hi')} onClose={()=>{window.location.hash='';setSelectedGuide(null);}} />;
   return <div className="app-shell">
     <header className="topbar">
       <a className="brand" href="#" aria-label="Tanshu Online Premium Guides home"><span className="brand-mark">T<span>.</span></span><span className="brand-copy"><strong>TANSHU <b>ONLINE</b></strong><small>PREMIUM GUIDES</small></span></a>
@@ -198,7 +207,7 @@ function App() {
         <div className="problem-filters"><label><MapPin size={15}/>{copy.stateLabel}<select value={state} onChange={e=>setState(e.target.value)}>{stateOptions.map(s=><option key={s} value={s}>{language==='hi'?(s===ALL_STATES?copy.allState:s):(stateEnglish[s]??s)}</option>)}</select></label><label><Search size={15}/>{copy.categoryLabel}<select value={category} onChange={e=>setCategory(e.target.value)}>{categoryOptions.map(([v,hi,en])=><option key={v} value={v}>{language==='hi'?hi:en}</option>)}</select></label></div>
         <div className="category-row">{categoryOptions.map(([v,hi,en])=><button key={v} className={category===v?'category-chip active':'category-chip'} onClick={()=>setCategory(v)}>{language==='hi'?hi:en}</button>)}</div>
         <div className="results-caption"><span>{copy.result}: <b>{filtered.length}</b></span><span className="active-filter-summary">{state!==ALL_STATES&&<b>{language==='hi'?state:(stateEnglish[state]??state)}</b>}{category!=='सभी गाइड'&&<b>{categoryOptions.find(([v])=>v===category)?.[language==='hi'?1:2]??category}</b>}{query.trim()&&<b>“{query.trim()}”</b>}</span></div>
-        <div className="guide-grid">{filtered.map(g=><article className="guide-card" key={g.id}><div className="guide-card-top"><span className="guide-number">{String(guides.indexOf(g)+1).padStart(2,'0')}</span><span className={g.status==='research'?'status-pill researching':'status-pill'}>{g.status==='research'?copy.research:copy.planned}</span></div><div className="guide-category">{language==='hi'?g.categoryHindi:g.category}</div><h3>{language==='hi'?g.hindi:g.title}</h3><p>{language==='hi'?g.descriptionHindi:g.description}</p><button className="guide-details" onClick={()=>g.id==='aadhaar-name'?setSelectedGuide(g.id):setExpanded(expanded===g.id?null:g.id)} aria-expanded={g.id==='aadhaar-name'?undefined:expanded===g.id}>{g.id==='aadhaar-name'?(language==='hi'?'पूरी गाइड पढ़ें':'Read full guide'):copy.details}{g.id==='aadhaar-name'?<ArrowRight size={16}/>:<ChevronDown size={16} className={expanded===g.id?'rotated':''}/>}</button>{expanded===g.id&&<ul className="topic-list">{g.topics.map(t=><li key={t}><CheckCircle2 size={14}/>{t}</li>)}</ul>}<div className="guide-card-bottom"><span><BookOpenCheck size={15}/> Hindi + English</span><span className="coming-label">{copy.coming}</span></div></article>)}{filtered.length===0&&<div className="empty-state">{copy.noResults}</div>}</div>
+        <div className="guide-grid">{filtered.map(g=><article className="guide-card" key={g.id}><div className="guide-card-top"><span className="guide-number">{String(guides.indexOf(g)+1).padStart(2,'0')}</span><span className={g.status==='research'?'status-pill researching':'status-pill'}>{g.status==='research'?copy.research:copy.planned}</span></div><div className="guide-category">{language==='hi'?g.categoryHindi:g.category}</div><h3>{language==='hi'?g.hindi:g.title}</h3><p>{language==='hi'?g.descriptionHindi:g.description}</p><button className="guide-details" onClick={()=>g.id==='aadhaar-name'?(window.location.hash='guide/aadhaar-name',setSelectedGuide(g.id)):setExpanded(expanded===g.id?null:g.id)} aria-expanded={g.id==='aadhaar-name'?undefined:expanded===g.id}>{g.id==='aadhaar-name'?(language==='hi'?'पूरी गाइड पढ़ें':'Read full guide'):copy.details}{g.id==='aadhaar-name'?<ArrowRight size={16}/>:<ChevronDown size={16} className={expanded===g.id?'rotated':''}/>}</button>{expanded===g.id&&<ul className="topic-list">{g.topics.map(t=><li key={t}><CheckCircle2 size={14}/>{t}</li>)}</ul>}<div className="guide-card-bottom"><span><BookOpenCheck size={15}/> Hindi + English</span><span className="coming-label">{copy.coming}</span></div></article>)}{filtered.length===0&&<div className="empty-state">{copy.noResults}</div>}</div>
       </section>
       <section className="closing-cta"><div className="cta-icon"><Headphones size={25}/></div><div><div className="section-kicker">LESS GUESSWORK. MORE CLARITY.</div><h2>{language==='hi'?'सही जानकारी से शुरुआत कीजिए।':'Start with the right information.'}</h2><p>{language==='hi'?'हर गाइड का उद्देश्य है — आपको अगला सही कदम समझाना।':'Every guide helps you understand the next right step.'}</p></div><button onClick={scrollToGuides}>{language==='hi'?'गाइड खोजें':'Find a guide'}<ArrowRight size={17}/></button></section>
     </main>
