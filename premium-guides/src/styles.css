@@ -422,3 +422,8 @@
 .route-speak-button:hover,.route-speak-button:focus-visible{background:#1d7544;color:#fff;border-color:#1d7544;outline:2px solid #b9ddc5;outline-offset:2px}
 .route-speak-button svg{width:15px;height:15px}
 @media(max-width:650px){.guide-reader-top{position:sticky;top:0;align-items:center;flex-direction:row}.route-speak-button{width:28px;height:28px;flex-basis:28px}}
+
+/* Small, consistent listen controls beside section headings only. */
+.heading-speak-button{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:10px;width:29px;height:29px;flex:0 0 29px;border:1px solid #c9d9ce;border-radius:50%;background:#fff;color:#24633f;font-size:13px;font-weight:700;line-height:1;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.heading-speak-button:hover,.heading-speak-button:focus-visible{background:#1d7544;color:#fff;border-color:#1d7544;outline:2px solid #b9ddc5;outline-offset:2px}
+.reader-body section>h2,.media-plan-heading h3,.reader-demo-form .demo-form-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
