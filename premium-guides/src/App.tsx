@@ -62,13 +62,13 @@ const searchAliases: Record<string,string[]> = {
 };
 function normalizeSearchText(value:string):string {
   return value.toLocaleLowerCase('hi-IN').normalize('NFKC')
-    .replace(/[\\u200B-\\u200D\\uFEFF]/g,'')
+    .replace(/[\u200B-\u200D\uFEFF]/g,'')
     .replace(/[़]/g,'')
-    .replace(/[^\\p{L}\\p{N}]+/gu,' ')
+    .replace(/[^\p{L}\p{N}]+/gu,' ')
     .trim();
 }
 function expandSearchTerm(term:string):string[] {
-  const clean=normalizeSearchText(term).replace(/\\s+/g,'');
+  const clean=normalizeSearchText(term).replace(/\s+/g,'');
   return [clean,...(searchAliases[clean]??[])].map(normalizeSearchText).filter(Boolean);
 }
 function editDistanceWithin(a:string,b:string,limit:number):boolean {
