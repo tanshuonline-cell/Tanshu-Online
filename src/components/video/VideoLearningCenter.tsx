@@ -33,18 +33,18 @@ export const VideoLearningCenter: React.FC<Props> = ({
     <section id="video-learning-center" className="py-10 bg-slate-50 border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
-          <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-blue-700 mb-1 flex items-center gap-1.5">
-              <GraduationCap className="w-3.5 h-3.5 text-blue-600" />
+        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.1fr)_minmax(280px,0.9fr)] items-center gap-4 sm:gap-6 mb-6">
+          <div className="min-w-0">
+            <div className="text-[11px] font-bold uppercase tracking-[0.08em] leading-snug text-blue-700 mb-2 flex items-center gap-1.5">
+              <GraduationCap className="w-3.5 h-3.5 text-blue-600 shrink-0" />
               <span>{t('vlc.kicker', 'Practical Training & CSC Masterclasses')}</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-xl sm:text-2xl md:text-[28px] font-extrabold text-slate-900 tracking-tight leading-tight">
               {t('vlc.title', 'Video Learning Center')}
             </h2>
           </div>
-          <div className="flex items-center gap-3">
-            <p className="text-xs text-slate-500 hidden md:block max-w-sm">
+          <div className="min-w-0 flex flex-col items-start md:items-end gap-3">
+            <p className="text-xs sm:text-sm leading-relaxed text-slate-600 max-w-xl md:text-right">
               {t(
                 'vlc.desc',
                 'Step-by-step video masterclasses and quick guides for daily cyber cafe operations and government portals.'
