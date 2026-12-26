@@ -1,6 +1,6 @@
 import { hmac, safeEqual } from '../csp/_auth';
 interface Env { DB?: any; ADMIN_SECRET_TOKEN?: string; }
-function allowedOrigin(origin:string){return /^https:\/\/([a-z0-9-]+\.)?tanshu-premium-guides\.pages\.dev$/i.test(origin)||origin==='https://tanshuonline.com'||origin==='https://www.tanshuonline.com';}
+function allowedOrigin(origin:string){return /^https:\/\/([a-z0-9-]+\.)?(tanshu-premium-guides|tanshu-online)\.pages\.dev$/i.test(origin)||origin==='https://tanshuonline.com'||origin==='https://www.tanshuonline.com';}
 function response(data:unknown,status:number,origin:string){return new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store, private',...(origin?{'Access-Control-Allow-Origin':origin,'Vary':'Origin'}:{})}});}
 export async function onRequestOptions({request}:{request:Request}){const origin=request.headers.get('Origin')||'';if(!allowedOrigin(origin))return new Response(null,{status:403});return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Authorization','Access-Control-Max-Age':'600','Vary':'Origin'}});}
 export async function onRequestPost({request,env}:{request:Request;env:Env}):Promise<Response>{
