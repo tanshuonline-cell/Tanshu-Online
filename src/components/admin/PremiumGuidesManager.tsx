@@ -58,7 +58,7 @@ export const PremiumGuidesManager: React.FC = () => {
     const found=guides.find(item=>item.id===id);if(!found)return;
     setGuide(found);setBlogText(extractBlogText(found.blog_content));setSlugTouched(true);setNotice(null);
   };
-  const newGuide=()=>{const fresh=blankGuide();delete fresh.id;setGuide(fresh);setBlogJson(JSON.stringify(fresh.blog_content,null,2));setSlugTouched(false);setNotice(null);};
+  const newGuide=()=>{const fresh=blankGuide();delete fresh.id;setGuide(fresh);setBlogText(extractBlogText(fresh.blog_content));setSlugTouched(false);setNotice(null);};
   const save=async(publish?:boolean)=>{
     setSaving(true);setNotice(null);
     const blog_content={markdown:blogText};
