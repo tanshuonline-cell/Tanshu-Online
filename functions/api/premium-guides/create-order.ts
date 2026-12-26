@@ -17,7 +17,8 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
   const origin=request.headers.get('Origin')||'';
   if(!allowedOrigin(origin)) return json({success:false,error:'Origin not allowed.'},403);
   if(!env.DB) return json({success:false,error:'Premium Guides database is unavailable.'},503,origin);
-  if(!cashfreeConfigured(env)||cashfreeEnvironment(env)!=='SANDBOX') return json({success:false,error:'Preview Cashfree Sandbox is not configured. Checkout is disabled.'},503,origin);
+  const environment=cashfreeEnvironment(env);
+  if(!cashfreeConfigured(env)||!environment) return json({success:false,error:'Cashfree credentials or branch-matched environment are not configured. Checkout is disabled.'},503,origin);
   try{
     const body=await request.json() as any;
     const guideId=String(body.guideId||'').trim();
@@ -47,7 +48,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
       (order_id,cf_order_id,guide_id,content_type,amount_paise,currency,customer_phone,customer_email,payment_session_id,order_status)
       VALUES(?,?,?,?,?,'INR',?,?,?,'PENDING')`)
       .bind(orderId,String(cf.cf_order_id||cf.order_id),guideId,contentType,amountPaise,phone,email||null,String(cf.payment_session_id)).run();
-    return json({success:true,orderId,paymentSessionId:String(cf.payment_session_id),amount,currency:'INR',environment:'sandbox'},200,origin);
+    return json({success:true,orderId,paymentSessionId:String(cf.payment_session_id),amount,currency:'INR',environment:environment.toLowerCase()},200,origin);
   }catch(error){
     return json({success:false,error:error instanceof Error?error.message:'Unable to create Cashfree order.'},500,origin);
   }
