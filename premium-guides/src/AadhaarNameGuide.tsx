@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ExternalLink, ShieldCheck, Home, Building2, Fingerprint, FileCheck2, Check, MessageCircle } from 'lucide-react';
 
-type Props = { language: 'hi' | 'en'; onClose: () => void };
+type Props = { language: 'hi' | 'en'; onLanguageChange: () => void; onClose: () => void };
 
 const officialLinks = [
   { label: 'UIDAI – Name update and FAQs', url: 'https://uidai.gov.in/hi/enrolment-and-update' },
-  { label: 'UIDAI – Official circulars / SOP', url: 'https://uidai.gov.in/en/about-uidai/uidai-circular.html' },
+  { label: 'UIDAI – Official circulars / SOP', url: 'https://uidai.gov.in/en/circulars' },
   { label: 'UIDAI – Acceptable supporting documents (PDF)', url: 'https://www.uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf' },
   { label: 'Book a free UIDAI appointment (opens in a new tab)', url: 'https://bookappointment.uidai.gov.in/' },
   { label: 'Find an Aadhaar centre (Bhuvan locator)', url: 'https://bhuvan-app3.nrsc.gov.in/aadhaar/' },
@@ -118,8 +118,47 @@ function WhatsAppHelp({ hi, topic, download = false }: { hi: boolean; topic: str
   </div>;
 }
 
-export default function AadhaarNameGuide({ language, onClose }: Props) {
+export default function AadhaarNameGuide({ language, onLanguageChange, onClose }: Props) {
   const hi = language === 'hi';
+  const [speechState, setSpeechState] = useState<'idle'|'speaking'|'paused'>('idle');
+  const stopReading = () => {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    setSpeechState('idle');
+  };
+  const startReading = () => {
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+      window.alert(hi ? 'इस ब्राउज़र में आवाज़ से पढ़ने की सुविधा उपलब्ध नहीं है।' : 'Read-aloud is not supported in this browser.');
+      return;
+    }
+    const text = document.querySelector('.reader-body')?.textContent?.replace(/\\s+/g, ' ').trim();
+    if (!text) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = hi ? 'hi-IN' : 'en-IN';
+    utterance.rate = 0.92;
+    const voices = window.speechSynthesis.getVoices();
+    const preferredVoice = voices.find(voice => voice.lang.toLowerCase().startsWith(hi ? 'hi' : 'en'));
+    if (preferredVoice) utterance.voice = preferredVoice;
+    utterance.onstart = () => setSpeechState('speaking');
+    utterance.onend = () => setSpeechState('idle');
+    utterance.onerror = () => setSpeechState('idle');
+    window.speechSynthesis.speak(utterance);
+  };
+  const toggleReading = () => {
+    if (!('speechSynthesis' in window)) { startReading(); return; }
+    if (speechState === 'speaking' && window.speechSynthesis.speaking) {
+      window.speechSynthesis.pause();
+      setSpeechState('paused');
+    } else if (speechState === 'paused' && window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+      setSpeechState('speaking');
+    } else {
+      startReading();
+    }
+  };
+  useEffect(() => () => {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  }, [language]);
   const [selectedCase, setSelectedCase] = useState(0);
   useEffect(() => {
     const root = document.querySelector('.guide-reader');
@@ -135,7 +174,16 @@ export default function AadhaarNameGuide({ language, onClose }: Props) {
   }, []);
   return <div className="guide-reader-overlay" role="dialog" aria-modal="true" aria-labelledby="aadhaar-name-guide-title">
     <div className="guide-reader">
-      <div className="guide-reader-top"><button onClick={onClose} className="reader-back"><ArrowLeft size={17}/>{hi?'सभी गाइड पर लौटें':'Back to all guides'}</button><span>PREMIUM GUIDES · {hi?'आधार सेवाएँ':'AADHAAR'}</span></div>
+      <div className="guide-reader-top">
+        <a className="reader-brand" href="#" onClick={(event)=>{event.preventDefault();onClose();}} aria-label="Tanshu Online Premium Guides home"><span className="reader-brand-mark">T<span>.</span></span><span><b>TANSHU ONLINE</b><small>PREMIUM GUIDES</small></span></a>
+        <div className="reader-top-actions"><button className="reader-language-button" onClick={()=>{stopReading();onLanguageChange();}}><span>文</span>{hi?'English':'हिंदी'}</button><button onClick={()=>{stopReading();onClose();}} className="reader-back"><ArrowLeft size={17}/>{hi?'सभी गाइड पर लौटें':'Back to all guides'}</button></div>
+      </div>
+      <div className="reader-audio-bar" role="group" aria-label={hi?'गाइड सुनने के विकल्प':'Guide audio controls'}>
+        <span><Volume2 size={17}/>{hi?'गाइड सुनें':'Listen to this guide'}</span>
+        <button onClick={toggleReading} className="reader-audio-primary">{speechState==='speaking'?(hi?'रोकें':'Pause'):speechState==='paused'?(hi?'जारी रखें':'Resume'):(hi?'सुनना शुरू करें':'Start listening')}</button>
+        {speechState!=='idle'&&<button onClick={stopReading} className="reader-audio-stop">{hi?'बंद करें':'Stop'}</button>}
+        <small>{hi?'आपके डिवाइस/ब्राउज़र की आवाज़ का उपयोग होगा; कोई ऑडियो अपलोड नहीं होता।':'Uses your device/browser voice; no audio is uploaded.'}</small>
+      </div>
       <header className="reader-hero"><div className="reader-kicker"><ShieldCheck size={16}/> {hi?'UIDAI के आधिकारिक स्रोतों पर आधारित':'Based on official UIDAI sources'}</div><h1 id="aadhaar-name-guide-title">{hi?'आधार कार्ड में नाम और सरनेम सुधार':'Aadhaar name and surname correction'}</h1><p>{hi?'नाम की स्पेलिंग, सरनेम, शादी के बाद नाम बदलना, पूरे नाम में बदलाव और आवेदन रिजेक्ट होने पर सही अगला कदम।':'A practical guide to spelling corrections, surname changes, post-marriage name changes, full-name changes and what to do after rejection.'}</p><div className="reader-meta"><span>{hi?'लागू क्षेत्र: पूरे भारत में':'Coverage: All India'}</span><span>{hi?'अंतिम स्रोत जाँच: 26 दिसंबर 2026':'Source review: 26 December 2026'}</span></div></header>
       <div className="reader-body">
         <aside className="reader-notice"><b>{hi?'सबसे जरूरी बात':'Important first'}</b><p>{hi?'आधार में नाम का सामान्य सुधार ऑनलाइन myAadhaar से नहीं होता। UIDAI के अनुसार नाम/सरनेम में बदलाव के लिए अधिकृत Aadhaar Enrolment/Update Centre जाना होता है। केवल पता और दस्तावेज़ अपडेट जैसी कुछ सेवाएँ ऑनलाइन उपलब्ध हैं।':'A normal Aadhaar name correction cannot be completed online through myAadhaar. UIDAI directs residents to an authorised Aadhaar Enrolment/Update Centre for name or surname changes. Some other services, such as address and document update, have online routes.'}</p></aside>
@@ -201,10 +249,11 @@ export default function AadhaarNameGuide({ language, onClose }: Props) {
 
         <section><h2>{hi?'8. अपडेट के बाद क्या जाँचें?':'8. After the update'}</h2><ul className="reader-list"><li>{hi?'e-Aadhaar डाउनलोड करके अंग्रेज़ी और स्थानीय भाषा में नाम की वर्तनी देखें।':'Download e-Aadhaar and verify the spelling in English and the local language.'}</li><li>{hi?'नाम गलत हो तो नया अनुरोध देने से पहले गलती का कारण और अपडेट लिमिट जाँचें।':'If the name is still wrong, check the cause and remaining update limit before filing another request.'}</li><li>{hi?'बैंक, PAN, पासपोर्ट या अन्य रिकॉर्ड अपने-आप अपडेट नहीं होते; संबंधित विभाग के अलग नियम लागू होंगे।':'Banks, PAN, passport and other records do not update automatically; each authority has its own process.'}</li></ul></section>
 
-        <section><h2>{hi?'9. आधिकारिक लिंक और मदद':'9. Official links and support'}</h2><div className="official-link-list">{officialLinks.filter(x=>!x.url.includes('grievance-redressal')).map(item=><a key={item.url} href={item.url} target="_blank" rel="noreferrer">{item.label}<ExternalLink size={14}/></a>)}<a href="https://uidai.gov.in/en/contact-support.html" target="_blank" rel="noreferrer">{hi?'UIDAI संपर्क और शिकायत सहायता':'UIDAI contact and grievance support'}<ExternalLink size={14}/></a></div><WhatsAppHelp hi={hi} topic={hi?'Aadhaar Name Correction गाइड में सामान्य सहायता':'general help with the Aadhaar Name Correction guide'} /><p className="reader-caution">{hi?'हेल्पलाइन: 1947। अपना Aadhaar नंबर, OTP या बायोमेट्रिक किसी अनजान व्यक्ति/एजेंट को साझा न करें।':'Helpline: 1947. Never share your Aadhaar number, OTP or biometrics with an unknown person or agent.'}</p></section>
+        <section><h2>{hi?'9. आधिकारिक लिंक और मदद':'9. Official links and support'}</h2><div className="official-link-list">{officialLinks.filter(x=>!x.url.includes('grievance-redressal')).map(item=><a key={item.url} href={item.url} target="_blank" rel="noreferrer">{item.label}<ExternalLink size={14}/></a>)}<a href="https://uidai.gov.in/en/crm-division" target="_blank" rel="noreferrer">{hi?'UIDAI संपर्क और शिकायत सहायता':'UIDAI contact and grievance support'}<ExternalLink size={14}/></a></div><WhatsAppHelp hi={hi} topic={hi?'Aadhaar Name Correction गाइड में सामान्य सहायता':'general help with the Aadhaar Name Correction guide'} /><p className="reader-caution">{hi?'हेल्पलाइन: 1947। अपना Aadhaar नंबर, OTP या बायोमेट्रिक किसी अनजान व्यक्ति/एजेंट को साझा न करें।':'Helpline: 1947. Never share your Aadhaar number, OTP or biometrics with an unknown person or agent.'}</p></section>
 
         <footer className="reader-source-note"><b>{hi?'स्रोत और संपादकीय नोट':'Sources and editorial note'}</b><p>{hi?'यह गाइड UIDAI की वेबसाइट, FAQ, स्वीकार्य दस्तावेज़ सूची और शुल्क पृष्ठ के आधार पर तैयार की गई है। नियम/दस्तावेज़/शुल्क बदल सकते हैं। प्रकाशित करने से पहले 18 सितम्बर 2026 को प्रकाशित UIDAI Name Update SOP का पूरा पाठ और उसके बाद के corrigendum की अंतिम जाँच आवश्यक है; इस समय SOP PDF का पूरा पाठ मशीन-पठनीय रूप में सत्यापित नहीं हो पाया है।':'Prepared from UIDAI website FAQs, acceptable document list, fee page and the Name Update SOP dated 18 September 2026. Rules, documents and fees can change. Before publication, the full text of UIDAI’s Name Update SOP published 18 September 2026 and any later corrigendum must be checked; the complete SOP PDF was not machine-readable during this review.'}</p><small>{hi?'यह स्वतंत्र शैक्षिक मार्गदर्शन है, सरकारी सेवा/एजेंसी नहीं। अंतिम निर्णय UIDAI का होगा।':'Independent educational guidance, not a government service or agency. UIDAI makes the final decision.'}</small></footer>
       </div>
+      <footer className="reader-site-footer"><div className="reader-footer-brand"><span className="reader-brand-mark">T<span>.</span></span><span><b>TANSHU ONLINE</b><small>PREMIUM GUIDES</small></span></div><p>{hi?'सरकारी प्रक्रियाओं को सरल भाषा में समझने के लिए स्वतंत्र शैक्षिक मार्गदर्शन।':'Independent educational guidance to help make government processes easier to understand.'}</p><small>© {new Date().getFullYear()} Tanshu Online Premium Guides</small></footer>
     </div>
   </div>;
 }
