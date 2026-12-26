@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { ExternalLink, ShieldCheck, Home, Building2, Fingerprint, FileCheck2, Check, MessageCircle, Volume2, Pause, Play } from 'lucide-react';
 
 type Props = { language: 'hi' | 'en'; onLanguageChange: () => void; onClose: () => void };
@@ -178,7 +178,7 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   }, [language]);
   const [selectedCase, setSelectedCase] = useState(0);
-  const toggleRouteReading = (event: React.MouseEvent<HTMLButtonElement>, targetId: string) => {
+  const toggleRouteReading = (event: MouseEvent<HTMLButtonElement>, targetId: string) => {
     event.preventDefault();
     event.stopPropagation();
     if (activeSpeechTarget === targetId && speechState === 'speaking' && window.speechSynthesis.speaking) {
