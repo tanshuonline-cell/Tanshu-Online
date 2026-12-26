@@ -6,7 +6,12 @@ type Item = { id:string; slug:string; title:string; description:string; homepage
  audio:{source_type:string;source_url:string}|null;
  video:{access:'free'|'paid';price:number;title:string;description:string;thumbnail_url:string|null;lesson_count?:number;source_type?:string;source_url?:string}|null };
 const buildEnv = (import.meta as any).env || {};
-const API = buildEnv.VITE_PREMIUM_GUIDES_API_BASE || (buildEnv.PROD ? 'https://tanshu-online.pages.dev' : 'https://feature-premium-guides-found.tanshu-online.pages.dev');
+const currentOrigin = typeof window !== 'undefined' ? window.location.origin : '';
+const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
+const isMainTanshuSite = currentHost === 'tanshu-online.pages.dev' || currentHost.endsWith('.tanshu-online.pages.dev') || currentHost === 'tanshuonline.com' || currentHost === 'www.tanshuonline.com';
+// The main site must call its own origin so Preview never falls through to Production.
+// A separately hosted Premium Guides frontend may use its explicit API base.
+const API = isMainTanshuSite ? currentOrigin : (buildEnv.VITE_PREMIUM_GUIDES_API_BASE || currentOrigin);
 
 export default function PremiumGuidesShelf({language}:{language:'hi'|'en'}) {
  const hi=language==='hi';
@@ -28,7 +33,7 @@ export default function PremiumGuidesShelf({language}:{language:'hi'|'en'}) {
  };
  useEffect(()=>{const orderId=new URLSearchParams(location.search).get('pg_order_id');if(!orderId)return;let live=true;const savedPhone=sessionStorage.getItem('pg_checkout_phone_'+orderId)||'';(async()=>{setBusy(true);setNotice(hi?'भुगतान सत्यापित किया जा रहा है…':'Verifying payment…');try{const r=await fetch(API+'/api/premium-guides/verify-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId,customerPhone:savedPhone})});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||'Payment verification failed');if(d.isPaid&&d.accessToken){localStorage.setItem(key(d.guideId,d.contentType),d.accessToken);sessionStorage.removeItem('pg_checkout_phone_'+orderId);setNotice(hi?'भुगतान सत्यापित। अब गाइड खोल सकते हैं।':'Payment verified. You can now open your content.');}else setNotice(hi?'भुगतान अभी पुष्टि नहीं हुआ। कंटेंट लॉक रहेगा।':'Payment is not confirmed yet. Content remains locked.');}catch(e){if(live)setNotice(e instanceof Error?e.message:'Payment verification failed.');}finally{if(live){setBusy(false);const u=new URL(location.href);u.searchParams.delete('pg_order_id');history.replaceState({},'',u.toString());}}})();return()=>{live=false;};},[]);
  const restore=async()=>{
-  const ref=restoreRef.trim().toUpperCase();const mobile=restorePhone.replace(/\\D/g,'').slice(-10);
+  const ref=restoreRef.trim().toUpperCase();const mobile=restorePhone.replace(/\D/g,'').slice(-10);
   if(mobile.length!==10||!/^PG_[A-F0-9]{32}$/.test(ref)){setNotice(hi?'सही Order Reference और 10 अंकों का मोबाइल नंबर डालें।':'Enter a valid order reference and registered 10-digit mobile.');return;}
   setBusy(true);setNotice('');
   try{const r=await fetch(API+'/api/premium-guides/verify-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:ref,customerPhone:mobile})});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||'Purchase restore failed.');if(!d.isPaid||!d.accessToken)throw new Error(hi?'इस ऑर्डर का भुगतान Cashfree से पुष्टि नहीं हुआ।':'Cashfree has not confirmed this order as paid.');localStorage.setItem(key(d.guideId,d.contentType),d.accessToken);setRestoreOpen(false);setNotice(hi?'खरीद का एक्सेस वापस मिल गया। गाइड में Open दबाएँ।':'Purchase access restored. Choose Open on the guide card.');}

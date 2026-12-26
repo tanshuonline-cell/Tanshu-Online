@@ -2,7 +2,7 @@ import { cashfreeConfigured, cashfreeEnvironment, cashfreeFetch, type CashfreeEn
 import { hmac, safeEqual } from '../csp/_auth';
 interface Env extends CashfreeEnv { DB?: any; }
 function cors(origin:string){return {'Content-Type':'application/json','Cache-Control':'no-store',...(origin?{'Access-Control-Allow-Origin':origin,'Vary':'Origin'}:{})};}
-function allowedOrigin(origin:string){return /^https:\/\/([a-z0-9-]+\.)?tanshu-premium-guides\.pages\.dev$/i.test(origin)||origin==='https://tanshuonline.com'||origin==='https://www.tanshuonline.com';}
+function allowedOrigin(origin:string){return /^https:\/\/([a-z0-9-]+\.)?(tanshu-premium-guides|tanshu-online)\.pages\.dev$/i.test(origin)||origin==='https://tanshuonline.com'||origin==='https://www.tanshuonline.com';}
 function reply(data:unknown,status:number,origin:string){return new Response(JSON.stringify(data),{status,headers:cors(origin)});}
 export async function onRequestOptions({request}:{request:Request}){const origin=request.headers.get('Origin')||'';if(!allowedOrigin(origin))return new Response(null,{status:403});return new Response(null,{status:204,headers:{...cors(origin),'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'600'}});}
 export async function onRequestPost({request,env}:{request:Request;env:Env}):Promise<Response>{
@@ -11,7 +11,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
  const signingSecret=String(env.ADMIN_SECRET_TOKEN||'');if(!signingSecret||signingSecret.includes('YOUR_'))return reply({success:false,error:'Secure access-token signing is not configured.'},503,origin);
  if(!cashfreeConfigured(env)||!cashfreeEnvironment(env))return reply({success:false,error:'Cashfree credentials or branch-matched environment are not configured. Verification is disabled.'},503,origin);
  try{
-  const body=await request.json() as any;const orderId=String(body.orderId||'').trim();const phone=String(body.customerPhone||'').replace(/\\D/g,'').slice(-10);
+  const body=await request.json() as any;const orderId=String(body.orderId||'').trim();const phone=String(body.customerPhone||'').replace(/\D/g,'').slice(-10);
   if(!/^PG_[A-F0-9]{32}$/.test(orderId)||phone.length!==10)return reply({success:false,error:'A valid order reference and registered 10-digit mobile number are required.'},400,origin);
   const local=await env.DB.prepare('SELECT order_id,cf_order_id,guide_id,content_type,amount_paise,customer_phone,customer_email,order_status FROM premium_guide_orders WHERE order_id=? LIMIT 1').bind(orderId).first();
   if(!local)return reply({success:false,error:'Order not found.'},404,origin);

@@ -4,7 +4,7 @@ interface Env { DB?: any; }
 const baseHeaders = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
 function headersFor(request: Request): Record<string,string> {
   const origin = request.headers.get('Origin') || '';
-  const allowed = /^https:\/\/([a-z0-9-]+\.)?tanshu-premium-guides\.pages\.dev$/i.test(origin)
+  const allowed = /^https:\/\/([a-z0-9-]+\.)?(tanshu-premium-guides|tanshu-online)\.pages\.dev$/i.test(origin)
     || origin === 'https://tanshuonline.com' || origin === 'https://www.tanshuonline.com';
   return { ...baseHeaders, ...(allowed ? { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' } : {}) };
 }
