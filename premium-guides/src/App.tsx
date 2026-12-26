@@ -64,7 +64,7 @@ function normalizeSearchText(value:string):string {
   return value.toLocaleLowerCase('hi-IN').normalize('NFKC')
     .replace(/[\u200B-\u200D\uFEFF]/g,'')
     .replace(/[़]/g,'')
-    .replace(/[^\p{L}\p{N}]+/gu,' ')
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu,' ')
     .trim();
 }
 function expandSearchTerm(term:string):string[] {
@@ -109,14 +109,14 @@ function App() {
   const filtered=useMemo(()=>{
     const normalizedQuery=normalizeSearchText(query);
     const stopWords=new Set(['में','का','की','के','से','और','को','पर','है','हैं','the','and','for','in','on','of','to']);
-    const terms=normalizedQuery.split(/\\s+/).filter(term=>term.length>1&&!stopWords.has(term));
+    const terms=normalizedQuery.split(/\s+/).filter(term=>term.length>1&&!stopWords.has(term));
     const selectedState=stateMap[state];
     return guides.filter(g=>{
       const cat=category==='सभी गाइड'||g.category===category;
       const namedStates=['Bihar','Uttar Pradesh','Jharkhand','Odisha','Madhya Pradesh','Rajasthan'];
       const st=state===ALL_STATES ? true : state==='अन्य राज्य' ? g.states.includes('All India')||g.states.some(s=>!namedStates.includes(s)) : g.states.includes('All India')||g.states.includes(selectedState ?? '');
       const hay=normalizeSearchText([g.title,g.hindi,g.category,g.categoryHindi,g.description,g.descriptionHindi,...g.keywords,...g.topics,...g.states].join(' '));
-      const hayTokens=hay.split(/\\s+/).filter(Boolean);
+      const hayTokens=hay.split(/\s+/).filter(Boolean);
       const searchMatch=terms.length===0||terms.every(term=>{
         const aliases=expandSearchTerm(term);
         return aliases.some(alias=>hay.includes(alias))||aliases.some(alias=>hayTokens.some(candidate=>searchTokenMatches(alias,candidate)));
