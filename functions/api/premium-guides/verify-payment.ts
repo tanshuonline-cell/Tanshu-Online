@@ -16,6 +16,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
   const local=await env.DB.prepare('SELECT order_id,cf_order_id,guide_id,content_type,amount_paise,customer_phone,customer_email,order_status FROM premium_guide_orders WHERE order_id=? LIMIT 1').bind(orderId).first();
   if(!local)return reply({success:false,error:'Order not found.'},404,origin);
   if(String(local.customer_phone)!==phone)return reply({success:false,error:'The mobile number does not match this payment order.'},403,origin);
+  if(String(local.content_type)==='video')return reply({success:false,error:'Video courses are coming soon. Video payment verification is paused.'},409,origin);
   const [cfOrder,attempts]=await Promise.all([cashfreeFetch(env,'/orders/'+encodeURIComponent(orderId)),cashfreeFetch(env,'/orders/'+encodeURIComponent(orderId)+'/payments')]);
   if(String(cfOrder.order_id||'')!==orderId||String(cfOrder.order_currency||'').toUpperCase()!=='INR'||Math.round(Number(cfOrder.order_amount)*100)!==Number(local.amount_paise))return reply({success:false,error:'Cashfree order amount or currency does not match the saved order.'},409,origin);
   const cfPhone=String(cfOrder.customer_details?.customer_phone||'').replace(/\D/g,'').slice(-10);

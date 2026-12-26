@@ -4,7 +4,7 @@ import { BookOpen, Video, Headphones, LockKeyhole, X } from 'lucide-react';
 type Item = { id:string; slug:string; title:string; description:string; homepage_featured:boolean;
  blog:{access:'free'|'paid';price:number;content:any}|null;
  audio:{source_type:string;source_url:string}|null;
- video:{access:'free'|'paid';price:number;title:string;description:string;thumbnail_url:string|null;lesson_count?:number;source_type?:string;source_url?:string}|null };
+ video:{status?:'coming-soon'|'available';access:'free'|'paid';price:number;title:string;description:string;thumbnail_url:string|null;lesson_count?:number;source_type?:string;source_url?:string}|null };
 const buildEnv = (import.meta as any).env || {};
 const currentOrigin = typeof window !== 'undefined' ? window.location.origin : '';
 const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
@@ -64,6 +64,7 @@ export default function PremiumGuidesShelf({language}:{language:'hi'|'en'}) {
     {item.blog&&<div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,borderTop:'1px solid #edf0f1',paddingTop:10}}><span><BookOpen size={15} style={{verticalAlign:'middle',marginRight:6}}/>{hi?'लिखित गाइड':'Written guide'}</span>{item.blog.access==='free'?<button style={buttonStyle} onClick={()=>showFree(item,'blog')}>{hi?'मुफ्त पढ़ें':'Read free'}</button>:localStorage.getItem(key(item.id,'blog'))?<button style={buttonStyle} onClick={()=>void openPaid(item,'blog')}>{hi?'खोलें':'Open'}</button>:<button style={buttonStyle} onClick={()=>{setChosen({item,kind:'blog'});setNotice('');}}>{hi?'खरीदें':'Buy'} · ₹{item.blog.price}</button>}</div>}
     {item.audio&&<div style={{display:'flex',alignItems:'center',justifyContent:'space-between',borderTop:'1px solid #edf0f1',paddingTop:10}}><span><Headphones size={15} style={{verticalAlign:'middle',marginRight:6}}/>{hi?'ऑडियो':'Audio'}</span><a href={item.audio.source_url} target="_blank" rel="noreferrer" style={{color:'#936c35',fontWeight:700}}>{hi?'सुनें':'Listen'}</a></div>}
     {item.video&&<div style={{borderTop:'1px solid #edf0f1',paddingTop:14,display:'grid',gap:10}}>
+     {item.video.status==='coming-soon'?<div style={{border:'1px solid #ead9b4',background:'#fbf6e9',borderRadius:12,padding:14,textAlign:'center'}}><Video size={22} style={{margin:'0 auto 8px',color:'#9b753b'}}/><strong style={{display:'block',color:'#6f542d'}}>{hi?'जल्द आ रहा है':'Coming Soon'}</strong><p style={{fontSize:12,color:'#71808a',margin:'6px 0 0'}}>{hi?'वीडियो कोर्स तैयार होते ही यहाँ उपलब्ध होगा। अभी कोई खरीद या भुगतान उपलब्ध नहीं है।':'The video course will appear here when it is ready. Purchasing and payment are not available yet.'}</p></div>:<>
      <div style={{display:'flex',alignItems:'center',gap:7,fontWeight:800,color:'#263b4c'}}><Video size={17}/>{hi?'पूरा वीडियो कोर्स':'Complete video course'}</div>
      {item.video.thumbnail_url&&<img src={item.video.thumbnail_url} alt={item.video.title||item.title} style={{width:'100%',maxHeight:170,objectFit:'cover',borderRadius:11,background:'#e8edf0'}}/>}
      <div><strong style={{color:'#203344'}}>{item.video.title||item.title}</strong><p style={{fontSize:12,color:'#71808a',lineHeight:1.65,margin:'5px 0'}}>{item.video.description}</p></div>
@@ -72,6 +73,7 @@ export default function PremiumGuidesShelf({language}:{language:'hi'|'en'}) {
       <span style={{fontWeight:800,color:'#8c672f'}}>{item.video.access==='paid'?'₹'+item.video.price:(hi?'मुफ्त':'Free')}</span>
       {item.video.access==='free'?<button style={buttonStyle} onClick={()=>showFree(item,'video')}>{hi?'मुफ्त देखें':'Watch free'}</button>:item.video.lesson_count===0?<button disabled style={{...buttonStyle,opacity:.55,cursor:'not-allowed'}}>{hi?'वीडियो जल्द उपलब्ध होगा':'Course lessons coming soon'}</button>:localStorage.getItem(key(item.id,'video'))?<button style={buttonStyle} onClick={()=>void openPaid(item,'video')}>{hi?'कोर्स खोलें':'Open course'}</button>:<button style={buttonStyle} onClick={()=>{setChosen({item,kind:'video'});setNotice('');}}>{hi?'पूरा कोर्स खरीदें':'Buy full course'} · ₹{item.video.price}</button>}
      </div>
+     </>}
     </div>}
    </div>
   </article>)}</div>}

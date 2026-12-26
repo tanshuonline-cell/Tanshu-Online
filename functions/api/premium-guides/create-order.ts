@@ -23,6 +23,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
     const body=await request.json() as any;
     const guideId=String(body.guideId||'').trim();
     const contentType=body.contentType==='blog'?'blog':body.contentType==='video'?'video':'';
+    if(contentType==='video') return json({success:false,error:'Video courses are coming soon. Checkout is not available yet.'},409,origin);
     const phone=String(body.customerPhone||'').replace(/\D/g,'').slice(-10);
     const email=String(body.customerEmail||'').trim().slice(0,254);
     if(!guideId||!contentType||phone.length!==10) return json({success:false,error:'A valid guide, content type and 10-digit mobile number are required.'},400,origin);
