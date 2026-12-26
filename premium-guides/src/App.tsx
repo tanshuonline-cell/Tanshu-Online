@@ -60,7 +60,7 @@ const searchAliases: Record<string,string[]> = {
   'आधार':['aadhaar','aadhar'], 'आधारकार्ड':['aadhaar','aadhar'], 'नेम':['name'], 'नाम':['name'], 'करेक्शन':['correction','update','सुधार'], 'सुधार':['correction','update'], 'डीओबी':['dob','date','birth'], 'डॉब':['dob','date','birth'], 'जन्मतिथि':['dob','date','birth'], 'जन्मदिनांक':['dob','date','birth'], 'चेंज':['change','update','सुधार'], 'अपडेट':['update','change'], 'पता':['address'], 'मोबाइल':['mobile'], 'प्रमाणपत्र':['certificate'], 'प्रमाण':['certificate','proof'], 'पैन':['pan'], 'वोटर':['voter'], 'राशन':['ration'], 'पेंशन':['pension'], 'जमीन':['land'], 'शिकायत':['complaint','grievance'], 'ओटीपी':['otp'], 'खाता':['khata'], 'खेसरा':['khesra'], 'कार्ड':['card','aadhaar','ration'], 'पत्र':['certificate'], 'change':['change','update','correction'], 'correction':['correction','सुधार'],
 };
 function expandSearchTerm(term:string):string[] {
-  const clean=term.toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,'');
+  const clean=term.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
   return [clean,...(searchAliases[clean]??[])];
 }
 
@@ -76,7 +76,7 @@ function App() {
   const [voiceStatus,setVoiceStatus]=useState<'idle'|'listening'|'processing'>('idle');
   const recognitionRef=useRef<SpeechRecognizer|null>(null);
   const filtered=useMemo(()=>{
-    const terms=query.trim().toLocaleLowerCase().split(/\\s+/).filter(Boolean);
+    const terms=query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
     const selectedState=stateMap[state];
     return guides.filter(g=>{
       const cat=category==='सभी गाइड'||g.category===category;
