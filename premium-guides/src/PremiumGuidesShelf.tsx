@@ -43,7 +43,7 @@ export default function PremiumGuidesShelf({language}:{language:'hi'|'en'}) {
    const sdkWindow=window as unknown as {Cashfree?: (options:{mode:'sandbox'|'production'})=>{checkout:(options:{paymentSessionId:string;redirectTarget:string})=>Promise<any>}};
    if(!sdkWindow.Cashfree){await new Promise<void>((resolve,reject)=>{const s=document.createElement('script');s.src='https://sdk.cashfree.com/js/v3/cashfree.js';s.async=true;s.onload=()=>resolve();s.onerror=()=>reject(new Error('Cashfree SDK failed to load.'));document.head.appendChild(s);});}
    if(!sdkWindow.Cashfree)throw new Error('Cashfree SDK unavailable.');
-   await sdkWindow.Cashfree({mode:'sandbox'}).checkout({paymentSessionId:d.paymentSessionId,redirectTarget:'_self'});
+   await sdkWindow.Cashfree({mode:d.environment==='production'?'production':'sandbox'}).checkout({paymentSessionId:d.paymentSessionId,redirectTarget:'_self'});
   }catch(e){setNotice(e instanceof Error?e.message:'Checkout failed.');setBusy(false);}
  };
  const showFree=(item:Item,kind:'blog'|'video')=>{if(kind==='video'&&item.video?.source_url){window.open(item.video.source_url,'_blank','noopener,noreferrer');return;}setOpened({contentType:'blog',guide:{title:item.title,content:item.blog?.content}});};
