@@ -427,3 +427,96 @@
 .heading-speak-button{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:10px;width:29px;height:29px;flex:0 0 29px;border:1px solid #c9d9ce;border-radius:50%;background:#fff;color:#24633f;font-size:13px;font-weight:700;line-height:1;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
 .heading-speak-button:hover,.heading-speak-button:focus-visible{background:#1d7544;color:#fff;border-color:#1d7544;outline:2px solid #b9ddc5;outline-offset:2px}
 .reader-body section>h2,.media-plan-heading h3,.reader-demo-form .demo-form-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+
+/* Premium guide interaction polish: links, directional cues and light icon motion. */
+.guide-reader .inline-official-link a,
+.guide-reader .glossary-feature a,
+.guide-reader .case-official-links a,
+.guide-reader .official-link-list a {
+  color:#124f91!important;
+  border-color:#8db8e5;
+  background:linear-gradient(110deg,#edf6ff,#fff);
+  text-decoration:underline;
+  text-decoration-color:#8db8e5;
+  text-decoration-thickness:1px;
+  text-underline-offset:3px;
+  transition:color .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+.guide-reader .inline-official-link a:hover,
+.guide-reader .glossary-feature a:hover,
+.guide-reader .case-official-links a:hover,
+.guide-reader .official-link-list a:hover {
+  color:#8f2525!important;
+  border-color:#d98b8b;
+  background:#fff3f2;
+  box-shadow:0 4px 13px #164b8018;
+  transform:translateY(-2px);
+}
+.guide-reader .inline-official-link a svg,
+.guide-reader .glossary-feature a svg,
+.guide-reader .case-official-links a svg,
+.guide-reader .official-link-list a svg {
+  color:currentColor;
+  flex:none;
+  animation:guide-link-arrow 1.8s ease-in-out infinite;
+}
+@keyframes guide-link-arrow {0%,100%{transform:translate(0,0)}50%{transform:translate(3px,-1px)}}
+.guide-reader .name-arrow {animation:guide-arrow-nudge 1.7s ease-in-out infinite}
+@keyframes guide-arrow-nudge {0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+.guide-reader .reader-steps li:before {
+  animation:guide-step-pop .55s cubic-bezier(.2,.8,.2,1) both;
+}
+.guide-reader .reader-steps li.guide-reveal.is-visible:before {animation:guide-step-pop .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes guide-step-pop {0%{transform:scale(.55);opacity:.25}75%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.guide-reader .route-icon.home svg {animation:guide-home-build 2.8s ease-in-out infinite;transform-origin:50% 75%}
+.guide-reader .route-icon.centre svg {animation:guide-centre-build 3s ease-in-out infinite;transform-origin:50% 85%}
+.guide-reader .route-icon.verify svg {animation:guide-fingerprint-scan 2.2s ease-in-out infinite}
+@keyframes guide-home-build {0%,100%{transform:translateY(1px) scale(.94);opacity:.8}45%{transform:translateY(-2px) scale(1.08);opacity:1}70%{transform:translateY(0) scale(1)}}
+@keyframes guide-centre-build {0%,100%{transform:translateY(2px) scaleY(.88);opacity:.78}45%{transform:translateY(-1px) scaleY(1.08);opacity:1}70%{transform:translateY(0) scaleY(1)}}
+@keyframes guide-fingerprint-scan {0%,100%{transform:scale(.94);filter:drop-shadow(0 0 0 transparent)}45%{transform:scale(1.08);filter:drop-shadow(0 0 3px currentColor)}70%{transform:scale(1)}}
+.guide-reader .choice-check svg,
+.guide-reader .selected-route-check svg,
+.guide-reader .document-check-grid article>span svg {animation:guide-tick-draw .55s ease-out both}
+@keyframes guide-tick-draw {0%{transform:scale(.45) rotate(-18deg);opacity:.2}65%{transform:scale(1.18) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+.guide-reader .heading-speak-button,
+.guide-reader .route-speak-button {position:relative;overflow:visible}
+.guide-reader .heading-speak-button:after,
+.guide-reader .route-speak-button:after {
+  content:"";
+  position:absolute;
+  inset:-4px;
+  border:1px solid currentColor;
+  border-radius:50%;
+  opacity:0;
+  animation:guide-speaker-vibe 2s ease-out infinite;
+  pointer-events:none;
+}
+@keyframes guide-speaker-vibe {0%{transform:scale(.82);opacity:0}28%{opacity:.28}100%{transform:scale(1.45);opacity:0}}
+.guide-reader .heading-speak-button:not(:hover):not(:focus-visible),
+.guide-reader .route-speak-button:not(:hover):not(:focus-visible) {animation:guide-speaker-breathe 2.6s ease-in-out infinite}
+@keyframes guide-speaker-breathe {0%,100%{box-shadow:0 0 0 0 #24704400}50%{box-shadow:0 0 0 3px #24704412}}
+.guide-reader .guide-whatsapp-icon-link svg {animation:guide-whatsapp-pulse 2.8s ease-in-out infinite}
+@keyframes guide-whatsapp-pulse {0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.1) rotate(-5deg)}}
+.guide-reader .reader-body section>h2.guide-reveal.is-visible,
+.guide-reader .reader-body section.guide-reveal.is-visible>h2 {animation:guide-heading-arrive .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes guide-heading-arrive {0%{transform:translateY(7px);opacity:.65}100%{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce) {
+  .guide-reader .inline-official-link a svg,
+  .guide-reader .glossary-feature a svg,
+  .guide-reader .case-official-links a svg,
+  .guide-reader .official-link-list a svg,
+  .guide-reader .name-arrow,
+  .guide-reader .reader-steps li:before,
+  .guide-reader .route-icon svg,
+  .guide-reader .choice-check svg,
+  .guide-reader .selected-route-check svg,
+  .guide-reader .document-check-grid article>span svg,
+  .guide-reader .heading-speak-button:after,
+  .guide-reader .route-speak-button:after,
+  .guide-reader .heading-speak-button,
+  .guide-reader .route-speak-button,
+  .guide-reader .guide-whatsapp-icon-link svg,
+  .guide-reader .reader-body section>h2.guide-reveal.is-visible,
+  .guide-reader .reader-body section.guide-reveal.is-visible>h2 {animation:none!important}
+}
