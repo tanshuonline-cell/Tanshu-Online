@@ -30,7 +30,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
   await env.DB.batch([
    env.DB.prepare("UPDATE premium_guide_orders SET order_status='PAID',cf_payment_id=?,payment_method=?,raw_verification_json=?,updated_at=CURRENT_TIMESTAMP WHERE order_id=? AND order_status IN ('PENDING','PAID')").bind(cfPaymentId,String(successful.payment_group||successful.payment_method||'Cashfree'),JSON.stringify({order_status:cfOrder.order_status,cf_payment_id:cfPaymentId,payment_status:successful.payment_status,payment_amount:successful.payment_amount,payment_currency:successful.payment_currency}),orderId),
    env.DB.prepare(`INSERT INTO premium_guide_access (id,customer_phone,customer_email,guide_id,content_type,order_id,is_revoked)
-    VALUES(?,?,?,?,?,?,0) ON CONFLICT(order_id) DO UPDATE SET is_revoked=0,revocation_reason=NULL,updated_at=CURRENT_TIMESTAMP`).bind(crypto.randomUUID(),local.customer_phone,local.customer_email||null,local.guide_id,local.content_type,orderId)
+    VALUES(?,?,?,?,?,?,0) ON CONFLICT(order_id) DO NOTHING`).bind(crypto.randomUUID(),local.customer_phone,local.customer_email||null,local.guide_id,local.content_type,orderId)
   ]);
   const payload=btoa(JSON.stringify({orderId,guideId:String(local.guide_id),contentType:String(local.content_type),phone:String(local.customer_phone),exp:Date.now()+30*24*60*60*1000}));
   const accessToken=payload+'.'+await hmac(payload,signingSecret);
