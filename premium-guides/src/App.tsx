@@ -58,7 +58,7 @@ const stateMap: Record<string,string> = {'बिहार':'Bihar','उत्त
 const stateEnglish: Record<string,string> = {'सभी राज्य':'All states','बिहार':'Bihar','उत्तर प्रदेश':'Uttar Pradesh','झारखंड':'Jharkhand','ओडिशा':'Odisha','मध्य प्रदेश':'Madhya Pradesh','राजस्थान':'Rajasthan','अन्य राज्य':'Other states'};
 
 const searchAliases: Record<string,string[]> = {
-  'आधार':['aadhaar','aadhar'], 'आधारकार्ड':['aadhaar','aadhar'], 'नेम':['name'], 'नाम':['name'], 'करेक्शन':['correction','update','सुधार'], 'सुधार':['correction','update'], 'डीओबी':['dob','date','birth'], 'डॉब':['dob','date','birth'], 'जन्मतिथि':['dob','date','birth'], 'जन्मदिनांक':['dob','date','birth'], 'चेंज':['change','update','सुधार'], 'अपडेट':['update','change'], 'पता':['address'], 'मोबाइल':['mobile'], 'प्रमाणपत्र':['certificate'], 'प्रमाण':['certificate','proof'], 'पैन':['pan'], 'वोटर':['voter'], 'राशन':['ration'], 'पेंशन':['pension'], 'जमीन':['land'], 'शिकायत':['complaint','grievance'], 'ओटीपी':['otp'], 'खाता':['khata'], 'खेसरा':['khesra'], 'कार्ड':['card','aadhaar','ration'], 'पत्र':['certificate'], 'change':['change','update','correction'], 'correction':['correction','सुधार'],
+  'आधार':['aadhaar','aadhar'], 'आधारकार्ड':['aadhaar','aadhar'], 'नेम':['name'], 'नाम':['name'], 'करेक्शन':['correction','update','सुधार'], 'करेक्शन':['correction','update','सुधार'], 'सुधार':['correction','update'], 'डीओबी':['dob','date','birth'], 'डॉब':['dob','date','birth'], 'जन्मतिथि':['dob','date','birth'], 'जन्मदिनांक':['dob','date','birth'], 'चेंज':['change','update','सुधार'], 'अपडेट':['update','change'], 'पता':['address'], 'मोबाइल':['mobile'], 'प्रमाणपत्र':['certificate','proof'], 'प्रमाण':['certificate','proof'], 'पत्र':['certificate'], 'जाति':['caste'], 'कास्ट':['caste'], 'बिहार':['bihar'], 'झारखंड':['jharkhand'], 'उत्तरप्रदेश':['uttar pradesh','up'], 'यूपी':['uttar pradesh','up'], 'ओडिशा':['odisha'], 'मध्यप्रदेश':['madhya pradesh'], 'राजस्थान':['rajasthan'], 'पैन':['pan'], 'वोटर':['voter'], 'राशन':['ration'], 'पेंशन':['pension'], 'जमीन':['land'], 'शिकायत':['complaint','grievance'], 'ओटीपी':['otp'], 'खाता':['khata'], 'खेसरा':['khesra'], 'कार्ड':['card','aadhaar','ration'], 'change':['change','update','correction'], 'correction':['correction','सुधार'],
 };
 function expandSearchTerm(term:string):string[] {
   const clean=term.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
@@ -83,7 +83,7 @@ function App() {
       const cat=category==='सभी गाइड'||g.category===category;
       const namedStates=['Bihar','Uttar Pradesh','Jharkhand','Odisha','Madhya Pradesh','Rajasthan'];
       const st=state===ALL_STATES ? true : state==='अन्य राज्य' ? g.states.includes('All India')||g.states.some(s=>!namedStates.includes(s)) : g.states.includes('All India')||g.states.includes(selectedState ?? '');
-      const hay=[g.title,g.hindi,g.category,g.categoryHindi,g.description,g.descriptionHindi,...g.keywords,...g.topics].join(' ').toLocaleLowerCase();
+      const hay=[g.title,g.hindi,g.category,g.categoryHindi,g.description,g.descriptionHindi,...g.keywords,...g.topics,...g.states].join(' ').toLocaleLowerCase();
       const searchMatch=terms.length===0||terms.every(term=>expandSearchTerm(term).some(alias=>hay.includes(alias)));
       return cat&&st&&searchMatch;
     });
