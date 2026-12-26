@@ -85,7 +85,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
           thumbnail_url: row.video_thumbnail_url,
           lesson_count: Number(row.video_lesson_count || (Number(row.video_lesson_total||0)===0 && row.video_source_url ? 1 : 0)),
           ...(videoFree ? { source_type: row.video_source_type, source_url: row.video_source_url } : {})
-        } : { status: 'coming-soon', thumbnail_url: guideThumbnails[row.slug] || publicThumbnail(row.video_thumbnail_url) }) : null,
+        } : { status: 'coming-soon', thumbnail_url: guideThumbnails[row.slug] || guideThumbnails[row.id] || publicThumbnail(row.video_thumbnail_url) }) : null,
         updated_at: row.updated_at
       };
     });
