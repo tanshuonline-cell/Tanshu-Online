@@ -178,6 +178,8 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   }, [language]);
 
+
+  const [selectedCase, setSelectedCase] = useState(0);
   useEffect(() => {
     const root = document.querySelector('.reader-body');
     if (!root) return;
@@ -220,7 +222,6 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
     return () => cleanups.forEach(cleanup => cleanup());
   }, [language, selectedCase, activeSpeechTarget, speechState]);
 
-  const [selectedCase, setSelectedCase] = useState(0);
   const toggleRouteReading = (event: MouseEvent<HTMLButtonElement>, targetId: string) => {
     event.preventDefault();
     event.stopPropagation();
