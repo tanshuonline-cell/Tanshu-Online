@@ -26,14 +26,15 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
    return response({success:true,contentType:'blog',guide:{id:row.id,slug:row.slug,title:row.title,description:row.description,content}},200,origin);
   }
   if(Number(row.video_enabled)!==1||row.video_access_mode!=='paid')return response({success:false,error:'Paid video access is no longer enabled or configured.'},409,origin);
-  const lessonResult=await env.DB.prepare('SELECT id, lesson_number, title, description, source_type, source_url, thumbnail_url FROM premium_guide_video_lessons WHERE guide_id=? AND is_published=1 ORDER BY lesson_number ASC').bind(row.id).all();
-  const lessons=(lessonResult.results||[]).map((lesson:any)=>({
+  const lessonResult=await env.DB.prepare('SELECT id, lesson_number, title, description, source_type, source_url, thumbnail_url, is_published FROM premium_guide_video_lessons WHERE guide_id=? ORDER BY lesson_number ASC').bind(row.id).all();
+  const allLessons=lessonResult.results||[];
+  const lessons=allLessons.filter((lesson:any)=>Number(lesson.is_published)===1).map((lesson:any)=>({
    id:String(lesson.id),lessonNumber:Number(lesson.lesson_number),title:String(lesson.title),
    description:String(lesson.description||''),sourceType:String(lesson.source_type),
    sourceUrl:String(lesson.source_url),thumbnailUrl:lesson.thumbnail_url||null
   }));
   // Backward compatibility for guides that still have their original single-video fields.
-  if(!lessons.length&&row.video_source_url)lessons.push({
+  if(!allLessons.length&&row.video_source_url)lessons.push({
    id:'legacy-'+String(row.id),lessonNumber:1,title:String(row.video_title||'Lesson 1'),
    description:String(row.video_description||''),sourceType:String(row.video_source_type||'google-drive'),
    sourceUrl:String(row.video_source_url),thumbnailUrl:row.video_thumbnail_url||null
