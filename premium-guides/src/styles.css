@@ -841,3 +841,44 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
  .purchase-restore-entry>.guide-read-button{width:100%!important;max-width:360px;font-size:13px}
 }
 /* Content must remain visible even if an intersection observer misses a scroll event. */
+
+/* Academy-style video purchase information panel. Checkout remains locked until a video is published and activated. */
+.pg-video-offer-backdrop{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,20,34,.68);backdrop-filter:blur(5px);overflow-y:auto}
+.pg-video-offer-modal{width:min(680px,100%);max-height:min(92vh,900px);overflow:auto;background:#fff;border-radius:20px;box-shadow:0 28px 90px rgba(0,0,0,.28);color:#182538}
+.pg-video-offer-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:23px 26px 18px;background:linear-gradient(110deg,#f4f8fc,#fff8ec)}
+.pg-video-offer-header>div>span{font-size:10px;font-weight:900;letter-spacing:1.5px;color:#7b8795}
+.pg-video-offer-header h2{margin:7px 0 0;font-size:23px;line-height:1.25;color:#172a43}
+.pg-video-offer-header>button{flex:0 0 38px;width:38px;height:38px;border:0;border-radius:12px;background:#e8eef5;color:#263b55;display:grid;place-items:center;cursor:pointer}
+.pg-video-offer-body{padding:22px 26px 26px}
+.pg-video-offer-course{display:flex;align-items:center;gap:14px;padding:15px 16px;border-radius:14px;background:#f3f7fb}
+.pg-video-offer-lock{width:46px;height:46px;flex:0 0 46px;border-radius:14px;background:#e2edf8;color:#235781;display:grid;place-items:center}
+.pg-video-offer-course small{display:block;font-size:9px;font-weight:900;letter-spacing:1.2px;color:#7c8997}
+.pg-video-offer-course h3{font-size:17px;line-height:1.35;margin:4px 0 7px;color:#172a43}
+.pg-video-offer-status{display:inline-flex;padding:5px 9px;border-radius:20px;background:#fff0d8;color:#95601b;font-size:9px;font-weight:900;letter-spacing:.7px}
+.pg-video-offer-pricing{margin-top:17px;padding:4px 16px;border-radius:14px;background:#fbfcfd}
+.pg-video-offer-pricing>div{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #edf0f3;font-size:13px}
+.pg-video-offer-pricing>div:last-child{border-bottom:0}
+.pg-video-offer-pricing>div>span{color:#647184}
+.pg-video-offer-pricing strong{color:#1b2b40;font-size:14px}
+.pg-video-offer-pricing .pg-video-offer-old{text-decoration:line-through;color:#8a95a3}
+.pg-video-offer-pricing .pg-video-offer-discount{color:#16835a}
+.pg-video-offer-pricing .pg-video-offer-total{margin:0 -16px;padding:14px 16px;border-radius:0 0 14px 14px;background:#eef5fb}
+.pg-video-offer-pricing .pg-video-offer-total span{font-weight:800;color:#233b57}
+.pg-video-offer-pricing .pg-video-offer-total strong{font-size:20px;color:#183f69}
+.pg-video-offer-facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.pg-video-offer-facts>div{display:flex;align-items:center;gap:11px;min-width:0;padding:13px;border-radius:13px;background:#f5f8fb}
+.pg-video-offer-facts>div>svg{width:20px;height:20px;flex:0 0 20px;color:#27618b}
+.pg-video-offer-facts small,.pg-video-offer-facts b{display:block}
+.pg-video-offer-facts small{font-size:10px;color:#778496;margin-bottom:4px}
+.pg-video-offer-facts b{font-size:12px;line-height:1.4;color:#23364e}
+.pg-video-offer-benefits{display:grid;gap:9px;margin:16px 2px}
+.pg-video-offer-benefits p{display:flex;align-items:flex-start;gap:9px;margin:0;font-size:12px;line-height:1.5;color:#526174}
+.pg-video-offer-benefits svg{width:16px;height:16px;flex:0 0 16px;color:#21936b;margin-top:1px}
+.pg-video-offer-coming{display:flex;align-items:flex-start;gap:10px;padding:13px 14px;border-radius:12px;background:#fff6e8;color:#80551d;font-size:12px;line-height:1.5}
+.pg-video-offer-coming svg{flex:0 0 18px;margin-top:1px}
+.pg-video-offer-next{display:grid;gap:5px;margin-top:14px;padding:13px 15px;border-radius:12px;background:#f3f5f8}
+.pg-video-offer-next>span{font-size:9px;font-weight:900;letter-spacing:1px;color:#8290a0}
+.pg-video-offer-next>b{font-size:12px;color:#273b54}
+.pg-video-offer-next>small{font-size:10px;color:#788596}
+.pg-video-offer-pay{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:48px;margin-top:15px;border:0;border-radius:12px;background:#dce2e9;color:#6f7a87;font-size:14px;font-weight:900;cursor:not-allowed}
+@media(max-width:560px){.pg-video-offer-backdrop{padding:10px;align-items:flex-start}.pg-video-offer-modal{max-height:calc(100vh - 20px);border-radius:16px}.pg-video-offer-header{padding:18px 17px 15px}.pg-video-offer-header h2{font-size:19px}.pg-video-offer-body{padding:16px 16px 19px}.pg-video-offer-course h3{font-size:15px}.pg-video-offer-facts{gap:8px}.pg-video-offer-facts>div{padding:10px;gap:8px}.pg-video-offer-facts b{font-size:11px}.pg-video-offer-pricing>div{font-size:12px}}
