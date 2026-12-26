@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { ExternalLink, ShieldCheck, Home, Building2, Fingerprint, FileCheck2, Check, MessageCircle, Volume2, Pause, Play, Video, LockKeyhole } from 'lucide-react';
 
-type Props = { language: 'hi' | 'en'; onLanguageChange: () => void; onClose: () => void };
+type Props = { language: 'hi' | 'en'; brandDp?: string | null; thumbnailUrl?: string | null; onLanguageChange: () => void; onClose: () => void };
 
 const officialLinks = [
   { label: 'UIDAI – Name update and FAQs', url: 'https://uidai.gov.in/hi/enrolment-and-update' },
@@ -118,23 +118,9 @@ function WhatsAppHelp({ hi, topic, download = false }: { hi: boolean; topic: str
   </div>;
 }
 
-export default function AadhaarNameGuide({ language, onLanguageChange, onClose }: Props) {
+export default function AadhaarNameGuide({ language, brandDp, thumbnailUrl, onLanguageChange, onClose }: Props) {
   const hi = language === 'hi';
-  const [videoThumbnail,setVideoThumbnail]=useState<string|null>(null);
-  useEffect(()=>{
-    const env=(import.meta as any).env||{};
-    const host=window.location.hostname,origin=window.location.origin;
-    const isMain=host==='tanshu-online.pages.dev'||host.endsWith('.tanshu-online.pages.dev')||host==='tanshuonline.com'||host==='www.tanshuonline.com';
-    const api=isMain?origin:(env.VITE_PREMIUM_GUIDES_API_BASE||origin);
-    let live=true;
-    fetch(api+'/api/premium-guides',{cache:'no-store'}).then(r=>r.json()).then(data=>{
-      if(!live||!data.success||!Array.isArray(data.guides))return;
-      const item=data.guides.find((entry:any)=>entry.slug==='aadhaar-name'||String(entry.title||'').trim().toLowerCase()==='aadhaar name and surname correction');
-      const candidate=item?.video?.status==='coming-soon'?item.video.thumbnail_url:null;
-      if(typeof candidate==='string'&&candidate.startsWith('https://'))setVideoThumbnail(candidate);
-    }).catch(()=>{});
-    return()=>{live=false;};
-  },[]);
+  const videoThumbnail=thumbnailUrl||null;
   const [speechState, setSpeechState] = useState<'idle'|'speaking'|'paused'>('idle');
   const [speechNotice, setSpeechNotice] = useState('');
   const [activeSpeechTarget, setActiveSpeechTarget] = useState<string | null>(null);
@@ -302,7 +288,7 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
   return <div className="guide-reader-overlay" onPointerMove={applyLensSelection} onPointerDown={handleLensPointerDown} onPointerUp={handleLensPointerUp} onPointerCancel={handleLensPointerUp} onContextMenu={(event)=>{if(lensEnabled)event.preventDefault();}} role="dialog" aria-modal="true" aria-labelledby="aadhaar-name-guide-title">
     <div className="guide-reader">
       <div className="guide-reader-top">
-        <a className="reader-brand" href="#" onClick={(event)=>{event.preventDefault();onClose();}} aria-label="Tanshu Online Premium Guides home"><span className="reader-brand-mark">T<span>.</span></span><span><b>TANSHU ONLINE</b><small>PREMIUM GUIDES</small></span></a>
+        <a className="reader-brand" href="#" onClick={(event)=>{event.preventDefault();onClose();}} aria-label="Tanshu Online Premium Guides home"><span className="reader-brand-mark">{brandDp?<img src={brandDp} alt="Tanshu Online DP" className="premium-reader-dp"/>:<span>T<span>.</span></span>}</span><span><b>TANSHU ONLINE</b><small>PREMIUM GUIDES</small></span></a>
         <nav className="reader-nav-links" aria-label={hi?'मुख्य नेविगेशन':'Main navigation'}>
           <a href="#guides" onClick={onClose}>{hi?'समस्या खोजें':'Find a problem'}</a>
           <a href="#how-it-works" onClick={onClose}>{hi?'कैसे मदद मिलेगी':'How it works'}</a>
