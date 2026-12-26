@@ -30,7 +30,7 @@ function toBool(value: unknown): number { return value === true || value === 1 ?
 
 export async function onRequestGet({ request, env }: { request: Request; env: Env }): Promise<Response> {
   if (!await isAdmin(request, env)) return reply({ success: false, error: 'Admin authentication required.' }, 401);
-  if (!env.DB) return reply({ success: false, error: 'Preview D1 binding DB is unavailable.' }, 503);
+  if (!env.DB) return reply({ success: false, error: 'Premium Guides D1 binding DB is unavailable.' }, 503);
   try {
     const { results } = await env.DB.prepare('SELECT * FROM premium_guides ORDER BY updated_at DESC').all();
     const guides = (results || []).map((row: any) => ({ ...row,
