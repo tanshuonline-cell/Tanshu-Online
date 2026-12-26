@@ -412,3 +412,13 @@
  .reader-footer-bottom{flex-direction:column;gap:8px}
  .reader-site-footer{padding:25px 20px 20px}
 }
+
+/* Sticky branded reader header; footer remains in normal document flow. */
+.guide-reader-overlay{overflow-y:auto;overscroll-behavior:contain}
+.guide-reader-top{position:sticky;top:0;z-index:100;background:#101d2b;box-shadow:0 2px 8px #07111c24}
+.route-card-heading{display:flex;align-items:center;gap:10px;min-width:0}
+.route-card-heading>b{flex:1;min-width:0}
+.route-speak-button{width:30px;height:30px;flex:0 0 30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #d9e5dc;border-radius:50%;background:#fff;color:#286343;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.route-speak-button:hover,.route-speak-button:focus-visible{background:#1d7544;color:#fff;border-color:#1d7544;outline:2px solid #b9ddc5;outline-offset:2px}
+.route-speak-button svg{width:15px;height:15px}
+@media(max-width:650px){.guide-reader-top{position:sticky;top:0;align-items:center;flex-direction:row}.route-speak-button{width:28px;height:28px;flex-basis:28px}}
