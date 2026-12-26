@@ -1,6 +1,8 @@
 // Public, read-only Premium Guides catalogue.
 // Paid blog bodies and paid video playback URLs are never returned by this endpoint.
 interface Env { DB?: any; }
+// Keep paid video courses unavailable until the real customer-ready lessons are approved.
+const VIDEO_COURSES_AVAILABLE = false;
 const baseHeaders = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
 function headersFor(request: Request): Record<string,string> {
   const origin = request.headers.get('Origin') || '';
@@ -30,13 +32,13 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
         homepage_featured: Boolean(row.homepage_featured),
         blog: row.blog_enabled ? { access: row.blog_access_mode, price: Number(row.blog_price_paise || 0) / 100, content: blogContent } : null,
         audio: row.audio_enabled ? { source_type: row.audio_source_type, source_url: row.audio_source_url } : null,
-        video: row.video_enabled ? {
+        video: row.video_enabled ? (VIDEO_COURSES_AVAILABLE ? {
           access: row.video_access_mode, price: Number(row.video_price_paise || 0) / 100,
           title: row.video_title, description: row.video_description,
           thumbnail_url: row.video_thumbnail_url,
           lesson_count: Number(row.video_lesson_count || (Number(row.video_lesson_total||0)===0 && row.video_source_url ? 1 : 0)),
           ...(videoFree ? { source_type: row.video_source_type, source_url: row.video_source_url } : {})
-        } : null,
+        } : { status: 'coming-soon' }) : null,
         updated_at: row.updated_at
       };
     });
