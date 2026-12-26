@@ -17,7 +17,7 @@ const blankGuide = (): Guide => ({
   blog_content:{sections:[]}, audio_enabled:false, audio_source_type:'', audio_source_url:'',
   video_enabled:true, video_access_mode:'paid', video_price:199, video_title:'Complete practical video lesson',
   video_description:'Step-by-step practical demonstration of the process.', video_source_type:'google-drive',
-  video_source_url:'', video_thumbnail_url:''
+  video_source_url:'', video_thumbnail_url:'', video_lessons:[{lesson_number:1,title:'Lesson 1',description:'',source_type:'google-drive',source_url:'',thumbnail_url:'',is_published:true}]
 });
 const slugify = (value:string) => value.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,120);
 const sourceLabels: Record<VideoSource,string> = {'google-drive':'Google Drive','youtube-unlisted':'YouTube Unlisted','youtube-public':'YouTube Public / Free','cloudflare-stream':'Cloudflare Stream (Future)'};
