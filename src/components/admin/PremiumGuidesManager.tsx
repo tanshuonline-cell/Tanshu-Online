@@ -123,7 +123,7 @@ export const PremiumGuidesManager: React.FC = () => {
     <section className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
       <div className="mb-3 flex items-center gap-2"><ImageIcon className="text-amber-600"/><h3 className="font-extrabold text-slate-900">Written guide content</h3></div>
       <p className="mb-2 text-xs text-slate-600">Write the guide in plain text. Separate paragraphs with a blank line. Paid blog text stays server-side until verified access.</p>
-      <textarea className={field+' font-mono text-xs'} rows={10} value={blogText} onChange={e=>setBlogText(e.target.value)}/>
+      <textarea className={field} rows={14} value={blogText} onChange={e=>setBlogText(e.target.value)}/>
     </section>
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
       <div className="flex items-start gap-2 text-sm text-amber-950"><Lock size={17} className="mt-0.5 shrink-0"/><span><strong>Save writes to the Premium Guides D1 tables.</strong><br/>Paid content is not returned by the public catalogue endpoint. Customer payment unlock is not yet activated.</span></div>
