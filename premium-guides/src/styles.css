@@ -96,3 +96,38 @@
 .guide-reveal.is-visible{opacity:1;transform:translateY(0)}
 @media(max-width:700px){.reader-route-grid{grid-template-columns:1fr}.reader-route-grid article{padding:16px}.reader-body section{padding:19px 0}.sample-doc{padding:16px}.guide-reveal{transform:translateY(14px);transition-duration:.7s}}
 @media(prefers-reduced-motion:reduce){.guide-reveal{opacity:1!important;transform:none!important;transition:none!important;will-change:auto}.reader-case-grid article,.official-link-list a{transition:none!important}.reader-case-grid article:hover,.official-link-list a:hover{transform:none}}
+
+/* Aadhaar guide: interactive choices, richer cards and readable text selection */
+.guide-reader ::selection{background:#b88718;color:#172b3c}
+.guide-reader h1,.guide-reader h2,.guide-reader h3{transition:color .22s ease}
+.guide-reader h2:hover,.guide-reader h3:hover{color:#b64035}
+.guide-reader .reader-body b{transition:color .2s ease}
+.guide-reader .reader-body b:hover{color:#b64035}
+.reader-section-intro{margin:-5px 0 16px!important;color:#6b7b83!important}
+.reader-case-grid .reader-choice,.reader-route-grid .route-choice{position:relative;display:block;width:100%;min-width:0;text-align:left;font:inherit;color:inherit;cursor:pointer;border:1px solid #dfe7df;border-radius:15px;padding:20px 22px;background:linear-gradient(145deg,#f1f7f2,#e9f1ec);box-shadow:0 9px 24px #213d330d;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease,background .25s ease}
+.reader-case-grid .reader-choice:nth-child(2){background:linear-gradient(145deg,#f1f5fc,#e7eef8)}
+.reader-case-grid .reader-choice:nth-child(3){background:linear-gradient(145deg,#fff6e9,#f8ecd9)}
+.reader-case-grid .reader-choice:nth-child(4){background:linear-gradient(145deg,#f8eff7,#f1e7f1)}
+.reader-case-grid .reader-choice:hover,.reader-route-grid .route-choice:hover{transform:translateY(-3px);box-shadow:0 14px 30px #213d3318;border-color:#c4a35f}
+.reader-case-grid .reader-choice.selected,.reader-route-grid .route-choice.selected{border:2px solid #b58a28;box-shadow:0 0 0 3px #d9b64b2b,0 13px 28px #60481414}
+.reader-choice .choice-title{display:block;padding-right:30px}
+.reader-choice .choice-title b{font-size:14px;color:#263e4d}
+.reader-choice p,.route-choice p{font-size:12px;line-height:1.85;color:#596d76;margin:9px 0 0}
+.choice-check{position:absolute;right:15px;top:15px;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#fff;color:transparent;border:1px solid #cbd8d1;transition:all .2s}
+.reader-choice.selected .choice-check,.route-choice.selected .choice-check{background:#a77c1d;color:#fff;border-color:#a77c1d}
+.reader-route-grid .route-choice{padding:20px;background:linear-gradient(145deg,#eef5ff,#e6edf7)}
+.reader-route-grid .route-choice:nth-child(2){background:linear-gradient(145deg,#fff5e5,#f7ebd6)}
+.reader-route-grid .route-choice:nth-child(3){background:linear-gradient(145deg,#edf7f0,#e4f0e8)}
+.route-choice>b{display:block;color:#263e4d;font-size:14px;margin:12px 0 7px}
+.route-choice small{display:inline-block;margin-top:12px;background:#ffffffb8;color:#526d68;border-radius:20px;padding:6px 9px;font-size:9px;font-weight:800}
+.stage-explainer,.selected-route-panel{margin-top:15px;border:1px solid #e7d8b4;border-radius:13px;background:linear-gradient(110deg,#fff8e9,#f8f5e9);padding:18px 20px;color:#5e604f;font-size:12px;line-height:1.9}
+.selected-route-panel{margin-top:12px;background:linear-gradient(115deg,#f7f4e9,#f0f5ef);border-color:#e6d7ad}
+.selected-route-heading{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.selected-route-check{width:34px;height:34px;border-radius:11px;background:#a77c1d;color:#fff;display:grid;place-items:center;flex:none}
+.selected-route-heading div{display:grid;gap:3px}
+.selected-route-heading small{font-size:8px;letter-spacing:1.2px;font-weight:900;color:#9a7839}
+.selected-route-heading b{font-size:14px;color:#263e4d}
+.selected-route-panel p{margin:0 0 8px;font-size:13px;line-height:1.9;color:#596c68}
+.selected-route-panel>small{font-size:10px;color:#8b7548;font-weight:700}
+@media(max-width:700px){.reader-case-grid .reader-choice,.reader-route-grid .route-choice{padding:17px}.reader-choice p,.route-choice p{font-size:11px}.stage-explainer,.selected-route-panel{padding:15px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.reader-reader h1,.guide-reader h2,.guide-reader h3,.reader-case-grid .reader-choice,.reader-route-grid .route-choice{transition:none!important}.reader-case-grid .reader-choice:hover,.reader-route-grid .route-choice:hover{transform:none}}
