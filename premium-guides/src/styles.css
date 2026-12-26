@@ -732,7 +732,33 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
   .guide-details svg,.guide-details:not(:has(svg))::after,
   .hero-search>button:last-child svg,.closing-cta>button svg,.text-link svg,
   .trust-strip>div>svg,.topic-list li svg,.featured-points svg,.hero-proof svg,
-  .floating-note.note-top svg,.doc-check svg,.doc-stamp svg,
+  .floating-note.note-top svg,.doc-stamp svg,
   .floating-note.note-bottom,.floating-note.note-bottom svg,.eyebrow,
   .guide-card-bottom svg,.closing-cta .cta-icon svg { animation:none!important; }
+}
+
+
+/* Aadhaar document check: complete the gold ring first, then draw the tick.
+   Scoped only to the document-card check so other homepage icons remain unchanged. */
+.doc-check svg { animation:none!important; overflow:visible; }
+.doc-check svg circle {
+  stroke-dasharray:66;
+  stroke-dashoffset:66;
+  animation: aadhaar-ring-draw .8s cubic-bezier(.2,.8,.2,1) .08s forwards;
+}
+.doc-check svg path {
+  stroke-dasharray:22;
+  stroke-dashoffset:22;
+  animation: aadhaar-tick-draw .38s ease-out .92s forwards;
+}
+@keyframes aadhaar-ring-draw {
+  0% { stroke-dashoffset:66; opacity:.45; }
+  100% { stroke-dashoffset:0; opacity:1; }
+}
+@keyframes aadhaar-tick-draw {
+  0% { stroke-dashoffset:22; opacity:.35; }
+  100% { stroke-dashoffset:0; opacity:1; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .doc-check svg circle,.doc-check svg path { animation:none!important; stroke-dashoffset:0; }
 }
