@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, AudioLines, BookOpen, BookOpenCheck, CalendarDays, Check, FileCheck2, Headphones, Play, RefreshCw, ShieldCheck, UserRoundPen, Video } from 'lucide-react';
+import { ArrowRight, AudioLines, BookOpen, BookOpenCheck, CalendarDays, Check, FileCheck2, Play, RefreshCw, ShieldCheck, UserRoundPen, Video } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 const PREMIUM_GUIDES_URL = 'https://8fee5643.tanshu-premium-guides.pages.dev';
