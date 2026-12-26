@@ -1,6 +1,6 @@
 // Public, read-only Premium Guides catalogue.
 // Paid blog bodies and paid video playback URLs are never returned by this endpoint.
-interface Env { DB?: any; }
+interface Env { DB?: any; ADMIN_SECRET_TOKEN?: string; }
 // Keep paid video courses unavailable until the real customer-ready lessons are approved.
 const VIDEO_COURSES_AVAILABLE = false;
 // Only the admin-supplied thumbnail image is exposed while the course is disabled.
@@ -11,6 +11,20 @@ function publicThumbnail(raw: unknown): string | null {
     const url = new URL(raw);
     return url.protocol === 'https:' ? url.toString() : null;
   } catch { return null; }
+}
+async function hmac(value: string, secret: string): Promise<string> {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const bytes = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
+}
+async function isValidPreviewToken(token: string, env: Env): Promise<boolean> {
+  const secret = env.ADMIN_SECRET_TOKEN || '';
+  if (!secret || !token) return false;
+  const [rawExpiry, suppliedSignature, extra] = token.split('.');
+  const expiry = Number(rawExpiry);
+  if (extra || !Number.isSafeInteger(expiry) || expiry <= Date.now() || expiry > Date.now() + 15 * 60 * 1000 || !suppliedSignature) return false;
+  try { return await hmac('media-preview:' + rawExpiry, secret) === suppliedSignature; }
+  catch { return false; }
 }
 const baseHeaders = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
 function headersFor(request: Request): Record<string,string> {
@@ -23,6 +37,30 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
   const headers = headersFor(request);
   if (!env.DB) return new Response(JSON.stringify({ success:false, error:'Premium Guides catalogue is temporarily unavailable.' }), { status:503, headers });
   try {
+    const url = new URL(request.url);
+    const previewRequested = url.searchParams.get('preview') === '1';
+    const previewMode = previewRequested && await isValidPreviewToken(url.searchParams.get('previewToken') || '', env);
+    const guideThumbnails: Record<string,string> = {};
+    let brandDp: string | null = null;
+    try {
+      const { results: mediaRows } = await env.DB.prepare(
+        "SELECT asset_key, draft_json, published_json FROM site_media_assets WHERE asset_key LIKE 'premium-guide:%'"
+      ).all();
+      for (const mediaRow of mediaRows || []) {
+        const raw = previewMode ? mediaRow.draft_json : mediaRow.published_json;
+        if (!raw) continue;
+        try {
+          const value = JSON.parse(raw);
+          const image = publicThumbnail(value?.imageUrl);
+          if (!image) continue;
+          if (mediaRow.asset_key === 'premium-guide:brand-dp') brandDp = image;
+          else if (String(mediaRow.asset_key).startsWith('premium-guide:')) {
+            const guideId = String(mediaRow.asset_key).slice('premium-guide:'.length);
+            if (/^[a-z0-9-]{1,120}$/.test(guideId)) guideThumbnails[guideId] = image;
+          }
+        } catch { /* Ignore one malformed media row; keep other published assets available. */ }
+      }
+    } catch { /* Keep the public catalogue available if optional media storage is unavailable. */ }
     const { results } = await env.DB.prepare(`SELECT id, slug, title, description, homepage_featured,
       blog_enabled, blog_access_mode, blog_price_paise, blog_content_json,
       audio_enabled, audio_source_type, audio_source_url,
@@ -47,11 +85,11 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
           thumbnail_url: row.video_thumbnail_url,
           lesson_count: Number(row.video_lesson_count || (Number(row.video_lesson_total||0)===0 && row.video_source_url ? 1 : 0)),
           ...(videoFree ? { source_type: row.video_source_type, source_url: row.video_source_url } : {})
-        } : { status: 'coming-soon', thumbnail_url: publicThumbnail(row.video_thumbnail_url) }) : null,
+        } : { status: 'coming-soon', thumbnail_url: guideThumbnails[row.slug] || guideThumbnails[row.id] || publicThumbnail(row.video_thumbnail_url) }) : null,
         updated_at: row.updated_at
       };
     });
-    return new Response(JSON.stringify({ success:true, guides }), { status:200, headers });
+    return new Response(JSON.stringify({ success:true, guides, brand_dp: brandDp, guide_thumbnails: guideThumbnails, previewMode }), { status:200, headers });
   } catch {
     return new Response(JSON.stringify({ success:false, error:'Unable to load Premium Guides.' }), { status:500, headers });
   }

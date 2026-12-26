@@ -1,32 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ArrowLeft, BookOpen, Headphones, Play, Video, LockKeyhole, Languages, ShieldCheck } from 'lucide-react';
 
 type GuideData = {
  id:string; title:string; hindi:string; category:string; categoryHindi:string;
  description:string; descriptionHindi:string; topics:string[]; states:string[];
 };
-type Props={guide:GuideData;language:'hi'|'en';onLanguageChange:()=>void;onClose:()=>void};
-const env=(import.meta as any).env||{};
-const host=typeof window!=='undefined'?window.location.hostname:'';
-const origin=typeof window!=='undefined'?window.location.origin:'';
-const isMain=host==='tanshu-online.pages.dev'||host.endsWith('.tanshu-online.pages.dev')||host==='tanshuonline.com'||host==='www.tanshuonline.com';
-const API=isMain?origin:(env.VITE_PREMIUM_GUIDES_API_BASE||origin);
-
-export default function GenericGuideDetail({guide,language,onLanguageChange,onClose}:Props){
+type Props={guide:GuideData;language:'hi'|'en';brandDp?:string|null;thumbnailUrl?:string|null;onLanguageChange:()=>void;onClose:()=>void};
+export default function GenericGuideDetail({guide,language,brandDp,thumbnailUrl,onLanguageChange,onClose}:Props){
  const hi=language==='hi';
  const [mode,setMode]=useState<'read'|'audio'|'video'>('video');
  const [speaking,setSpeaking]=useState(false);
- const [videoThumbnail,setVideoThumbnail]=useState<string|null>(null);
- useEffect(()=>{
-  let live=true;
-  fetch(API+'/api/premium-guides',{cache:'no-store'}).then(r=>r.json()).then(data=>{
-   if(!live||!data.success||!Array.isArray(data.guides))return;
-   const item=data.guides.find((entry:any)=>String(entry.id)===guide.id||entry.slug===guide.id||String(entry.title||'').trim().toLowerCase()===guide.title.trim().toLowerCase());
-   const candidate=item?.video?.status==='coming-soon'?item.video.thumbnail_url:null;
-   if(typeof candidate==='string'&&candidate.startsWith('https://'))setVideoThumbnail(candidate);
-  }).catch(()=>{});
-  return()=>{live=false;};
- },[guide.id,guide.title]);
+ const videoThumbnail=thumbnailUrl||null;
  const summary=hi?guide.descriptionHindi:guide.description;
  const speak=()=>{
   if(!('speechSynthesis' in window))return;
@@ -38,7 +22,7 @@ export default function GenericGuideDetail({guide,language,onLanguageChange,onCl
  return <div className="guide-reader-overlay" role="dialog" aria-modal="true">
   <div className="guide-reader">
    <div className="guide-reader-top">
-    <a className="reader-brand" href="#" onClick={e=>{e.preventDefault();onClose();}}><span className="reader-brand-mark">T<span>.</span></span><span><b>TANSHU ONLINE</b><small>PREMIUM GUIDES</small></span></a>
+    <a className="reader-brand" href="#" onClick={e=>{e.preventDefault();onClose();}}><span className="reader-brand-mark">{brandDp?<img src={brandDp} alt="Tanshu Online DP" className="premium-reader-dp"/>:<span>T<span>.</span></span>}</span><span><b>TANSHU ONLINE</b><small>PREMIUM GUIDES</small></span></a>
     <nav className="reader-nav-links"><a href="#guides" onClick={onClose}>{hi?'सभी गाइड':'All guides'}</a></nav>
     <div className="reader-top-actions"><button className="reader-language-button" onClick={onLanguageChange}><Languages size={15}/>{hi?'हिंदी':'English'}</button></div>
    </div>
