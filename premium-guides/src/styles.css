@@ -762,7 +762,7 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 .academy-lock-note{display:flex;align-items:center;gap:8px;padding:11px 13px;border:1px solid #ead8b3;border-radius:10px;background:#fff8e9;color:#806238;font-size:10px;font-weight:800}
 .academy-lock-note svg{flex:none}
 .generic-learning-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 17px}
-.generic-learning-tabs button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;border:1px solid #e1e8e4;border-radius:12px;background:linear-gradient(145deg,#f4f8f5,#edf3f0);color:#4b6963;font:800 11px inherit;cursor:pointer;transition:all .2s}
+.generic-learning-tabs button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;border:1px solid #e1e8e4;border-radius:12px;background:linear-gradient(145deg,#f4f8f5,#edf3f0);color:#4b6963;font:800 11px 'DM Sans','Noto Sans Devanagari',sans-serif;cursor:pointer;transition:all .2s}
 .generic-learning-tabs button:nth-child(2){background:linear-gradient(145deg,#f0f5fc,#e8eff8);color:#526f91}
 .generic-learning-tabs button:nth-child(3){background:linear-gradient(145deg,#fff7e8,#f7edda);color:#98723c}
 .generic-learning-tabs button.active{border:2px solid #b58a28;box-shadow:0 0 0 3px #d9b64b25,0 9px 22px #60481410;transform:translateY(-2px)}
@@ -772,5 +772,5 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 .generic-mode-content ul{padding-left:20px}
 .generic-audio-button{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:9px;padding:11px 15px;background:#1e394b;color:#f7dba6;font-weight:800;font-size:11px;cursor:pointer}
 .generic-guide-footnote{margin:20px 0 0;color:#8b9697;font-size:10px;line-height:1.8}
-.aadhaar-academy-video{margin:0 0 30px}
-@media(max-width:700px){.generic-guide-wrap{padding:22px 18px 42px}.generic-guide-heading{padding:26px 0 18px}.academy-video-panel{grid-template-columns:1fr}.academy-video-visual,.academy-video-visual>img{min-height:205px;max-height:235px}.academy-video-copy{padding:22px}.generic-learning-tabs{gap:6px}.generic-learning-tabs button{gap:5px;padding:8px 4px;font-size:9px;flex-direction:column;min-height:65px}.generic-mode-content{padding:18px}}
+.aadhaar-academy-video{margin:18px clamp(20px,7vw,78px) 30px}
+@media(max-width:700px){.generic-guide-wrap{padding:22px 18px 42px}.generic-guide-heading{padding:26px 0 18px}.academy-video-panel{grid-template-columns:1fr}.academy-video-visual,.academy-video-visual>img{min-height:205px;max-height:235px}.academy-video-copy{padding:22px}.aadhaar-academy-video{margin:14px 18px 24px}.generic-learning-tabs{gap:6px}.generic-learning-tabs button{gap:5px;padding:8px 4px;font-size:9px;flex-direction:column;min-height:65px}.generic-mode-content{padding:18px}}
