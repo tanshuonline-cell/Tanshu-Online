@@ -20,6 +20,12 @@ const blankGuide = (): Guide => ({
 });
 const slugify = (value:string) => value.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,120);
 const sourceLabels: Record<VideoSource,string> = {'google-drive':'Google Drive','youtube-unlisted':'YouTube Unlisted','youtube-public':'YouTube Public / Free','cloudflare-stream':'Cloudflare Stream (Future)'};
+const extractBlogText = (value: any): string => {
+  if (typeof value === 'string') return value;
+  if (typeof value?.markdown === 'string') return value.markdown;
+  if (Array.isArray(value?.sections)) return value.sections.map((section: any) => [section.heading || section.title || '', ...(Array.isArray(section.paragraphs) ? section.paragraphs : [section.content || section.body || section.text || ''])].filter(Boolean).join('\\n\\n')).join('\\n\\n');
+  return '';
+};
 
 export const PremiumGuidesManager: React.FC = () => {
   const [guide,setGuide]=useState<Guide>(blankGuide);
@@ -27,7 +33,7 @@ export const PremiumGuidesManager: React.FC = () => {
   const [loading,setLoading]=useState(false);
   const [saving,setSaving]=useState(false);
   const [notice,setNotice]=useState<{ok:boolean;text:string}|null>(null);
-  const [blogJson,setBlogJson]=useState('{"sections":[]}');
+  const [blogText,setBlogText]=useState('');
   const [slugTouched,setSlugTouched]=useState(false);
   const field='w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100';
   const label='mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500';
@@ -42,21 +48,20 @@ export const PremiumGuidesManager: React.FC = () => {
       if(!response.ok||!data.success) throw new Error(data.error||'Guides load नहीं हुईं।');
       const rows:Guide[]=Array.isArray(data.guides)?data.guides:[];
       setGuides(rows);
-      if(rows.length){setGuide(rows[0]);setBlogJson(JSON.stringify(rows[0].blog_content??{sections:[]},null,2));setSlugTouched(true);}
-      else {const fresh=blankGuide();setGuide(fresh);setBlogJson(JSON.stringify(fresh.blog_content,null,2));setSlugTouched(false);}
+      if(rows.length){setGuide(rows[0]);setBlogText(extractBlogText(rows[0].blog_content));setSlugTouched(true);}
+      else {const fresh=blankGuide();setGuide(fresh);setBlogText(extractBlogText(fresh.blog_content));setSlugTouched(false);}
     }catch(error){setNotice({ok:false,text:error instanceof Error?error.message:'Guides load नहीं हुईं।'});}
     finally{setLoading(false);}
   };
   useEffect(()=>{void load();},[]);
   const choose=(id:string)=>{
     const found=guides.find(item=>item.id===id);if(!found)return;
-    setGuide(found);setBlogJson(JSON.stringify(found.blog_content??{sections:[]},null,2));setSlugTouched(true);setNotice(null);
+    setGuide(found);setBlogText(extractBlogText(found.blog_content));setSlugTouched(true);setNotice(null);
   };
   const newGuide=()=>{const fresh=blankGuide();delete fresh.id;setGuide(fresh);setBlogJson(JSON.stringify(fresh.blog_content,null,2));setSlugTouched(false);setNotice(null);};
   const save=async(publish?:boolean)=>{
     setSaving(true);setNotice(null);
-    let blog_content:unknown;
-    try{blog_content=JSON.parse(blogJson);}catch{setNotice({ok:false,text:'Blog content JSON सही नहीं है। पहले JSON ठीक करें।'});setSaving(false);return;}
+    const blog_content={markdown:blogText};
     const payload={...guide,slug:guide.slug||slugify(guide.title),blog_content,is_published:publish===undefined?guide.is_published:publish};
     try{
       const response=await fetch('/api/admin/premium-guides',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
@@ -116,9 +121,9 @@ export const PremiumGuidesManager: React.FC = () => {
       {(guide.video_source_type==='google-drive'||guide.video_source_type==='youtube-unlisted')&&<div className="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-900"><Info size={16}/>Google Drive and Unlisted YouTube links can be forwarded by viewers; this is access gating, not copy-proof DRM.</div>}
     </section>
     <section className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-      <div className="mb-3 flex items-center gap-2"><ImageIcon className="text-amber-600"/><h3 className="font-extrabold text-slate-900">Written guide content (JSON)</h3></div>
-      <p className="mb-2 text-xs text-slate-600">Content is stored in D1. Paid blog content is omitted from the public API. Enter valid JSON for your guide sections.</p>
-      <textarea className={field+' font-mono text-xs'} rows={10} value={blogJson} onChange={e=>setBlogJson(e.target.value)}/>
+      <div className="mb-3 flex items-center gap-2"><ImageIcon className="text-amber-600"/><h3 className="font-extrabold text-slate-900">Written guide content</h3></div>
+      <p className="mb-2 text-xs text-slate-600">Write the guide in plain text. Separate paragraphs with a blank line. Paid blog text stays server-side until verified access.</p>
+      <textarea className={field+' font-mono text-xs'} rows={10} value={blogText} onChange={e=>setBlogText(e.target.value)}/>
     </section>
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
       <div className="flex items-start gap-2 text-sm text-amber-950"><Lock size={17} className="mt-0.5 shrink-0"/><span><strong>Save writes to the Premium Guides D1 tables.</strong><br/>Paid content is not returned by the public catalogue endpoint. Customer payment unlock is not yet activated.</span></div>
