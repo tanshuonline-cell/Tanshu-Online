@@ -126,7 +126,7 @@ export const PremiumGuidesManager: React.FC = () => {
       <textarea className={field} rows={14} value={blogText} onChange={e=>setBlogText(e.target.value)}/>
     </section>
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
-      <div className="flex items-start gap-2 text-sm text-amber-950"><Lock size={17} className="mt-0.5 shrink-0"/><span><strong>Save writes to the Premium Guides D1 tables.</strong><br/>Paid content is not returned by the public catalogue endpoint. Customer payment unlock is not yet activated.</span></div>
+      <div className="flex items-start gap-2 text-sm text-amber-950"><Lock size={17} className="mt-0.5 shrink-0"/><span><strong>Save writes to the Premium Guides D1 tables.</strong><br/>Paid content is not returned by the public catalogue endpoint. Customer checkout unlocks only after server-side Cashfree verification.</span></div>
       <div className="flex flex-wrap gap-2"><button type="button" disabled={saving||loading} onClick={()=>void save(false)} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 disabled:opacity-50"><Save size={16}/> Save draft</button><button type="button" disabled={saving||loading} onClick={()=>void save(true)} className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-slate-950 disabled:opacity-50">{guide.is_published?<EyeOff size={16}/>:<Eye size={16}/>} {guide.is_published?'Save & keep published':'Publish guide'}</button></div>
     </div>
   </div>;
