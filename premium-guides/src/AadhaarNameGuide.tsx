@@ -8,7 +8,6 @@ const officialLinks = [
   { label: 'Book / locate an Aadhaar centre', url: 'https://bhuvan-app3.nrsc.gov.in/aadhaar/' },
   { label: 'myAadhaar portal', url: 'https://myaadhaar.uidai.gov.in/' },
   { label: 'UIDAI – Aadhaar Seva Kendra and charges', url: 'https://www.uidai.gov.in/en/aadhaar-seva-kendra' },
-  { label: 'UIDAI helpline 1947 / grievance', url: 'https://uidai.gov.in/en/contact-support/ grievance-redressal.html' },
 ];
 
 export default function AadhaarNameGuide({ language, onClose }: Props) {
@@ -24,7 +23,7 @@ export default function AadhaarNameGuide({ language, onClose }: Props) {
           <article><b>{hi?'छोटी स्पेलिंग गलती':'Minor spelling error'}</b><p>{hi?'नाम वही है, लेकिन अक्षर/वर्तनी गलत है। सही नाम दिखाने वाला मान्य PoI दस्तावेज़ तैयार रखें।':'The intended name is unchanged but its spelling is wrong. Prepare an accepted Proof of Identity (PoI) document showing the correct name.'}</p></article>
           <article><b>{hi?'सरनेम जोड़ना/हटाना':'Add or remove surname'}</b><p>{hi?'सरनेम जोड़ने या हटाने के लिए ऐसा स्वीकार्य दस्तावेज़ चुनें जिसमें वांछित नाम दर्ज हो। नाबालिग के कुछ HoF-based minor updates के लिए अलग नियम हैं।':'Use an accepted document that carries the requested name. Specific HoF-based minor name updates for children have separate conditions.'}</p></article>
           <article><b>{hi?'शादी के बाद नाम बदलना':'Name change after marriage'}</b><p>{hi?'UIDAI की सूची में केंद्र/राज्य सरकार द्वारा जारी Marriage Certificate शामिल है। यदि प्रमाण-पत्र पर फोटो नहीं है, तो पुराने नाम और फोटो वाला PoI भी आवश्यक है।':'UIDAI lists a Marriage Certificate issued by Central or State Government. If it has no photograph, an old-name PoI document with photograph is also required.'}</p></article>
-          <article><b>{hi?'पहला नाम या पूरा नाम बदलना':'First-name or full-name change'}</b><p>{hi?'UIDAI की स्वीकार्य दस्तावेज़ सूची में Gazette notification को इस श्रेणी के लिए PoI के रूप में सूचीबद्ध किया गया है। UIDAI FAQ Gazette notification और Aadhaar में दर्ज पुराने नाम वाला PoI बताता है।':'UIDAI lists a Gazette notification as PoI for a first-name or full-name change. Its FAQ also says to provide the Gazette copy and an old PoI carrying the name currently in Aadhaar.'}</p></article>
+          <article><b>{hi?'पहला नाम या पूरा नाम बदलना':'First-name or full-name change'}</b><p>{hi?'UIDAI की स्वीकार्य दस्तावेज़ सूची में Gazette notification को इस श्रेणी के लिए PoI के रूप में सूचीबद्ध किया गया है। UIDAI FAQ Gazette notification, Aadhaar में दर्ज पुराने नाम वाला PoI और Gazette में Aadhaar से मेल खाता पता बताता है।':'UIDAI lists a Gazette notification as PoI for a first-name or full-name change. Its FAQ also says to provide the Gazette copy and an old PoI carrying the name currently in Aadhaar.'}</p></article>
         </div></section>
 
         <section><h2>{hi?'2. कौन-सा दस्तावेज़ रखें?':'2. Which document should you carry?'}</h2><p>{hi?'नीचे सामान्य दिशा-निर्देश हैं। हर दस्तावेज़ हर तरह के बदलाव के लिए मान्य नहीं होता—UIDAI की वर्तमान सूची में PoI कॉलम और विशेष शर्त अवश्य देखें।':'These are practical pointers, not a blanket approval. Not every document is valid for every type of name change; check the PoI column and special notes in UIDAI’s current list.'}</p><ul className="reader-list">
