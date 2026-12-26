@@ -181,22 +181,28 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
 
   const [selectedCase, setSelectedCase] = useState(0);
   const [lensEnabled, setLensEnabled] = useState(false);
+  const [lensDragging, setLensDragging] = useState(false);
   const [lensText, setLensText] = useState('');
   const [lensPosition, setLensPosition] = useState({ x: 16, y: 110 });
-  const [touchLensActive, setTouchLensActive] = useState(false);
-  const updateLens = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!lensEnabled || (event.pointerType === 'touch' && !touchLensActive)) return;
-    const target = document.elementFromPoint(event.clientX, event.clientY) as HTMLElement | null;
-    const readable = target?.closest('.reader-body p, .reader-body li, .reader-body h2, .reader-body h3, .reader-body b, .reader-body strong') as HTMLElement | null;
-    const text = readable?.innerText?.trim() || '';
-    if (text) {
-      setLensText(text);
-      setLensPosition({x:Math.max(10,Math.min(event.clientX+18,window.innerWidth-210)),y:Math.max(92,Math.min(event.clientY-100,window.innerHeight-205))});
-    } else setLensText('');
+  const lensStartRef = useRef<Range | null>(null);
+  const getCaretRange = (x:number,y:number):Range|null => {
+    const doc = document as Document & { caretRangeFromPoint?: (x:number,y:number)=>Range|null; caretPositionFromPoint?: (x:number,y:number)=>{offsetNode:Node;offset:number}|null };
+    if(doc.caretRangeFromPoint) return doc.caretRangeFromPoint(x,y);
+    const position=doc.caretPositionFromPoint?.(x,y);
+    if(!position) return null;
+    const range=document.createRange(); range.setStart(position.offsetNode,position.offset); range.collapse(true); return range;
   };
-  const handleLensPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => { if(lensEnabled&&event.pointerType==='touch') setTouchLensActive(true); };
-  const handleLensPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => { if(event.pointerType==='touch'){setTouchLensActive(false);setLensText('');} };
-  const toggleLens = () => {setLensEnabled(value=>!value);setLensText('');setTouchLensActive(false);};
+  const updateLensPosition=(x:number,y:number)=>setLensPosition({x:Math.max(8,Math.min(x+18,window.innerWidth-205)),y:Math.max(94,Math.min(y-100,window.innerHeight-205))});
+  const applyLensSelection=(event:ReactPointerEvent<HTMLDivElement>)=>{
+    if(!lensEnabled || event.pointerType!=='mouse' || (!lensDragging && (event.buttons&2)!==2)) return;
+    const end=getCaretRange(event.clientX,event.clientY); const start=lensStartRef.current; if(!start||!end) return;
+    try { const range=document.createRange(); range.setStart(start.startContainer,start.startOffset); range.setEnd(end.startContainer,end.startOffset); const selected=range.toString().trim(); if(selected){const selection=window.getSelection();selection?.removeAllRanges();selection?.addRange(range);setLensText(selected);} } catch { /* Ignore invalid positions while crossing elements. */ }
+    updateLensPosition(event.clientX,event.clientY);
+  };
+  const handleLensPointerDown=(event:ReactPointerEvent<HTMLDivElement>)=>{if(!lensEnabled||event.pointerType!=='mouse'||event.button!==2)return;const start=getCaretRange(event.clientX,event.clientY);if(!start)return;event.preventDefault();lensStartRef.current=start.cloneRange();setLensDragging(true);setLensText('');updateLensPosition(event.clientX,event.clientY);};
+  const handleLensPointerUp=(event:ReactPointerEvent<HTMLDivElement>)=>{if(event.pointerType==='mouse'&&lensDragging){applyLensSelection(event);setLensDragging(false);lensStartRef.current=null;}};
+  const toggleLens=()=>{setLensEnabled(value=>{if(value){window.getSelection()?.removeAllRanges();setLensText('');setLensDragging(false);lensStartRef.current=null;}return !value;});};
+  useEffect(()=>{if(!lensEnabled)return;const sync=()=>{const selection=window.getSelection();const text=selection?.toString().trim()||'';const node=selection?.anchorNode;const inGuide=!!node&&!!(node.nodeType===Node.ELEMENT_NODE?(node as Element).closest('.reader-body'):node.parentElement?.closest('.reader-body'));if(text&&inGuide)setLensText(text);};document.addEventListener('selectionchange',sync);return()=>document.removeEventListener('selectionchange',sync);},[lensEnabled]);
   useEffect(() => {
     const root = document.querySelector('.reader-body');
     if (!root) return;
@@ -271,7 +277,7 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
     items.forEach((item) => observer.observe(item));
     return () => observer.disconnect();
   }, []);
-  return <div className="guide-reader-overlay" onPointerMove={updateLens} onPointerDown={handleLensPointerDown} onPointerUp={handleLensPointerUp} onPointerCancel={handleLensPointerUp} onPointerLeave={()=>{setLensText("");setTouchLensActive(false);}} role="dialog" aria-modal="true" aria-labelledby="aadhaar-name-guide-title">
+  return <div className="guide-reader-overlay" onPointerMove={applyLensSelection} onPointerDown={handleLensPointerDown} onPointerUp={handleLensPointerUp} onPointerCancel={handleLensPointerUp} onContextMenu={(event)=>{if(lensEnabled)event.preventDefault();}} role="dialog" aria-modal="true" aria-labelledby="aadhaar-name-guide-title">
     <div className="guide-reader">
       <div className="guide-reader-top">
         <a className="reader-brand" href="#" onClick={(event)=>{event.preventDefault();onClose();}} aria-label="Tanshu Online Premium Guides home"><span className="reader-brand-mark">T<span>.</span></span><span><b>TANSHU ONLINE</b><small>PREMIUM GUIDES</small></span></a>
@@ -281,7 +287,7 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
           <a href="#trust" onClick={onClose}>{hi?'हमारा तरीका':'Our approach'}</a>
           <a href="#guides" onClick={onClose} className="reader-back">{hi?'सभी गाइड पर लौटें':'Back to all guides'}</a>
         </nav>
-        <div className="reader-top-actions"><button className="reader-language-button" onClick={()=>{stopReading();onLanguageChange();}}><span>文</span>{hi?'हिंदी':'English'}</button></div>
+        <div className="reader-top-actions"><button type="button" className={lensEnabled?'reader-lens-toggle is-active':'reader-lens-toggle'} onClick={toggleLens} aria-pressed={lensEnabled} title={hi?'रीडिंग लेंस चालू/बंद करें':'Toggle reading lens'}><span aria-hidden="true">⌕</span>{hi?(lensEnabled?'लेंस चालू':'रीडिंग लेंस'):(lensEnabled?'Lens on':'Reading lens')}</button><button className="reader-language-button" onClick={()=>{stopReading();onLanguageChange();}}><span>文</span>{hi?'हिंदी':'English'}</button></div>
       </div>
       <div className="reader-audio-bar" role="group" aria-label={hi?'गाइड सुनने के विकल्प':'Guide audio controls'}>
         <span><Volume2 size={17}/>{hi?'गाइड सुनें':'Listen to this guide'}</span>
@@ -289,10 +295,6 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
         {speechState!=='idle'&&<button onClick={stopReading} className="reader-audio-stop">{hi?'बंद करें':'Stop'}</button>}
         <small>{hi?'आपके डिवाइस/ब्राउज़र की आवाज़ का उपयोग होगा; कोई ऑडियो अपलोड नहीं होता।':'Uses your device/browser voice; no audio is uploaded.'}</small>
         {speechNotice && <small className="reader-speech-notice" role="status">{speechNotice}</small>}
-      </div>
-      <div className="reader-lens-tools">
-        <button type="button" className={lensEnabled?'reader-lens-toggle is-active':'reader-lens-toggle'} onClick={toggleLens} aria-pressed={lensEnabled}><span aria-hidden="true">⌕</span>{lensEnabled?(hi?'रीडिंग लेंस बंद करें':'Turn reading lens off'):(hi?'रीडिंग लेंस चालू करें':'Turn reading lens on')}</button>
-        <small>{hi?'चालू होने पर माउस/उंगली से टेक्स्ट पर जाएँ। स्क्रॉल में लेंस अपने-आप हटेगा।':'When enabled, move over text with your mouse or finger. The lens hides when touch scrolling takes over.'}</small>
       </div>
       <header className="reader-hero"><div className="reader-kicker"><ShieldCheck size={16}/> {hi?'UIDAI के आधिकारिक स्रोतों पर आधारित':'Based on official UIDAI sources'}</div><h1 id="aadhaar-name-guide-title">{hi?'आधार कार्ड में नाम और सरनेम सुधार':'Aadhaar name and surname correction'}</h1><p>{hi?'नाम की स्पेलिंग, सरनेम, शादी के बाद नाम बदलना, पूरे नाम में बदलाव और आवेदन रिजेक्ट होने पर सही अगला कदम।':'A practical guide to spelling corrections, surname changes, post-marriage name changes, full-name changes and what to do after rejection.'}</p><div className="reader-meta"><span>{hi?'लागू क्षेत्र: पूरे भारत में':'Coverage: All India'}</span><span>{hi?'अंतिम स्रोत जाँच: 26 दिसंबर 2026':'Source review: 26 December 2026'}</span></div></header>
       <div className="reader-body">
@@ -370,7 +372,7 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
           <div className="reader-footer-bottom"><span>© {new Date().getFullYear()} Tanshu Online Premium Guides</span><span>Independent information • Official sources first</span></div>
         </div>
       </footer>
-      {lensEnabled && lensText && <div className="reader-lens-bubble" style={{left:lensPosition.x,top:lensPosition.y}} aria-hidden="true"><span>{hi?'बड़ा टेक्स्ट':'ENLARGED TEXT'}</span><strong>{lensText}</strong></div>}
+      {lensEnabled && lensText && <div className="reader-lens-bubble" style={{left:lensPosition.x,top:lensPosition.y}} aria-live="polite"><span>{hi?'आपका चुना हुआ टेक्स्ट':'YOUR SELECTED TEXT'}</span><strong>{lensText}</strong></div>}
     </div>
   </div>;
 }
