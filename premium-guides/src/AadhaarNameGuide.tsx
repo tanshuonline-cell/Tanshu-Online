@@ -120,6 +120,21 @@ function WhatsAppHelp({ hi, topic, download = false }: { hi: boolean; topic: str
 
 export default function AadhaarNameGuide({ language, onLanguageChange, onClose }: Props) {
   const hi = language === 'hi';
+  const [videoThumbnail,setVideoThumbnail]=useState<string|null>(null);
+  useEffect(()=>{
+    const env=(import.meta as any).env||{};
+    const host=window.location.hostname,origin=window.location.origin;
+    const isMain=host==='tanshu-online.pages.dev'||host.endsWith('.tanshu-online.pages.dev')||host==='tanshuonline.com'||host==='www.tanshuonline.com';
+    const api=isMain?origin:(env.VITE_PREMIUM_GUIDES_API_BASE||origin);
+    let live=true;
+    fetch(api+'/api/premium-guides',{cache:'no-store'}).then(r=>r.json()).then(data=>{
+      if(!live||!data.success||!Array.isArray(data.guides))return;
+      const item=data.guides.find((entry:any)=>entry.slug==='aadhaar-name'||String(entry.title||'').trim().toLowerCase()==='aadhaar name and surname correction');
+      const candidate=item?.video?.status==='coming-soon'?item.video.thumbnail_url:null;
+      if(typeof candidate==='string'&&candidate.startsWith('https://'))setVideoThumbnail(candidate);
+    }).catch(()=>{});
+    return()=>{live=false;};
+  },[]);
   const [speechState, setSpeechState] = useState<'idle'|'speaking'|'paused'>('idle');
   const [speechNotice, setSpeechNotice] = useState('');
   const [activeSpeechTarget, setActiveSpeechTarget] = useState<string | null>(null);
@@ -297,7 +312,7 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
         <div className="reader-top-actions"><button type="button" className={lensEnabled?'reader-lens-toggle is-active':'reader-lens-toggle'} onClick={toggleLens} aria-pressed={lensEnabled} title={hi?'रीडिंग लेंस चालू/बंद करें':'Toggle reading lens'}><span aria-hidden="true">⌕</span>{hi?(lensEnabled?'लेंस चालू':'लेंस'):(lensEnabled?'Lens on':'Lens')}</button><button className="reader-language-button" onClick={()=>{stopReading();onLanguageChange();}}><span>文</span>{hi?'हिंदी':'English'}</button></div>
       </div>
       <section className="academy-video-panel aadhaar-academy-video" aria-label={hi?'वीडियो सीखने का सेक्शन':'Video learning section'}>
-        <div className="academy-video-visual"><div className="academy-coming-art"><div className="academy-art-glow"/><div className="academy-art-lines"><i/><i/><i/></div><div className="academy-play-orb"><Play size={28} fill="currentColor"/></div><span className="academy-art-brand">TANSHU ONLINE</span></div><span className="academy-coming-badge">{hi?'जल्द उपलब्ध':'COMING SOON'}</span></div>
+        <div className="academy-video-visual">{videoThumbnail?<img src={videoThumbnail} alt={hi?'आधार नाम सुधार वीडियो थंबनेल':'Aadhaar name correction video thumbnail'}/>:<div className="academy-coming-art"><div className="academy-art-glow"/><div className="academy-art-lines"><i/><i/><i/></div><div className="academy-play-orb"><Play size={28} fill="currentColor"/></div><span className="academy-art-brand">TANSHU ONLINE</span></div>}<span className="academy-coming-badge">{hi?'जल्द उपलब्ध':'COMING SOON'}</span></div>
         <div className="academy-video-copy"><span className="academy-video-kicker"><Video size={15}/>{hi?'वीडियो सीखें':'VIDEO LEARNING'}</span><h2>{hi?'नाम और सरनेम सुधार — वीडियो गाइड':'Name and surname correction — video guide'}</h2><p>{hi?'इस गाइड का वीडियो तैयार किया जा रहा है। प्रकाशित होने तक वीडियो खरीदना और चलाना उपलब्ध नहीं है।':'The video for this guide is being prepared. Purchase and playback remain unavailable until it is published.'}</p><div className="academy-lock-note"><LockKeyhole size={16}/>{hi?'अभी कोई भुगतान या वीडियो एक्सेस नहीं':'No payment or video access is available yet'}</div></div>
       </section>
       <div className="reader-audio-bar" role="group" aria-label={hi?'गाइड सुनने के विकल्प':'Guide audio controls'}>
