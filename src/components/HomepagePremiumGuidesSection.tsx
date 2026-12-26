@@ -18,7 +18,8 @@ export const HomepagePremiumGuidesSection: React.FC = () => {
   return <section id="premium-guides-intro" aria-labelledby="premium-guides-home-title" className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
     <div className="relative overflow-hidden rounded-[28px] border border-amber-300/70 bg-gradient-to-br from-[#101c38] via-[#172744] to-[#260f2d] p-5 shadow-[0_22px_60px_-28px_rgba(8,16,38,.75)] sm:p-8 lg:p-10">
       <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-rose-500/20 blur-3xl"/>
-      <div className="relative">\n    <style>{`
+      <div className="relative">
+    <style>{`
       @keyframes pg-book-open { 0%,100% { transform: perspective(90px) rotateY(0deg) scale(1); } 35%,65% { transform: perspective(90px) rotateY(-24deg) scale(1.04); } }
       @keyframes pg-check-pop { 0%,24% { opacity:0; transform:scale(.35) rotate(-18deg); } 42% { opacity:1; transform:scale(1.18) rotate(7deg); } 55%,100% { opacity:1; transform:scale(1) rotate(0); } }
       @keyframes pg-audio-wave { 0%,100% { transform:scaleY(.55); opacity:.72; } 50% { transform:scaleY(1.25); opacity:1; } }
