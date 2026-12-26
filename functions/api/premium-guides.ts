@@ -17,7 +17,8 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
       audio_enabled, audio_source_type, audio_source_url,
       video_enabled, video_access_mode, video_price_paise, video_title, video_description,
       video_source_type, video_source_url, video_thumbnail_url, updated_at,
-      (SELECT COUNT(*) FROM premium_guide_video_lessons l WHERE l.guide_id=premium_guides.id AND l.is_published=1) AS video_lesson_count
+      (SELECT COUNT(*) FROM premium_guide_video_lessons l WHERE l.guide_id=premium_guides.id AND l.is_published=1) AS video_lesson_count,
+      (SELECT COUNT(*) FROM premium_guide_video_lessons l WHERE l.guide_id=premium_guides.id) AS video_lesson_total
       FROM premium_guides WHERE is_published = 1 ORDER BY homepage_featured DESC, updated_at DESC`).all();
     const guides = (results || []).map((row: any) => {
       const blogFree = row.blog_enabled && row.blog_access_mode === 'free';
@@ -33,7 +34,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
           access: row.video_access_mode, price: Number(row.video_price_paise || 0) / 100,
           title: row.video_title, description: row.video_description,
           thumbnail_url: row.video_thumbnail_url,
-          lesson_count: Number(row.video_lesson_count || (row.video_source_url ? 1 : 0)),
+          lesson_count: Number(row.video_lesson_count || (Number(row.video_lesson_total||0)===0 && row.video_source_url ? 1 : 0)),
           ...(videoFree ? { source_type: row.video_source_type, source_url: row.video_source_url } : {})
         } : null,
         updated_at: row.updated_at
