@@ -379,7 +379,7 @@ export default function AadhaarNameGuide({ language, brandDp, thumbnailUrl, onLa
       </div>
       <footer className="reader-site-footer">
         <div className="reader-footer-inner">
-          <div className="reader-footer-brand"><span className="reader-brand-mark">T<span>.</span></span><span><b>TANSHU ONLINE</b><small>PREMIUM GUIDES</small></span></div>
+          <div className="reader-footer-brand"><span className="reader-brand-mark">{brandDp?<img src={brandDp} alt="Tanshu Online DP" className="premium-reader-dp"/>:<span>T<span>.</span></span>}</span><span><b>TANSHU ONLINE</b><small>PREMIUM GUIDES</small></span></div>
           <p>{hi?'यह स्वतंत्र जानकारी और शैक्षिक मार्गदर्शन सेवा है। यह किसी सरकारी विभाग से संबद्ध नहीं है और किसी आवेदन की स्वीकृति की गारंटी नहीं देती। अंतिम निर्णय संबंधित सरकारी प्राधिकरण का होता है।':'Independent information and educational guidance. Not affiliated with any government department and does not guarantee application approval. Final decisions rest with the relevant government authority.'}</p>
           <div className="reader-footer-bottom"><span>© {new Date().getFullYear()} Tanshu Online Premium Guides</span><span>Independent information • Official sources first</span></div>
         </div>
