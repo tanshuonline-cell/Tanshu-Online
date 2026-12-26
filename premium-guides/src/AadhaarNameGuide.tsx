@@ -84,7 +84,7 @@ const caseOfficialLinks = [
     { label: ['UIDAI नाम अपडेट FAQ','UIDAI name update FAQs'], url: 'https://uidai.gov.in/hi/enrolment-and-update' },
   ],
   [
-    { label: ['UIDAI Name Update SOP / आधिकारिक सर्कुलर','UIDAI Name Update SOP / official circulars'], url: 'https://uidai.gov.in/en/about-uidai/uidai-circular.html' },
+    { label: ['UIDAI Name Update SOP / आधिकारिक सर्कुलर','UIDAI Name Update SOP / official circulars'], url: 'https://uidai.gov.in/en/circulars' },
     { label: ['UIDAI स्वीकार्य दस्तावेज़ सूची','UIDAI acceptable document list'], url: 'https://www.uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf' },
   ],
   [
