@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ExternalLink, ShieldCheck, Home, Building2, Fingerprint, FileCheck2, Check, MessageCircle, Volume2 } from 'lucide-react';
+import { ExternalLink, ShieldCheck, Home, Building2, Fingerprint, FileCheck2, Check, MessageCircle, Volume2, Pause, Play } from 'lucide-react';
 
 type Props = { language: 'hi' | 'en'; onLanguageChange: () => void; onClose: () => void };
 
@@ -122,7 +122,8 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
   const hi = language === 'hi';
   const [speechState, setSpeechState] = useState<'idle'|'speaking'|'paused'>('idle');
   const [speechNotice, setSpeechNotice] = useState('');
-  const speakText = (rawText: string) => {
+  const [activeSpeechTarget, setActiveSpeechTarget] = useState<string | null>(null);
+  const speakText = (rawText: string, targetId: string | null = null) => {
     if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
       setSpeechNotice(hi ? 'इस ब्राउज़र में आवाज़ से पढ़ने की सुविधा उपलब्ध नहीं है।' : 'Read-aloud is not supported in this browser.');
       return;
@@ -130,6 +131,7 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
     const text = rawText.replace(/\s+/g, ' ').trim();
     if (!text) return;
     window.speechSynthesis.cancel();
+    setActiveSpeechTarget(targetId);
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = hi ? 'hi-IN' : 'en-IN';
     utterance.rate = 0.9;
@@ -144,20 +146,21 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
     if (preferredVoice) utterance.voice = preferredVoice;
     setSpeechNotice(femaleVoice ? (hi ? 'महिला हिंदी आवाज़ चुनी गई है।' : 'Female voice selected where available.') : (hi ? 'हिंदी आवाज़ उपलब्ध है; महिला आवाज़ की पहचान इस डिवाइस पर नहीं हो सकी।' : 'A device voice is selected; a female voice could not be identified on this device.'));
     utterance.onstart = () => setSpeechState('speaking');
-    utterance.onend = () => setSpeechState('idle');
-    utterance.onerror = () => { setSpeechState('idle'); setSpeechNotice(hi ? 'आवाज़ शुरू नहीं हो सकी। ब्राउज़र की भाषा/आवाज़ सेटिंग जाँचें।' : 'Audio could not start. Check your browser voice settings.'); };
+    utterance.onend = () => { setSpeechState('idle'); setActiveSpeechTarget(null); };
+    utterance.onerror = () => { setSpeechState('idle'); setActiveSpeechTarget(null); setSpeechNotice(hi ? 'आवाज़ शुरू नहीं हो सकी। ब्राउज़र की भाषा/आवाज़ सेटिंग जाँचें।' : 'Audio could not start. Check your browser voice settings.'); };
     window.speechSynthesis.speak(utterance);
   };
   const stopReading = () => {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     setSpeechState('idle');
+    setActiveSpeechTarget(null);
   };
   const startReading = () => {
     const root = document.querySelector('.reader-body');
     if (!root) return;
     const content = root.cloneNode(true) as HTMLElement;
     content.querySelectorAll('.inline-speak-button').forEach(node => node.remove());
-    speakText(content.textContent || '');
+    speakText(content.textContent || '', 'whole-guide');
   };
   const toggleReading = () => {
     if (!('speechSynthesis' in window)) { startReading(); return; }
@@ -175,32 +178,25 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   }, [language]);
   const [selectedCase, setSelectedCase] = useState(0);
-  useEffect(() => {
-    const root = document.querySelector('.guide-reader');
-    if (!root) return;
-    const targets = root.querySelectorAll('.reader-hero h1, .reader-hero > p, .reader-body h2, .reader-body h3, .reader-body > aside p, .reader-body section > p, .reader-body section li, .reader-notice p, .selected-route-panel p, .reader-source-note p');
-    const cleanups: Array<() => void> = [];
-    targets.forEach((target) => {
-      if (target.querySelector('.inline-speak-button')) return;
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'inline-speak-button';
-      button.setAttribute('aria-label', hi ? 'यह हिस्सा सुनें' : 'Listen to this part');
-      button.title = hi ? 'यह हिस्सा सुनें' : 'Listen to this part';
-      button.textContent = hi ? '🔊 सुनें' : '🔊 Listen';
-      const handler = (event: Event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        const content = target.cloneNode(true) as HTMLElement;
-        content.querySelectorAll('.inline-speak-button').forEach(node => node.remove());
-        speakText(content.textContent || '');
-      };
-      button.addEventListener('click', handler);
-      target.appendChild(button);
-      cleanups.push(() => { button.removeEventListener('click', handler); button.remove(); });
-    });
-    return () => cleanups.forEach(cleanup => cleanup());
-  }, [language, selectedCase]);
+  const toggleRouteReading = (event: React.MouseEvent<HTMLButtonElement>, targetId: string) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (activeSpeechTarget === targetId && speechState === 'speaking' && window.speechSynthesis.speaking) {
+      window.speechSynthesis.pause();
+      setSpeechState('paused');
+      return;
+    }
+    if (activeSpeechTarget === targetId && speechState === 'paused' && window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+      setSpeechState('speaking');
+      return;
+    }
+    const article = event.currentTarget.closest('article');
+    if (!article) return;
+    const content = article.cloneNode(true) as HTMLElement;
+    content.querySelectorAll('button').forEach(node => node.remove());
+    speakText(content.textContent || '', targetId);
+  };
 
   useEffect(() => {
     const root = document.querySelector('.guide-reader');
@@ -244,7 +240,7 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
           <button type="button" className={selectedCase===3?'reader-choice selected':'reader-choice'} aria-pressed={selectedCase===3} onClick={()=>setSelectedCase(3)}><span className="choice-check"><Check size={15}/></span><span className="choice-title"><b>{hi?'पहला नाम या पूरा नाम बदलना':'First-name or full-name change'}</b></span><p>{hi?'UIDAI की स्वीकार्य दस्तावेज़ सूची में Gazette notification को इस श्रेणी के लिए PoI के रूप में सूचीबद्ध किया गया है। UIDAI FAQ Gazette notification, Aadhaar में दर्ज पुराने नाम वाला PoI और Gazette में Aadhaar से मेल खाता पता बताता है।':'UIDAI lists a Gazette notification as PoI for a first-name or full-name change. Its FAQ also says to provide the Gazette copy and an old PoI carrying the name currently in Aadhaar.'}</p></button>
         </div></section>
 
-        <section className="reader-visual-card"><h2>{hi?'अब आगे क्या होगा?':'What happens next?'}</h2><p className="reader-section-intro">{hi?'आपने जो समस्या ऊपर चुनी है, उसी के अनुसार नीचे उसका रास्ता और जानकारी दिखाई जा रही है। नाम का अपडेट अधिकृत आधार केंद्र पर होता है; घर से आप तैयारी कर सकते हैं।':'The guidance below follows the problem you selected above. The name update itself is completed at an authorised Aadhaar centre; you can prepare from home.'}</p><div className="reader-route-grid">{(['home','centre','verify'] as const).map((stage,index)=>{const icons=[<Home size={20}/>,<Building2 size={20}/>,<Fingerprint size={20}/>];const titles=hi?['1. घर बैठे तैयारी','2. आधार केंद्र पर','3. सत्यापन और स्टेटस']:['1. Prepare at home','2. At the Aadhaar centre','3. Verification and status'];const labels=hi?['तैयारी का चरण','मुख्य अपडेट चरण','जाँच और ट्रैकिंग']:['Preparation','Main update step','Verification and tracking'];return <article className="route-info-card" key={stage}><span className={'route-icon '+stage}>{icons[index]}</span><b>{titles[index]}</b><ul className="route-bullet-list">{caseGuidance[selectedCase][stage].map((point,pointIndex)=><li key={pointIndex}>{point[hi?0:1]}</li>)}</ul><small>{labels[index]}</small></article>})}</div></section>
+        <section className="reader-visual-card"><h2>{hi?'अब आगे क्या होगा?':'What happens next?'}</h2><p className="reader-section-intro">{hi?'आपने जो समस्या ऊपर चुनी है, उसी के अनुसार नीचे उसका रास्ता और जानकारी दिखाई जा रही है। नाम का अपडेट अधिकृत आधार केंद्र पर होता है; घर से आप तैयारी कर सकते हैं।':'The guidance below follows the problem you selected above. The name update itself is completed at an authorised Aadhaar centre; you can prepare from home.'}</p><div className="reader-route-grid">{(['home','centre','verify'] as const).map((stage,index)=>{const icons=[<Home size={20}/>,<Building2 size={20}/>,<Fingerprint size={20}/>];const titles=hi?['1. घर बैठे तैयारी','2. आधार केंद्र पर','3. सत्यापन और स्टेटस']:['1. Prepare at home','2. At the Aadhaar centre','3. Verification and status'];const labels=hi?['तैयारी का चरण','मुख्य अपडेट चरण','जाँच और ट्रैकिंग']:['Preparation','Main update step','Verification and tracking'];return <article className="route-info-card" key={stage}><div className="route-card-heading"><span className={'route-icon '+stage}>{icons[index]}</span><b>{titles[index]}</b><button type="button" className="route-speak-button" title={hi?'इस हिस्से को सुनें':'Listen to this part'} aria-label={hi?'इस हिस्से को सुनें':'Listen to this part'} onClick={(event)=>toggleRouteReading(event, 'route-'+stage)}>{activeSpeechTarget==='route-'+stage&&speechState==='speaking'?<Pause size={15}/>:activeSpeechTarget==='route-'+stage&&speechState==='paused'?<Play size={15}/>:<Volume2 size={15}/>}</button></div><ul className="route-bullet-list">{caseGuidance[selectedCase][stage].map((point,pointIndex)=><li key={pointIndex}>{point[hi?0:1]}</li>)}</ul><small>{labels[index]}</small></article>})}</div></section>
 
         <section><h2>{hi?'2. आपके चुने हुए केस का सही रास्ता':'2. The right route for your selected case'}</h2>
           <div className="selected-route-panel" aria-live="polite"><div className="selected-route-heading"><span className="selected-route-check"><Check size={17}/></span><div><small>{hi?'आपका चुना हुआ केस':'YOUR SELECTED CASE'}</small><b>{caseGuidance[selectedCase].title[hi?0:1]}</b></div></div><p>{caseGuidance[selectedCase].intro[hi?0:1]}</p><h3>{hi?'इस केस के लिए दस्तावेज़':'Documents for this case'}</h3><ul className="case-document-list">{caseGuidance[selectedCase].docs.map((point,index)=><li key={index}>{point[hi?0:1]}</li>)}</ul><p className="reader-caution">{caseGuidance[selectedCase].note[hi?0:1]}</p></div>
