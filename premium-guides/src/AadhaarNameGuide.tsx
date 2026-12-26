@@ -121,28 +121,40 @@ function WhatsAppHelp({ hi, topic, download = false }: { hi: boolean; topic: str
 export default function AadhaarNameGuide({ language, onLanguageChange, onClose }: Props) {
   const hi = language === 'hi';
   const [speechState, setSpeechState] = useState<'idle'|'speaking'|'paused'>('idle');
+  const [speechNotice, setSpeechNotice] = useState('');
+  const speakText = (rawText: string) => {
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+      setSpeechNotice(hi ? 'इस ब्राउज़र में आवाज़ से पढ़ने की सुविधा उपलब्ध नहीं है।' : 'Read-aloud is not supported in this browser.');
+      return;
+    }
+    const text = rawText.replace(/\\s+/g, ' ').trim();
+    if (!text) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = hi ? 'hi-IN' : 'en-IN';
+    utterance.rate = 0.9;
+    const voices = window.speechSynthesis.getVoices();
+    const languageVoices = voices.filter(voice => voice.lang.toLowerCase().startsWith(hi ? 'hi' : 'en'));
+    const femaleVoice = languageVoices.find(voice => /female|woman|girl|kalpana|heera|priya|swara|google हिन्दी|google hindi/i.test(voice.name));
+    const preferredVoice = femaleVoice || languageVoices.find(voice => voice.lang.toLowerCase() === (hi ? 'hi-in' : 'en-in')) || languageVoices[0];
+    if (hi && !languageVoices.length) {
+      setSpeechNotice('आपके ब्राउज़र/डिवाइस में हिंदी आवाज़ उपलब्ध नहीं है। हिंदी भाषा की आवाज़ इंस्टॉल/सक्षम करके फिर कोशिश करें।');
+      return;
+    }
+    if (preferredVoice) utterance.voice = preferredVoice;
+    setSpeechNotice(femaleVoice ? (hi ? 'महिला हिंदी आवाज़ चुनी गई है।' : 'Female voice selected where available.') : (hi ? 'हिंदी आवाज़ उपलब्ध है; महिला आवाज़ की पहचान इस डिवाइस पर नहीं हो सकी।' : 'A device voice is selected; a female voice could not be identified on this device.'));
+    utterance.onstart = () => setSpeechState('speaking');
+    utterance.onend = () => setSpeechState('idle');
+    utterance.onerror = () => { setSpeechState('idle'); setSpeechNotice(hi ? 'आवाज़ शुरू नहीं हो सकी। ब्राउज़र की भाषा/आवाज़ सेटिंग जाँचें।' : 'Audio could not start. Check your browser voice settings.'); };
+    window.speechSynthesis.speak(utterance);
+  };
   const stopReading = () => {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     setSpeechState('idle');
   };
   const startReading = () => {
-    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
-      window.alert(hi ? 'इस ब्राउज़र में आवाज़ से पढ़ने की सुविधा उपलब्ध नहीं है।' : 'Read-aloud is not supported in this browser.');
-      return;
-    }
-    const text = document.querySelector('.reader-body')?.textContent?.replace(/\\s+/g, ' ').trim();
-    if (!text) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = hi ? 'hi-IN' : 'en-IN';
-    utterance.rate = 0.92;
-    const voices = window.speechSynthesis.getVoices();
-    const preferredVoice = voices.find(voice => voice.lang.toLowerCase().startsWith(hi ? 'hi' : 'en'));
-    if (preferredVoice) utterance.voice = preferredVoice;
-    utterance.onstart = () => setSpeechState('speaking');
-    utterance.onend = () => setSpeechState('idle');
-    utterance.onerror = () => setSpeechState('idle');
-    window.speechSynthesis.speak(utterance);
+    const root = document.querySelector('.reader-body');
+    if (root) speakText(root.textContent || '');
   };
   const toggleReading = () => {
     if (!('speechSynthesis' in window)) { startReading(); return; }
@@ -159,6 +171,32 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
   useEffect(() => () => {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   }, [language]);
+  useEffect(() => {
+    const root = document.querySelector('.guide-reader');
+    if (!root) return;
+    const targets = root.querySelectorAll('.reader-hero h1, .reader-hero > p, .reader-body h2, .reader-body h3, .reader-body > aside p, .reader-body section > p, .reader-body section li, .reader-notice p, .selected-route-panel p, .reader-source-note p');
+    const cleanups: Array<() => void> = [];
+    targets.forEach((target) => {
+      if (target.querySelector('.inline-speak-button')) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'inline-speak-button';
+      button.setAttribute('aria-label', hi ? 'यह हिस्सा सुनें' : 'Listen to this part');
+      button.title = hi ? 'यह हिस्सा सुनें' : 'Listen to this part';
+      button.textContent = hi ? '🔊 सुनें' : '🔊 Listen';
+      const handler = (event: Event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const content = target.cloneNode(true) as HTMLElement;
+        content.querySelectorAll('.inline-speak-button').forEach(node => node.remove());
+        speakText(content.textContent || '');
+      };
+      button.addEventListener('click', handler);
+      target.appendChild(button);
+      cleanups.push(() => button.removeEventListener('click', handler));
+    });
+    return () => cleanups.forEach(cleanup => cleanup());
+  }, [language, selectedCase]);
   const [selectedCase, setSelectedCase] = useState(0);
   useEffect(() => {
     const root = document.querySelector('.guide-reader');
@@ -183,6 +221,7 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
         <button onClick={toggleReading} className="reader-audio-primary">{speechState==='speaking'?(hi?'रोकें':'Pause'):speechState==='paused'?(hi?'जारी रखें':'Resume'):(hi?'सुनना शुरू करें':'Start listening')}</button>
         {speechState!=='idle'&&<button onClick={stopReading} className="reader-audio-stop">{hi?'बंद करें':'Stop'}</button>}
         <small>{hi?'आपके डिवाइस/ब्राउज़र की आवाज़ का उपयोग होगा; कोई ऑडियो अपलोड नहीं होता।':'Uses your device/browser voice; no audio is uploaded.'}</small>
+        {speechNotice && <small className="reader-speech-notice" role="status">{speechNotice}</small>}
       </div>
       <header className="reader-hero"><div className="reader-kicker"><ShieldCheck size={16}/> {hi?'UIDAI के आधिकारिक स्रोतों पर आधारित':'Based on official UIDAI sources'}</div><h1 id="aadhaar-name-guide-title">{hi?'आधार कार्ड में नाम और सरनेम सुधार':'Aadhaar name and surname correction'}</h1><p>{hi?'नाम की स्पेलिंग, सरनेम, शादी के बाद नाम बदलना, पूरे नाम में बदलाव और आवेदन रिजेक्ट होने पर सही अगला कदम।':'A practical guide to spelling corrections, surname changes, post-marriage name changes, full-name changes and what to do after rejection.'}</p><div className="reader-meta"><span>{hi?'लागू क्षेत्र: पूरे भारत में':'Coverage: All India'}</span><span>{hi?'अंतिम स्रोत जाँच: 26 दिसंबर 2026':'Source review: 26 December 2026'}</span></div></header>
       <div className="reader-body">
