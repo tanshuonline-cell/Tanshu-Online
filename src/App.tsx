@@ -8,6 +8,7 @@ import { HomepageCustomSections } from './components/HomepageCustomSections';
 import { BusinessServicesShowcase } from './features/business-services/BusinessServicesShowcase';
 import QuickAadhaarPanServices from './components/QuickAadhaarPanServices';
 import { HomepageServiceShortcuts } from './components/HomepageServiceShortcuts';
+import { HomepagePremiumGuidesSection } from './components/HomepagePremiumGuidesSection';
 import { HomepageOpeningExperience } from './components/HomepageOpeningExperience';
 import { LiveActivityWidget } from './components/LiveActivityWidget';
 import { SarkariTalkFloatingBadge } from './components/SarkariTalkFloatingBadge';
@@ -694,6 +695,9 @@ function AppContent() {
             </div>
           </div>
         </section>
+
+        {/* Premium Guides education section: directly below Digital Seva and above Build Your Business. */}
+        <HomepagePremiumGuidesSection />
 
         {/* Restored business services showcase: exact historical position between Digital Seva and CSC Toolkit. */}
         <BusinessServicesShowcase />
