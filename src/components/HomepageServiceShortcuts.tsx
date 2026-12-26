@@ -99,12 +99,12 @@ export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; 
    <span aria-hidden="true" className="h-px w-7 bg-gradient-to-l from-transparent to-amber-400 sm:w-20"/>
   </div>
   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-   {items.map(item=><button key={item.id} type="button" onClick={()=>open(item.id)} className={`core-service-card group relative flex min-h-[142px] overflow-hidden rounded-2xl border border-white/55 bg-gradient-to-br ${item.tone} p-3 text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:min-h-[158px]`}>
+   {items.map(item=><button key={item.id} type="button" onClick={()=>open(item.id)} className={`core-service-card group relative flex min-h-[142px] overflow-hidden rounded-2xl border p-3 text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 sm:min-h-[158px] ${item.id==='premium-guides' ? 'border-rose-300/70 bg-gradient-to-br from-[#3b071d] via-[#710d36] to-[#2b1235] shadow-[0_10px_28px_-12px_rgba(136,19,65,.65)]' : `border-white/55 bg-gradient-to-br ${item.tone}`} `}>
     <div className="relative z-10 flex w-[58%] flex-col items-start">
-     <span className="mb-2 grid h-10 w-10 place-items-center rounded-xl bg-white/90 text-blue-900 shadow-md">{item.icon}</span>
-     <strong className="text-sm font-black leading-5 text-slate-950 sm:text-base">{isHindi?item.hindi:item.title}</strong>
-     <span className="mt-1 text-[10px] font-semibold leading-4 text-slate-700 sm:text-xs">{isHindi?item.hiSubtitle:item.subtitle}</span>
-     <span className="mt-auto inline-flex items-center gap-1 pt-2 text-[11px] font-extrabold text-blue-800">{isHindi?'देखें':'Explore'} <ArrowRight className="tanshu-cta-arrow" size={13}/></span>
+     <span className={`mb-2 grid h-10 w-10 place-items-center rounded-xl shadow-md ${item.id==='premium-guides' ? 'bg-gradient-to-br from-amber-100 to-rose-100 text-rose-950 ring-1 ring-white/30' : 'bg-white/90 text-blue-900'}`}>{item.icon}</span>
+     <strong className={`text-sm font-black leading-5 sm:text-base ${item.id==='premium-guides' ? 'text-white drop-shadow-sm' : 'text-slate-950'}`}>{isHindi?item.hindi:item.title}</strong>
+     <span className={`mt-1 text-[10px] font-semibold leading-4 sm:text-xs ${item.id==='premium-guides' ? 'text-rose-50/90' : 'text-slate-700'}`}>{isHindi?item.hiSubtitle:item.subtitle}</span>
+     <span className={`mt-auto inline-flex items-center gap-1 pt-2 text-[11px] font-extrabold ${item.id==='premium-guides' ? 'text-amber-200' : 'text-blue-800'}`}>{isHindi?'देखें':'Explore'} <ArrowRight className="tanshu-cta-arrow" size={13}/></span>
     </div>
     {item.id==='academy' ? <div className="absolute bottom-0 right-0 h-[92%] w-[48%]"><img src={media['academy.presenter']?.imageUrl || item.image} alt="" loading="lazy" className="h-full w-full object-cover object-center opacity-90 transition duration-300 group-hover:scale-105 [mask-image:linear-gradient(to_left,black_72%,transparent)]"/></div> : <img src={(media['showcase.'+item.id]?.imageUrl) || item.image} alt="" loading="lazy" className="absolute bottom-0 right-0 h-[92%] w-[48%] object-cover object-center opacity-90 transition duration-300 group-hover:scale-105 [mask-image:linear-gradient(to_left,black_72%,transparent)]"/>}
    </button>)}
