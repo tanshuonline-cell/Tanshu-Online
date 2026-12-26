@@ -9,7 +9,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
  const origin=request.headers.get('Origin')||'';if(!allowedOrigin(origin))return reply({success:false,error:'Origin not allowed.'},403,origin);
  if(!env.DB)return reply({success:false,error:'Premium Guides database is unavailable.'},503,origin);
  const signingSecret=String(env.ADMIN_SECRET_TOKEN||'');if(!signingSecret||signingSecret.includes('YOUR_'))return reply({success:false,error:'Secure access-token signing is not configured.'},503,origin);
- if(!cashfreeConfigured(env)||cashfreeEnvironment(env)!=='SANDBOX')return reply({success:false,error:'Preview Cashfree Sandbox is not configured. Verification is disabled.'},503,origin);
+ if(!cashfreeConfigured(env)||!cashfreeEnvironment(env))return reply({success:false,error:'Cashfree credentials or branch-matched environment are not configured. Verification is disabled.'},503,origin);
  try{
   const body=await request.json() as any;const orderId=String(body.orderId||'').trim();const phone=String(body.customerPhone||'').replace(/\\D/g,'').slice(-10);
   if(!/^PG_[A-F0-9]{32}$/.test(orderId)||phone.length!==10)return reply({success:false,error:'A valid order reference and registered 10-digit mobile number are required.'},400,origin);
