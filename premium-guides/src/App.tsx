@@ -120,7 +120,7 @@ function App() {
     const recognition=new Recognition();recognitionRef.current=recognition;
     recognition.lang=language==='hi'?'hi-IN':'en-IN';recognition.interimResults=true;recognition.maxAlternatives=1;
     recognition.onstart=()=>{setListening(true);setVoiceStatus('listening');};
-    recognition.onresult=(event)=>{const transcript=Array.from(event.results).map(result=>result[0]?.transcript??'').join(' ').trim();if(transcript)setQuery(transcript);setVoiceStatus('processing');};
+    recognition.onresult=(event)=>{const transcript=Array.from(event.results).map(result=>result[0]?.transcript??'').join(' ').trim();if(transcript)setQuery(transcript);};
     recognition.onend=()=>{setListening(false);setVoiceStatus('idle');recognitionRef.current=null;scrollToGuides();};
     recognition.onerror=()=>{setListening(false);setVoiceStatus('idle');recognitionRef.current=null;};
     setListening(true);setVoiceStatus('listening');
