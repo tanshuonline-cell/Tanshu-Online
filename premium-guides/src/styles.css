@@ -738,35 +738,48 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
 }
 
 
-/* Check-circle choreography: complete the ring before drawing the tick. */
+/* Check-circle choreography: scope this only to actual check-circle icons.
+   Do not target every SVG with a circle: that also matches the search/magnifier icon. */
 @keyframes premium-ring-close {
   0% { stroke-dashoffset:63; opacity:.35; }
   78% { stroke-dashoffset:0; opacity:1; }
   100% { stroke-dashoffset:0; opacity:1; }
 }
 @keyframes premium-tick-draw {
-  0%,72% { stroke-dashoffset:25; opacity:0; }
-  73% { opacity:1; }
+  0% { stroke-dashoffset:25; opacity:0; }
+  1% { opacity:1; }
   100% { stroke-dashoffset:0; opacity:1; }
 }
-/* Lucide CheckCircle icons contain separate circle and path elements.
-   Animate them independently so the ring is fully closed before the tick appears. */
-svg:has(> circle):has(> path) {
-  animation:premium-check-ring .85s cubic-bezier(.2,.8,.2,1) both !important;
+.topic-list li svg:has(> circle):has(> path),
+.featured-points svg:has(> circle):has(> path),
+.doc-check svg:has(> circle):has(> path) {
+  animation:none !important;
 }
-svg:has(> circle):has(> path) > circle {
+.topic-list li svg:has(> circle):has(> path) > circle,
+.featured-points svg:has(> circle):has(> path) > circle,
+.doc-check svg:has(> circle):has(> path) > circle {
   stroke-dasharray:63 !important;
   stroke-dashoffset:63 !important;
   animation:premium-ring-close 1.05s ease-out .05s both !important;
 }
-svg:has(> circle):has(> path) > path {
+.topic-list li svg:has(> circle):has(> path) > path,
+.featured-points svg:has(> circle):has(> path) > path,
+.doc-check svg:has(> circle):has(> path) > path {
   stroke-dasharray:25 !important;
   stroke-dashoffset:25 !important;
   opacity:0;
-  animation:premium-tick-draw .62s ease-out 1.02s both !important;
+  animation:premium-tick-draw .62s ease-out 1.12s both !important;
 }
 @media(prefers-reduced-motion:reduce) {
-  svg:has(> circle):has(> path),
-  svg:has(> circle):has(> path) > circle,
-  svg:has(> circle):has(> path) > path { animation:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important;opacity:1!important; }
+  .topic-list li svg:has(> circle):has(> path),
+  .featured-points svg:has(> circle):has(> path),
+  .doc-check svg:has(> circle):has(> path),
+  .topic-list li svg:has(> circle):has(> path) > circle,
+  .featured-points svg:has(> circle):has(> path) > circle,
+  .doc-check svg:has(> circle):has(> path) > circle,
+  .topic-list li svg:has(> circle):has(> path) > path,
+  .featured-points svg:has(> circle):has(> path) > path,
+  .doc-check svg:has(> circle):has(> path) > path {
+    animation:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important;opacity:1!important;
+  }
 }
