@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ExternalLink, ShieldCheck, Home, Building2, Fingerprint, FileCheck2, Check } from 'lucide-react';
+import { ArrowLeft, ExternalLink, ShieldCheck, Home, Building2, Fingerprint, FileCheck2, Check, MessageCircle } from 'lucide-react';
 
 type Props = { language: 'hi' | 'en'; onClose: () => void };
 
@@ -100,19 +100,22 @@ function WhatsAppHelp({ hi, topic, download = false }: { hi: boolean; topic: str
     ? `नमस्ते Tanshu Online, मुझे Aadhaar Name Correction गाइड में "${topic}" के लिए मदद चाहिए। कृपया संबंधित लिंक/PDF भेजें या डाउनलोड करने में सहायता करें।`
     : `Hello Tanshu Online, I need help with "${topic}" in the Aadhaar Name Correction guide. Please share the relevant link/PDF or help me download it.`;
   const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-  return <div className="guide-whatsapp-help" style={{ margin: '10px 0 14px', padding: '12px 14px', borderRadius: 12, background: 'rgba(22,163,74,.09)', border: '1px solid rgba(22,163,74,.28)' }}>
-    <a href={href} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '9px 13px', borderRadius: 9, background: '#15803d', color: '#fff', fontWeight: 700, textDecoration: 'none' }}>
-      {hi ? `WhatsApp पर ${topic} माँगें / मदद लें` : `Request ${topic} / get help on WhatsApp`}
+  const actionLabel = hi ? `WhatsApp पर ${topic} की मदद लें` : `Get WhatsApp help for ${topic}`;
+  const shortLabel = hi ? 'WhatsApp पर मदद लें' : 'WhatsApp help';
+  return <div className="guide-whatsapp-help">
+    <a className="guide-whatsapp-icon-link" href={href} target="_blank" rel="noreferrer" aria-label={actionLabel} title={actionLabel}>
+      <MessageCircle size={18} strokeWidth={2.4} aria-hidden="true" />
     </a>
-    {download && <div style={{ marginTop: 9, fontSize: 13, lineHeight: 1.65 }}>
+    <span className="guide-whatsapp-caption">{hi ? `WhatsApp पर ${topic} की मदद लें` : `Get help with ${topic} on WhatsApp`}</span>
+    {download && <div className="guide-whatsapp-download">
       <b>{hi ? 'PDF डाउनलोड करने का तरीका:' : 'How to download the PDF:'}</b>
-      <ol style={{ margin: '5px 0 0', paddingLeft: 20 }}>
+      <ol>
         <li>{hi ? 'ऊपर दिया UIDAI PDF लिंक खोलें; PDF नई टैब में खुलेगी।' : 'Open the UIDAI PDF link above; it opens in a new tab.'}</li>
         <li>{hi ? 'PDF में ऊपर Download (⬇) आइकन दबाएँ या मोबाइल में ⋮ मेन्यू से Download चुनें।' : 'Select the Download (⬇) icon, or choose Download from the ⋮ menu on mobile.'}</li>
-        <li>{hi ? 'फाइल अपने Downloads फ़ोल्डर में देखें। डाउनलोड न हो तो ऊपर WhatsApp बटन दबाकर संदेश भेजें।' : 'Find the file in your Downloads folder. If it does not download, use the WhatsApp button above and send the prepared message.'}</li>
+        <li>{hi ? 'फाइल अपने Downloads फ़ोल्डर में देखें। डाउनलोड न हो तो WhatsApp आइकन दबाकर संदेश भेजें।' : 'Find the file in your Downloads folder. If it does not download, use the WhatsApp icon and send the prepared message.'}</li>
       </ol>
     </div>}
-    <small style={{ display: 'block', marginTop: 7, color: '#52635a' }}>{hi ? 'WhatsApp संदेश तैयार होगा; हमें संदेश तभी मिलेगा जब आप WhatsApp में Send दबाएँगे।' : 'A message is prepared; we receive it only after you press Send in WhatsApp.'}</small>
+    <small className="guide-whatsapp-note">{hi ? 'संदेश तैयार होगा; हमें तभी मिलेगा जब आप WhatsApp में Send दबाएँगे।' : 'The message is prepared; we receive it only after you press Send in WhatsApp.'}</small>
   </div>;
 }
 
