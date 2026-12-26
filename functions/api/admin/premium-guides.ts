@@ -1,3 +1,4 @@
+import { safeEqual } from '../csp/_auth';
 // Cloudflare Pages Function: /api/admin/premium-guides
 // Admin-only CRUD for the isolated Premium Guides tables.
 interface Env { DB?: any; ADMIN_SECRET_TOKEN?: string; }
@@ -18,7 +19,7 @@ async function isAdmin(request: Request, env: Env): Promise<boolean> {
   const token = match?.[1];
   if (!token) return false;
   const [payload, signature, extra] = token.split('.');
-  if (!payload || !signature || extra || await sign(payload, secret) !== signature) return false;
+  if (!payload || !signature || extra || !safeEqual(await sign(payload, secret), signature)) return false;
   try { const data = JSON.parse(atob(payload)); return data.role === 'superadmin' && data.exp > Date.now(); } catch { return false; }
 }
 function validHttpsUrl(value: unknown): string | null {
