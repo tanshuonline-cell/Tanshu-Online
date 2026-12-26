@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import AadhaarNameGuide from './AadhaarNameGuide';
+import GenericGuideDetail from './GenericGuideDetail';
 import PremiumGuidesShelf from './PremiumGuidesShelf';
 import {
   ArrowRight, BookOpenCheck, CheckCircle2, ChevronDown, Clock3, FileCheck2,
