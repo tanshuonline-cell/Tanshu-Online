@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ExternalLink, ShieldCheck, Home, Building2, Fingerprint, FileCheck2, Check, MessageCircle } from 'lucide-react';
+import { ArrowLeft, ExternalLink, ShieldCheck, Home, Building2, Fingerprint, FileCheck2, Check, MessageCircle, Volume2 } from 'lucide-react';
 
 type Props = { language: 'hi' | 'en'; onLanguageChange: () => void; onClose: () => void };
 
