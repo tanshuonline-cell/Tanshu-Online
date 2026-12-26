@@ -814,3 +814,32 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
   .guide-card-media{width:100%;height:auto;min-height:0;aspect-ratio:1/1}
   .guide-card-media>img{width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:1/1;object-fit:cover}
 }
+
+
+/* Restore entry: compact, readable, horizontal button; never inherit card-only layout. */
+.purchase-restore-entry{
+  display:flex;justify-content:center;align-items:center;
+  width:100%;padding:18px 22px 34px;margin:0;
+  background:#f8f9f9;min-height:0;box-sizing:border-box;
+}
+.purchase-restore-entry>.guide-read-button{
+  display:inline-flex!important;flex-direction:row!important;
+  align-items:center;justify-content:center;gap:9px;
+  width:auto!important;max-width:100%;min-height:46px;
+  padding:12px 22px!important;margin:0;
+  white-space:normal;word-break:normal;overflow-wrap:normal;
+  writing-mode:horizontal-tb!important;text-orientation:mixed;
+  line-height:1.4;font-size:14px;font-weight:800;
+  border:0;border-radius:10px;cursor:pointer;
+  background:linear-gradient(120deg,#183f69,#28608d);color:#fff;
+  box-shadow:0 8px 20px #183f6924;
+}
+.purchase-restore-entry>.guide-read-button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.purchase-restore-entry [role="status"]{text-align:center;max-width:600px}
+@media(max-width:680px){
+ .purchase-restore-entry{padding:16px 18px 28px}
+ .purchase-restore-entry>.guide-read-button{width:100%!important;max-width:360px;font-size:13px}
+}
+/* Content must remain visible even if an intersection observer misses a scroll event. */
+.trust-strip,.featured-section,.included-section,.included-item,.guides-section,
+.category-chip,.guide-card,.closing-cta{opacity:1;filter:none;transform:none}
