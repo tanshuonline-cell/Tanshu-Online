@@ -286,3 +286,40 @@
 .document-check-grid article>b{display:block;font-size:12px;color:#344c43!important}
 .document-check-grid article>p{margin:7px 0 0;font-size:11px;line-height:1.8;color:#62736c!important}
 @media(max-width:650px){.document-check-grid{grid-template-columns:1fr}.document-check-grid article{padding:15px 13px 14px 50px}.document-check-grid article>p{font-size:10px}}
+
+
+/* Case-specific visual media slots: stable hooks for the future Media Studio integration. */
+.media-plan-section{margin-top:22px!important;padding:20px!important;border:1px solid #e6e8dc!important;border-radius:16px;background:linear-gradient(145deg,#fffdf7,#f6f8f2)}
+.media-plan-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:16px}
+.media-plan-heading h3{margin:0 0 6px;color:#31483d;font-size:16px}
+.media-plan-heading p{margin:0;color:#6a7970;font-size:11px;line-height:1.8}
+.media-plan-tag{flex:none;padding:7px 9px;border-radius:20px;background:#f5e8c9;color:#886526;font-size:8px;font-weight:900;letter-spacing:.7px}
+.media-plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.media-plan-card{overflow:hidden;border:1px solid #e2e8df;border-radius:12px;background:#fff}
+.media-plan-visual{min-height:116px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;background:linear-gradient(135deg,#eef4ef,#f8f5e9);border-bottom:1px solid #e5e9df}
+.media-plan-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#fff;color:#547966;font-size:20px;font-weight:900;box-shadow:0 3px 10px #203c4310}
+.media-plan-visual>span{font-size:8px;font-weight:900;letter-spacing:.8px;color:#98712f}
+.media-plan-visual>b{font-size:11px;color:#3d5648}
+.media-plan-visual>small{font-size:8px;color:#9aa49c;overflow-wrap:anywhere}
+.media-plan-copy{padding:13px}
+.media-plan-copy>b{font-size:11px;color:#344d42}
+.media-plan-copy p{font-size:10px;line-height:1.75;color:#6b7a70;margin:6px 0}
+.media-plan-copy>small{font-size:9px;color:#997535;font-weight:700}
+.media-plan-footnote{margin-top:12px;padding:10px;border-radius:8px;background:#f0f2ec;color:#68766b;font-size:8px;line-height:1.8;overflow-wrap:anywhere}
+.case-official-links{margin:17px 0;padding:16px;border:1px solid #dfe8ef;border-radius:13px;background:linear-gradient(130deg,#f2f7fb,#f9fbfd)}
+.case-official-links>b{font-size:13px;color:#35536a}
+.case-official-links>p{font-size:10px;line-height:1.7;color:#687c89;margin:5px 0 12px}
+.case-official-links>div{display:flex;flex-wrap:wrap;gap:8px}
+.case-official-links a{display:inline-flex;align-items:center;gap:7px;padding:9px 11px;border:1px solid #d8e3eb;border-radius:8px;background:#fff;color:#355a75;text-decoration:none;font-size:10px;font-weight:800}
+.case-official-links a:hover{border-color:#9cb7c8;background:#fafdff}
+.reader-demo-form{margin:18px 0;padding:17px;border:1px solid #e7d9b9;border-radius:14px;background:linear-gradient(145deg,#fffaf0,#fff)}
+.demo-form-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#795e2f}
+.demo-form-title>b{font-size:12px;color:#55472f}
+.demo-form-title>span{margin-left:auto;padding:5px 7px;border-radius:20px;background:#f8e5c2;color:#8d5d1d;font-size:8px;font-weight:900}
+.demo-form-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+.demo-form-fields>div{padding:12px;border:1px solid #e8e5dc;border-radius:9px;background:#fff;min-width:0}
+.demo-form-fields small{display:block;color:#8a9189;font-size:8px;font-weight:900;letter-spacing:.3px;margin-bottom:6px}
+.demo-form-fields b{display:block;color:#344b40;font-size:11px;overflow-wrap:anywhere}
+.demo-form-fields .demo-form-highlight{background:#fff1cf;border:2px solid #d6a83d;box-shadow:0 0 0 3px #eacb7c30}
+.reader-demo-form>p{font-size:9px;line-height:1.8;color:#7c7668;margin:0}
+@media(max-width:650px){.media-plan-heading{display:block}.media-plan-tag{display:inline-block;margin-top:9px}.media-plan-grid,.demo-form-fields{grid-template-columns:1fr}.media-plan-visual{min-height:94px}.case-official-links>div{display:grid;grid-template-columns:1fr}.case-official-links a{justify-content:space-between}}
