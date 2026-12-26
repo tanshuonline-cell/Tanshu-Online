@@ -396,7 +396,7 @@
 .reader-audio-bar small{color:#c0b2cf!important}
 .reader-speech-notice{color:#e9d4ff!important;font-weight:700}
 .reader-hero{background:radial-gradient(circle at 88% 5%,#613c8e 0,transparent 35%),linear-gradient(125deg,#090b12 0%,#171323 58%,#2b1740 100%)!important;padding:clamp(44px,6vw,82px) clamp(22px,7vw,110px) 48px!important}
-.reader-body{width:100%;max-width:1440px;margin:0 auto;padding:38px clamp(22px,7vw,110px) 64px!important;background:linear-gradient(180deg,#10111b 0%,#151421 52%,#10131c 100%)!important;color:#eee8f8!important}
+ .reader-body{width:100%;max-width:none;margin:0 auto;padding:38px clamp(22px,7vw,110px) 64px!important;background:linear-gradient(180deg,#10111b 0%,#151421 52%,#10131c 100%)!important;color:#eee8f8!important}
 .reader-body h2{color:#f6edff!important}
 .reader-body section{border-bottom-color:#ffffff18!important}
 .reader-body section>p,.reader-section-intro{color:#c3b9d1!important}
@@ -407,6 +407,8 @@
 .reader-case-grid .reader-choice,.reader-route-grid .route-info-card,.name-example-card,.media-plan-card,.reader-glossary,.reader-glossary .glossary-grid>div,.document-check-grid article,.reader-demo-form,.case-official-links{background:linear-gradient(145deg,#211b2d,#191d2a)!important;border-color:#4d3a63!important;color:#f1e9fb!important}
 .reader-choice .choice-title b,.reader-choice p,.route-info-card>b,.route-info-card p,.route-info-card small,.name-example-card b,.media-plan-copy>b,.media-plan-copy p,.document-check-grid article>b,.document-check-grid article>p,.reader-glossary b,.reader-glossary p{color:#e8dff2!important}
 .reader-case-grid .reader-choice.selected{background:linear-gradient(145deg,#34234b,#241d37)!important;border-color:#c39af5!important}
+.reader-case-grid .reader-choice:nth-child(2),.reader-case-grid .reader-choice:nth-child(3),.reader-case-grid .reader-choice:nth-child(4){background:linear-gradient(145deg,#211b2d,#191d2a)!important;border-color:#4d3a63!important}
+.reader-case-grid .reader-choice:nth-child(2).selected,.reader-case-grid .reader-choice:nth-child(3).selected,.reader-case-grid .reader-choice:nth-child(4).selected{background:linear-gradient(145deg,#34234b,#241d37)!important;border-color:#c39af5!important}
 .reader-route-grid .route-info-card{box-shadow:0 10px 28px #0004!important}
 .route-info-card .route-bullet-list li,.selected-route-panel .case-document-list li{color:#e7dff0!important}
 .name-before{background:#382329!important;border-color:#74404b!important}.name-after{background:#193529!important;border-color:#37664b!important}
