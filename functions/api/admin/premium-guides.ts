@@ -95,8 +95,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       thumbnail_url: lesson.thumbnail_url ? validHttpsUrl(lesson.thumbnail_url) : null,
       is_published: lesson.is_published === false ? 0 : 1
     }));
-    if (lessons.some((lesson: any) => lesson.is_published && (!lesson.title || !lesson.source_type || !lesson.source_url)) ||
-        (toBool(body.is_published) && toBool(body.video_enabled) && !lessons.some((lesson: any) => lesson.is_published && lesson.title && lesson.source_type && lesson.source_url))) {
+    if (toBool(body.is_published) && toBool(body.video_enabled) && !lessons.some((lesson: any) => lesson.is_published && lesson.title && lesson.source_type && lesson.source_url)) {
       return reply({ success: false, error: 'हर प्रकाशित course में कम-से-कम एक complete published lesson जरूरी है; published lesson के लिए title, source और valid HTTPS URL भरें।' }, 400);
     }
     const savedLessons = lessons.filter((lesson: any) => lesson.title && lesson.source_type && lesson.source_url);
