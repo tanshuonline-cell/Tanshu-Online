@@ -1,107 +1,128 @@
-import React, { useMemo, useState } from 'react';
-import { BookOpen, Headphones, Video, Image as ImageIcon, ShieldCheck, Lock, Cloud, Youtube, HardDrive, Save, Info } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { BookOpen, Headphones, Video, Image as ImageIcon, ShieldCheck, Lock, Info, Save, RefreshCw, Plus, Eye, EyeOff } from 'lucide-react';
 
 type AccessMode = 'free' | 'paid';
 type VideoSource = 'google-drive' | 'youtube-unlisted' | 'youtube-public' | 'cloudflare-stream';
-
-const sourceLabels: Record<VideoSource, string> = {
-  'google-drive': 'Google Drive',
-  'youtube-unlisted': 'YouTube Unlisted',
-  'youtube-public': 'YouTube Public / Free',
-  'cloudflare-stream': 'Cloudflare Stream (Future)',
+type Guide = {
+  id?: string; slug: string; title: string; description: string; is_published: boolean; homepage_featured: boolean;
+  blog_enabled: boolean; blog_access_mode: AccessMode; blog_price: number; blog_content: unknown;
+  audio_enabled: boolean; audio_source_type: 'google-drive'|'youtube'|'external'|''; audio_source_url: string;
+  video_enabled: boolean; video_access_mode: AccessMode; video_price: number; video_title: string; video_description: string;
+  video_source_type: VideoSource; video_source_url: string; video_thumbnail_url: string;
 };
+const blankGuide = (): Guide => ({
+  slug:'aadhaar-name-surname-correction', title:'Aadhaar Name & Surname Correction', description:'',
+  is_published:false, homepage_featured:false, blog_enabled:true, blog_access_mode:'free', blog_price:49,
+  blog_content:{sections:[]}, audio_enabled:false, audio_source_type:'', audio_source_url:'',
+  video_enabled:true, video_access_mode:'paid', video_price:199, video_title:'Complete practical video lesson',
+  video_description:'Step-by-step practical demonstration of the process.', video_source_type:'google-drive',
+  video_source_url:'', video_thumbnail_url:''
+});
+const slugify = (value:string) => value.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,120);
+const sourceLabels: Record<VideoSource,string> = {'google-drive':'Google Drive','youtube-unlisted':'YouTube Unlisted','youtube-public':'YouTube Public / Free','cloudflare-stream':'Cloudflare Stream (Future)'};
 
 export const PremiumGuidesManager: React.FC = () => {
-  const [guideTitle, setGuideTitle] = useState('Aadhaar Name & Surname Correction');
-  const [blogAccess, setBlogAccess] = useState<AccessMode>('free');
-  const [videoAccess, setVideoAccess] = useState<AccessMode>('paid');
-  const [blogPrice, setBlogPrice] = useState('49');
-  const [videoPrice, setVideoPrice] = useState('199');
-  const [audioEnabled, setAudioEnabled] = useState(true);
-  const [videoEnabled, setVideoEnabled] = useState(true);
-  const [videoSource, setVideoSource] = useState<VideoSource>('google-drive');
-  const [videoTitle, setVideoTitle] = useState('Complete practical video lesson');
-  const [videoDescription, setVideoDescription] = useState('Step-by-step practical demonstration of the process.');
-  const [videoUrl, setVideoUrl] = useState('');
-  const [thumbnailUrl, setThumbnailUrl] = useState('');
-  const previewPrice = useMemo(() => videoAccess === 'paid' ? `₹${videoPrice || '0'}` : 'FREE', [videoAccess, videoPrice]);
+  const [guide,setGuide]=useState<Guide>(blankGuide);
+  const [guides,setGuides]=useState<Guide[]>([]);
+  const [loading,setLoading]=useState(false);
+  const [saving,setSaving]=useState(false);
+  const [notice,setNotice]=useState<{ok:boolean;text:string}|null>(null);
+  const [blogJson,setBlogJson]=useState('{"sections":[]}');
+  const [slugTouched,setSlugTouched]=useState(false);
+  const field='w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100';
+  const label='mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500';
+  const patch=(values:Partial<Guide>)=>setGuide(current=>({...current,...values}));
+  const price=useMemo(()=>guide.video_access_mode==='paid'? '₹'+(guide.video_price||0):'FREE',[guide.video_access_mode,guide.video_price]);
 
-  const fieldClass = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100';
-  const labelClass = 'mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500';
+  const load=async()=>{
+    setLoading(true);setNotice(null);
+    try{
+      const response=await fetch('/api/admin/premium-guides',{credentials:'include',cache:'no-store'});
+      const data=await response.json();
+      if(!response.ok||!data.success) throw new Error(data.error||'Guides load नहीं हुईं।');
+      const rows:Guide[]=Array.isArray(data.guides)?data.guides:[];
+      setGuides(rows);
+      if(rows.length){setGuide(rows[0]);setBlogJson(JSON.stringify(rows[0].blog_content??{sections:[]},null,2));setSlugTouched(true);}
+      else {const fresh=blankGuide();setGuide(fresh);setBlogJson(JSON.stringify(fresh.blog_content,null,2));setSlugTouched(false);}
+    }catch(error){setNotice({ok:false,text:error instanceof Error?error.message:'Guides load नहीं हुईं।'});}
+    finally{setLoading(false);}
+  };
+  useEffect(()=>{void load();},[]);
+  const choose=(id:string)=>{
+    const found=guides.find(item=>item.id===id);if(!found)return;
+    setGuide(found);setBlogJson(JSON.stringify(found.blog_content??{sections:[]},null,2));setSlugTouched(true);setNotice(null);
+  };
+  const newGuide=()=>{const fresh=blankGuide();delete fresh.id;setGuide(fresh);setBlogJson(JSON.stringify(fresh.blog_content,null,2));setSlugTouched(false);setNotice(null);};
+  const save=async(publish?:boolean)=>{
+    setSaving(true);setNotice(null);
+    let blog_content:unknown;
+    try{blog_content=JSON.parse(blogJson);}catch{setNotice({ok:false,text:'Blog content JSON सही नहीं है। पहले JSON ठीक करें।'});setSaving(false);return;}
+    const payload={...guide,slug:guide.slug||slugify(guide.title),blog_content,is_published:publish===undefined?guide.is_published:publish};
+    try{
+      const response=await fetch('/api/admin/premium-guides',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      const data=await response.json();
+      if(!response.ok||!data.success)throw new Error(data.error||'Save नहीं हुआ।');
+      setNotice({ok:true,text:data.message||'Guide सुरक्षित रूप से Save हुई।'});
+      await load();
+      if(data.id){const refreshed=await fetch('/api/admin/premium-guides',{credentials:'include',cache:'no-store'}).then(r=>r.json());const found=(refreshed.guides||[]).find((g:Guide)=>g.id===data.id);if(found)choose(found.id!);}
+    }catch(error){setNotice({ok:false,text:error instanceof Error?error.message:'Save नहीं हुआ।'});}
+    finally{setSaving(false);}
+  };
 
-  return (
-    <div className="space-y-6">
-      <div className="rounded-2xl bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950 p-5 text-white shadow-lg">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-300/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-200"><ShieldCheck size={14}/> Separate Premium Guides Control</div>
-            <h2 className="text-2xl font-black">Premium Guides Manager</h2>
-            <p className="mt-1 max-w-2xl text-sm text-slate-300">Manage guide content, audio availability, video sources, pricing and customer access independently from the Video Learning Center.</p>
-          </div>
-          <div className="rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold text-amber-100">Preview foundation</div>
-        </div>
-      </div>
-
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="mb-4 flex items-center gap-2"><BookOpen className="text-amber-600"/><h3 className="font-extrabold text-slate-900">Guide details</h3></div>
-        <label className={labelClass}>Guide title</label>
-        <input className={fieldClass} value={guideTitle} onChange={e => setGuideTitle(e.target.value)} />
-        <p className="mt-2 text-xs text-slate-500">This manager is designed to support multiple guides. Existing Aadhaar guide content will not be overwritten by this setup screen.</p>
-      </section>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="mb-4 flex items-center gap-2"><BookOpen className="text-amber-600"/><h3 className="font-extrabold text-slate-900">Blog / Written guide</h3></div>
-          <label className={labelClass}>Access mode</label>
-          <div className="grid grid-cols-2 gap-2">
-            {(['free','paid'] as AccessMode[]).map(mode => <button key={mode} type="button" onClick={() => setBlogAccess(mode)} className={`rounded-xl border px-3 py-3 text-sm font-bold capitalize ${blogAccess === mode ? 'border-amber-500 bg-amber-50 text-amber-800' : 'border-slate-200 text-slate-600'}`}>{mode === 'free' ? 'Free access' : 'Paid access'}</button>)}
-          </div>
-          {blogAccess === 'paid' && <div className="mt-3"><label className={labelClass}>Blog price (INR)</label><input className={fieldClass} type="number" min="1" value={blogPrice} onChange={e => setBlogPrice(e.target.value)}/></div>}
-        </section>
-
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="mb-4 flex items-center gap-2"><Headphones className="text-violet-600"/><h3 className="font-extrabold text-slate-900">Audio lesson</h3></div>
-          <label className={labelClass}>Audio availability</label>
-          <button type="button" onClick={() => setAudioEnabled(v => !v)} className={`w-full rounded-xl border px-4 py-3 text-left text-sm font-bold ${audioEnabled ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-slate-50 text-slate-600'}`}>{audioEnabled ? 'Available to customers' : 'Hidden / unavailable'}</button>
-          <p className="mt-2 text-xs text-slate-500">Audio availability is independent; it is not automatically made paid.</p>
-        </section>
-      </div>
-
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="mb-4 flex items-center gap-2"><Video className="text-rose-600"/><h3 className="font-extrabold text-slate-900">Video lesson and payment access</h3></div>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onClick={() => setVideoEnabled(v => !v)} className={`rounded-xl border px-4 py-2 text-sm font-bold ${videoEnabled ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-slate-200 text-slate-500'}`}>{videoEnabled ? 'Video section enabled' : 'Video section hidden'}</button>
-          <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">Customer preview price: {previewPrice}</span>
-        </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          <div><label className={labelClass}>Video access mode</label><div className="grid grid-cols-2 gap-2">{(['free','paid'] as AccessMode[]).map(mode => <button key={mode} type="button" onClick={() => setVideoAccess(mode)} className={`rounded-xl border px-3 py-3 text-sm font-bold capitalize ${videoAccess === mode ? 'border-amber-500 bg-amber-50 text-amber-800' : 'border-slate-200 text-slate-600'}`}>{mode === 'free' ? 'Free' : 'Paid'}</button>)}</div></div>
-          {videoAccess === 'paid' && <div><label className={labelClass}>Video price (INR)</label><input className={fieldClass} type="number" min="1" value={videoPrice} onChange={e => setVideoPrice(e.target.value)}/></div>}
-        </div>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <div><label className={labelClass}>Video title</label><input className={fieldClass} value={videoTitle} onChange={e => setVideoTitle(e.target.value)}/></div>
-          <div><label className={labelClass}>Video source</label><select className={fieldClass} value={videoSource} onChange={e => setVideoSource(e.target.value as VideoSource)}>{Object.entries(sourceLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></div>
-        </div>
-        <div className="mt-4"><label className={labelClass}>Video description</label><textarea className={fieldClass} rows={3} value={videoDescription} onChange={e => setVideoDescription(e.target.value)}/></div>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <div><label className={labelClass}>Video link / source ID</label><input className={fieldClass} value={videoUrl} onChange={e => setVideoUrl(e.target.value)} placeholder={videoSource === 'google-drive' ? 'Google Drive file link' : videoSource === 'cloudflare-stream' ? 'Cloudflare Stream UID' : 'YouTube URL'}/></div>
-          <div><label className={labelClass}>Thumbnail image URL</label><input className={fieldClass} value={thumbnailUrl} onChange={e => setThumbnailUrl(e.target.value)} placeholder="Thumbnail URL (upload integration next)"/></div>
-        </div>
-        {videoSource === 'cloudflare-stream' && <div className="mt-3 flex items-start gap-2 rounded-xl bg-sky-50 p-3 text-xs text-sky-800"><Info size={16} className="mt-0.5 shrink-0"/>Cloudflare Stream is reserved as a future option. No Stream purchase or configuration is required now.</div>}
-        {(videoSource === 'google-drive' || videoSource === 'youtube-unlisted') && <div className="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-900"><Info size={16} className="mt-0.5 shrink-0"/>Google Drive and Unlisted YouTube are supported as the initial low-cost choices, but their shareable links may be forwarded by a viewer.</div>}
-      </section>
-
-      <section className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-        <div className="mb-3 flex items-center gap-2"><ImageIcon className="text-amber-600"/><h3 className="font-extrabold text-slate-900">Customer card preview</h3></div>
-        <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row">
-          <div className="flex h-28 w-full items-center justify-center rounded-lg bg-slate-900 text-amber-300 sm:w-48"><Video size={34}/></div>
-          <div className="min-w-0 flex-1"><div className="mb-1 text-xs font-bold uppercase tracking-wide text-amber-700">Practical video lesson</div><h4 className="font-extrabold text-slate-900">{videoTitle || 'Video title'}</h4><p className="mt-1 text-sm text-slate-600">{videoDescription || 'Video description'}</p><div className="mt-3 flex flex-wrap items-center gap-2"><span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">{sourceLabels[videoSource]}</span><span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">{videoAccess === 'paid' ? `Locked · ${previewPrice}` : 'Free to watch'}</span></div></div>
-        </div>
-      </section>
-
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4">
-        <div className="flex items-start gap-2 text-sm text-blue-900"><Lock size={17} className="mt-0.5 shrink-0"/><span><strong>Secure save and payment integration is the next build step.</strong><br/>These controls are a preview foundation only; changes are not saved and no payment can be collected from this screen yet.</span></div>
-        <button type="button" disabled className="inline-flex cursor-not-allowed items-center gap-2 rounded-xl bg-slate-300 px-4 py-2.5 text-sm font-bold text-slate-600"><Save size={16}/> Save after secure backend</button>
-      </div>
+  return <div className="space-y-6">
+    <div className="rounded-2xl bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950 p-5 text-white shadow-lg">
+      <div className="flex flex-wrap items-start justify-between gap-4"><div>
+        <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-300/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-200"><ShieldCheck size={14}/> Separate Premium Guides Control</div>
+        <h2 className="text-2xl font-black">Premium Guides Manager</h2>
+        <p className="mt-1 max-w-2xl text-sm text-slate-300">Guides अब Preview D1 में Save होती हैं। Paid content public catalogue API में नहीं भेजा जाता।</p>
+      </div><div className="flex gap-2"><button onClick={()=>void load()} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-3 py-2 text-sm font-bold"><RefreshCw size={15}/> Refresh</button><button onClick={newGuide} className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-3 py-2 text-sm font-bold text-slate-950"><Plus size={15}/> New guide</button></div></div>
     </div>
-  );
+    {notice&&<div role="status" className={`rounded-xl border p-3 text-sm font-semibold ${notice.ok?'border-emerald-200 bg-emerald-50 text-emerald-800':'border-rose-200 bg-rose-50 text-rose-800'}`}>{notice.text}</div>}
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-extrabold text-slate-900">Saved guides</h3><p className="text-xs text-slate-500">Choose an existing guide to edit.</p></div><span className="text-xs font-bold text-slate-500">{guides.length} saved</span></div>
+      <select className={field} value={guide.id||''} onChange={e=>choose(e.target.value)}><option value="">New guide / not saved yet</option>{guides.map(item=><option key={item.id} value={item.id}>{item.title} · {item.slug}</option>)}</select>
+    </section>
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="mb-4 flex items-center gap-2"><BookOpen className="text-amber-600"/><h3 className="font-extrabold text-slate-900">Guide details</h3></div>
+      <div className="grid gap-4 md:grid-cols-2">
+        <div><label className={label}>Guide title</label><input className={field} value={guide.title} onChange={e=>{const title=e.target.value;patch({title,...(!slugTouched?{slug:slugify(title)}:{})});}}/></div>
+        <div><label className={label}>URL slug</label><input className={field} value={guide.slug} onChange={e=>{setSlugTouched(true);patch({slug:e.target.value.toLowerCase()});}}/></div>
+      </div>
+      <div className="mt-4"><label className={label}>Short description</label><textarea className={field} rows={3} value={guide.description} onChange={e=>patch({description:e.target.value})}/></div>
+      <div className="mt-4 flex flex-wrap gap-4"><label className="flex items-center gap-2 text-sm font-semibold text-slate-700"><input type="checkbox" checked={guide.is_published} onChange={e=>patch({is_published:e.target.checked})}/> Published</label><label className="flex items-center gap-2 text-sm font-semibold text-slate-700"><input type="checkbox" checked={guide.homepage_featured} onChange={e=>patch({homepage_featured:e.target.checked})}/> Feature on homepage</label></div>
+    </section>
+    <div className="grid gap-4 lg:grid-cols-2">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="mb-4 flex items-center gap-2"><BookOpen className="text-amber-600"/><h3 className="font-extrabold text-slate-900">Blog / Written guide</h3></div>
+        <label className="flex items-center gap-2 text-sm font-semibold text-slate-700"><input type="checkbox" checked={guide.blog_enabled} onChange={e=>patch({blog_enabled:e.target.checked})}/> Blog enabled</label>
+        <label className={label+' mt-4'}>Access mode</label><div className="grid grid-cols-2 gap-2">{(['free','paid'] as AccessMode[]).map(mode=><button key={mode} type="button" onClick={()=>patch({blog_access_mode:mode})} className={`rounded-xl border px-3 py-3 text-sm font-bold capitalize ${guide.blog_access_mode===mode?'border-amber-500 bg-amber-50 text-amber-800':'border-slate-200 text-slate-600'}`}>{mode} access</button>)}</div>
+        {guide.blog_access_mode==='paid'&&<div className="mt-3"><label className={label}>Blog price (INR)</label><input className={field} type="number" min="1" step="1" value={guide.blog_price} onChange={e=>patch({blog_price:Number(e.target.value)})}/></div>}
+      </section>
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="mb-4 flex items-center gap-2"><Headphones className="text-violet-600"/><h3 className="font-extrabold text-slate-900">Audio lesson</h3></div>
+        <label className="flex items-center gap-2 text-sm font-semibold text-slate-700"><input type="checkbox" checked={guide.audio_enabled} onChange={e=>patch({audio_enabled:e.target.checked})}/> Audio available</label>
+        <div className="mt-3 grid gap-3 md:grid-cols-2"><div><label className={label}>Audio source</label><select className={field} value={guide.audio_source_type} onChange={e=>patch({audio_source_type:e.target.value as Guide['audio_source_type']})}><option value="">Choose source</option><option value="google-drive">Google Drive</option><option value="youtube">YouTube</option><option value="external">External HTTPS</option></select></div><div><label className={label}>Audio URL</label><input className={field} value={guide.audio_source_url} onChange={e=>patch({audio_source_url:e.target.value})} placeholder="https://..."/></div></div>
+        <p className="mt-2 text-xs text-slate-500">Audio availability is independent; it is not automatically made paid.</p>
+      </section>
+    </div>
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="mb-4 flex items-center gap-2"><Video className="text-rose-600"/><h3 className="font-extrabold text-slate-900">Video lesson and payment access</h3></div>
+      <label className="flex items-center gap-2 text-sm font-semibold text-slate-700"><input type="checkbox" checked={guide.video_enabled} onChange={e=>patch({video_enabled:e.target.checked})}/> Video section enabled</label>
+      <div className="mt-4 grid gap-4 md:grid-cols-2"><div><label className={label}>Video access mode</label><div className="grid grid-cols-2 gap-2">{(['free','paid'] as AccessMode[]).map(mode=><button key={mode} onClick={()=>patch({video_access_mode:mode})} className={`rounded-xl border px-3 py-3 text-sm font-bold capitalize ${guide.video_access_mode===mode?'border-amber-500 bg-amber-50 text-amber-800':'border-slate-200 text-slate-600'}`}>{mode}</button>)}</div></div>{guide.video_access_mode==='paid'&&<div><label className={label}>Video price (INR)</label><input className={field} type="number" min="1" value={guide.video_price} onChange={e=>patch({video_price:Number(e.target.value)})}/></div>}</div>
+      <div className="mt-4 grid gap-4 md:grid-cols-2"><div><label className={label}>Video title</label><input className={field} value={guide.video_title} onChange={e=>patch({video_title:e.target.value})}/></div><div><label className={label}>Video source</label><select className={field} value={guide.video_source_type} onChange={e=>patch({video_source_type:e.target.value as VideoSource})}>{Object.entries(sourceLabels).map(([value,labelText])=><option key={value} value={value}>{labelText}</option>)}</select></div></div>
+      <div className="mt-4"><label className={label}>Video description</label><textarea className={field} rows={3} value={guide.video_description} onChange={e=>patch({video_description:e.target.value})}/></div>
+      <div className="mt-4 grid gap-4 md:grid-cols-2"><div><label className={label}>Video link / source ID (HTTPS URL)</label><input className={field} value={guide.video_source_url} onChange={e=>patch({video_source_url:e.target.value})} placeholder="https://drive.google.com/..."/></div><div><label className={label}>Thumbnail image URL</label><input className={field} value={guide.video_thumbnail_url} onChange={e=>patch({video_thumbnail_url:e.target.value})} placeholder="https://..."/></div></div>
+      {guide.video_source_type==='cloudflare-stream'&&<div className="mt-3 flex items-start gap-2 rounded-xl bg-sky-50 p-3 text-xs text-sky-800"><Info size={16}/>Cloudflare Stream is reserved as a future option; configuration is not required now.</div>}
+      {(guide.video_source_type==='google-drive'||guide.video_source_type==='youtube-unlisted')&&<div className="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-900"><Info size={16}/>Google Drive and Unlisted YouTube links can be forwarded by viewers; this is access gating, not copy-proof DRM.</div>}
+    </section>
+    <section className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+      <div className="mb-3 flex items-center gap-2"><ImageIcon className="text-amber-600"/><h3 className="font-extrabold text-slate-900">Written guide content (JSON)</h3></div>
+      <p className="mb-2 text-xs text-slate-600">Content is stored in D1. Paid blog content is omitted from the public API. Enter valid JSON for your guide sections.</p>
+      <textarea className={field+' font-mono text-xs'} rows={10} value={blogJson} onChange={e=>setBlogJson(e.target.value)}/>
+    </section>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
+      <div className="flex items-start gap-2 text-sm text-amber-950"><Lock size={17} className="mt-0.5 shrink-0"/><span><strong>Save writes to the Premium Guides D1 tables.</strong><br/>Paid content is not returned by the public catalogue endpoint. Customer payment unlock is not yet activated.</span></div>
+      <div className="flex flex-wrap gap-2"><button type="button" disabled={saving||loading} onClick={()=>void save(false)} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 disabled:opacity-50"><Save size={16}/> Save draft</button><button type="button" disabled={saving||loading} onClick={()=>void save(true)} className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-slate-950 disabled:opacity-50">{guide.is_published?<EyeOff size={16}/>:<Eye size={16}/>} {guide.is_published?'Save & keep published':'Publish guide'}</button></div>
+    </div>
+  </div>;
 };
