@@ -551,3 +551,49 @@
 
 .reader-notice-source{display:inline-flex;align-items:center;gap:5px;margin-top:7px;color:#155b91;font-size:11px;font-weight:800;text-decoration:underline;text-underline-offset:2px}
 .reader-notice-source svg{flex:none}
+
+
+/* Reading lens: wide, readable strip above the active reading line. */
+.reader-lens-panel{
+  position:fixed;
+  z-index:320;
+  width:min(390px,calc(100vw - 24px));
+  min-height:58px;
+  max-height:150px;
+  padding:12px 16px;
+  border:1px solid #d9b66d;
+  border-left:4px solid #d9b66d;
+  border-radius:10px;
+  background:linear-gradient(120deg,#fffdf7,#fff7e7);
+  box-shadow:0 8px 24px #102d4b2b,0 2px 5px #102d4b12;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:5px;
+  pointer-events:none;
+  overflow:hidden;
+  text-align:left;
+}
+.reader-lens-panel>span{
+  color:#96703a;
+  font-size:8px;
+  line-height:1.2;
+  font-weight:900;
+  letter-spacing:1.1px;
+}
+.reader-lens-panel>strong{
+  color:#183449;
+  font-size:19px;
+  line-height:1.45;
+  font-weight:800;
+  display:-webkit-box;
+  -webkit-line-clamp:3;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+}
+.reader-body ::selection{background:#f4d77f;color:#172b3c}
+@media(max-width:650px){
+  .reader-lens-panel{width:min(330px,calc(100vw - 20px));padding:10px 12px;max-height:126px}
+  .reader-lens-panel>strong{font-size:16px;line-height:1.4;-webkit-line-clamp:3}
+}
