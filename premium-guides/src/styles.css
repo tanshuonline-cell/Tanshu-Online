@@ -277,3 +277,12 @@
   .document-demo-body{gap:9px;padding:9px}
   .glossary-grid .glossary-feature{grid-column:auto}
 }
+
+
+/* Plain-language document checklist */
+.document-check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:17px 0}
+.document-check-grid article{position:relative;padding:17px 16px 16px 54px;border:1px solid #e4e8dc;border-radius:12px;background:linear-gradient(140deg,#fff,#f7f8f0);min-width:0}
+.document-check-grid article>span{position:absolute;left:15px;top:16px;width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:#e9f1e9;color:#54806b;font-size:10px;font-weight:900}
+.document-check-grid article>b{display:block;font-size:12px;color:#344c43!important}
+.document-check-grid article>p{margin:7px 0 0;font-size:11px;line-height:1.8;color:#62736c!important}
+@media(max-width:650px){.document-check-grid{grid-template-columns:1fr}.document-check-grid article{padding:15px 13px 14px 50px}.document-check-grid article>p{font-size:10px}}
