@@ -5,7 +5,7 @@ const json = (data: unknown, status = 200, origin = '') => new Response(JSON.str
   status, headers: { 'Content-Type':'application/json', 'Cache-Control':'no-store', ...(origin ? { 'Access-Control-Allow-Origin':origin, 'Vary':'Origin' } : {}) }
 });
 function allowedOrigin(origin: string): boolean {
-  return /^https:\/\/([a-z0-9-]+\.)?tanshu-premium-guides\.pages\.dev$/i.test(origin)
+  return /^https:\/\/([a-z0-9-]+\.)?(tanshu-premium-guides|tanshu-online)\.pages\.dev$/i.test(origin)
     || origin === 'https://tanshuonline.com' || origin === 'https://www.tanshuonline.com';
 }
 export async function onRequestOptions({request}:{request:Request}) {
