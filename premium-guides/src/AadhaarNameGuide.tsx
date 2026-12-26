@@ -171,6 +171,7 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
   useEffect(() => () => {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   }, [language]);
+  const [selectedCase, setSelectedCase] = useState(0);
   useEffect(() => {
     const root = document.querySelector('.guide-reader');
     if (!root) return;
@@ -193,11 +194,11 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
       };
       button.addEventListener('click', handler);
       target.appendChild(button);
-      cleanups.push(() => button.removeEventListener('click', handler));
+      cleanups.push(() => { button.removeEventListener('click', handler); button.remove(); });
     });
     return () => cleanups.forEach(cleanup => cleanup());
   }, [language, selectedCase]);
-  const [selectedCase, setSelectedCase] = useState(0);
+
   useEffect(() => {
     const root = document.querySelector('.guide-reader');
     if (!root) return;
