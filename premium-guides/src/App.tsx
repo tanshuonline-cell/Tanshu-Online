@@ -60,9 +60,39 @@ const stateEnglish: Record<string,string> = {'सभी राज्य':'All st
 const searchAliases: Record<string,string[]> = {
   'आधार':['aadhaar','aadhar'], 'आधारकार्ड':['aadhaar','aadhar'], 'नेम':['name'], 'नाम':['name'], 'करेक्शन':['correction','update','सुधार'], 'सुधार':['correction','update'], 'डीओबी':['dob','date','birth'], 'डॉब':['dob','date','birth'], 'जन्मतिथि':['dob','date','birth'], 'जन्मदिनांक':['dob','date','birth'], 'चेंज':['change','update','सुधार'], 'अपडेट':['update','change'], 'पता':['address'], 'मोबाइल':['mobile'], 'प्रमाणपत्र':['certificate','proof'], 'प्रमाण':['certificate','proof'], 'पत्र':['certificate'], 'जाति':['caste'], 'कास्ट':['caste'], 'बिहार':['bihar'], 'झारखंड':['jharkhand'], 'उत्तरप्रदेश':['uttar pradesh','up'], 'यूपी':['uttar pradesh','up'], 'ओडिशा':['odisha'], 'मध्यप्रदेश':['madhya pradesh'], 'राजस्थान':['rajasthan'], 'पैन':['pan'], 'वोटर':['voter'], 'राशन':['ration'], 'पेंशन':['pension'], 'जमीन':['land'], 'शिकायत':['complaint','grievance'], 'ओटीपी':['otp'], 'खाता':['khata'], 'खेसरा':['khesra'], 'कार्ड':['card','aadhaar','ration'], 'change':['change','update','correction'], 'correction':['correction','सुधार'],
 };
+function normalizeSearchText(value:string):string {
+  return value.toLocaleLowerCase('hi-IN').normalize('NFKC')
+    .replace(/[\\u200B-\\u200D\\uFEFF]/g,'')
+    .replace(/[़]/g,'')
+    .replace(/[^\\p{L}\\p{N}]+/gu,' ')
+    .trim();
+}
 function expandSearchTerm(term:string):string[] {
-  const clean=term.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
-  return [clean,...(searchAliases[clean]??[])];
+  const clean=normalizeSearchText(term).replace(/\\s+/g,'');
+  return [clean,...(searchAliases[clean]??[])].map(normalizeSearchText).filter(Boolean);
+}
+function editDistanceWithin(a:string,b:string,limit:number):boolean {
+  const left=Array.from(a),right=Array.from(b);
+  if(Math.abs(left.length-right.length)>limit)return false;
+  let previous=Array.from({length:right.length+1},(_,i)=>i);
+  for(let i=1;i<=left.length;i++){
+    const current=[i];let rowMin=i;
+    for(let j=1;j<=right.length;j++){
+      const cost=left[i-1]===right[j-1]?0:1;
+      const value=Math.min(current[j-1]+1,previous[j]+1,previous[j-1]+cost);
+      current[j]=value;rowMin=Math.min(rowMin,value);
+    }
+    if(rowMin>limit)return false;
+    previous=current;
+  }
+  return previous[right.length]<=limit;
+}
+function searchTokenMatches(queryToken:string,candidate:string):boolean {
+  if(!queryToken||!candidate)return false;
+  if(candidate===queryToken||candidate.includes(queryToken)||queryToken.startsWith(candidate))return true;
+  const length=Array.from(queryToken).length;
+  const limit=length>=8?2:length>=4?1:0;
+  return limit>0&&editDistanceWithin(queryToken,candidate,limit);
 }
 
 
@@ -77,14 +107,20 @@ function App() {
   const [voiceStatus,setVoiceStatus]=useState<'idle'|'listening'|'processing'>('idle');
   const recognitionRef=useRef<SpeechRecognizer|null>(null);
   const filtered=useMemo(()=>{
-    const terms=query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    const normalizedQuery=normalizeSearchText(query);
+    const stopWords=new Set(['में','का','की','के','से','और','को','पर','है','हैं','the','and','for','in','on','of','to']);
+    const terms=normalizedQuery.split(/\\s+/).filter(term=>term.length>1&&!stopWords.has(term));
     const selectedState=stateMap[state];
     return guides.filter(g=>{
       const cat=category==='सभी गाइड'||g.category===category;
       const namedStates=['Bihar','Uttar Pradesh','Jharkhand','Odisha','Madhya Pradesh','Rajasthan'];
       const st=state===ALL_STATES ? true : state==='अन्य राज्य' ? g.states.includes('All India')||g.states.some(s=>!namedStates.includes(s)) : g.states.includes('All India')||g.states.includes(selectedState ?? '');
-      const hay=[g.title,g.hindi,g.category,g.categoryHindi,g.description,g.descriptionHindi,...g.keywords,...g.topics,...g.states].join(' ').toLocaleLowerCase();
-      const searchMatch=terms.length===0||terms.every(term=>expandSearchTerm(term).some(alias=>hay.includes(alias)));
+      const hay=normalizeSearchText([g.title,g.hindi,g.category,g.categoryHindi,g.description,g.descriptionHindi,...g.keywords,...g.topics,...g.states].join(' '));
+      const hayTokens=hay.split(/\\s+/).filter(Boolean);
+      const searchMatch=terms.length===0||terms.every(term=>{
+        const aliases=expandSearchTerm(term);
+        return aliases.some(alias=>hay.includes(alias))||aliases.some(alias=>hayTokens.some(candidate=>searchTokenMatches(alias,candidate)));
+      });
       return cat&&st&&searchMatch;
     });
   },[query,category,state]);
