@@ -447,7 +447,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col md:flex-row">
+    <div className="h-dvh min-h-0 overflow-hidden bg-slate-900 text-slate-100 flex flex-col md:flex-row">
       {/* Toast Notification */}
       {notification && (
         <div
@@ -467,7 +467,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
       )}
 
       {/* Sidebar */}
-      <aside className="w-full md:w-64 bg-slate-950 border-r border-slate-800 flex flex-col justify-between shrink-0">
+      <aside className="w-full h-[42dvh] min-h-0 md:h-dvh md:w-64 bg-slate-950 border-r border-slate-800 flex flex-col shrink-0 overflow-hidden">
         <div>
           {/* Logo / Header */}
           <div className="p-5 border-b border-slate-800">
@@ -484,7 +484,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
           </div>
 
           {/* Navigation Links */}
-          <nav className="p-3 space-y-1">
+          <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 space-y-1" style={{ WebkitOverflowScrolling: "touch" }}>
             <button
               onClick={() => setActiveTab('overview')}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
@@ -584,7 +584,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 border-t border-slate-800 space-y-2">
+        <div className="shrink-0 p-4 border-t border-slate-800 space-y-2">
           <button
             onClick={onBackToSite}
             className="w-full flex items-center justify-center gap-2 py-2 px-3 bg-slate-900 hover:bg-slate-800 text-slate-300 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
@@ -603,7 +603,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto max-w-7xl">
+      <main className="min-h-0 h-[58dvh] md:h-dvh flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto overscroll-contain max-w-7xl" style={{ WebkitOverflowScrolling: "touch" }}>
         {activeTab === 'homepage' && <HomepageEditor />}
         {activeTab === 'premium-guides' && <PremiumGuidesManager />}
         {activeTab === 'media' && <MediaStudio />}
