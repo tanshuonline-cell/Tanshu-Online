@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Video, Headphones, LockKeyhole, X } from 'lucide-react';
+import { LockKeyhole, X } from 'lucide-react';
 
 type Item = { id:string; slug:string; title:string; description:string; homepage_featured:boolean;
  blog:{access:'free'|'paid';price:number;content:any}|null;
@@ -27,10 +27,7 @@ export default function PremiumGuidesShelf({language}:{language:'hi'|'en'}) {
  const [restorePhone,setRestorePhone]=useState('');
  useEffect(()=>{fetch(API+'/api/premium-guides',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d.success&&Array.isArray(d.guides))setItems(d.guides);}).catch(()=>{});},[]);
  const key=(id:string,kind:string)=>'pg_access_'+id+'_'+kind;
- const openPaid=async(item:Item,kind:'blog'|'video')=>{
-  const token=localStorage.getItem(key(item.id,kind));if(!token){setNotice(hi?'इस ब्राउज़र में खरीद का एक्सेस नहीं मिला।':'No saved purchase access on this browser.');return;}
-  setBusy(true);try{const r=await fetch(API+'/api/premium-guides/access',{method:'POST',headers:{Authorization:'Bearer '+token}});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||'Access unavailable');setOpened(d);}catch(e){setNotice(e instanceof Error?e.message:'Unable to open content.');}finally{setBusy(false);}
- };
+
  useEffect(()=>{const orderId=new URLSearchParams(location.search).get('pg_order_id');if(!orderId)return;let live=true;const savedPhone=sessionStorage.getItem('pg_checkout_phone_'+orderId)||'';(async()=>{setBusy(true);setNotice(hi?'भुगतान सत्यापित किया जा रहा है…':'Verifying payment…');try{const r=await fetch(API+'/api/premium-guides/verify-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId,customerPhone:savedPhone})});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||'Payment verification failed');if(d.isPaid&&d.accessToken){localStorage.setItem(key(d.guideId,d.contentType),d.accessToken);sessionStorage.removeItem('pg_checkout_phone_'+orderId);setNotice(hi?'भुगतान सत्यापित। अब गाइड खोल सकते हैं।':'Payment verified. You can now open your content.');}else setNotice(hi?'भुगतान अभी पुष्टि नहीं हुआ। कंटेंट लॉक रहेगा।':'Payment is not confirmed yet. Content remains locked.');}catch(e){if(live)setNotice(e instanceof Error?e.message:'Payment verification failed.');}finally{if(live){setBusy(false);const u=new URL(location.href);u.searchParams.delete('pg_order_id');history.replaceState({},'',u.toString());}}})();return()=>{live=false;};},[]);
  useEffect(()=>{const onBuy=(event:Event)=>{const guideId=(event as CustomEvent<{guideId:string}>).detail?.guideId;const item=items.find(entry=>entry.id===guideId||entry.slug===guideId);if(!item?.video||item.video.status==='coming-soon'||item.video.lesson_count===0){setNotice(hi?'इस गाइड का वीडियो अभी खरीदने के लिए उपलब्ध नहीं है।':'This guide video is not available for purchase yet.');return;}setChosen({item,kind:'video'});setNotice('');};window.addEventListener('premium-guides:buy-video',onBuy);return()=>window.removeEventListener('premium-guides:buy-video',onBuy);},[items,hi]);
  const restore=async()=>{
@@ -52,7 +49,7 @@ export default function PremiumGuidesShelf({language}:{language:'hi'|'en'}) {
    await sdkWindow.Cashfree({mode:d.environment==='production'?'production':'sandbox'}).checkout({paymentSessionId:d.paymentSessionId,redirectTarget:'_self'});
   }catch(e){setNotice(e instanceof Error?e.message:'Checkout failed.');setBusy(false);}
  };
- const showFree=(item:Item,kind:'blog'|'video')=>{if(kind==='video'&&item.video?.source_url){window.open(item.video.source_url,'_blank','noopener,noreferrer');return;}setOpened({contentType:'blog',guide:{title:item.title,content:item.blog?.content}});};
+
  const buttonStyle={border:'1px solid #d7b46d',borderRadius:9,padding:'8px 12px',background:'#fff8e8',color:'#513b19',fontWeight:700,cursor:'pointer'} as const;
  return <section className="purchase-restore-entry" aria-label={hi?'खरीद एक्सेस वापस पाएं':'Restore a previous purchase'}>
   <button type="button" className="guide-read-button" onClick={()=>setRestoreOpen(true)}>{hi?'पहले खरीदी गाइड Restore करें':'Restore a previous purchase'}</button>
