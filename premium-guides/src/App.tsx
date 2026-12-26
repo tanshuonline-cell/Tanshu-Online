@@ -5,7 +5,7 @@ import PremiumGuidesShelf from './PremiumGuidesShelf';
 import {
   ArrowRight, BookOpenCheck, CheckCircle2, Clock3, FileCheck2,
   Headphones, Languages, LockKeyhole, MapPin, Menu, Mic, Search, ShieldCheck,
-  Sparkles, Volume2, X,
+  Sparkles, Video, Volume2, X,
 } from 'lucide-react';
 
 type SpeechResult={transcript:string};
