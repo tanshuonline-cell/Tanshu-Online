@@ -3,6 +3,15 @@
 interface Env { DB?: any; }
 // Keep paid video courses unavailable until the real customer-ready lessons are approved.
 const VIDEO_COURSES_AVAILABLE = false;
+// Only the admin-supplied thumbnail image is exposed while the course is disabled.
+// Video source URLs, titles, descriptions, lesson counts and payment data remain private.
+function publicThumbnail(raw: unknown): string | null {
+  if (typeof raw !== 'string' || !raw.trim()) return null;
+  try {
+    const url = new URL(raw);
+    return url.protocol === 'https:' ? url.toString() : null;
+  } catch { return null; }
+}
 const baseHeaders = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
 function headersFor(request: Request): Record<string,string> {
   const origin = request.headers.get('Origin') || '';
@@ -38,7 +47,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
           thumbnail_url: row.video_thumbnail_url,
           lesson_count: Number(row.video_lesson_count || (Number(row.video_lesson_total||0)===0 && row.video_source_url ? 1 : 0)),
           ...(videoFree ? { source_type: row.video_source_type, source_url: row.video_source_url } : {})
-        } : { status: 'coming-soon' }) : null,
+        } : { status: 'coming-soon', thumbnail_url: publicThumbnail(row.video_thumbnail_url) }) : null,
         updated_at: row.updated_at
       };
     });
