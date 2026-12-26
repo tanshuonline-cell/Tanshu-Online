@@ -841,5 +841,3 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
  .purchase-restore-entry>.guide-read-button{width:100%!important;max-width:360px;font-size:13px}
 }
 /* Content must remain visible even if an intersection observer misses a scroll event. */
-.trust-strip,.featured-section,.included-section,.included-item,.guides-section,
-.category-chip,.guide-card,.closing-cta{opacity:1;filter:none;transform:none}
