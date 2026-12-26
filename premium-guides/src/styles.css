@@ -373,3 +373,63 @@
  .reader-audio-bar small{margin-left:0}
  .reader-site-footer{padding:23px 20px}
 }
+
+
+/* Full-screen Premium Guides reader: mirror the main black / violet brand shell. */
+.guide-reader-overlay{background:#090b12!important;inset:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain}
+.guide-reader{width:100%!important;max-width:none!important;min-height:100vh;margin:0!important;background:#0b0d15!important;box-shadow:none!important}
+.guide-reader-top{position:sticky!important;top:0!important;z-index:80;height:auto!important;min-height:76px;padding:12px clamp(20px,5vw,76px)!important;background:linear-gradient(112deg,#090b12 0%,#171323 52%,#241536 100%)!important;border-bottom:1px solid #ffffff20!important;color:#fff!important;box-shadow:0 8px 28px #0007}
+.reader-brand,.reader-footer-brand{color:#fff!important}
+.reader-brand b,.reader-footer-brand b{color:#fff!important}
+.reader-brand small,.reader-footer-brand small{color:#c6a5ff!important}
+.reader-brand-mark{background:linear-gradient(145deg,#5d36a1,#25183b)!important;border:1px solid #b18bfa55!important;color:#fff!important}
+.reader-brand-mark span{color:#e2c6ff!important}
+.reader-language-button{background:#ffffff10!important;border-color:#ffffff35!important;color:#f4eaff!important}
+.reader-language-button>span{color:#d4b4ff!important}
+.reader-back{color:#f1e9ff!important}
+.reader-audio-bar{background:linear-gradient(100deg,#15101f,#20132e)!important;border-bottom:1px solid #ffffff1c!important;padding:13px clamp(20px,5vw,76px)!important}
+.reader-audio-bar>span{color:#eadbff!important}
+.reader-audio-bar>span svg{color:#c7a0ff!important}
+.reader-audio-bar button{background:#ffffff0d!important;border-color:#ffffff30!important;color:#f0e6ff!important}
+.reader-audio-bar .reader-audio-primary{background:linear-gradient(120deg,#7545bd,#4e2d88)!important;border-color:#a77be6!important;color:#fff!important}
+.reader-audio-bar .reader-audio-stop{color:#f4d8df!important}
+.reader-audio-bar small{color:#c0b2cf!important}
+.reader-speech-notice{color:#e9d4ff!important;font-weight:700}
+.reader-hero{background:radial-gradient(circle at 88% 5%,#613c8e 0,transparent 35%),linear-gradient(125deg,#090b12 0%,#171323 58%,#2b1740 100%)!important;padding:clamp(44px,6vw,82px) clamp(22px,7vw,110px) 48px!important}
+.reader-body{width:100%;max-width:1440px;margin:0 auto;padding:38px clamp(22px,7vw,110px) 64px!important;background:linear-gradient(180deg,#10111b 0%,#151421 52%,#10131c 100%)!important;color:#eee8f8!important}
+.reader-body h2{color:#f6edff!important}
+.reader-body section{border-bottom-color:#ffffff18!important}
+.reader-body section>p,.reader-section-intro{color:#c3b9d1!important}
+.reader-notice{background:linear-gradient(120deg,#241a31,#1b1c2a)!important;border:1px solid #694b8a!important;border-left:4px solid #b48be8!important}
+.reader-notice b,.reader-notice p{color:#eee3ff!important}
+.reader-caution,.stage-explainer,.selected-route-panel{background:linear-gradient(120deg,#251c32,#1c202d)!important;border-color:#674b83!important;color:#eadcf8!important}
+.reader-caution,.reader-caution p,.selected-route-panel p,.selected-route-panel h3,.selected-route-heading b,.selected-route-heading small{color:#eadcf8!important}
+.reader-case-grid .reader-choice,.reader-route-grid .route-info-card,.name-example-card,.media-plan-card,.reader-glossary,.reader-glossary .glossary-grid>div,.document-check-grid article,.reader-demo-form,.case-official-links{background:linear-gradient(145deg,#211b2d,#191d2a)!important;border-color:#4d3a63!important;color:#f1e9fb!important}
+.reader-choice .choice-title b,.reader-choice p,.route-info-card>b,.route-info-card p,.route-info-card small,.name-example-card b,.media-plan-copy>b,.media-plan-copy p,.document-check-grid article>b,.document-check-grid article>p,.reader-glossary b,.reader-glossary p{color:#e8dff2!important}
+.reader-case-grid .reader-choice.selected{background:linear-gradient(145deg,#34234b,#241d37)!important;border-color:#c39af5!important}
+.reader-route-grid .route-info-card{box-shadow:0 10px 28px #0004!important}
+.route-info-card .route-bullet-list li,.selected-route-panel .case-document-list li{color:#e7dff0!important}
+.name-before{background:#382329!important;border-color:#74404b!important}.name-after{background:#193529!important;border-color:#37664b!important}
+.name-before b{color:#ffb4b4!important}.name-after b{color:#a8edbd!important}
+.document-demo,.demo-form-fields>div{background:#171c26!important;border-color:#4c5665!important}
+.demo-fields strong,.demo-fields>b,.demo-form-fields b{color:#f0e8f7!important}
+.demo-fields small,.demo-form-fields small{color:#c0b5ce!important}
+.case-official-links>b,.case-official-links>p{color:#e8dcf6!important}
+.case-official-links a{background:#241b32!important;border-color:#644985!important;color:#eadcff!important}
+.reader-site-footer{background:linear-gradient(112deg,#080a10,#171124 60%,#251536)!important;border-top:1px solid #ffffff20!important;padding:32px clamp(22px,7vw,110px)!important}
+.reader-site-footer p{color:#c0b4cf!important}
+.reader-site-footer>small{border-top-color:#ffffff26!important;color:#a99ab9!important}
+.inline-speak-button{display:inline-flex;align-items:center;gap:5px;margin:5px 0 5px 9px;padding:5px 9px;border:1px solid #9872c5;border-radius:20px;background:#3b2854;color:#f5eaff;font:700 10px/1.3 inherit;white-space:nowrap;vertical-align:middle;cursor:pointer}
+.inline-speak-button:hover,.inline-speak-button:focus-visible{background:#654092;border-color:#d0a9ff;outline:2px solid #d0a9ff55;outline-offset:2px}
+.reader-body .inline-speak-button{user-select:none;-webkit-user-select:none}
+@media(max-width:650px){
+ .guide-reader-top{position:sticky!important;top:0!important;align-items:center!important;flex-direction:row!important;min-height:66px;padding:10px 14px!important;gap:8px!important}
+ .reader-brand b{font-size:10px!important}.reader-brand small{font-size:7px!important}
+ .reader-top-actions{width:auto!important;justify-content:flex-end!important;gap:7px!important}
+ .reader-language-button{padding:7px!important;font-size:10px!important}
+ .reader-back{font-size:0!important;gap:0!important}.reader-back svg{width:19px;height:19px}
+ .reader-body{padding:25px 16px 42px!important}
+ .reader-hero{padding:35px 18px 28px!important}
+ .reader-audio-bar{padding:10px 14px!important}
+ .inline-speak-button{display:inline-flex;margin:5px 0 5px 5px;padding:5px 7px;font-size:9px}
+}
