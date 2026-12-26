@@ -11,10 +11,11 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
  const signingSecret=String(env.ADMIN_SECRET_TOKEN||'');if(!signingSecret||signingSecret.includes('YOUR_'))return reply({success:false,error:'Secure access-token signing is not configured.'},503,origin);
  if(!cashfreeConfigured(env)||cashfreeEnvironment(env)!=='SANDBOX')return reply({success:false,error:'Preview Cashfree Sandbox is not configured. Verification is disabled.'},503,origin);
  try{
-  const body=await request.json() as any;const orderId=String(body.orderId||'').trim();
-  if(!/^PG_[A-F0-9]{32}$/.test(orderId))return reply({success:false,error:'Invalid Premium Guides order reference.'},400,origin);
+  const body=await request.json() as any;const orderId=String(body.orderId||'').trim();const phone=String(body.customerPhone||'').replace(/\\D/g,'').slice(-10);
+  if(!/^PG_[A-F0-9]{32}$/.test(orderId)||phone.length!==10)return reply({success:false,error:'A valid order reference and registered 10-digit mobile number are required.'},400,origin);
   const local=await env.DB.prepare('SELECT order_id,cf_order_id,guide_id,content_type,amount_paise,customer_phone,customer_email,order_status FROM premium_guide_orders WHERE order_id=? LIMIT 1').bind(orderId).first();
   if(!local)return reply({success:false,error:'Order not found.'},404,origin);
+  if(String(local.customer_phone)!==phone)return reply({success:false,error:'The mobile number does not match this payment order.'},403,origin);
   const [cfOrder,attempts]=await Promise.all([cashfreeFetch(env,'/orders/'+encodeURIComponent(orderId)),cashfreeFetch(env,'/orders/'+encodeURIComponent(orderId)+'/payments')]);
   if(String(cfOrder.order_id||'')!==orderId||String(cfOrder.order_currency||'').toUpperCase()!=='INR'||Math.round(Number(cfOrder.order_amount)*100)!==Number(local.amount_paise))return reply({success:false,error:'Cashfree order amount or currency does not match the saved order.'},409,origin);
   const cfPhone=String(cfOrder.customer_details?.customer_phone||'').replace(/\D/g,'').slice(-10);
