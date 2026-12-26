@@ -3,7 +3,7 @@ import AadhaarNameGuide from './AadhaarNameGuide';
 import GenericGuideDetail from './GenericGuideDetail';
 import PremiumGuidesShelf from './PremiumGuidesShelf';
 import {
-  ArrowRight, BookOpenCheck, CheckCircle2, ChevronDown, Clock3, FileCheck2,
+  ArrowRight, BookOpenCheck, CheckCircle2, Clock3, FileCheck2,
   Headphones, Languages, LockKeyhole, MapPin, Menu, Mic, Search, ShieldCheck,
   Sparkles, Volume2, X,
 } from 'lucide-react';
@@ -105,7 +105,6 @@ function App() {
   const [state,setState]=useState(ALL_STATES);
   const [mobileMenu,setMobileMenu]=useState(false);
   const [language,setLanguage]=useState<'hi'|'en'>('hi');
-  const [expanded,setExpanded]=useState<string|null>(null);
   const [selectedGuide,setSelectedGuide]=useState<string|null>(() => {const match=window.location.hash.match(/^#guide\/([a-z0-9-]+)$/);return match&&guides.some(g=>g.id===match[1])?match[1]:null;});
   useEffect(()=>{
     const syncGuideRoute=()=>{const match=window.location.hash.match(/^#guide\/([a-z0-9-]+)$/);setSelectedGuide(match&&guides.some(g=>g.id===match[1])?match[1]:null);};
