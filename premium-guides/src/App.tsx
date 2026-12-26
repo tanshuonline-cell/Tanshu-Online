@@ -52,6 +52,15 @@ const categoryOptions = [
 const stateOptions = [ALL_STATES,'बिहार','उत्तर प्रदेश','झारखंड','ओडिशा','मध्य प्रदेश','राजस्थान','अन्य राज्य'];
 const stateMap: Record<string,string> = {'बिहार':'Bihar','उत्तर प्रदेश':'Uttar Pradesh','झारखंड':'Jharkhand','ओडिशा':'Odisha','मध्य प्रदेश':'Madhya Pradesh','राजस्थान':'Rajasthan','अन्य राज्य':'Other'};
 
+const searchAliases: Record<string,string[]> = {
+  'आधार':['aadhaar','aadhar'], 'आधारकार्ड':['aadhaar','aadhar'], 'नेम':['name'], 'नाम':['name'], 'करेक्शन':['correction','update','सुधार'], 'सुधार':['correction','update'], 'डीओबी':['dob','date','birth'], 'डॉब':['dob','date','birth'], 'जन्मतिथि':['dob','date','birth'], 'जन्मदिनांक':['dob','date','birth'], 'चेंज':['change','update','सुधार'], 'अपडेट':['update','change'], 'पता':['address'], 'मोबाइल':['mobile'], 'प्रमाणपत्र':['certificate'], 'प्रमाण':['certificate','proof'], 'पैन':['pan'], 'वोटर':['voter'], 'राशन':['ration'], 'पेंशन':['pension'], 'जमीन':['land'], 'शिकायत':['complaint','grievance'], 'ओटीपी':['otp'], 'खाता':['khata'], 'खेसरा':['khesra'],
+};
+function expandSearchTerm(term:string):string[] {
+  const clean=term.toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,'');
+  return [clean,...(searchAliases[clean]??[])];
+}
+
+
 function App() {
   const [query,setQuery]=useState('');
   const [category,setCategory]=useState('सभी गाइड');
@@ -60,15 +69,18 @@ function App() {
   const [language,setLanguage]=useState<'hi'|'en'>('hi');
   const [expanded,setExpanded]=useState<string|null>(null);
   const [listening,setListening]=useState(false);
+  const [voiceStatus,setVoiceStatus]=useState<'idle'|'listening'|'processing'>('idle');
+  const recognitionRef=useRef<SpeechRecognizer|null>(null);
   const filtered=useMemo(()=>{
-    const q=query.trim().toLocaleLowerCase();
+    const terms=query.trim().toLocaleLowerCase().split(/\\s+/).filter(Boolean);
     const selectedState=stateMap[state];
     return guides.filter(g=>{
       const cat=category==='सभी गाइड'||g.category===category;
       const namedStates=['Bihar','Uttar Pradesh','Jharkhand','Odisha','Madhya Pradesh','Rajasthan'];
       const st=state===ALL_STATES ? true : state==='अन्य राज्य' ? g.states.includes('All India')||g.states.some(s=>!namedStates.includes(s)) : g.states.includes('All India')||g.states.includes(selectedState ?? '');
       const hay=[g.title,g.hindi,g.category,g.categoryHindi,g.description,g.descriptionHindi,...g.keywords,...g.topics].join(' ').toLocaleLowerCase();
-      return cat&&st&&(!q||hay.includes(q));
+      const searchMatch=terms.length===0||terms.every(term=>expandSearchTerm(term).some(alias=>hay.includes(alias)));
+      return cat&&st&&searchMatch;
     });
   },[query,category,state]);
   const copy=language==='hi'?{
@@ -95,16 +107,23 @@ function App() {
     stateLabel:'Choose state',categoryLabel:'Choose topic',result:'Matching guides',voice:'Search by voice',voiceOn:'Listening…',allState:'All states',
   };
   const scrollToGuides=()=>document.getElementById('guides')?.scrollIntoView({behavior:'smooth'});
+  type SpeechResult={transcript:string};
+  type SpeechEvent={results:ArrayLike<ArrayLike<SpeechResult>>};
+  type SpeechRecognizer={lang:string;interimResults:boolean;maxAlternatives:number;onstart:(()=>void)|null;onresult:((event:SpeechEvent)=>void)|null;onend:(()=>void)|null;onerror:((event?:unknown)=>void)|null;start:()=>void;stop:()=>void};
   const startVoiceSearch=()=>{
-    type SpeechResult={transcript:string};
-    type SpeechEvent={results:ArrayLike<ArrayLike<SpeechResult>>};
-    type SpeechRecognizer={lang:string;interimResults:boolean;maxAlternatives:number;onresult:((event:SpeechEvent)=>void)|null;onend:(()=>void)|null;onerror:(()=>void)|null;start:()=>void;stop:()=>void};
-    const SpeechWindow=window as unknown as {webkitSpeechRecognition?:new()=>SpeechRecognizer;SpeechRecognition?:new()=>SpeechRecognizer};
-    const Recognition=SpeechWindow.SpeechRecognition||SpeechWindow.webkitSpeechRecognition;
+    if(listening){recognitionRef.current?.stop();setVoiceStatus('processing');return;}
+    type SpeechWindow={webkitSpeechRecognition?:new()=>SpeechRecognizer;SpeechRecognition?:new()=>SpeechRecognizer};
+    const SpeechApi=window as unknown as SpeechWindow;
+    const Recognition=SpeechApi.SpeechRecognition||SpeechApi.webkitSpeechRecognition;
     if(!Recognition){window.alert(language==='hi'?'इस ब्राउज़र में Voice Search उपलब्ध नहीं है। आप लिखकर खोज सकते हैं।':'Voice search is not supported in this browser. You can type your search.');return;}
-    const recognition=new Recognition();recognition.lang=language==='hi'?'hi-IN':'en-IN';recognition.interimResults=false;recognition.maxAlternatives=1;
-    recognition.onresult=(event)=>{setQuery(event.results[0][0].transcript);setCategory('सभी गाइड');scrollToGuides();};
-    recognition.onend=()=>setListening(false);recognition.onerror=()=>setListening(false);setListening(true);recognition.start();
+    const recognition=new Recognition();recognitionRef.current=recognition;
+    recognition.lang=language==='hi'?'hi-IN':'en-IN';recognition.interimResults=true;recognition.maxAlternatives=1;
+    recognition.onstart=()=>{setListening(true);setVoiceStatus('listening');};
+    recognition.onresult=(event)=>{const transcript=Array.from(event.results).map(result=>result[0]?.transcript??'').join(' ').trim();if(transcript)setQuery(transcript);setVoiceStatus('processing');};
+    recognition.onend=()=>{setListening(false);setVoiceStatus('idle');recognitionRef.current=null;scrollToGuides();};
+    recognition.onerror=()=>{setListening(false);setVoiceStatus('idle');recognitionRef.current=null;};
+    setListening(true);setVoiceStatus('listening');
+    try{recognition.start();}catch{setListening(false);setVoiceStatus('idle');recognitionRef.current=null;}
   };
   return <div className="app-shell">
     <header className="topbar">
@@ -115,7 +134,7 @@ function App() {
     <main>
       <section className="hero"><div className="hero-grid"/><div className="hero-content">
         <div className="eyebrow"><span className="eyebrow-dot"/>{copy.eyebrow}</div><h1>{copy.headline}</h1><p className="hero-intro">{copy.intro}</p>
-        <div className="hero-search"><Search size={20}/><input value={query} onChange={e=>{setQuery(e.target.value);setCategory('सभी गाइड');}} onKeyDown={e=>{if(e.key==='Enter')scrollToGuides();}} placeholder={copy.search} aria-label="Search your government service problem"/><button className="voice-search" onClick={startVoiceSearch} aria-label={copy.voice} title={listening?copy.voiceOn:copy.voice}><Mic size={17}/></button><button onClick={scrollToGuides}>{copy.explore}<ArrowRight size={17}/></button></div>
+        <div className="hero-search"><Search size={20}/><input value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')scrollToGuides();}} placeholder={copy.search} aria-label="Search your government service problem"/><button className="voice-search" onClick={startVoiceSearch} className={listening?'voice-search is-listening':'voice-search'} aria-pressed={listening} aria-label={listening?(language==='hi'?'सुनना बंद करें':'Stop listening'):copy.voice} title={listening?copy.voiceOn:copy.voice}><Mic size={17}/></button><button onClick={scrollToGuides}>{copy.explore}<ArrowRight size={17}/></button></div>
         <div className="hero-proof"><ShieldCheck size={17}/><span>{copy.trust}</span></div>
       </div><div className="hero-art" aria-hidden="true"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="document-card"><div className="doc-top"><span className="doc-seal"><ShieldCheck size={22}/></span><span className="doc-lines"><i/><i/><i/></span><span className="doc-check"><CheckCircle2 size={23}/></span></div><div className="doc-title-line"/><div className="doc-sub-line"/><div className="doc-fields"><span/><span/><span/><span/></div><div className="doc-stamp"><FileCheck2 size={25}/><b>VERIFIED<br/>SOURCES</b></div></div><div className="floating-note note-top"><Sparkles size={15}/> Clear steps</div><div className="floating-note note-bottom"><BookOpenCheck size={16}/> Hindi + English</div></div><div className="hero-bottom"><span>01 / DESCRIBE THE ISSUE</span><span>02 / CHECK THE PROCESS</span><span>03 / TAKE THE NEXT STEP</span></div></section>
       <section className="trust-strip" id="trust"><div><ShieldCheck/><span><b>{language==='hi'?'आधिकारिक स्रोत':'Official sources'}</b><small>{language==='hi'?'नियम और पोर्टल से पुष्टि':'Rules and portals checked'}</small></span></div><div><FileCheck2/><span><b>{language==='hi'?'दस्तावेज़ चेकलिस्ट':'Document checklists'}</b><small>{language==='hi'?'क्या लगेगा, साफ-साफ':'Know what you need'}</small></span></div><div><Volume2/><span><b>{language==='hi'?'सुनकर भी सीखें':'Listen as you learn'}</b><small>{language==='hi'?'डिवाइस की आवाज़ सुविधा':'Device-native voice support'}</small></span></div><div><LockKeyhole/><span><b>{language==='hi'?'खरीद के बाद एक्सेस':'Access after purchase'}</b><small>{language==='hi'?'अपनी गाइड फिर खोलें':'Reopen your guide later'}</small></span></div></section>
@@ -131,7 +150,7 @@ function App() {
       <section className="guides-section" id="guides"><div className="section-heading guides-heading"><div><div className="section-kicker">FIND YOUR NEXT STEP</div><h2>{copy.all}</h2><p>{copy.allDesc}</p></div><div className="guide-count">{filtered.length.toString().padStart(2,'0')}<small>{language==='hi'?'गाइड':'GUIDES'}</small></div></div>
         <div className="problem-filters"><label><MapPin size={15}/>{copy.stateLabel}<select value={state} onChange={e=>setState(e.target.value)}>{stateOptions.map(s=><option key={s} value={s}>{s===ALL_STATES?copy.allState:s}</option>)}</select></label><label><Search size={15}/>{copy.categoryLabel}<select value={category} onChange={e=>setCategory(e.target.value)}>{categoryOptions.map(([v,hi,en])=><option key={v} value={v}>{language==='hi'?hi:en}</option>)}</select></label></div>
         <div className="category-row">{categoryOptions.map(([v,hi,en])=><button key={v} className={category===v?'category-chip active':'category-chip'} onClick={()=>setCategory(v)}>{language==='hi'?hi:en}</button>)}</div>
-        <div className="results-caption">{copy.result}: <b>{filtered.length}</b></div>
+        <div className="results-caption"><span>{copy.result}: <b>{filtered.length}</b></span><span className="active-filter-summary">{state!==ALL_STATES&&<b>{state}</b>}{category!=='सभी गाइड'&&<b>{categoryOptions.find(([v])=>v===category)?.[1]??category}</b>}{query.trim()&&<b>“{query.trim()}”</b>}</span></div>
         <div className="guide-grid">{filtered.map(g=><article className="guide-card" key={g.id}><div className="guide-card-top"><span className="guide-number">{String(guides.indexOf(g)+1).padStart(2,'0')}</span><span className={g.status==='research'?'status-pill researching':'status-pill'}>{g.status==='research'?copy.research:copy.planned}</span></div><div className="guide-category">{language==='hi'?g.categoryHindi:g.category}</div><h3>{language==='hi'?g.hindi:g.title}</h3><p>{language==='hi'?g.descriptionHindi:g.description}</p><button className="guide-details" onClick={()=>setExpanded(expanded===g.id?null:g.id)} aria-expanded={expanded===g.id}>{copy.details}<ChevronDown size={16} className={expanded===g.id?'rotated':''}/></button>{expanded===g.id&&<ul className="topic-list">{g.topics.map(t=><li key={t}><CheckCircle2 size={14}/>{t}</li>)}</ul>}<div className="guide-card-bottom"><span><BookOpenCheck size={15}/> Hindi + English</span><span className="coming-label">{copy.coming}</span></div></article>)}{filtered.length===0&&<div className="empty-state">{copy.noResults}</div>}</div>
       </section>
       <section className="closing-cta"><div className="cta-icon"><Headphones size={25}/></div><div><div className="section-kicker">LESS GUESSWORK. MORE CLARITY.</div><h2>{language==='hi'?'सही जानकारी से शुरुआत कीजिए।':'Start with the right information.'}</h2><p>{language==='hi'?'हर गाइड का उद्देश्य है — आपको अगला सही कदम समझाना।':'Every guide helps you understand the next right step.'}</p></div><button onClick={scrollToGuides}>{language==='hi'?'गाइड खोजें':'Find a guide'}<ArrowRight size={17}/></button></section>
