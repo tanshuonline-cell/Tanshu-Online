@@ -204,7 +204,7 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
     updateLensPosition(event.clientX,event.clientY);
   };
   const handleLensPointerDown=(event:ReactPointerEvent<HTMLDivElement>)=>{if(!lensEnabled||event.pointerType!=='mouse'||event.button!==2)return;const start=getCaretRange(event.clientX,event.clientY);if(!start)return;event.preventDefault();lensStartRef.current=start.cloneRange();setLensDragging(true);setLensText('');updateLensPosition(event.clientX,event.clientY);};
-  const handleLensPointerUp=(event:ReactPointerEvent<HTMLDivElement>)=>{if(event.pointerType==='mouse'&&lensDragging){applyLensSelection(event);setLensDragging(false);lensStartRef.current=null;}};
+  const handleLensPointerUp=(event:ReactPointerEvent<HTMLDivElement>)=>{if(event.pointerType==='mouse'&&lensDragging){applyLensSelection(event);setLensDragging(false);lensStartRef.current=null;window.getSelection()?.removeAllRanges();setLensText('');}};
   const toggleLens=()=>{setLensEnabled(value=>{if(value){window.getSelection()?.removeAllRanges();setLensText('');setLensDragging(false);lensStartRef.current=null;}return !value;});};
   useEffect(()=>{if(!lensEnabled)return;const sync=()=>{const selection=window.getSelection();const text=selection?.toString().trim()||'';const node=selection?.anchorNode;const inGuide=!!node&&!!(node.nodeType===Node.ELEMENT_NODE?(node as Element).closest('.reader-body'):node.parentElement?.closest('.reader-body'));if(text&&inGuide)setLensText(getLensWindow(text));};document.addEventListener('selectionchange',sync);return()=>document.removeEventListener('selectionchange',sync);},[lensEnabled]);
   useEffect(() => {
@@ -376,7 +376,7 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
           <div className="reader-footer-bottom"><span>© {new Date().getFullYear()} Tanshu Online Premium Guides</span><span>Independent information • Official sources first</span></div>
         </div>
       </footer>
-      {lensEnabled && lensText && <div className="reader-lens-bubble" style={{left:lensPosition.x,top:lensPosition.y}} aria-live="polite"><span>{hi?'आपका चुना हुआ टेक्स्ट':'YOUR SELECTED TEXT'}</span><strong>{lensText}</strong></div>}
+      {lensEnabled && lensText && <div className="reader-lens-panel" style={{left:lensPosition.x,top:lensPosition.y}} aria-live="polite"><span>{hi?'अभी पढ़ रहे हैं':'READING NOW'}</span><strong>{lensText}</strong></div>}
     </div>
   </div>;
 }
