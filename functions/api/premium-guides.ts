@@ -16,7 +16,8 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
       blog_enabled, blog_access_mode, blog_price_paise, blog_content_json,
       audio_enabled, audio_source_type, audio_source_url,
       video_enabled, video_access_mode, video_price_paise, video_title, video_description,
-      video_source_type, video_source_url, video_thumbnail_url, updated_at
+      video_source_type, video_source_url, video_thumbnail_url, updated_at,
+      (SELECT COUNT(*) FROM premium_guide_video_lessons l WHERE l.guide_id=premium_guides.id AND l.is_published=1) AS video_lesson_count
       FROM premium_guides WHERE is_published = 1 ORDER BY homepage_featured DESC, updated_at DESC`).all();
     const guides = (results || []).map((row: any) => {
       const blogFree = row.blog_enabled && row.blog_access_mode === 'free';
