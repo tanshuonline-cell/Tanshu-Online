@@ -118,6 +118,39 @@ function App() {
   const videoOfferPrice=typeof videoOfferMeta?.price==='number'&&videoOfferMeta.price>0?videoOfferMeta.price:null;
   const videoOfferGst=videoOfferPrice===null?null:Math.round(videoOfferPrice*0.18*100)/100;
   const videoOfferTotal=videoOfferPrice===null?null:Math.round((videoOfferPrice+Number(videoOfferGst))*100)/100;
+  // Keep the directory page fixed while the purchase-details dialog is open.
+  useEffect(()=>{
+    if(!videoOfferGuideId)return;
+    const scrollY=window.scrollY;
+    const body=document.body;
+    const html=document.documentElement;
+    const previous={
+      bodyPosition:body.style.position,
+      bodyTop:body.style.top,
+      bodyLeft:body.style.left,
+      bodyRight:body.style.right,
+      bodyWidth:body.style.width,
+      bodyOverflow:body.style.overflow,
+      htmlOverflow:html.style.overflow,
+    };
+    body.style.position='fixed';
+    body.style.top=`-${scrollY}px`;
+    body.style.left='0';
+    body.style.right='0';
+    body.style.width='100%';
+    body.style.overflow='hidden';
+    html.style.overflow='hidden';
+    return()=>{
+      body.style.position=previous.bodyPosition;
+      body.style.top=previous.bodyTop;
+      body.style.left=previous.bodyLeft;
+      body.style.right=previous.bodyRight;
+      body.style.width=previous.bodyWidth;
+      body.style.overflow=previous.bodyOverflow;
+      html.style.overflow=previous.htmlOverflow;
+      window.scrollTo(0,scrollY);
+    };
+  },[videoOfferGuideId]);
   useEffect(()=>{let live=true;fetch(guideApiBase+'/api/premium-guides',{cache:'no-store'}).then(r=>r.json()).then(data=>{if(!live||!data.success||!Array.isArray(data.guides))return;const next:Record<string,GuideVideoMeta>={};for(const item of data.guides){const match=guides.find(g=>g.id===String(item.id)||g.id===String(item.slug)||g.title.trim().toLowerCase()===String(item.title||'').trim().toLowerCase());if(match&&item.video)next[match.id]=item.video;}setVideoCatalog(next);}).catch(()=>{});return()=>{live=false;};},[]);
   const [selectedGuide,setSelectedGuide]=useState<string|null>(() => {const match=window.location.hash.match(/^#guide\/([a-z0-9-]+)$/);return match&&guides.some(g=>g.id===match[1])?match[1]:null;});
   useEffect(()=>{
