@@ -171,7 +171,7 @@ function App() {
     setListening(true);setVoiceStatus('listening');
     try{recognition.start();}catch{setListening(false);setVoiceStatus('idle');recognitionRef.current=null;}
   };
-  if(selectedGuide==='aadhaar-name') return <AadhaarNameGuide language={language} onClose={()=>setSelectedGuide(null)} />;
+  if(selectedGuide==='aadhaar-name') return <AadhaarNameGuide language={language} onLanguageChange={()=>setLanguage(language==='hi'?'en':'hi')} onClose={()=>setSelectedGuide(null)} />;
   return <div className="app-shell">
     <header className="topbar">
       <a className="brand" href="#" aria-label="Tanshu Online Premium Guides home"><span className="brand-mark">T<span>.</span></span><span className="brand-copy"><strong>TANSHU <b>ONLINE</b></strong><small>PREMIUM GUIDES</small></span></a>
