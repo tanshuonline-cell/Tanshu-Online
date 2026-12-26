@@ -115,12 +115,18 @@ function App() {
       const cat=category==='सभी गाइड'||g.category===category;
       const namedStates=['Bihar','Uttar Pradesh','Jharkhand','Odisha','Madhya Pradesh','Rajasthan'];
       const st=state===ALL_STATES ? true : state==='अन्य राज्य' ? g.states.includes('All India')||g.states.some(s=>!namedStates.includes(s)) : g.states.includes('All India')||g.states.includes(selectedState ?? '');
-      const hay=normalizeSearchText([g.title,g.hindi,g.category,g.categoryHindi,g.description,g.descriptionHindi,...g.keywords,...g.topics,...g.states].join(' '));
+      const core=normalizeSearchText([g.title,g.hindi,g.category,g.categoryHindi,...g.keywords,...g.states].join(' '));
+      const coreTokens=core.split(/\s+/).filter(Boolean);
+      const hay=normalizeSearchText([core,g.description,g.descriptionHindi,...g.topics].join(' '));
       const hayTokens=hay.split(/\s+/).filter(Boolean);
-      const searchMatch=terms.length===0||terms.every(term=>{
+      const matchesTerm=(term:string,tokens:string[],fullText:string)=>{
         const aliases=expandSearchTerm(term);
-        return aliases.some(alias=>hay.includes(alias))||aliases.some(alias=>hayTokens.some(candidate=>searchTokenMatches(alias,candidate)));
-      });
+        return aliases.some(alias=>fullText.includes(alias))||aliases.some(alias=>tokens.some(candidate=>searchTokenMatches(alias,candidate)));
+      };
+      const searchMatch=terms.length===0||(
+        terms.every(term=>matchesTerm(term,coreTokens,core))||
+        (terms.length===1&&matchesTerm(terms[0],hayTokens,hay))
+      );
       return cat&&st&&searchMatch;
     });
   },[query,category,state]);
