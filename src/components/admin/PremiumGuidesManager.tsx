@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Headphones, Video, Image as ImageIcon, ShieldCheck, Lock, Info, Save, RefreshCw, Plus, Eye, EyeOff } from 'lucide-react';
+import { BookOpen, Headphones, Video, Image as ImageIcon, ShieldCheck, Lock, Info, Save, RefreshCw, Plus, Eye, EyeOff, CheckCircle2, X } from 'lucide-react';
 
 type AccessMode = 'free' | 'paid';
 type VideoSource = 'google-drive' | 'youtube-unlisted' | 'youtube-public' | 'cloudflare-stream';
@@ -33,6 +33,7 @@ export const PremiumGuidesManager: React.FC = () => {
   const [loading,setLoading]=useState(false);
   const [saving,setSaving]=useState(false);
   const [notice,setNotice]=useState<{ok:boolean;text:string}|null>(null);
+  const [successDialog,setSuccessDialog]=useState<'draft'|'published'|null>(null);
   const [blogText,setBlogText]=useState('');
   const [slugTouched,setSlugTouched]=useState(false);
   const field='w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100';
@@ -60,21 +61,43 @@ export const PremiumGuidesManager: React.FC = () => {
   };
   const newGuide=()=>{const fresh=blankGuide();delete fresh.id;setGuide(fresh);setBlogText(extractBlogText(fresh.blog_content));setSlugTouched(false);setNotice(null);};
   const save=async(publish?:boolean)=>{
-    setSaving(true);setNotice(null);
+    setSaving(true);setNotice(null);setSuccessDialog(null);
     const blog_content={markdown:blogText};
     const payload={...guide,slug:guide.slug||slugify(guide.title),blog_content,is_published:publish===undefined?guide.is_published:publish};
     try{
       const response=await fetch('/api/admin/premium-guides',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
       const data=await response.json();
       if(!response.ok||!data.success)throw new Error(data.error||'Save नहीं हुआ।');
-      setNotice({ok:true,text:data.message||'Guide सुरक्षित रूप से Save हुई।'});
-      await load();
-      if(data.id){const refreshed=await fetch('/api/admin/premium-guides',{credentials:'include',cache:'no-store'}).then(r=>r.json());const found=(refreshed.guides||[]).find((g:Guide)=>g.id===data.id);if(found)choose(found.id!);}
+
+      // Show success only after a fresh, uncached read confirms the saved record.
+      const verifyResponse=await fetch('/api/admin/premium-guides',{credentials:'include',cache:'no-store'});
+      const verifyData=await verifyResponse.json();
+      if(!verifyResponse.ok||!verifyData.success||!Array.isArray(verifyData.guides)) {
+        throw new Error('Save request received, but database read-back could not be verified. Please refresh and check before retrying.');
+      }
+      const savedGuide=(verifyData.guides as Guide[]).find(item=>
+        (data.id && item.id===data.id) || item.slug===payload.slug
+      );
+      if(!savedGuide)throw new Error('Guide was not found in the fresh database read-back. Success is not confirmed.');
+      setGuides(verifyData.guides);
+      setGuide(savedGuide);
+      setBlogText(extractBlogText(savedGuide.blog_content));
+      setSlugTouched(true);
+      setSuccessDialog(publish===true?'published':'draft');
     }catch(error){setNotice({ok:false,text:error instanceof Error?error.message:'Save नहीं हुआ।'});}
     finally{setSaving(false);}
   };
 
-  return <div className="space-y-6">
+  return <>
+  {successDialog&&<div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4" role="dialog" aria-modal="true" aria-labelledby="premium-guide-success-title">
+    <div className="w-full max-w-sm rounded-2xl border border-emerald-200 bg-white p-6 text-center shadow-2xl">
+      <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"><CheckCircle2 size={38} strokeWidth={2.5}/></div>
+      <h3 id="premium-guide-success-title" className="text-lg font-extrabold text-slate-900">{successDialog==='published'?'Guide successfully published':'Draft successfully saved'}</h3>
+      <p className="mt-2 text-sm text-slate-600">{successDialog==='published'?'The published status and guide details were confirmed from the database.':'Your draft and changes were confirmed from the database.'}</p>
+      <button type="button" onClick={()=>setSuccessDialog(null)} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-700"><CheckCircle2 size={17}/> ठीक है</button>
+    </div>
+  </div>}
+  <div className="space-y-6">
     <div className="rounded-2xl bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950 p-5 text-white shadow-lg">
       <div className="flex flex-wrap items-start justify-between gap-4"><div>
         <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-300/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-200"><ShieldCheck size={14}/> Separate Premium Guides Control</div>
@@ -129,5 +152,6 @@ export const PremiumGuidesManager: React.FC = () => {
       <div className="flex items-start gap-2 text-sm text-amber-950"><Lock size={17} className="mt-0.5 shrink-0"/><span><strong>Save writes to the Premium Guides D1 tables.</strong><br/>Paid content is not returned by the public catalogue endpoint. Customer checkout unlocks only after server-side Cashfree verification.</span></div>
       <div className="flex flex-wrap gap-2"><button type="button" disabled={saving||loading} onClick={()=>void save(false)} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 disabled:opacity-50"><Save size={16}/> Save draft</button><button type="button" disabled={saving||loading} onClick={()=>void save(true)} className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-slate-950 disabled:opacity-50">{guide.is_published?<EyeOff size={16}/>:<Eye size={16}/>} {guide.is_published?'Save & keep published':'Publish guide'}</button></div>
     </div>
-  </div>;
+  </div>
+  </>;
 };
