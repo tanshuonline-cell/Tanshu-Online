@@ -193,18 +193,20 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
     const range=document.createRange(); range.setStart(position.offsetNode,position.offset); range.collapse(true); return range;
   };
   const updateLensPosition=(x:number,y:number)=>setLensPosition({x:Math.max(8,Math.min(x+18,window.innerWidth-205)),y:Math.max(94,Math.min(y-100,window.innerHeight-205))});
+  // Moving reading window: keep the latest text near the pointer in view.
+  const getLensWindow=(value:string)=>{const compact=value.replace(/\s+/g,' ').trim();const limit=76;return compact.length>limit?'…'+compact.slice(-limit):compact;};
   const applyLensSelection=(event:ReactPointerEvent<HTMLDivElement>)=>{
     if(!lensEnabled) return;
     if(event.pointerType==='touch'){updateLensPosition(event.clientX,event.clientY);return;}
     if(event.pointerType!=='mouse' || (!lensDragging && (event.buttons&2)!==2)) return;
     const end=getCaretRange(event.clientX,event.clientY); const start=lensStartRef.current; if(!start||!end) return;
-    try { const range=document.createRange(); if(start.compareBoundaryPoints(Range.START_TO_START,end)<=0){range.setStart(start.startContainer,start.startOffset);range.setEnd(end.startContainer,end.startOffset);}else{range.setStart(end.startContainer,end.startOffset);range.setEnd(start.startContainer,start.startOffset);} const selected=range.toString().trim(); if(selected){const selection=window.getSelection();selection?.removeAllRanges();selection?.addRange(range);setLensText(selected);} } catch { /* Ignore invalid positions while crossing elements. */ }
+    try { const range=document.createRange(); if(start.compareBoundaryPoints(Range.START_TO_START,end)<=0){range.setStart(start.startContainer,start.startOffset);range.setEnd(end.startContainer,end.startOffset);}else{range.setStart(end.startContainer,end.startOffset);range.setEnd(start.startContainer,start.startOffset);} const selected=range.toString().trim(); if(selected){const selection=window.getSelection();selection?.removeAllRanges();selection?.addRange(range);setLensText(getLensWindow(selected));} } catch { /* Ignore invalid positions while crossing elements. */ }
     updateLensPosition(event.clientX,event.clientY);
   };
   const handleLensPointerDown=(event:ReactPointerEvent<HTMLDivElement>)=>{if(!lensEnabled||event.pointerType!=='mouse'||event.button!==2)return;const start=getCaretRange(event.clientX,event.clientY);if(!start)return;event.preventDefault();lensStartRef.current=start.cloneRange();setLensDragging(true);setLensText('');updateLensPosition(event.clientX,event.clientY);};
   const handleLensPointerUp=(event:ReactPointerEvent<HTMLDivElement>)=>{if(event.pointerType==='mouse'&&lensDragging){applyLensSelection(event);setLensDragging(false);lensStartRef.current=null;}};
   const toggleLens=()=>{setLensEnabled(value=>{if(value){window.getSelection()?.removeAllRanges();setLensText('');setLensDragging(false);lensStartRef.current=null;}return !value;});};
-  useEffect(()=>{if(!lensEnabled)return;const sync=()=>{const selection=window.getSelection();const text=selection?.toString().trim()||'';const node=selection?.anchorNode;const inGuide=!!node&&!!(node.nodeType===Node.ELEMENT_NODE?(node as Element).closest('.reader-body'):node.parentElement?.closest('.reader-body'));if(text&&inGuide)setLensText(text);};document.addEventListener('selectionchange',sync);return()=>document.removeEventListener('selectionchange',sync);},[lensEnabled]);
+  useEffect(()=>{if(!lensEnabled)return;const sync=()=>{const selection=window.getSelection();const text=selection?.toString().trim()||'';const node=selection?.anchorNode;const inGuide=!!node&&!!(node.nodeType===Node.ELEMENT_NODE?(node as Element).closest('.reader-body'):node.parentElement?.closest('.reader-body'));if(text&&inGuide)setLensText(getLensWindow(text));};document.addEventListener('selectionchange',sync);return()=>document.removeEventListener('selectionchange',sync);},[lensEnabled]);
   useEffect(() => {
     const root = document.querySelector('.reader-body');
     if (!root) return;
