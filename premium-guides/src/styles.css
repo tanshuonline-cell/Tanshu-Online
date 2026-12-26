@@ -520,3 +520,15 @@
   .guide-reader .reader-body section>h2.guide-reveal.is-visible,
   .guide-reader .reader-body section.guide-reveal.is-visible>h2 {animation:none!important}
 }
+
+
+/* Optional reading lens: isolated to the Aadhaar Name Correction guide. */
+.reader-lens-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px clamp(18px,5vw,56px);background:#fff;border-bottom:1px solid #e8ecee}
+.reader-lens-toggle{display:inline-flex;align-items:center;gap:8px;border:1px solid #d8c49e;border-radius:9px;padding:9px 13px;background:#fbf6ec;color:#71552d;font:700 11px 'DM Sans','Noto Sans Devanagari',sans-serif;cursor:pointer}
+.reader-lens-toggle>span{font-size:19px;line-height:12px}
+.reader-lens-toggle.is-active{background:#172b3c;border-color:#172b3c;color:#f1d39c}
+.reader-lens-tools>small{color:#78858e;font-size:10px;line-height:1.5}
+.reader-lens-bubble{position:fixed;z-index:250;width:190px;height:190px;padding:20px 17px;border:5px solid #3d8dd8;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff 0%,#f3f8ff 70%,#dcecff 100%);box-shadow:0 8px 30px #102d4b35,inset 0 0 0 2px #ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;pointer-events:none;overflow:hidden;text-align:center}
+.reader-lens-bubble>span{font-size:8px;font-weight:900;letter-spacing:1px;color:#3978b4}
+.reader-lens-bubble>strong{font-size:17px;line-height:1.45;color:#173b60;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+@media(max-width:650px){.reader-lens-tools{padding:10px 17px;gap:7px}.reader-lens-tools>small{font-size:9px}.reader-lens-bubble{width:166px;height:166px;padding:17px 14px}.reader-lens-bubble>strong{font-size:15px}}
