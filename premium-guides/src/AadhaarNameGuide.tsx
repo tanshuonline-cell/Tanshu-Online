@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
-import { ExternalLink, ShieldCheck, Home, Building2, Fingerprint, FileCheck2, Check, MessageCircle, Volume2, Pause, Play } from 'lucide-react';
+import { ExternalLink, ShieldCheck, Home, Building2, Fingerprint, FileCheck2, Check, MessageCircle, Volume2, Pause, Play, Video, LockKeyhole } from 'lucide-react';
 
 type Props = { language: 'hi' | 'en'; onLanguageChange: () => void; onClose: () => void };
 
