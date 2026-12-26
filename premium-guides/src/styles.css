@@ -131,3 +131,11 @@
 .selected-route-panel>small{font-size:10px;color:#8b7548;font-weight:700}
 @media(max-width:700px){.reader-case-grid .reader-choice,.reader-route-grid .route-choice{padding:17px}.reader-choice p,.route-choice p{font-size:11px}.stage-explainer,.selected-route-panel{padding:15px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.reader-reader h1,.guide-reader h2,.guide-reader h3,.reader-case-grid .reader-choice,.reader-route-grid .route-choice{transition:none!important}.reader-case-grid .reader-choice:hover,.reader-route-grid .route-choice:hover{transform:none}}
+
+.reader-glossary{padding:22px!important;border:1px solid #e5e9df;border-radius:16px;background:linear-gradient(135deg,#f6f8f0,#f2f6f7)}
+.reader-glossary h2{margin-bottom:17px!important}
+.glossary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.glossary-grid>div{padding:14px 15px;border-radius:11px;background:linear-gradient(145deg,#fff,#f6f7f1);border:1px solid #e5e9df}
+.glossary-grid b{font-size:11px;color:#344d55}
+.glossary-grid p{font-size:11px;line-height:1.8;color:#687a7b;margin:6px 0 0}
+@media(max-width:650px){.reader-glossary{padding:16px!important}.glossary-grid{grid-template-columns:1fr}}
