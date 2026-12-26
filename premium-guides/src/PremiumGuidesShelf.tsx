@@ -5,7 +5,7 @@ type Item = { id:string; slug:string; title:string; description:string; homepage
  blog:{access:'free'|'paid';price:number;content:any}|null;
  audio:{source_type:string;source_url:string}|null;
  video:{access:'free'|'paid';price:number;title:string;description:string;thumbnail_url:string|null;source_type?:string;source_url?:string}|null };
-const API = (import.meta as any).env?.VITE_PREMIUM_GUIDES_API_BASE || 'https://feature-premium-guides-foundation-preview-2026-12-26.tanshu-online.pages.dev';
+const API = (import.meta as any).env?.VITE_PREMIUM_GUIDES_API_BASE || 'https://feature-premium-guides-found.tanshu-online.pages.dev';
 
 export default function PremiumGuidesShelf({language}:{language:'hi'|'en'}) {
  const hi=language==='hi';
