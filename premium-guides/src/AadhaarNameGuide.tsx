@@ -127,7 +127,7 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
       setSpeechNotice(hi ? 'इस ब्राउज़र में आवाज़ से पढ़ने की सुविधा उपलब्ध नहीं है।' : 'Read-aloud is not supported in this browser.');
       return;
     }
-    const text = rawText.replace(/\\s+/g, ' ').trim();
+    const text = rawText.replace(/\s+/g, ' ').trim();
     if (!text) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
@@ -154,7 +154,10 @@ export default function AadhaarNameGuide({ language, onLanguageChange, onClose }
   };
   const startReading = () => {
     const root = document.querySelector('.reader-body');
-    if (root) speakText(root.textContent || '');
+    if (!root) return;
+    const content = root.cloneNode(true) as HTMLElement;
+    content.querySelectorAll('.inline-speak-button').forEach(node => node.remove());
+    speakText(content.textContent || '');
   };
   const toggleReading = () => {
     if (!('speechSynthesis' in window)) { startReading(); return; }
