@@ -47,7 +47,7 @@ const guides: Guide[] = [
 ];
 
 const categoryOptions = [
-  ['सभी गाइड','All guides'],['Aadhaar','आधार'],['Certificates','प्रमाण-पत्र'],['PAN','पैन'],['Voter ID','वोटर ID'],['Passport','पासपोर्ट'],['Ration','राशन कार्ड'],['Pension','पेंशन'],['Schemes','सरकारी योजनाएँ'],['Land','जमीन'],['Transport','वाहन'],['Education','शिक्षा'],['Complaints','शिकायत'],['Utilities','नागरिक सुविधाएँ'],['Digital Help','ऑनलाइन फॉर्म'],
+  ['सभी गाइड','सभी गाइड','All guides'],['Aadhaar','आधार'],['Certificates','प्रमाण-पत्र'],['PAN','पैन'],['Voter ID','वोटर ID'],['Passport','पासपोर्ट'],['Ration','राशन कार्ड'],['Pension','पेंशन'],['Schemes','सरकारी योजनाएँ'],['Land','जमीन'],['Transport','वाहन'],['Education','शिक्षा'],['Complaints','शिकायत'],['Utilities','नागरिक सुविधाएँ'],['Digital Help','ऑनलाइन फॉर्म'],
 ] as const;
 const stateOptions = [ALL_STATES,'बिहार','उत्तर प्रदेश','झारखंड','ओडिशा','मध्य प्रदेश','राजस्थान','अन्य राज्य'];
 const stateMap: Record<string,string> = {'बिहार':'Bihar','उत्तर प्रदेश':'Uttar Pradesh','झारखंड':'Jharkhand','ओडिशा':'Odisha','मध्य प्रदेश':'Madhya Pradesh','राजस्थान':'Rajasthan','अन्य राज्य':'Other'};
