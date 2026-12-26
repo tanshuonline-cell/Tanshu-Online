@@ -548,3 +548,6 @@
  .reader-lens-bubble{width:166px;height:166px;padding:16px 13px}
  .reader-lens-bubble>strong{font-size:14px}
 }
+
+.reader-notice-source{display:inline-flex;align-items:center;gap:5px;margin-top:7px;color:#155b91;font-size:11px;font-weight:800;text-decoration:underline;text-underline-offset:2px}
+.reader-notice-source svg{flex:none}
