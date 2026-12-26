@@ -532,3 +532,19 @@
 .reader-lens-bubble>span{font-size:8px;font-weight:900;letter-spacing:1px;color:#3978b4}
 .reader-lens-bubble>strong{font-size:17px;line-height:1.45;color:#173b60;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 @media(max-width:650px){.reader-lens-tools{padding:10px 17px;gap:7px}.reader-lens-tools>small{font-size:9px}.reader-lens-bubble{width:166px;height:166px;padding:17px 14px}.reader-lens-bubble>strong{font-size:15px}}
+
+
+/* Keep the reading-lens control compact beside language in the sticky reader header. */
+.reader-top-actions{display:flex;align-items:center;justify-self:end;gap:8px;min-width:0}
+.reader-top-actions .reader-lens-toggle{padding:8px 10px;font-size:10px;white-space:nowrap}
+.reader-top-actions .reader-lens-toggle>span{font-size:17px}
+.reader-lens-bubble{z-index:300;max-width:min(190px,calc(100vw - 16px))}
+.reader-lens-bubble>strong{user-select:text}
+.reader-notice a{color:#155b91;font-weight:800;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:650px){
+ .reader-top-actions{gap:6px}
+ .reader-top-actions .reader-lens-toggle{padding:7px 8px;font-size:9px}
+ .reader-top-actions .reader-language-button{padding:7px 8px;font-size:9px}
+ .reader-lens-bubble{width:166px;height:166px;padding:16px 13px}
+ .reader-lens-bubble>strong{font-size:14px}
+}
