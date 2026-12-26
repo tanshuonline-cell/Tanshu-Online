@@ -33,6 +33,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
           access: row.video_access_mode, price: Number(row.video_price_paise || 0) / 100,
           title: row.video_title, description: row.video_description,
           thumbnail_url: row.video_thumbnail_url,
+          lesson_count: Number(row.video_lesson_count || (row.video_source_url ? 1 : 0)),
           ...(videoFree ? { source_type: row.video_source_type, source_url: row.video_source_url } : {})
         } : null,
         updated_at: row.updated_at
