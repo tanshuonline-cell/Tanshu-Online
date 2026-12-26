@@ -323,3 +323,15 @@
 .demo-form-fields .demo-form-highlight{background:#fff1cf;border:2px solid #d6a83d;box-shadow:0 0 0 3px #eacb7c30}
 .reader-demo-form>p{font-size:9px;line-height:1.8;color:#7c7668;margin:0}
 @media(max-width:650px){.media-plan-heading{display:block}.media-plan-tag{display:inline-block;margin-top:9px}.media-plan-grid,.demo-form-fields{grid-template-columns:1fr}.media-plan-visual{min-height:94px}.case-official-links>div{display:grid;grid-template-columns:1fr}.case-official-links a{justify-content:space-between}}
+
+
+/* Compact, accessible WhatsApp help actions in the Aadhaar guide */
+.guide-whatsapp-help{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;margin:7px 0 10px;padding:0;background:transparent;border:0;vertical-align:middle}
+.guide-whatsapp-icon-link{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;border-radius:50%;background:#15803d;color:#fff;text-decoration:none;box-shadow:0 2px 6px #15803d26;transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
+.guide-whatsapp-icon-link:hover,.guide-whatsapp-icon-link:focus-visible{background:#166534;transform:translateY(-1px);box-shadow:0 3px 9px #15803d35;outline:2px solid #86efac;outline-offset:2px}
+.guide-whatsapp-caption{display:none;font-size:11px;line-height:1.4;font-weight:600;color:#267044}
+.guide-whatsapp-download{flex-basis:100%;margin:4px 0 0;padding:9px 11px;border-left:2px solid #86c99d;border-radius:0 7px 7px 0;background:#f5faf6;font-size:12px;line-height:1.6;color:#42564a}
+.guide-whatsapp-download ol{margin:5px 0 0;padding-left:19px}
+.guide-whatsapp-note{display:block;flex-basis:100%;margin-top:1px;color:#718078;font-size:10px;line-height:1.45}
+@media(hover:hover) and (pointer:fine){.guide-whatsapp-icon-link[title]{position:relative}}
+@media(max-width:650px){.guide-whatsapp-help{gap:6px;margin:6px 0 9px}.guide-whatsapp-icon-link{width:32px;height:32px;flex-basis:32px}.guide-whatsapp-icon-link svg{width:16px;height:16px}.guide-whatsapp-caption{display:inline;max-width:calc(100% - 40px)}.guide-whatsapp-note{font-size:9px}.guide-whatsapp-download{font-size:11px}}
