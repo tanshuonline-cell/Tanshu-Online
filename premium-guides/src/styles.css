@@ -736,3 +736,41 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
   .floating-note.note-bottom,.floating-note.note-bottom svg,.eyebrow,
   .guide-card-bottom svg,.closing-cta .cta-icon svg { animation:none!important; }
 }
+
+
+/* Academy-inspired Premium Guide video covers */
+.generic-guide-wrap{max-width:1120px;margin:0 auto;padding:30px clamp(20px,6vw,68px) 64px;background:linear-gradient(180deg,#fffdf8,#f8fbfa)}
+.generic-back{display:inline-flex;align-items:center;gap:8px;border:1px solid #e4e9e4;background:#fff;border-radius:9px;padding:10px 13px;color:#526775;font-weight:800;font-size:11px;cursor:pointer}
+.generic-guide-heading{padding:34px 0 24px}
+.generic-guide-heading>span,.academy-video-kicker{display:inline-flex;align-items:center;gap:7px;color:#a27b40;font-size:10px;font-weight:900;letter-spacing:1px}
+.generic-guide-heading h1{font:800 clamp(27px,4vw,42px) Manrope,'Noto Sans Devanagari',sans-serif;color:#1b3040;line-height:1.3;margin:13px 0}
+.generic-guide-heading p{max-width:760px;color:#6c7b82;font-size:13px;line-height:1.9;margin:0}
+.academy-video-panel{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:0;overflow:hidden;border:1px solid #e5d7b8;border-radius:18px;background:linear-gradient(120deg,#fffaf0,#f5f8f5);box-shadow:0 16px 38px #263d3910;margin:12px 0 23px}
+.academy-video-visual{position:relative;min-height:245px;overflow:hidden;background:#182c3e}
+.academy-video-visual>img{width:100%;height:100%;min-height:245px;max-height:320px;display:block;object-fit:cover}
+.academy-coming-art{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#496b76 0,#263f50 40%,#14283a 100%)}
+.academy-art-glow{position:absolute;width:260px;height:260px;border-radius:50%;background:#d7b36b22;filter:blur(14px)}
+.academy-art-lines{position:absolute;left:12%;right:12%;top:20%;display:grid;gap:13px;opacity:.34}
+.academy-art-lines i{height:2px;border-radius:3px;background:linear-gradient(90deg,transparent,#e5c88d,transparent)}
+.academy-art-lines i:nth-child(2){width:76%;margin:auto}.academy-art-lines i:nth-child(3){width:55%;margin:auto}
+.academy-play-orb{position:relative;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;padding-left:4px;color:#203749;background:linear-gradient(145deg,#f6dfa8,#c89d55);box-shadow:0 0 0 10px #e9c77a22,0 12px 32px #0005}
+.academy-art-brand{position:absolute;bottom:20px;left:22px;color:#e5d0a5;font-size:9px;font-weight:900;letter-spacing:2.2px}
+.academy-coming-badge{position:absolute;left:16px;top:16px;border:1px solid #f4dba5aa;background:#172b3de8;color:#f5d89d;border-radius:30px;padding:8px 12px;font-size:9px;font-weight:900;letter-spacing:1px}
+.academy-video-copy{align-self:center;padding:28px clamp(20px,3vw,36px)}
+.academy-video-copy h2{font:800 clamp(19px,2.4vw,25px) Manrope,'Noto Sans Devanagari',sans-serif;color:#20394a;line-height:1.45;margin:12px 0 9px}
+.academy-video-copy p{font-size:12px;line-height:1.9;color:#687a7d;margin:0 0 17px}
+.academy-lock-note{display:flex;align-items:center;gap:8px;padding:11px 13px;border:1px solid #ead8b3;border-radius:10px;background:#fff8e9;color:#806238;font-size:10px;font-weight:800}
+.academy-lock-note svg{flex:none}
+.generic-learning-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 17px}
+.generic-learning-tabs button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;border:1px solid #e1e8e4;border-radius:12px;background:linear-gradient(145deg,#f4f8f5,#edf3f0);color:#4b6963;font:800 11px 'DM Sans','Noto Sans Devanagari',sans-serif;cursor:pointer;transition:all .2s}
+.generic-learning-tabs button:nth-child(2){background:linear-gradient(145deg,#f0f5fc,#e8eff8);color:#526f91}
+.generic-learning-tabs button:nth-child(3){background:linear-gradient(145deg,#fff7e8,#f7edda);color:#98723c}
+.generic-learning-tabs button.active{border:2px solid #b58a28;box-shadow:0 0 0 3px #d9b64b25,0 9px 22px #60481410;transform:translateY(-2px)}
+.generic-mode-content{border:1px solid #e6eae5;border-radius:14px;padding:23px;background:#fff;box-shadow:0 9px 24px #263d3908}
+.generic-mode-content h2{font-size:17px;color:#243d4d;margin:0 0 9px}
+.generic-mode-content p,.generic-mode-content li{font-size:12px;line-height:1.9;color:#687982}
+.generic-mode-content ul{padding-left:20px}
+.generic-audio-button{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:9px;padding:11px 15px;background:#1e394b;color:#f7dba6;font-weight:800;font-size:11px;cursor:pointer}
+.generic-guide-footnote{margin:20px 0 0;color:#8b9697;font-size:10px;line-height:1.8}
+.aadhaar-academy-video{margin:18px clamp(20px,7vw,78px) 30px}
+@media(max-width:700px){.generic-guide-wrap{padding:22px 18px 42px}.generic-guide-heading{padding:26px 0 18px}.academy-video-panel{grid-template-columns:1fr}.academy-video-visual,.academy-video-visual>img{min-height:205px;max-height:235px}.academy-video-copy{padding:22px}.aadhaar-academy-video{margin:14px 18px 24px}.generic-learning-tabs{gap:6px}.generic-learning-tabs button{gap:5px;padding:8px 4px;font-size:9px;flex-direction:column;min-height:65px}.generic-mode-content{padding:18px}}
