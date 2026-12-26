@@ -207,3 +207,31 @@
   .reader-route-grid .route-info-card { padding: 16px; }
   .route-info-card p { font-size: 11px; }
 }
+
+
+/* Clear point-by-point guidance inside each selected Aadhaar case */
+.guide-reader .route-info-card .route-bullet-list,
+.guide-reader .selected-route-panel .case-action-list,
+.guide-reader .selected-route-panel .case-document-list {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+  padding-left: 22px;
+  text-align: left;
+}
+.guide-reader .route-info-card .route-bullet-list li,
+.guide-reader .selected-route-panel .case-action-list li,
+.guide-reader .selected-route-panel .case-document-list li {
+  line-height: 1.7;
+  padding-left: 3px;
+  overflow-wrap: anywhere;
+}
+.guide-reader .selected-route-panel h3 {
+  margin: 18px 0 8px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #70420a;
+}
+.guide-reader .selected-route-panel .reader-caution {
+  margin-top: 16px;
+}
