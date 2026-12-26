@@ -335,3 +335,41 @@
 .guide-whatsapp-note{display:block;flex-basis:100%;margin-top:1px;color:#718078;font-size:10px;line-height:1.45}
 @media(hover:hover) and (pointer:fine){.guide-whatsapp-icon-link[title]{position:relative}}
 @media(max-width:650px){.guide-whatsapp-help{gap:6px;margin:6px 0 9px}.guide-whatsapp-icon-link{width:32px;height:32px;flex-basis:32px}.guide-whatsapp-icon-link svg{width:16px;height:16px}.guide-whatsapp-caption{display:inline;max-width:calc(100% - 40px)}.guide-whatsapp-note{font-size:9px}.guide-whatsapp-download{font-size:11px}}
+
+
+/* Shared Premium Guides reader header, language switch, listen controls and footer */
+.guide-reader-top{height:auto;min-height:72px;padding:12px clamp(18px,5vw,56px);gap:16px;letter-spacing:0}
+.reader-brand,.reader-footer-brand{display:flex;align-items:center;gap:10px;color:#203747;text-decoration:none;min-width:0}
+.reader-brand>span:last-child,.reader-footer-brand>span:last-child{display:flex;flex-direction:column;gap:3px}
+.reader-brand b,.reader-footer-brand b{font-size:11px;letter-spacing:1px;color:#1d3445}
+.reader-brand small,.reader-footer-brand small{font-size:8px;letter-spacing:1.5px;color:#a17b45;font-weight:800}
+.reader-brand-mark{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#172b3c;color:#fff;font:800 21px Manrope,sans-serif;flex:none}
+.reader-brand-mark span{color:#dfbd83}
+.reader-top-actions{display:flex;align-items:center;gap:14px}
+.reader-language-button{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #e1e7e8;border-radius:9px;background:#fff;color:#385468;font-size:11px;font-weight:800;cursor:pointer}
+.reader-language-button>span{font-size:15px;color:#ad864e}
+.reader-back{font-size:11px}
+.reader-audio-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px clamp(18px,5vw,56px);background:#f5f8f6;border-bottom:1px solid #e4ebe6}
+.reader-audio-bar>span{display:inline-flex;align-items:center;gap:7px;color:#345847;font-size:11px;font-weight:800;margin-right:4px}
+.reader-audio-bar>span svg{color:#548b6c}
+.reader-audio-bar button{border:1px solid #d7e5db;border-radius:8px;padding:8px 12px;background:#fff;color:#315e43;font-size:10px;font-weight:800;cursor:pointer}
+.reader-audio-bar .reader-audio-primary{background:#1d7544;border-color:#1d7544;color:#fff}
+.reader-audio-bar .reader-audio-stop{color:#6c7377;border-color:#dfe4e5}
+.reader-audio-bar small{flex-basis:100%;color:#77857d;font-size:9px;line-height:1.5;margin-left:25px}
+.reader-site-footer{padding:25px clamp(20px,7vw,78px);background:#101d2b;color:#fff}
+.reader-footer-brand{color:#fff;margin-bottom:12px}
+.reader-footer-brand b{color:#fff}
+.reader-footer-brand small{color:#d5b77e}
+.reader-site-footer p{max-width:720px;color:#aab8c1;font-size:10px;line-height:1.8;margin:0 0 14px}
+.reader-site-footer>small{display:block;border-top:1px solid #ffffff20;padding-top:12px;color:#8495a1;font-size:9px}
+@media(max-width:650px){
+ .guide-reader-top{align-items:flex-start;flex-direction:column;padding:12px 17px;gap:11px}
+ .reader-brand-mark{width:32px;height:32px;font-size:18px}
+ .reader-top-actions{width:100%;justify-content:space-between;gap:8px}
+ .reader-language-button{padding:7px 9px}
+ .reader-back{font-size:10px}
+ .reader-audio-bar{padding:11px 17px;gap:8px}
+ .reader-audio-bar>span{flex-basis:100%}
+ .reader-audio-bar small{margin-left:0}
+ .reader-site-footer{padding:23px 20px}
+}
