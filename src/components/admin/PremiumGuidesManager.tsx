@@ -23,7 +23,7 @@ const sourceLabels: Record<VideoSource,string> = {'google-drive':'Google Drive',
 const extractBlogText = (value: any): string => {
   if (typeof value === 'string') return value;
   if (typeof value?.markdown === 'string') return value.markdown;
-  if (Array.isArray(value?.sections)) return value.sections.map((section: any) => [section.heading || section.title || '', ...(Array.isArray(section.paragraphs) ? section.paragraphs : [section.content || section.body || section.text || ''])].filter(Boolean).join('\\n\\n')).join('\\n\\n');
+  if (Array.isArray(value?.sections)) return value.sections.map((section: any) => [section.heading || section.title || '', ...(Array.isArray(section.paragraphs) ? section.paragraphs : [section.content || section.body || section.text || ''])].filter(Boolean).join('\n\n')).join('\n\n');
   return '';
 };
 
