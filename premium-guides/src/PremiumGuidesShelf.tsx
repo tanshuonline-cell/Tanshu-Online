@@ -6,7 +6,12 @@ type Item = { id:string; slug:string; title:string; description:string; homepage
  audio:{source_type:string;source_url:string}|null;
  video:{access:'free'|'paid';price:number;title:string;description:string;thumbnail_url:string|null;lesson_count?:number;source_type?:string;source_url?:string}|null };
 const buildEnv = (import.meta as any).env || {};
-const API = buildEnv.VITE_PREMIUM_GUIDES_API_BASE || (buildEnv.PROD ? 'https://tanshu-online.pages.dev' : 'https://feature-premium-guides-found.tanshu-online.pages.dev');
+const currentOrigin = typeof window !== 'undefined' ? window.location.origin : '';
+const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
+const isMainTanshuSite = currentHost === 'tanshu-online.pages.dev' || currentHost.endsWith('.tanshu-online.pages.dev') || currentHost === 'tanshuonline.com' || currentHost === 'www.tanshuonline.com';
+// The main site must call its own origin so Preview never falls through to Production.
+// A separately hosted Premium Guides frontend may use its explicit API base.
+const API = isMainTanshuSite ? currentOrigin : (buildEnv.VITE_PREMIUM_GUIDES_API_BASE || currentOrigin);
 
 export default function PremiumGuidesShelf({language}:{language:'hi'|'en'}) {
  const hi=language==='hi';
