@@ -29,3 +29,34 @@
 @keyframes voice-fade{from{opacity:.65}to{opacity:1}}
 @media(max-width:680px){.voice-status{font-size:9px}.results-caption{align-items:flex-start}.active-filter-summary{width:100%}}
 @media(prefers-reduced-motion:reduce){.hero-search .voice-search.is-listening,.hero-search .voice-search.is-listening svg,.voice-status{animation:none}}
+
+
+/* Aadhaar Name Correction guide reader */
+.guide-reader-overlay{position:fixed;inset:0;z-index:30;background:#f6f7f8;overflow:auto}
+.guide-reader{max-width:1120px;margin:0 auto;min-height:100vh;background:#fff;box-shadow:0 0 60px #10233314}
+.guide-reader-top{height:64px;padding:0 clamp(18px,5vw,56px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e7ebed;color:#9a7848;font-size:9px;font-weight:800;letter-spacing:1.5px}
+.reader-back{display:flex;align-items:center;gap:9px;border:0;background:transparent;color:#263b4d;font:700 12px inherit;cursor:pointer}
+.reader-hero{background:linear-gradient(135deg,#14283a,#29475c);color:white;padding:58px clamp(22px,7vw,78px) 43px}
+.reader-kicker{display:flex;align-items:center;gap:8px;color:#e2c28c;font-size:11px;font-weight:700}
+.reader-hero h1{font:800 clamp(30px,4vw,48px) Manrope,'Noto Sans Devanagari',sans-serif;line-height:1.25;letter-spacing:-1px;max-width:800px;margin:19px 0 14px}
+.reader-hero>p{color:#d0d9df;line-height:1.9;font-size:14px;max-width:760px;margin:0}
+.reader-meta{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:25px;color:#b8c5ce;font-size:10px}
+.reader-body{padding:38px clamp(20px,7vw,78px) 60px;color:#344756}
+.reader-notice{background:#f7f2e8;border-left:4px solid #c49b5b;border-radius:7px;padding:19px 22px;margin-bottom:34px}
+.reader-notice b{color:#805f31;font-size:14px}.reader-notice p{margin:8px 0 0;font-size:13px;line-height:1.9;color:#5d6870}
+.reader-body section{margin:35px 0}.reader-body h2{font:800 22px Manrope,'Noto Sans Devanagari',sans-serif;color:#172b3c;margin:0 0 17px;line-height:1.45}
+.reader-body section>p{font-size:13px;line-height:1.95;color:#62717b;margin:0 0 13px}
+.reader-case-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.reader-case-grid article{border:1px solid #e5e9eb;border-radius:10px;padding:18px;background:#fcfdfd}
+.reader-case-grid b{font-size:13px;color:#243b4e}.reader-case-grid p{font-size:12px;line-height:1.85;color:#6a7881;margin:8px 0 0}
+.reader-list,.reader-steps{padding-left:22px;margin:14px 0;color:#63717a}
+.reader-list li,.reader-steps li{font-size:13px;line-height:1.9;padding:4px 0}
+.reader-steps li::marker{color:#b18a51;font-weight:800}.reader-steps b{color:#2a4051}
+.reader-steps p{margin:3px 0 0;font-size:12px;line-height:1.85;color:#6c7a83}
+.reader-caution{background:#f4f6f7;border-radius:8px;padding:15px 17px!important;color:#5b6972!important}
+.official-link-list{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.official-link-list a{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid #e5e9eb;border-radius:8px;padding:13px 15px;color:#35536a;text-decoration:none;font-size:11px;font-weight:700}
+.official-link-list a:hover{border-color:#c6a36e;background:#fcfaf6}.official-link-list svg{color:#a37c43;flex:none}
+.reader-source-note{border-top:1px solid #e6eaec;padding-top:23px;margin-top:38px}
+.reader-source-note b{color:#293e4f;font-size:13px}.reader-source-note p,.reader-source-note small{display:block;color:#7a858d;font-size:11px;line-height:1.9;margin:8px 0}
+@media(max-width:650px){.guide-reader-top{height:58px;font-size:7px;letter-spacing:.8px}.reader-back{font-size:10px}.reader-hero{padding:42px 22px 31px}.reader-hero h1{font-size:29px}.reader-hero>p{font-size:12px}.reader-body{padding:27px 20px 45px}.reader-body h2{font-size:19px}.reader-case-grid,.official-link-list{grid-template-columns:1fr}.reader-case-grid article{padding:15px}.reader-notice{padding:16px}.reader-notice p,.reader-body section>p,.reader-list li,.reader-steps li{font-size:12px}}
