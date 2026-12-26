@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Headphones, Video, Image as ImageIcon, ShieldCheck, Lock, Info, Save, RefreshCw, Plus, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
+import { BookOpen, Headphones, Video, Image as ImageIcon, ShieldCheck, Lock, Save, RefreshCw, Plus, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
 
 type AccessMode = 'free' | 'paid';
 type VideoSource = 'google-drive' | 'youtube-unlisted' | 'youtube-public' | 'cloudflare-stream';
