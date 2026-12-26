@@ -1,282 +1,141 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowRight, BookOpenCheck, CheckCircle2, ChevronDown, Clock3, FileCheck2,
-  Headphones, Languages, LockKeyhole, Menu, Search, ShieldCheck, Sparkles,
-  Volume2, X,
+  Headphones, Languages, LockKeyhole, MapPin, Menu, Mic, Search, ShieldCheck,
+  Sparkles, Volume2, X,
 } from 'lucide-react';
 
 type Guide = {
-  id: string;
-  title: string;
-  hindi: string;
-  category: string;
-  categoryHindi: string;
-  description: string;
-  status: 'research' | 'planned';
-  icon: string;
-  topics: string[];
+  id: string; title: string; hindi: string; category: string; categoryHindi: string;
+  description: string; descriptionHindi: string; status: 'research' | 'planned';
+  topics: string[]; keywords: string[]; states: string[];
 };
 
+const ALL_STATES = 'सभी राज्य';
 const guides: Guide[] = [
-  {
-    id: 'aadhaar-dob',
-    title: 'Aadhaar Date of Birth Correction',
-    hindi: 'आधार कार्ड में जन्मतिथि सुधार',
-    category: 'Aadhaar',
-    categoryHindi: 'आधार सेवाएँ',
-    description: 'पहली बार सुधार, पहले से अपडेट, जन्म प्रमाण-पत्र की स्थिति और विशेष मामलों को समझने की तैयारी।',
-    status: 'research',
-    icon: '01',
-    topics: ['कौन-सा प्रमाण मान्य है', 'पहले और दोबारा अपडेट में अंतर', 'रिक्वेस्ट रिजेक्ट होने पर क्या करें'],
-  },
-  {
-    id: 'aadhaar-name',
-    title: 'Aadhaar Name & Surname Correction',
-    hindi: 'आधार में नाम और सरनेम सुधार',
-    category: 'Aadhaar',
-    categoryHindi: 'आधार सेवाएँ',
-    description: 'नाम की स्पेलिंग, सरनेम, दस्तावेज़ों के अंतर और सही अपडेट प्रक्रिया की गाइड।',
-    status: 'planned',
-    icon: '02',
-    topics: ['नाम के प्रमाण', 'दस्तावेज़ों में अंतर', 'अपडेट स्टेटस'],
-  },
-  {
-    id: 'birth-delayed',
-    title: 'Delayed Birth Certificate Registration',
-    hindi: 'पुराना जन्म प्रमाण-पत्र कैसे बनवाएँ',
-    category: 'Birth Certificate',
-    categoryHindi: 'जन्म प्रमाण-पत्र',
-    description: 'देरी की अवधि के अनुसार रजिस्ट्रेशन प्रक्रिया, सक्षम अधिकारी और जरूरी प्रमाण।',
-    status: 'planned',
-    icon: '03',
-    topics: ['21 दिन के बाद की प्रक्रिया', 'एक वर्ष से अधिक देरी', 'स्थानीय Registrar की भूमिका'],
-  },
-  {
-    id: 'pan-correction',
-    title: 'PAN Name & Date of Birth Correction',
-    hindi: 'पैन कार्ड में नाम और जन्मतिथि सुधार',
-    category: 'PAN',
-    categoryHindi: 'पैन सेवाएँ',
-    description: 'PAN रिकॉर्ड और सहायक दस्तावेज़ों में अंतर को सही तरीके से सुलझाने की गाइड।',
-    status: 'planned',
-    icon: '04',
-    topics: ['सही correction route', 'Aadhaar mismatch', 'आवेदन की स्थिति'],
-  },
-  {
-    id: 'voter-correction',
-    title: 'Voter ID Details Correction',
-    hindi: 'वोटर आईडी में विवरण सुधार',
-    category: 'Voter ID',
-    categoryHindi: 'वोटर सेवाएँ',
-    description: 'नाम, जन्मतिथि और रिश्तेदार के नाम में सुधार के लिए सही Form और प्रक्रिया।',
-    status: 'planned',
-    icon: '05',
-    topics: ['Form 8', 'दस्तावेज़ अपलोड', 'आवेदन ट्रैक करना'],
-  },
-  {
-    id: 'passport-correction',
-    title: 'Passport Name & DOB Change',
-    hindi: 'पासपोर्ट में नाम और जन्मतिथि बदलाव',
-    category: 'Passport',
-    categoryHindi: 'पासपोर्ट सेवाएँ',
-    description: 'री-इश्यू, नाम बदलाव और अलग-अलग परिस्थितियों में लागू दस्तावेज़ों की जानकारी।',
-    status: 'planned',
-    icon: '06',
-    topics: ['Re-issue कब करें', 'समर्थक दस्तावेज़', 'PSK/POPSK प्रक्रिया'],
-  },
+  { id:'aadhaar-dob', title:'Aadhaar date of birth correction', hindi:'आधार कार्ड में जन्मतिथि सुधार', category:'Aadhaar', categoryHindi:'आधार सेवाएँ', description:'First update, repeat update, proof mismatch and exceptional cases.', descriptionHindi:'पहली बार सुधार, दोबारा अपडेट, प्रमाण में अंतर और विशेष मामलों की प्रक्रिया।', status:'research', topics:['पहली बार और दोबारा अपडेट में अंतर','जन्म प्रमाण-पत्र और दूसरे मान्य प्रमाण','रिक्वेस्ट रिजेक्ट या लिमिट पूरी होने पर अगले कदम'], keywords:['aadhaar dob','date of birth','janam tithi','जन्म तारीख','जन्मतिथि','dob correction','आधार डेट ऑफ बर्थ'], states:['All India'] },
+  { id:'aadhaar-name', title:'Aadhaar name and surname correction', hindi:'आधार में नाम और सरनेम सुधार', category:'Aadhaar', categoryHindi:'आधार सेवाएँ', description:'Spelling, surname, supporting proof and name mismatch.', descriptionHindi:'नाम की स्पेलिंग, सरनेम, सहायक प्रमाण और अलग-अलग दस्तावेजों में नाम का अंतर।', status:'planned', topics:['नाम/सरनेम के लिए प्रमाण','दस्तावेजों में अलग स्पेलिंग','अपडेट स्टेटस और रिजेक्शन'], keywords:['aadhaar name','surname','name correction','नाम सुधार','सरनेम','उपनाम','स्पेलिंग'], states:['All India'] },
+  { id:'aadhaar-address', title:'Aadhaar address and mobile update', hindi:'आधार में पता और मोबाइल नंबर अपडेट', category:'Aadhaar', categoryHindi:'आधार सेवाएँ', description:'Address proof, Head of Family route and mobile update options.', descriptionHindi:'पते का प्रमाण, Head of Family विकल्प और मोबाइल नंबर अपडेट के सही रास्ते।', status:'planned', topics:['पता बदलने के विकल्प','HoF आधारित पता अपडेट','मोबाइल नंबर बदलने की प्रक्रिया'], keywords:['aadhaar address','mobile number','पता बदलना','मोबाइल लिंक','मोबाइल नंबर अपडेट'], states:['All India'] },
+  { id:'aadhaar-linking', title:'Aadhaar seeding and authentication issues', hindi:'आधार लिंकिंग और e-KYC की समस्या', category:'Aadhaar', categoryHindi:'आधार सेवाएँ', description:'Understand bank, ration, pension and scheme authentication issues.', descriptionHindi:'बैंक, राशन, पेंशन और योजनाओं में आधार सीडिंग या e-KYC की समस्या समझें।', status:'planned', topics:['बैंक में DBT seeding जाँच','e-KYC असफल होने के कारण','सही विभाग में शिकायत'], keywords:['aadhaar link','ekyc','e-kyc','dbt','आधार लिंक','सीडिंग','बैंक लिंक'], states:['All India'] },
+  { id:'birth-delayed', title:'Delayed birth registration', hindi:'पुराना जन्म प्रमाण-पत्र कैसे बनवाएँ', category:'Certificates', categoryHindi:'प्रमाण-पत्र', description:'Late registration route depends on the delay period and local Registrar.', descriptionHindi:'देरी की अवधि और स्थानीय Registrar के अनुसार जन्म पंजीकरण की प्रक्रिया।', status:'planned', topics:['21 दिन के भीतर और बाद के नियम','एक वर्ष से अधिक देरी','स्थानीय Registrar और सक्षम अधिकारी'], keywords:['birth certificate','delayed birth','old birth certificate','जन्म प्रमाण पत्र','पुराना जन्म','लेट रजिस्ट्रेशन'], states:['All India','Bihar','Uttar Pradesh','Jharkhand','Odisha'] },
+  { id:'birth-correction', title:'Birth certificate name or date correction', hindi:'जन्म प्रमाण-पत्र में नाम या तारीख सुधार', category:'Certificates', categoryHindi:'प्रमाण-पत्र', description:'Correction requests, supporting records and Registrar process.', descriptionHindi:'नाम, माता-पिता के नाम या जन्मतिथि में सुधार के प्रमाण और Registrar की प्रक्रिया।', status:'planned', topics:['कौन-सा रिकॉर्ड सहायक होगा','Registrar को आवेदन','गलत रिकॉर्ड और अपील'], keywords:['birth correction','birth date','name in birth certificate','जन्म प्रमाण पत्र सुधार','नाम सुधार'], states:['All India'] },
+  { id:'pan-correction', title:'PAN name and date of birth correction', hindi:'पैन कार्ड में नाम और जन्मतिथि सुधार', category:'PAN', categoryHindi:'पैन सेवाएँ', description:'Choose the correct correction channel and resolve proof mismatch.', descriptionHindi:'सही Correction माध्यम चुनें और सहायक दस्तावेजों का अंतर दूर करें।', status:'planned', topics:['Protean/UTIITSL का सही रास्ता','Aadhaar और PAN में अंतर','Acknowledgement और status'], keywords:['pan correction','pan card name','pan dob','पैन कार्ड सुधार','पैन नाम','पैन जन्मतिथि'], states:['All India'] },
+  { id:'voter-correction', title:'Voter ID details correction (Form 8)', hindi:'वोटर आईडी में विवरण सुधार', category:'Voter ID', categoryHindi:'वोटर सेवाएँ', description:'Correct name, age, relation details or address through the applicable process.', descriptionHindi:'नाम, उम्र, रिश्तेदार का नाम या पते में सुधार की प्रक्रिया।', status:'planned', topics:['Form 8 कब इस्तेमाल करें','सही दस्तावेज अपलोड','आवेदन और BLO status'], keywords:['voter id','epic','form 8','voter correction','वोटर कार्ड','वोटर आईडी','मतदाता पहचान पत्र'], states:['All India'] },
+  { id:'passport-correction', title:'Passport name and date of birth change', hindi:'पासपोर्ट में नाम और जन्मतिथि बदलाव', category:'Passport', categoryHindi:'पासपोर्ट सेवाएँ', description:'Re-issue requirements depend on the change and applicant circumstances.', descriptionHindi:'नाम या जन्मतिथि बदलाव में Re-issue और दस्तावेज केस के अनुसार अलग हो सकते हैं।', status:'planned', topics:['Re-issue कब जरूरी है','DOB/name proof checklist','PSK/POPSK appointment'], keywords:['passport correction','passport name change','passport dob','पासपोर्ट सुधार','पासपोर्ट नाम','पासपोर्ट जन्मतिथि'], states:['All India'] },
+  { id:'ration-new', title:'New ration card and eligibility', hindi:'नया राशन कार्ड: पात्रता और आवेदन', category:'Ration', categoryHindi:'राशन कार्ड', description:'Eligibility, household details and state-specific application routes.', descriptionHindi:'पात्रता, परिवार की जानकारी और राज्य के अनुसार आवेदन का रास्ता।', status:'planned', topics:['राज्य की पात्रता जाँचें','परिवार और निवास प्रमाण','आवेदन ट्रैक और शिकायत'], keywords:['new ration card','ration card apply','नया राशन कार्ड','राशन कार्ड बनवाना','खाद्य सुरक्षा'], states:['All India','Bihar','Uttar Pradesh','Jharkhand','Odisha','Madhya Pradesh','Rajasthan'] },
+  { id:'ration-member', title:'Add or remove a family member in ration card', hindi:'राशन कार्ड में परिवार का नाम जोड़ना या हटाना', category:'Ration', categoryHindi:'राशन कार्ड', description:'Member addition, deletion, marriage, birth and family split cases.', descriptionHindi:'नया सदस्य जोड़ना, नाम हटाना, शादी, जन्म और परिवार अलग होने के मामले।', status:'planned', topics:['जन्म/विवाह के बाद नाम जोड़ना','दूसरे कार्ड से नाम हटाना','राज्य पोर्टल और दस्तावेज'], keywords:['ration member add','name add ration','राशन कार्ड नाम जोड़ना','सदस्य जोड़ना','नाम हटाना','परिवार सदस्य'], states:['All India','Bihar','Uttar Pradesh','Jharkhand','Odisha'] },
+  { id:'ration-ekyc', title:'Ration e-KYC and ration not received', hindi:'राशन e-KYC और राशन नहीं मिलने की समस्या', category:'Ration', categoryHindi:'राशन कार्ड', description:'Check e-KYC, entitlement, FPS records and grievance routes.', descriptionHindi:'e-KYC, पात्रता, उचित मूल्य दुकान रिकॉर्ड और शिकायत के तरीके।', status:'planned', topics:['e-KYC स्थिति जाँचें','राशन वितरण रिकॉर्ड','शिकायत और हेल्पलाइन'], keywords:['ration ekyc','ration not received','राशन नहीं मिला','राशन बंद','e-kyc राशन','अनाज नहीं मिला'], states:['All India'] },
+  { id:'pension-oldage', title:'Old age pension application and status', hindi:'वृद्धावस्था पेंशन: आवेदन और स्टेटस', category:'Pension', categoryHindi:'पेंशन', description:'Age and eligibility rules, documents, verification and payment tracking.', descriptionHindi:'आयु व पात्रता, दस्तावेज, सत्यापन और भुगतान की स्थिति।', status:'planned', topics:['राज्य की पात्रता और आयु सीमा','आवेदन और सत्यापन','पेंशन भुगतान लंबित हो तो'], keywords:['old age pension','vridha pension','वृद्धा पेंशन','बुजुर्ग पेंशन','पेंशन आवेदन'], states:['All India','Bihar','Uttar Pradesh','Jharkhand','Odisha','Madhya Pradesh','Rajasthan'] },
+  { id:'pension-widow', title:'Widow pension application and payment issue', hindi:'विधवा पेंशन: आवेदन और भुगतान समस्या', category:'Pension', categoryHindi:'पेंशन', description:'Eligibility, required records, verification and stopped payments.', descriptionHindi:'पात्रता, जरूरी रिकॉर्ड, सत्यापन और रुकी हुई पेंशन की जाँच।', status:'planned', topics:['पात्रता और जरूरी प्रमाण','आवेदन की स्थिति','भुगतान बंद होने पर शिकायत'], keywords:['widow pension','विधवा पेंशन','पति मृत्यु पेंशन','पेंशन नहीं आई'], states:['All India'] },
+  { id:'pension-disability', title:'Disability pension and certificate process', hindi:'दिव्यांग पेंशन और प्रमाण-पत्र प्रक्रिया', category:'Pension', categoryHindi:'पेंशन', description:'Disability certificate, UDID and state pension application overview.', descriptionHindi:'दिव्यांगता प्रमाण-पत्र, UDID और राज्य पेंशन आवेदन की जानकारी।', status:'planned', topics:['UDID/प्रमाण-पत्र की भूमिका','पात्रता और आवेदन','सत्यापन और भुगतान'], keywords:['disability pension','divyang pension','udid','दिव्यांग पेंशन','विकलांग पेंशन'], states:['All India'] },
+  { id:'pm-kisan', title:'PM-KISAN registration and installment issues', hindi:'PM-KISAN: रजिस्ट्रेशन और किस्त की समस्या', category:'Schemes', categoryHindi:'सरकारी योजनाएँ', description:'Farmer registration, e-KYC, land seeding and payment status.', descriptionHindi:'किसान पंजीकरण, e-KYC, भूमि सीडिंग और किस्त की स्थिति।', status:'planned', topics:['पात्रता और अपात्रता','e-KYC और भूमि रिकॉर्ड','किस्त न आने पर जाँच'], keywords:['pm kisan','kisan samman nidhi','किसान सम्मान निधि','पीएम किसान','किस्त नहीं आई'], states:['All India'] },
+  { id:'ayushman', title:'Ayushman Bharat card and beneficiary check', hindi:'आयुष्मान कार्ड: पात्रता और कार्ड समस्या', category:'Schemes', categoryHindi:'सरकारी योजनाएँ', description:'Beneficiary search, e-KYC and where to seek help if not listed.', descriptionHindi:'लाभार्थी खोज, e-KYC और सूची में नाम न होने पर सही मदद।', status:'planned', topics:['लाभार्थी पात्रता जाँच','कार्ड बनाने की प्रक्रिया','अस्पताल/हेल्पलाइन सहायता'], keywords:['ayushman card','pmjay','आयुष्मान कार्ड','गोल्डन कार्ड','नाम नहीं है'], states:['All India'] },
+  { id:'awas', title:'PM Awas Yojana application and beneficiary status', hindi:'प्रधानमंत्री आवास योजना: आवेदन और सूची', category:'Schemes', categoryHindi:'सरकारी योजनाएँ', description:'Scheme type, eligibility, survey/list status and grievance options.', descriptionHindi:'योजना का प्रकार, पात्रता, सर्वे/लिस्ट की स्थिति और शिकायत के विकल्प।', status:'planned', topics:['ग्रामीण/शहरी योजना का अंतर','पात्रता और सूची जाँच','गलत स्थिति पर शिकायत'], keywords:['pm awas','pmay','आवास योजना','प्रधानमंत्री आवास','घर योजना'], states:['All India'] },
+  { id:'girl-schemes', title:'State girl child and women benefit schemes', hindi:'कन्या और महिला सहायता योजनाएँ', category:'Schemes', categoryHindi:'सरकारी योजनाएँ', description:'State-specific schemes, eligibility windows and application documents.', descriptionHindi:'राज्य की कन्या/महिला योजनाएँ, पात्रता, समय-सीमा और दस्तावेज।', status:'planned', topics:['योजना राज्य के अनुसार चुनें','आयु/शिक्षा/परिवार पात्रता','आवेदन और भुगतान स्थिति'], keywords:['kanya yojana','girl child scheme','महिला योजना','कन्या उत्थान','लाडली','सुकन्या'], states:['Bihar','Uttar Pradesh','Jharkhand','Odisha','Madhya Pradesh','Rajasthan'] },
+  { id:'scholarship', title:'Scholarship form defect and payment delay', hindi:'छात्रवृत्ति फॉर्म में Defect और भुगतान अटकना', category:'Education', categoryHindi:'शिक्षा और छात्रवृत्ति', description:'Student profile, institute verification, correction windows and status.', descriptionHindi:'स्टूडेंट प्रोफाइल, संस्थान सत्यापन, सुधार की समय-सीमा और स्टेटस।', status:'planned', topics:['NSP/राज्य पोर्टल चुनें','Defective आवेदन सुधारें','संस्थान/विभाग से संपर्क'], keywords:['scholarship','nsp','छात्रवृत्ति','स्कॉलरशिप','defective form','पैसा नहीं आया'], states:['All India'] },
+  { id:'caste-certificate', title:'Caste certificate application and rejection', hindi:'जाति प्रमाण-पत्र: आवेदन और रिजेक्शन', category:'Certificates', categoryHindi:'प्रमाण-पत्र', description:'State rules, family records, local verification and rejection response.', descriptionHindi:'राज्य के नियम, पारिवारिक रिकॉर्ड, स्थानीय सत्यापन और रिजेक्शन का जवाब।', status:'planned', topics:['राज्य का सही आवेदन पोर्टल','वंश/परिवार के प्रमाण','आपत्ति या रिजेक्शन पर जवाब'], keywords:['caste certificate','जाति प्रमाण पत्र','जाति सर्टिफिकेट','sc st obc certificate'], states:['All India','Bihar','Uttar Pradesh','Jharkhand','Odisha'] },
+  { id:'income-certificate', title:'Income certificate application and correction', hindi:'आय प्रमाण-पत्र बनवाना और सुधार', category:'Certificates', categoryHindi:'प्रमाण-पत्र', description:'Income proof, self-declaration rules and verification requirements.', descriptionHindi:'आय का प्रमाण, स्व-घोषणा के नियम और सत्यापन की जरूरत।', status:'planned', topics:['आय की गणना और प्रमाण','ऑनलाइन आवेदन','आपत्ति/रिजेक्शन का समाधान'], keywords:['income certificate','आय प्रमाण पत्र','आय सर्टिफिकेट','income proof'], states:['All India'] },
+  { id:'residence-certificate', title:'Residence and domicile certificate', hindi:'निवास प्रमाण-पत्र और मूल निवास', category:'Certificates', categoryHindi:'प्रमाण-पत्र', description:'Understand residence, domicile and local certificate differences.', descriptionHindi:'निवास, मूल निवास और स्थानीय प्रमाण-पत्र का अंतर समझें।', status:'planned', topics:['कौन-सा प्रमाण-पत्र चाहिए','पता और निवास के प्रमाण','राज्य पोर्टल और सत्यापन'], keywords:['residence certificate','domicile','निवास प्रमाण पत्र','मूल निवास','स्थानीय निवासी'], states:['All India'] },
+  { id:'land-mutation', title:'Land mutation (Dakhil-Kharij) application stuck', hindi:'जमीन दाखिल-खारिज / म्यूटेशन अटक गया', category:'Land', categoryHindi:'जमीन और राजस्व', description:'Mutation status, objections, required records and appeal routes.', descriptionHindi:'म्यूटेशन स्टेटस, आपत्ति, जरूरी रिकॉर्ड और अपील की प्रक्रिया।', status:'planned', topics:['आवेदन और केस नंबर जाँचें','आपत्ति/नोटिस का जवाब','अंचल/तहसील स्तर पर अगला कदम'], keywords:['mutation','dakhil kharij','दाखिल खारिज','म्यूटेशन','नामांतरण','जमीन नाम'], states:['Bihar','Uttar Pradesh','Jharkhand','Odisha','Madhya Pradesh','Rajasthan'] },
+  { id:'land-record', title:'Land record, Khata-Khesra and Jamabandi correction', hindi:'खाता-खेसरा, जमाबंदी और भूमि रिकॉर्ड सुधार', category:'Land', categoryHindi:'जमीन और राजस्व', description:'Find the correct record portal and correction/grievance route by state.', descriptionHindi:'राज्य के अनुसार सही भूमि रिकॉर्ड पोर्टल और सुधार/शिकायत का रास्ता।', status:'planned', topics:['ऑनलाइन रिकॉर्ड खोजें','रिकॉर्ड में गलती पहचानें','सुधार आवेदन और सुनवाई'], keywords:['jamabandi','khata khesra','khatauni','land record','जमाबंदी','खतियान','खतौनी','खाता खेसरा'], states:['Bihar','Uttar Pradesh','Jharkhand','Odisha','Madhya Pradesh','Rajasthan'] },
+  { id:'dl', title:'Driving licence learner and correction services', hindi:'लर्निंग और ड्राइविंग लाइसेंस: आवेदन व सुधार', category:'Transport', categoryHindi:'वाहन और परिवहन', description:'Learner licence, driving test, correction and application status.', descriptionHindi:'लर्नर लाइसेंस, ड्राइविंग टेस्ट, सुधार और आवेदन की स्थिति।', status:'planned', topics:['Sarathi portal पर आवेदन','टेस्ट स्लॉट और दस्तावेज','आवेदन लंबित हो तो'], keywords:['driving licence','learner licence','dl correction','ड्राइविंग लाइसेंस','लर्निंग लाइसेंस','डीएल'], states:['All India'] },
+  { id:'rc', title:'Vehicle RC name transfer and duplicate RC', hindi:'वाहन RC ट्रांसफर, नाम सुधार और डुप्लीकेट', category:'Transport', categoryHindi:'वाहन और परिवहन', description:'Ownership transfer, duplicate RC and state transport requirements.', descriptionHindi:'वाहन स्वामित्व ट्रांसफर, डुप्लीकेट RC और राज्य परिवहन नियम।', status:'planned', topics:['ऑनलाइन आवेदन और फीस','बीमा/PUC और दस्तावेज','RTO में लंबित आवेदन'], keywords:['vehicle rc','rc transfer','duplicate rc','आरसी ट्रांसफर','गाड़ी नाम ट्रांसफर','डुप्लीकेट आरसी'], states:['All India'] },
+  { id:'electricity', title:'Electricity connection, bill correction and subsidy', hindi:'बिजली कनेक्शन, बिल सुधार और सब्सिडी', category:'Utilities', categoryHindi:'नागरिक सुविधाएँ', description:'Apply with the local DISCOM and raise a traceable complaint.', descriptionHindi:'स्थानीय बिजली वितरण कंपनी में आवेदन और शिकायत दर्ज करने का तरीका।', status:'planned', topics:['DISCOM और सेवा क्षेत्र पहचानें','बिल/मीटर शिकायत','शिकायत नंबर और अपील'], keywords:['electricity bill','bijli bill','new connection','बिजली बिल','मीटर खराब','बिजली कनेक्शन'], states:['All India'] },
+  { id:'online-form', title:'Online form upload, OTP and payment failures', hindi:'ऑनलाइन फॉर्म: OTP, फोटो, PDF और पेमेंट समस्या', category:'Digital Help', categoryHindi:'ऑनलाइन फॉर्म मदद', description:'Fix common portal errors without submitting duplicate applications.', descriptionHindi:'डुप्लीकेट आवेदन किए बिना OTP, फोटो/PDF अपलोड और पेमेंट की सामान्य समस्याएँ सुलझाएँ।', status:'planned', topics:['फोटो/PDF साइज और फॉर्मेट','OTP और लॉगिन समस्या','पेमेंट कटे पर रसीद/आवेदन न बने'], keywords:['otp not received','pdf upload','photo size','payment failed','फॉर्म नहीं भर रहा','ओटीपी नहीं आ रहा','पेमेंट कट गया','फोटो अपलोड'], states:['All India'] },
+  { id:'application-pending', title:'Government application pending or rejected', hindi:'सरकारी आवेदन Pending या Reject हो गया', category:'Complaints', categoryHindi:'शिकायत और अपील', description:'Read the status correctly, respond to objections and use formal grievance routes.', descriptionHindi:'स्टेटस समझें, आपत्ति का जवाब दें और सही विभागीय शिकायत/अपील करें।', status:'planned', topics:['Pending और Rejected का अंतर','आपत्ति/कमी कैसे पूरी करें','शिकायत, अपील और रसीद सुरक्षित रखें'], keywords:['application pending','rejected','form reject','आवेदन लंबित','फॉर्म रिजेक्ट','रिजेक्शन','ऑनलाइन आवेदन अटका'], states:['All India'] },
+  { id:'grievance', title:'Where and how to file a government grievance', hindi:'सरकारी शिकायत कहाँ और कैसे करें', category:'Complaints', categoryHindi:'शिकायत और अपील', description:'Find the responsible department, grievance channel and escalation process.', descriptionHindi:'संबंधित विभाग, शिकायत पोर्टल और आगे शिकायत बढ़ाने की प्रक्रिया।', status:'planned', topics:['पहले विभाग पहचानें','शिकायत नंबर और प्रमाण','समय पर जवाब न मिले तो अगला स्तर'], keywords:['complaint','grievance','cpgrams','शिकायत','जन शिकायत','हेल्पलाइन','अधिकारी से संपर्क'], states:['All India'] },
 ];
 
-const categories = ['सभी गाइड', 'Aadhaar', 'Birth Certificate', 'PAN', 'Voter ID', 'Passport'];
+const categoryOptions = [
+  ['सभी गाइड','All guides'],['Aadhaar','आधार'],['Certificates','प्रमाण-पत्र'],['PAN','पैन'],['Voter ID','वोटर ID'],['Passport','पासपोर्ट'],['Ration','राशन कार्ड'],['Pension','पेंशन'],['Schemes','सरकारी योजनाएँ'],['Land','जमीन'],['Transport','वाहन'],['Education','शिक्षा'],['Complaints','शिकायत'],['Utilities','नागरिक सुविधाएँ'],['Digital Help','ऑनलाइन फॉर्म'],
+] as const;
+const stateOptions = [ALL_STATES,'बिहार','उत्तर प्रदेश','झारखंड','ओडिशा','मध्य प्रदेश','राजस्थान','अन्य राज्य'];
+const stateMap: Record<string,string> = {'बिहार':'Bihar','उत्तर प्रदेश':'Uttar Pradesh','झारखंड':'Jharkhand','ओडिशा':'Odisha','मध्य प्रदेश':'Madhya Pradesh','राजस्थान':'Rajasthan','अन्य राज्य':'Other'};
 
 function App() {
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState('सभी गाइड');
-  const [mobileMenu, setMobileMenu] = useState(false);
-  const [language, setLanguage] = useState<'hi' | 'en'>('hi');
-  const [expanded, setExpanded] = useState<string | null>(null);
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLocaleLowerCase();
-    return guides.filter((guide) => {
-      const categoryMatch = category === 'सभी गाइड' || guide.category === category;
-      const textMatch = !q || [guide.title, guide.hindi, guide.category, guide.categoryHindi, guide.description]
-        .some((value) => value.toLocaleLowerCase().includes(q));
-      return categoryMatch && textMatch;
+  const [query,setQuery]=useState('');
+  const [category,setCategory]=useState('सभी गाइड');
+  const [state,setState]=useState(ALL_STATES);
+  const [mobileMenu,setMobileMenu]=useState(false);
+  const [language,setLanguage]=useState<'hi'|'en'>('hi');
+  const [expanded,setExpanded]=useState<string|null>(null);
+  const [listening,setListening]=useState(false);
+  const filtered=useMemo(()=>{
+    const q=query.trim().toLocaleLowerCase();
+    const selectedState=stateMap[state];
+    return guides.filter(g=>{
+      const cat=category==='सभी गाइड'||g.category===category;
+      const st=state===ALL_STATES||state==='अन्य राज्य' ? state===ALL_STATES||(!['Bihar','Uttar Pradesh','Jharkhand','Odisha','Madhya Pradesh','Rajasthan'].includes(g.states[0]) && g.states[0]!=='All India') : g.states.includes('All India')||g.states.includes(selectedState);
+      const hay=[g.title,g.hindi,g.category,g.categoryHindi,g.description,g.descriptionHindi,...g.keywords,...g.topics].join(' ').toLocaleLowerCase();
+      return cat&&st&&(!q||hay.includes(q));
     });
-  }, [query, category]);
-
-  const copy = language === 'hi'
-    ? {
-        eyebrow: 'TANSHU ONLINE  /  KNOWLEDGE THAT MOVES YOU FORWARD',
-        headline: <>सरकारी दस्तावेज़ की<br /><em>उलझन अब आसान।</em></>,
-        intro: 'सही प्रक्रिया समझिए, सही दस्तावेज़ तैयार कीजिए और हर कदम पर आधिकारिक स्रोत से पुष्टि कीजिए।',
-        search: 'अपनी समस्या खोजें — जैसे Aadhaar DOB, नाम सुधार...',
-        explore: 'गाइड देखें',
-        trust: 'हर गाइड में स्पष्ट जवाब, सिर्फ लिंक नहीं।',
-        featured: 'पहली विशेष गाइड',
-        featuredTitle: 'आधार में जन्मतिथि सुधार',
-        featuredDesc: 'हर केस एक जैसा नहीं होता। जानिए पहली बार अपडेट, पहले से अपडेट और विशेष मामलों में प्रक्रिया कैसे अलग होती है।',
-        included: 'आपको गाइड में क्या मिलेगा',
-        all: 'समस्या के अनुसार गाइड',
-        allDesc: 'जिस काम में अटक रहे हैं, उसी से शुरुआत करें।',
-        research: 'आधिकारिक स्रोतों की जाँच जारी',
-        planned: 'आने वाली गाइड',
-        details: 'मुख्य विषय',
-        coming: 'तैयारी में',
-        noResults: 'इस खोज में अभी कोई गाइड नहीं मिली। दूसरा शब्द आज़माएँ।',
-        footer: 'Tanshu Online Premium Guides',
-        disclaimer: 'यह स्वतंत्र जानकारी और शैक्षिक मार्गदर्शन सेवा है। यह किसी सरकारी विभाग से संबद्ध नहीं है और किसी आवेदन की स्वीकृति की गारंटी नहीं देती। अंतिम निर्णय संबंधित सरकारी प्राधिकरण का होता है।',
-      }
-    : {
-        eyebrow: 'TANSHU ONLINE  /  KNOWLEDGE THAT MOVES YOU FORWARD',
-        headline: <>Government document<br /><em>confusion, made clear.</em></>,
-        intro: 'Understand the right process, prepare the right documents, and verify every important step against official sources.',
-        search: 'Search your issue — Aadhaar DOB, name correction...',
-        explore: 'Explore guides',
-        trust: 'Clear answers for real problems, not just a list of links.',
-        featured: 'First featured guide',
-        featuredTitle: 'Aadhaar date of birth correction',
-        featuredDesc: 'Not every case follows the same route. Understand first updates, repeat updates and exceptional situations before applying.',
-        included: 'What every guide is designed to include',
-        all: 'Guides by problem',
-        allDesc: 'Start with the exact issue you need to solve.',
-        research: 'Official-source research in progress',
-        planned: 'Coming guide',
-        details: 'Inside this guide',
-        coming: 'In preparation',
-        noResults: 'No guide matches this search yet. Try another term.',
-        footer: 'Tanshu Online Premium Guides',
-        disclaimer: 'Independent educational information service. Not affiliated with any government department and does not guarantee application approval. Final decisions rest with the relevant authority.',
-      };
-
-  const scrollToGuides = () => document.getElementById('guides')?.scrollIntoView({ behavior: 'smooth' });
-
-  return (
-    <div className="app-shell">
-      <header className="topbar">
-        <a className="brand" href="#" aria-label="Tanshu Online Premium Guides home">
-          <span className="brand-mark">T<span>.</span></span>
-          <span className="brand-copy"><strong>TANSHU <b>ONLINE</b></strong><small>PREMIUM GUIDES</small></span>
-        </a>
-        <nav className={mobileMenu ? 'nav-links open' : 'nav-links'}>
-          <a href="#guides" onClick={() => setMobileMenu(false)}>{language === 'hi' ? 'सभी गाइड' : 'All guides'}</a>
-          <a href="#how-it-works" onClick={() => setMobileMenu(false)}>{language === 'hi' ? 'कैसे मदद मिलेगी' : 'How it works'}</a>
-          <a href="#trust" onClick={() => setMobileMenu(false)}>{language === 'hi' ? 'हमारा तरीका' : 'Our approach'}</a>
-        </nav>
-        <div className="header-actions">
-          <button className="language-button" onClick={() => setLanguage(language === 'hi' ? 'en' : 'hi')} aria-label="Change language">
-            <Languages size={16} /> {language === 'hi' ? 'हिंदी' : 'English'}
-          </button>
-          <button className="menu-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle menu">
-            {mobileMenu ? <X size={21} /> : <Menu size={21} />}
-          </button>
-        </div>
-      </header>
-
-      <main>
-        <section className="hero">
-          <div className="hero-grid" />
-          <div className="hero-content">
-            <div className="eyebrow"><span className="eyebrow-dot" />{copy.eyebrow}</div>
-            <h1>{copy.headline}</h1>
-            <p className="hero-intro">{copy.intro}</p>
-            <div className="hero-search">
-              <Search size={20} />
-              <input value={query} onChange={(e) => { setQuery(e.target.value); setCategory('सभी गाइड'); }} placeholder={copy.search} aria-label="Search guides" />
-              <button onClick={scrollToGuides}>{copy.explore}<ArrowRight size={17} /></button>
-            </div>
-            <div className="hero-proof"><ShieldCheck size={17} /><span>{copy.trust}</span></div>
-          </div>
-          <div className="hero-art" aria-hidden="true">
-            <div className="orbit orbit-one" /><div className="orbit orbit-two" />
-            <div className="document-card">
-              <div className="doc-top"><span className="doc-seal"><ShieldCheck size={22} /></span><span className="doc-lines"><i /><i /><i /></span><span className="doc-check"><CheckCircle2 size={23} /></span></div>
-              <div className="doc-title-line" /><div className="doc-sub-line" />
-              <div className="doc-fields"><span /><span /><span /><span /></div>
-              <div className="doc-stamp"><FileCheck2 size={25} /><b>VERIFIED<br />SOURCES</b></div>
-            </div>
-            <div className="floating-note note-top"><Sparkles size={15} /> Clear steps</div>
-            <div className="floating-note note-bottom"><BookOpenCheck size={16} /> Hindi + English</div>
-          </div>
-          <div className="hero-bottom"><span>01 / KNOW THE RULE</span><span>02 / PREPARE THE PROOF</span><span>03 / TAKE THE RIGHT STEP</span></div>
-        </section>
-
-        <section className="trust-strip" id="trust">
-          <div><ShieldCheck /><span><b>{language === 'hi' ? 'आधिकारिक स्रोत' : 'Official sources'}</b><small>{language === 'hi' ? 'नियम और पोर्टल से पुष्टि' : 'Checked against rules and portals'}</small></span></div>
-          <div><FileCheck2 /><span><b>{language === 'hi' ? 'दस्तावेज़ चेकलिस्ट' : 'Document checklists'}</b><small>{language === 'hi' ? 'क्या लगेगा, साफ-साफ' : 'Know what you need'}</small></span></div>
-          <div><Volume2 /><span><b>{language === 'hi' ? 'सुनकर भी सीखें' : 'Listen as you learn'}</b><small>{language === 'hi' ? 'डिवाइस की आवाज़ सुविधा' : 'Device-native voice support'}</small></span></div>
-          <div><LockKeyhole /><span><b>{language === 'hi' ? 'खरीद के बाद एक्सेस' : 'Access after purchase'}</b><small>{language === 'hi' ? 'अपनी गाइड फिर खोलें' : 'Reopen your guide later'}</small></span></div>
-        </section>
-
-        <section className="featured-section">
-          <div className="section-kicker">{copy.featured}</div>
-          <div className="featured-card">
-            <div className="featured-copy">
-              <span className="featured-tag"><span /> {language === 'hi' ? 'पहली गाइड पर काम चल रहा है' : 'First guide in research'}</span>
-              <h2>{copy.featuredTitle}</h2>
-              <p>{copy.featuredDesc}</p>
-              <div className="featured-points">
-                <span><CheckCircle2 /> {language === 'hi' ? 'किस स्थिति में कौन-सा नियम' : 'Rules by situation'}</span>
-                <span><CheckCircle2 /> {language === 'hi' ? 'दस्तावेज़ और विकल्प' : 'Documents and alternatives'}</span>
-                <span><CheckCircle2 /> {language === 'hi' ? 'रिजेक्शन के बाद अगले कदम' : 'Next steps after rejection'}</span>
-              </div>
-              <button className="text-link" onClick={scrollToGuides}>{language === 'hi' ? 'गाइड की रूपरेखा देखें' : 'View guide outline'} <ArrowRight size={17} /></button>
-            </div>
-            <div className="featured-visual">
-              <div className="feature-orb" />
-              <div className="feature-paper"><div className="paper-emblem">T.</div><div className="paper-rule" /><div className="paper-rule short" /><div className="paper-table"><i /><i /><i /><i /></div><div className="paper-footer"><ShieldCheck size={17} /> OFFICIAL SOURCE CHECKLIST</div></div>
-              <div className="feature-caption"><Clock3 size={15} /> {language === 'hi' ? 'हर केस की अलग जाँच' : 'Case-by-case guidance'}</div>
-            </div>
-          </div>
-        </section>
-
-        <section className="included-section" id="how-it-works">
-          <div className="section-heading"><div><div className="section-kicker">BUILT FOR REAL-WORLD PROBLEMS</div><h2>{copy.included}</h2></div><p>{language === 'hi' ? 'सिर्फ “यहाँ क्लिक करें” नहीं — समस्या से समाधान तक पूरी समझ।' : 'More than “click here” — a complete explanation from problem to next step.'}</p></div>
-          <div className="included-grid">
-            {[
-              ['01', language === 'hi' ? 'समस्या और कारण' : 'Problem & causes', language === 'hi' ? 'गलती कहाँ है और किस नियम से जुड़ी है।' : 'Understand what went wrong and which rule applies.'],
-              ['02', language === 'hi' ? 'दस्तावेज़ और विकल्प' : 'Documents & alternatives', language === 'hi' ? 'क्या जरूरी है और कोई प्रमाण न हो तो वैध विकल्प क्या हैं।' : 'What is required and which lawful alternatives may exist.'],
-              ['03', language === 'hi' ? 'फॉर्म और आवेदन' : 'Forms & application', language === 'hi' ? 'फॉर्म भरने की लाइन-दर-लाइन समझ और सही पोर्टल।' : 'Form guidance and the correct official portal.'],
-              ['04', language === 'hi' ? 'रिजेक्शन और समाधान' : 'Rejection & next steps', language === 'hi' ? 'रिजेक्शन का कारण समझें और सही अगला कदम जानें।' : 'Understand rejection reasons and practical next steps.'],
-              ['05', language === 'hi' ? 'वीडियो और सुनने की सुविधा' : 'Video & listen mode', language === 'hi' ? 'पढ़ें, वीडियो देखें या अपने डिवाइस पर सुनें।' : 'Read, watch or listen with your device voice.'],
-              ['06', language === 'hi' ? 'अपडेट और आधिकारिक लिंक' : 'Updates & official links', language === 'hi' ? 'तारीख सहित स्रोत, फॉर्म और बदलाव की जानकारी।' : 'Dated sources, forms and change history.'],
-            ].map(([num, title, desc]) => <article className="included-item" key={num}><span>{num}</span><div><h3>{title}</h3><p>{desc}</p></div></article>)}
-          </div>
-        </section>
-
-        <section className="guides-section" id="guides">
-          <div className="section-heading guides-heading"><div><div className="section-kicker">FIND YOUR NEXT STEP</div><h2>{copy.all}</h2><p>{copy.allDesc}</p></div><div className="guide-count">{filtered.length.toString().padStart(2, '0')} <small>GUIDES</small></div></div>
-          <div className="category-row">
-            {categories.map((item) => <button key={item} className={category === item ? 'category-chip active' : 'category-chip'} onClick={() => setCategory(item)}>{item === 'सभी गाइड' ? (language === 'hi' ? item : 'All guides') : item}</button>)}
-          </div>
-          <div className="guide-grid">
-            {filtered.map((guide) => <article className="guide-card" key={guide.id}>
-              <div className="guide-card-top"><span className="guide-number">{guide.icon}</span><span className={guide.status === 'research' ? 'status-pill researching' : 'status-pill'}>{guide.status === 'research' ? copy.research : copy.planned}</span></div>
-              <div className="guide-category">{language === 'hi' ? guide.categoryHindi : guide.category}</div>
-              <h3>{language === 'hi' ? guide.hindi : guide.title}</h3>
-              <p>{guide.description}</p>
-              <button className="guide-details" onClick={() => setExpanded(expanded === guide.id ? null : guide.id)} aria-expanded={expanded === guide.id}>{copy.details} <ChevronDown size={16} className={expanded === guide.id ? 'rotated' : ''} /></button>
-              {expanded === guide.id && <ul className="topic-list">{guide.topics.map((topic) => <li key={topic}><CheckCircle2 size={14} />{topic}</li>)}</ul>}
-              <div className="guide-card-bottom"><span><BookOpenCheck size={15} /> {language === 'hi' ? 'Hindi + English' : 'Hindi + English'}</span><span className="coming-label">{copy.coming}</span></div>
-            </article>)}
-            {filtered.length === 0 && <div className="empty-state">{copy.noResults}</div>}
-          </div>
-        </section>
-
-        <section className="closing-cta">
-          <div className="cta-icon"><Headphones size={25} /></div>
-          <div><div className="section-kicker">LESS GUESSWORK. MORE CLARITY.</div><h2>{language === 'hi' ? 'सही जानकारी से शुरुआत कीजिए।' : 'Start with the right information.'}</h2><p>{language === 'hi' ? 'हर गाइड का उद्देश्य है — आपको अगला सही कदम समझाना।' : 'Every guide is designed to help you understand the next right step.'}</p></div>
-          <button onClick={scrollToGuides}>{language === 'hi' ? 'गाइड खोजें' : 'Find a guide'} <ArrowRight size={17} /></button>
-        </section>
-      </main>
-
-      <footer className="footer">
-        <div className="footer-brand"><span className="brand-mark">T<span>.</span></span><span><b>TANSHU ONLINE</b><small>PREMIUM GUIDES</small></span></div>
-        <p>{copy.disclaimer}</p>
-        <div className="footer-bottom"><span>© {new Date().getFullYear()} {copy.footer}</span><span>Independent information • Official sources first</span></div>
-      </footer>
-    </div>
-  );
+  },[query,category,state]);
+  const copy=language==='hi'?{
+    eyebrow:'TANSHU ONLINE  /  KNOWLEDGE THAT MOVES YOU FORWARD',headline:<>सरकारी काम की<br/><em>परेशानी का सही रास्ता।</em></>,
+    intro:'अपनी समस्या लिखें, विषय चुनें और सही सरकारी प्रक्रिया समझने की शुरुआत करें।',
+    search:'अपनी समस्या लिखें — जैसे पेंशन नहीं आई, राशन कार्ड नाम जोड़ना...',explore:'गाइड खोजें',
+    trust:'समस्या से समाधान तक — आधिकारिक स्रोतों के आधार पर।',featured:'पहली विशेष गाइड',featuredTitle:'आधार में जन्मतिथि सुधार',
+    featuredDesc:'हर केस एक जैसा नहीं होता। पहली बार अपडेट, पहले से अपडेट और विशेष मामलों में प्रक्रिया अलग हो सकती है।',
+    included:'हर गाइड में क्या मिलेगा',all:'समस्या के अनुसार गाइड',allDesc:'जिस काम में अटक रहे हैं, उसी से शुरुआत करें।',
+    research:'आधिकारिक स्रोतों की जाँच जारी',planned:'विस्तृत गाइड तैयारी में',details:'इस गाइड में',coming:'जल्द उपलब्ध',
+    noResults:'इस खोज में अभी गाइड नहीं मिली। दूसरा शब्द या राज्य चुनकर देखें।',
+    disclaimer:'यह स्वतंत्र जानकारी और शैक्षिक मार्गदर्शन सेवा है। यह किसी सरकारी विभाग से संबद्ध नहीं है और किसी आवेदन की स्वीकृति की गारंटी नहीं देती। अंतिम निर्णय संबंधित सरकारी प्राधिकरण का होता है।',
+    stateLabel:'राज्य चुनें',categoryLabel:'विषय चुनें',result:'मिलती-जुलती गाइड',voice:'बोलकर खोजें',voiceOn:'सुन रहा हूँ…',allState:'सभी राज्य',
+  }:{
+    eyebrow:'TANSHU ONLINE  /  KNOWLEDGE THAT MOVES YOU FORWARD',headline:<>Government service<br/><em>problems, made clearer.</em></>,
+    intro:'Describe your issue, choose a topic and find the right official process to get started.',
+    search:'Describe your issue — pension not received, ration card name...',explore:'Find guides',
+    trust:'From problem to next step — guided by official sources.',featured:'Featured guide',featuredTitle:'Aadhaar date of birth correction',
+    featuredDesc:'Not every case follows the same route. First updates, repeat updates and exceptional cases may have different rules.',
+    included:'What every guide is designed to include',all:'Guides by problem',allDesc:'Start with the exact issue you need to solve.',
+    research:'Official-source research in progress',planned:'Detailed guide in preparation',details:'Inside this guide',coming:'Coming soon',
+    noResults:'No guide matches yet. Try another phrase or state.',
+    disclaimer:'Independent educational information service. Not affiliated with any government department and does not guarantee application approval. Final decisions rest with the relevant authority.',
+    stateLabel:'Choose state',categoryLabel:'Choose topic',result:'Matching guides',voice:'Search by voice',voiceOn:'Listening…',allState:'All states',
+  };
+  const scrollToGuides=()=>document.getElementById('guides')?.scrollIntoView({behavior:'smooth'});
+  const startVoiceSearch=()=>{
+    type SpeechResult={transcript:string};
+    type SpeechEvent={results:ArrayLike<ArrayLike<SpeechResult>>};
+    type SpeechRecognizer={lang:string;interimResults:boolean;maxAlternatives:number;onresult:((event:SpeechEvent)=>void)|null;onend:(()=>void)|null;onerror:(()=>void)|null;start:()=>void;stop:()=>void};
+    const SpeechWindow=window as unknown as {webkitSpeechRecognition?:new()=>SpeechRecognizer;SpeechRecognition?:new()=>SpeechRecognizer};
+    const Recognition=SpeechWindow.SpeechRecognition||SpeechWindow.webkitSpeechRecognition;
+    if(!Recognition){window.alert(language==='hi'?'इस ब्राउज़र में Voice Search उपलब्ध नहीं है। आप लिखकर खोज सकते हैं।':'Voice search is not supported in this browser. You can type your search.');return;}
+    const recognition=new Recognition();recognition.lang=language==='hi'?'hi-IN':'en-IN';recognition.interimResults=false;recognition.maxAlternatives=1;
+    recognition.onresult=(event)=>{setQuery(event.results[0][0].transcript);setCategory('सभी गाइड');scrollToGuides();};
+    recognition.onend=()=>setListening(false);recognition.onerror=()=>setListening(false);setListening(true);recognition.start();
+  };
+  return <div className="app-shell">
+    <header className="topbar">
+      <a className="brand" href="#" aria-label="Tanshu Online Premium Guides home"><span className="brand-mark">T<span>.</span></span><span className="brand-copy"><strong>TANSHU <b>ONLINE</b></strong><small>PREMIUM GUIDES</small></span></a>
+      <nav className={mobileMenu?'nav-links open':'nav-links'}><a href="#guides" onClick={()=>setMobileMenu(false)}>{language==='hi'?'समस्या खोजें':'Find a problem'}</a><a href="#how-it-works" onClick={()=>setMobileMenu(false)}>{language==='hi'?'कैसे मदद मिलेगी':'How it works'}</a><a href="#trust" onClick={()=>setMobileMenu(false)}>{language==='hi'?'हमारा तरीका':'Our approach'}</a></nav>
+      <div className="header-actions"><button className="language-button" onClick={()=>setLanguage(language==='hi'?'en':'hi')}><Languages size={16}/>{language==='hi'?'हिंदी':'English'}</button><button className="menu-button" onClick={()=>setMobileMenu(!mobileMenu)} aria-label="Toggle menu">{mobileMenu?<X size={21}/>:<Menu size={21}/>}</button></div>
+    </header>
+    <main>
+      <section className="hero"><div className="hero-grid"/><div className="hero-content">
+        <div className="eyebrow"><span className="eyebrow-dot"/>{copy.eyebrow}</div><h1>{copy.headline}</h1><p className="hero-intro">{copy.intro}</p>
+        <div className="hero-search"><Search size={20}/><input value={query} onChange={e=>{setQuery(e.target.value);setCategory('सभी गाइड');}} onKeyDown={e=>{if(e.key==='Enter')scrollToGuides();}} placeholder={copy.search} aria-label="Search your government service problem"/><button className="voice-search" onClick={startVoiceSearch} aria-label={copy.voice} title={listening?copy.voiceOn:copy.voice}><Mic size={17}/></button><button onClick={scrollToGuides}>{copy.explore}<ArrowRight size={17}/></button></div>
+        <div className="hero-proof"><ShieldCheck size={17}/><span>{copy.trust}</span></div>
+      </div><div className="hero-art" aria-hidden="true"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="document-card"><div className="doc-top"><span className="doc-seal"><ShieldCheck size={22}/></span><span className="doc-lines"><i/><i/><i/></span><span className="doc-check"><CheckCircle2 size={23}/></span></div><div className="doc-title-line"/><div className="doc-sub-line"/><div className="doc-fields"><span/><span/><span/><span/></div><div className="doc-stamp"><FileCheck2 size={25}/><b>VERIFIED<br/>SOURCES</b></div></div><div className="floating-note note-top"><Sparkles size={15}/> Clear steps</div><div className="floating-note note-bottom"><BookOpenCheck size={16}/> Hindi + English</div></div><div className="hero-bottom"><span>01 / DESCRIBE THE ISSUE</span><span>02 / CHECK THE PROCESS</span><span>03 / TAKE THE NEXT STEP</span></div></section>
+      <section className="trust-strip" id="trust"><div><ShieldCheck/><span><b>{language==='hi'?'आधिकारिक स्रोत':'Official sources'}</b><small>{language==='hi'?'नियम और पोर्टल से पुष्टि':'Rules and portals checked'}</small></span></div><div><FileCheck2/><span><b>{language==='hi'?'दस्तावेज़ चेकलिस्ट':'Document checklists'}</b><small>{language==='hi'?'क्या लगेगा, साफ-साफ':'Know what you need'}</small></span></div><div><Volume2/><span><b>{language==='hi'?'सुनकर भी सीखें':'Listen as you learn'}</b><small>{language==='hi'?'डिवाइस की आवाज़ सुविधा':'Device-native voice support'}</small></span></div><div><LockKeyhole/><span><b>{language==='hi'?'खरीद के बाद एक्सेस':'Access after purchase'}</b><small>{language==='hi'?'अपनी गाइड फिर खोलें':'Reopen your guide later'}</small></span></div></section>
+      <section className="featured-section"><div className="section-kicker">{copy.featured}</div><div className="featured-card"><div className="featured-copy"><span className="featured-tag"><span/>{language==='hi'?'पहली गाइड पर काम चल रहा है':'First guide in research'}</span><h2>{copy.featuredTitle}</h2><p>{copy.featuredDesc}</p><div className="featured-points"><span><CheckCircle2/>{language==='hi'?'किस स्थिति में कौन-सा नियम':'Rules by situation'}</span><span><CheckCircle2/>{language==='hi'?'दस्तावेज़ और विकल्प':'Documents and alternatives'}</span><span><CheckCircle2/>{language==='hi'?'रिजेक्शन के बाद अगले कदम':'Next steps after rejection'}</span></div><button className="text-link" onClick={scrollToGuides}>{language==='hi'?'गाइड की रूपरेखा देखें':'View guide outline'}<ArrowRight size={17}/></button></div><div className="featured-visual"><div className="feature-orb"/><div className="feature-paper"><div className="paper-emblem">T.</div><div className="paper-rule"/><div className="paper-rule short"/><div className="paper-table"><i/><i/><i/><i/></div><div className="paper-footer"><ShieldCheck size={17}/> OFFICIAL SOURCE CHECKLIST</div></div><div className="feature-caption"><Clock3 size={15}/>{language==='hi'?'हर केस की अलग जाँच':'Case-by-case guidance'}</div></div></div></section>
+      <section className="included-section" id="how-it-works"><div className="section-heading"><div><div className="section-kicker">BUILT FOR REAL-WORLD PROBLEMS</div><h2>{copy.included}</h2></div><p>{language==='hi'?'सिर्फ “यहाँ क्लिक करें” नहीं — समस्या से समाधान तक पूरी समझ।':'More than “click here” — a complete explanation from problem to next step.'}</p></div><div className="included-grid">{[
+        ['01',language==='hi'?'समस्या और कारण':'Problem & causes',language==='hi'?'गलती कहाँ है और किस नियम से जुड़ी है।':'Understand what went wrong and which rule applies.'],
+        ['02',language==='hi'?'दस्तावेज़ और विकल्प':'Documents & alternatives',language==='hi'?'क्या जरूरी है और वैध विकल्प क्या हैं।':'What is required and which lawful alternatives may exist.'],
+        ['03',language==='hi'?'फॉर्म और आवेदन':'Forms & application',language==='hi'?'फॉर्म भरने की लाइन-दर-लाइन समझ।':'Form guidance and the correct official portal.'],
+        ['04',language==='hi'?'रिजेक्शन और समाधान':'Rejection & next steps',language==='hi'?'रिजेक्शन के बाद सही अगला कदम।':'Understand rejection reasons and next steps.'],
+        ['05',language==='hi'?'वीडियो और सुनने की सुविधा':'Video & listen mode',language==='hi'?'पढ़ें, वीडियो देखें या सुनें।':'Read, watch or listen with device voice.'],
+        ['06',language==='hi'?'अपडेट और आधिकारिक लिंक':'Updates & official links',language==='hi'?'तारीख सहित स्रोत और फॉर्म।':'Dated sources, forms and change history.'],
+      ].map(([n,t,d])=><article className="included-item" key={n}><span>{n}</span><div><h3>{t}</h3><p>{d}</p></div></article>)}</div></section>
+      <section className="guides-section" id="guides"><div className="section-heading guides-heading"><div><div className="section-kicker">FIND YOUR NEXT STEP</div><h2>{copy.all}</h2><p>{copy.allDesc}</p></div><div className="guide-count">{filtered.length.toString().padStart(2,'0')}<small>{language==='hi'?'गाइड':'GUIDES'}</small></div></div>
+        <div className="problem-filters"><label><MapPin size={15}/>{copy.stateLabel}<select value={state} onChange={e=>setState(e.target.value)}>{stateOptions.map(s=><option key={s} value={s}>{s===ALL_STATES?copy.allState:s}</option>)}</select></label><label><Search size={15}/>{copy.categoryLabel}<select value={category} onChange={e=>setCategory(e.target.value)}>{categoryOptions.map(([v,hi,en])=><option key={v} value={v}>{language==='hi'?hi:en}</option>)}</select></label></div>
+        <div className="category-row">{categoryOptions.map(([v,hi,en])=><button key={v} className={category===v?'category-chip active':'category-chip'} onClick={()=>setCategory(v)}>{language==='hi'?hi:en}</button>)}</div>
+        <div className="results-caption">{copy.result}: <b>{filtered.length}</b></div>
+        <div className="guide-grid">{filtered.map(g=><article className="guide-card" key={g.id}><div className="guide-card-top"><span className="guide-number">{String(guides.indexOf(g)+1).padStart(2,'0')}</span><span className={g.status==='research'?'status-pill researching':'status-pill'}>{g.status==='research'?copy.research:copy.planned}</span></div><div className="guide-category">{language==='hi'?g.categoryHindi:g.category}</div><h3>{language==='hi'?g.hindi:g.title}</h3><p>{language==='hi'?g.descriptionHindi:g.description}</p><button className="guide-details" onClick={()=>setExpanded(expanded===g.id?null:g.id)} aria-expanded={expanded===g.id}>{copy.details}<ChevronDown size={16} className={expanded===g.id?'rotated':''}/></button>{expanded===g.id&&<ul className="topic-list">{g.topics.map(t=><li key={t}><CheckCircle2 size={14}/>{t}</li>)}</ul>}<div className="guide-card-bottom"><span><BookOpenCheck size={15}/> Hindi + English</span><span className="coming-label">{copy.coming}</span></div></article>)}{filtered.length===0&&<div className="empty-state">{copy.noResults}</div>}</div>
+      </section>
+      <section className="closing-cta"><div className="cta-icon"><Headphones size={25}/></div><div><div className="section-kicker">LESS GUESSWORK. MORE CLARITY.</div><h2>{language==='hi'?'सही जानकारी से शुरुआत कीजिए।':'Start with the right information.'}</h2><p>{language==='hi'?'हर गाइड का उद्देश्य है — आपको अगला सही कदम समझाना।':'Every guide helps you understand the next right step.'}</p></div><button onClick={scrollToGuides}>{language==='hi'?'गाइड खोजें':'Find a guide'}<ArrowRight size={17}/></button></section>
+    </main>
+    <footer className="footer"><div className="footer-brand"><span className="brand-mark">T<span>.</span></span><span><b>TANSHU ONLINE</b><small>PREMIUM GUIDES</small></span></div><p>{copy.disclaimer}</p><div className="footer-bottom"><span>© {new Date().getFullYear()} Tanshu Online Premium Guides</span><span>Independent information • Official sources first</span></div></footer>
+  </div>;
 }
-
 export default App;
