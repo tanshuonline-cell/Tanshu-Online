@@ -12,6 +12,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
   if(parts.length!==2||!parts[0]||!parts[1]||!safeEqual(await hmac(parts[0],secret),parts[1]))return response({success:false,error:'Valid purchase access is required.'},401,origin);
   let claim:any;try{claim=JSON.parse(atob(parts[0]));}catch{return response({success:false,error:'Invalid access token.'},401,origin);}
   if(!claim.orderId||!claim.guideId||!['blog','video'].includes(claim.contentType)||!claim.phone||!claim.exp||claim.exp<Date.now())return response({success:false,error:'Purchase access token has expired or is invalid.'},401,origin);
+  if(claim.contentType==='video')return response({success:false,error:'Video courses are coming soon. Playback is not available yet.'},409,origin);
   const row=await env.DB.prepare(`SELECT g.id,g.slug,g.title,g.description,g.is_published,g.blog_enabled,g.blog_access_mode,g.blog_content_json,
     g.video_enabled,g.video_access_mode,g.video_title,g.video_description,g.video_source_type,g.video_source_url,g.video_thumbnail_url,
     a.customer_phone,a.is_revoked,a.expires_at,o.order_status
