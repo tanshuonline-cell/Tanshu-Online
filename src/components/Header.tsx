@@ -67,7 +67,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               />
             </span>
             <span className="flex min-w-0 flex-col justify-center">
-              <span style={{fontFamily:"'Playfair Display', Georgia, serif",fontStyle:"italic",fontWeight:700,letterSpacing:"-.025em"}} className="whitespace-nowrap text-[13px] font-bold tracking-tight text-white sm:text-[17px]">
+              <span style={{fontFamily:"'Plus Jakarta Sans', Arial, sans-serif",fontStyle:"normal",fontWeight:800,letterSpacing:"-.035em"}} className="whitespace-nowrap text-[13px] font-extrabold tracking-tight text-white sm:text-[17px]">
                 TANSHU <span className="text-[#E7C77F]">ONLINE</span>
               </span>
               <span className="mt-0.5 hidden text-[9px] font-semibold tracking-[0.19em] text-[#AFC2D5] sm:block">DIGITAL SEVA • LEARN • GROW</span>
