@@ -200,8 +200,8 @@ export const HomepageFeatureHighlights: React.FC = () => {
 
 // Subtly call out important service terms without changing the underlying copy.
 const renderKeyTerms = (value: string): React.ReactNode => {
- const parts = value.split(/(\bDOB\b|\bC\/O\b|\bAadhaar\b|\bPAN\b|\bAI\b|\bYouTube\b|\bAndroid\b|\biOS\b|\bCRM\b|\bPVC\b|आधार|जन्मतिथि|दस्तावेज़|मोबाइल|वेबसाइट|वीडियो)/gi);
- return parts.map((part,index) => /^(DOB|C\/O|Aadhaar|PAN|AI|YouTube|Android|iOS|CRM|PVC|आधार|जन्मतिथि|दस्तावेज़|मोबाइल|वेबसाइट|वीडियो)$/i.test(part)
+ const parts = value.split(/(\bDOB\b|\bC\x2FO\b|\bAadhaar\b|\bPAN\b|\bAI\b|\bYouTube\b|\bAndroid\b|\biOS\b|\bCRM\b|\bPVC\b|आधार|जन्मतिथि|दस्तावेज़|मोबाइल|वेबसाइट|वीडियो)/gi);
+ return parts.map((part,index) => /^(DOB|C\x2FO|Aadhaar|PAN|AI|YouTube|Android|iOS|CRM|PVC|आधार|जन्मतिथि|दस्तावेज़|मोबाइल|वेबसाइट|वीडियो)$/i.test(part)
   ? <span key={index} className="overview-key-term">{part}</span>
   : <React.Fragment key={index}>{part}</React.Fragment>);
 };
