@@ -137,6 +137,13 @@ export const HomepageIntroOverview: React.FC<{
  onOpenQuickGovernmentServices: () => void;
 }> = ({ onOpenVideoLearning, onOpenAcademy, onOpenQuickGovernmentServices }) => {
  const { isHindi } = useLanguage();
+ React.useEffect(() => {
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-overview-card]'));
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { cards.forEach(card => card.classList.add('is-visible')); return; }
+  const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); } }), { threshold: 0.14, rootMargin: '0px 0px -5% 0px' });
+  cards.forEach(card => observer.observe(card));
+  return () => observer.disconnect();
+ }, []);
  const openExternal = (url: string) => window.open(url, '_blank', 'noopener,noreferrer');
  const scrollToDigitalSeva = () => document.querySelector('[aria-label="Digital Seva Center"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
  const groups = [
@@ -201,7 +208,7 @@ export const HomepageIntroOverview: React.FC<{
       <p className="max-w-xl text-xs leading-5 text-slate-400 sm:text-sm">{isHindi?group.hiIntro:group.intro}</p>
      </div>
      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {group.cards.map((card,index)=><article key={card.id} className="overview-card flex min-h-[250px] flex-col rounded-2xl border border-white/15 bg-gradient-to-br from-[#17233c] via-[#172039] to-[#291a31] p-4 shadow-[0_16px_35px_-24px_rgba(0,0,0,.9)] sm:p-5" style={{animationDelay:(index*90)+'ms'}}>
+      {group.cards.map((card,index)=><article key={card.id} className="overview-card flex min-h-[250px] flex-col rounded-2xl border border-white/15 bg-gradient-to-br from-[#17233c] via-[#172039] to-[#291a31] p-4 shadow-[0_16px_35px_-24px_rgba(0,0,0,.9)] sm:p-5" data-overview-card data-side={index%2===0?"left":"right"} style={{transitionDelay:(index*90)+'ms'}}>
        <div className="flex items-center justify-between gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl border border-amber-200/25 bg-white/10 text-amber-200">{card.icon}</span><span className="text-[10px] font-black tracking-[.2em] text-amber-300">{String(index+1).padStart(2,'0')}</span></div>
        <h4 className="mt-4 text-base font-extrabold leading-6 text-white">{isHindi?card.hindi:card.title}</h4>
        <p className="mt-2 text-xs leading-5 text-slate-300">{isHindi?card.hiDescription:card.description}</p>
@@ -213,9 +220,10 @@ export const HomepageIntroOverview: React.FC<{
    </div>
   </div>
   <style>{`
-   @keyframes overview-card-enter { from { opacity:0; transform:translate3d(0,22px,0); } to { opacity:1; transform:translate3d(0,0,0); } }
-   .overview-card { animation:overview-card-enter .75s cubic-bezier(.2,.75,.25,1) both; }
-   @media (prefers-reduced-motion: reduce) { .overview-card { animation:none; } }
+   .overview-card { opacity:0; transform:translate3d(-28px,0,0); transition:opacity .85s cubic-bezier(.2,.75,.25,1), transform .85s cubic-bezier(.2,.75,.25,1); }
+   .overview-card[data-side="right"] { transform:translate3d(28px,0,0); }
+   .overview-card.is-visible { opacity:1; transform:translate3d(0,0,0); }
+   @media (prefers-reduced-motion: reduce) { .overview-card { opacity:1; transform:none; transition:none; } }
   `}</style>
  </section>;
 };
