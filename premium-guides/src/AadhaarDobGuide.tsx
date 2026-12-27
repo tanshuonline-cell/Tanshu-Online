@@ -8,7 +8,6 @@ type CaseInfo = { title: Bi; intro: Bi; home: Bi[]; centre: Bi[]; verify: Bi[]; 
 
 type BirthRegion = { name: string; kind: 'State' | 'UT'; portal: string; portalLabel: string; note: string; forms?: string; formsLabel?: string };
 const centralCrs = 'https://dc.crsorgi.gov.in/crs/ReportEvent/ReportBirth';
-const orgiInfo = 'https://www.censusindia.gov.in/census.website/en/node/180';
 const birthRegistrationDirectory: BirthRegion[] = [
   {name:'Andhra Pradesh',kind:'State',portal:centralCrs,portalLabel:'Central CRS – Andhra Pradesh',note:'Central CRS की सूची में Andhra Pradesh शामिल है। जन्म-स्थान के Registrar से विलंबित पंजीकरण/NABC की स्थानीय प्रक्रिया की पुष्टि करें।'},
   {name:'Arunachal Pradesh',kind:'State',portal:centralCrs,portalLabel:'Central CRS – Arunachal Pradesh',note:'Central CRS उपलब्ध है; जिले/स्थानीय Registrar से दस्तावेज़ और विलंबित पंजीकरण की पुष्टि करें।'},
