@@ -102,6 +102,7 @@ export const MediaStudio: React.FC = () => {
       { key:'showcase.video-editing', title:'Video Editing Service Thumbnail', location:'Homepage Showcase · Video Editing card', category:'Homepage', current:'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=1200&q=85', aspect:'16:9' },
       { key:'showcase.video-editing.poster', title:'Video Editing Service Poster', location:'Homepage Showcase · Video Editing detail banner', category:'Homepage', current:'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=1600&q=85', aspect:'16:9' },
       { key:'showcase.video-learning', title:'Video Learning Center Thumbnail', location:'Homepage Main Services · Video Learning Center card', category:'Homepage', current:'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200&q=85', aspect:'16:9' },
+      { key:'showcase.premium-guides', title:'Premium Guides Card Photo', location:'Homepage Main Services · Tanshu Online Premium Guides card · right-side photo', category:'Homepage', current:'', aspect:'16:9' },
       { key:'academy.presenter', title:'सीखो और कमाओ · Main Presenter Image', location:'Homepage Academy banners · Academy page hero', category:'Academy', current:'/images/academy-presenters.jpg', aspect:'16:9' }
     ];
     base.push({ key:'premium-guide:brand-dp', title:'Tanshu Online Premium Guides · DP / Logo', location:'Premium Guides · Header + all guide readers + footer · same 1:1 square DP', category:'Premium Guides', current:'', aspect:'1:1' });
