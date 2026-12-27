@@ -130,6 +130,19 @@ const caseGuidance: CaseInfo[] = [
   }
 ];
 
+const mediaPrefixes = ['first-declared','first-birth-certificate','first-other-proof','operator-error','second-other-proof','second-birth-certificate','third-plus','children','fraud-reactivation','post-marriage','foreign-resident'];
+const mediaPlan = mediaPrefixes.map(prefix => [
+  { key:`aadhaar-dob-${prefix}-proof`, title:['सही DOB वाला मूल प्रमाण','Original proof showing the correct DOB'], kind:['दस्तावेज़ का काल्पनिक नमूना','Fictional document sample'], brief:['नाम, DOB, issuing authority और PDB category कहाँ देखें।','Where to check the name, DOB, issuing authority and PDB category.'], placement:['दस्तावेज़ जाँच वाले भाग में','Beside the document checklist'] },
+  { key:`aadhaar-dob-${prefix}-affidavit`, title:['लागू UIDAI Annexure का डेमो','Applicable UIDAI annexure demo'], kind:['काल्पनिक शपथ-पत्र / self-declaration','Fictional affidavit / self-declaration'], brief:['Annexure I/IA, II/IIA या III/IIIA में कौन-सी स्थिति लागू है।','Which situation uses Annexure I/IA, II/IIA or III/IIIA.'], placement:['चुने हुए केस के दस्तावेज़ भाग में','In the selected-case documents'] },
+  { key:`aadhaar-dob-${prefix}-ack`, title:['पुरानी और नई रसीद का नमूना','Earlier and current acknowledgement sample'], kind:['काल्पनिक URN/EID रसीद','Fictional URN/EID acknowledgement'], brief:['पहले update की संख्या और URN कहाँ से पहचानें; असली नंबर नहीं।','How to identify previous update count and URN; no real number.'], placement:['Update history और status निर्देश के पास','Beside update-history and status guidance'] },
+  { key:`aadhaar-dob-${prefix}-status`, title:['UIDAI जाँच / स्टेटस का तरीका','UIDAI review / status walkthrough'], kind:['आधिकारिक पोर्टल का डेमो','Official portal walkthrough'], brief:['कहाँ status देखें और rejection/exception में किससे संपर्क करें।','Where to check status and whom to contact for rejection/exception.'], placement:['जाँच और अगले कदम वाले भाग में','Beside review and next steps'] },
+]);
+const caseOfficialLinks = [
+  { label:['UIDAI DOB SOP और संशोधित Annexures PDF','UIDAI DOB SOP and amended annexures PDF'], url:'https://backend.uidai.gov.in/get/files/media/document/2026-09/SOP_for_DOB_update.pdf' },
+  { label:['UIDAI की List IV – स्वीकार्य दस्तावेज़','UIDAI List IV – acceptable documents'], url:'https://www.uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf' },
+  { label:['UIDAI DOB update FAQ','UIDAI DOB update FAQ'], url:'https://uidai.gov.in/hi/enrolment-and-update' },
+] as const;
+
 const routeTitles: Bi[] = [['तैयारी','Preparation'],['केंद्र पर अनुरोध','At the centre'],['जाँच और अगला कदम','Review and next step']];
 const WHATSAPP_NUMBER = '919360714846';
 function WhatsAppHelp({ hi, topic }: { hi: boolean; topic: string }) {
@@ -334,6 +347,23 @@ export default function AadhaarDobGuide({ language, brandDp, thumbnailUrl, onLan
             <div className="dob-sample-columns"><div><small>{hi?'Aadhaar में दर्ज':'RECORDED IN AADHAAR'}</small><strong>{current.sample[0]}</strong></div><div className="dob-sample-arrow">→</div><div><small>{hi?'सही PDB प्रमाण':'CORRECT PDB EVIDENCE'}</small><strong>{current.sample[1]}</strong></div></div>
             <div className="dob-sample-proof"><span>{hi?'दस्तावेज़ / DOCUMENT':'DOCUMENT'}</span><b>{current.sample[2]}</b></div>
             <p>{hi?'यह UIDAI का असली Aadhaar, Birth Certificate, affidavit या सरकारी फॉर्म नहीं है। कोई वास्तविक Aadhaar नंबर या निजी जानकारी नहीं दिखाई गई है।':'This is not an actual UIDAI Aadhaar, Birth Certificate, affidavit or government form. No real Aadhaar number or personal information is shown.'}</p>
+          </div>
+          <div className="reader-visual-card media-plan-section">
+            <div className="media-plan-heading"><div><h3>{hi?'इस केस में कौन-सी फोटो/स्क्रीनशॉट दिखेगा?':'Which photos/screenshots belong to this case?'}</h3><p>{hi?'हर DOB स्थिति के लिए मीडिया का तय नक्शा है। अभी केवल काल्पनिक डेमो स्लॉट हैं; बाद में Media Studio से असली गाइड-डेमो इन्हीं स्थिर कुंजियों पर जोड़े जा सकते हैं।':'Each DOB situation has a defined media map. Only illustrative demo slots appear now; later, real guide visuals can be connected through Media Studio using these stable keys.'}</p></div><span className="media-plan-tag">{hi?'मीडिया प्लान':'MEDIA PLAN'}</span></div>
+            <div className="media-plan-grid">{mediaPlan[selectedCase].map((item,index)=><article className="media-plan-card" key={item.key}><div className="media-plan-visual"><div className="media-plan-icon">{index===0?'▧':index===1?'▤':index===2?'▣':'⌕'}</div><span>{hi?'डेमो स्लॉट':'DEMO SLOT'} {index+1}</span><b>{item.kind[hi?0:1]}</b><small>{item.key}</small></div><div className="media-plan-copy"><b>{item.title[hi?0:1]}</b><p>{item.brief[hi?0:1]}</p><small>{hi?'दिखाने की जगह: ':'Placement: '}{item.placement[hi?0:1]}</small></div></article>)}</div>
+            <div className="media-plan-footnote">{hi?'एडमिन के लिए तय कुंजी: ':'Future admin media keys: '}{mediaPlan[selectedCase].map(item=>item.key).join(' · ')}</div>
+          </div>
+          <div className="case-official-links"><b>{hi?'इस DOB केस के लिए सीधे सरकारी स्रोत':'Official sources for this DOB case'}</b><p>{hi?'लिंक नई टैब में खुलेंगे। जानकारी देखकर इसी गाइड पर लौटें—आपका चुना हुआ केस बना रहेगा।':'Links open in a new tab. Return to this guide after checking the official information; your selected case will remain.'}</p><div>{caseOfficialLinks.map(item=><a href={item.url} target="_blank" rel="noreferrer" key={item.url}>{item.label[hi?0:1]} <ExternalLink size={13}/></a>)}</div></div>
+          <div className="reader-demo-form">
+            <div className="demo-form-title"><FileCheck2 size={18}/><b>{hi?'DOB फॉर्म कैसे समझें — काल्पनिक स्क्रीन डेमो':'Understand the DOB form — illustrative screen demo'}</b><span>{hi?'असली सरकारी फॉर्म नहीं':'NOT AN OFFICIAL FORM'}</span></div>
+            <div className="demo-form-fields">
+              <div><small>{hi?'Aadhaar में दर्ज DOB':'DOB CURRENTLY IN AADHAAR'}</small><b>{current.sample[0]}</b></div>
+              <div><small>{hi?'पहले जमा / सही PDB':'EARLIER / CORRECT PDB'}</small><b>{current.sample[1]}</b></div>
+              <div className="demo-form-highlight"><small>{hi?'मांगी गई सही DOB / अगला रास्ता':'REQUESTED DOB / NEXT ROUTE'}</small><b>{current.sample[2]}</b></div>
+              <div><small>{hi?'सबमिट करने से पहले क्या जाँचें?':'CHECK BEFORE SUBMISSION'}</small><b>{hi?'दिन + महीना + साल + PDB + पुरानी update history':'Day + month + year + PDB + earlier update history'}</b></div>
+            </div>
+            <p className="demo-form-explanation">{hi?'यह केवल समझाने का डेमो है। असली request अधिकृत Aadhaar centre के software में ऑपरेटर दर्ज करता है। किसी निजी Aadhaar नंबर, OTP या biometric को इस गाइड में दर्ज न करें।':'This is an illustrative teaching demo only. The operator enters the real request in authorised Aadhaar-centre software. Never enter a real Aadhaar number, OTP or biometric in this guide.'}</p>
+            <p>{hi?'हर DOB केस में वही Annexure लागू नहीं होता—पहले चुनी हुई स्थिति और UIDAI SOP मिलाएँ।':'Different DOB situations use different annexures—match the selected case to the UIDAI SOP first.'}</p>
           </div>
         </section>
 
