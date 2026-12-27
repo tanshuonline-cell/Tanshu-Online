@@ -308,7 +308,7 @@ export const HomepageIntroOverview: React.FC<{
        <div className="flex items-center justify-between gap-3"><span className="overview-icon grid h-10 w-10 place-items-center rounded-xl border border-amber-200/40 bg-gradient-to-br from-amber-200/20 to-rose-300/10 text-amber-200 shadow-[0_7px_20px_rgba(245,190,75,.13)]">{card.icon}</span><span className="text-[10px] font-black tracking-[.2em] text-amber-300">{String(index+1).padStart(2,'0')}</span></div>
        <h4 className="overview-card-title mt-4 text-base font-black leading-6 text-amber-200 sm:text-lg">{isHindi?card.hindi:card.title}</h4>
        <p className="overview-card-description mt-2 text-[13px] font-semibold leading-6 text-sky-100">{renderKeyTerms(isHindi?card.hiDescription:card.description)}</p>
-       <ul className="overview-card-points mt-3 space-y-2 text-xs font-medium leading-6 text-slate-100">{(isHindi?card.hiPoints:card.points).map(point=><li key={point} className="flex items-start gap-2.5" style={{'--check-index':index} as React.CSSProperties}><span className="overview-point-check mt-[3px] grid h-[17px] w-[17px] shrink-0 place-items-center rounded-full border text-emerald-300"><Check size={10} strokeWidth={3.2}/></span><span className="overview-point-copy">{renderKeyTerms(point)}</span></li>)}</ul>
+       <ul className="overview-card-points mt-3 space-y-2 text-xs font-medium leading-6 text-slate-100">{(isHindi?card.hiPoints:card.points).map(point=><li key={point} className="flex items-start gap-2.5" style={{'--check-delay':(index*95)+'ms'} as React.CSSProperties}><span className="overview-point-check mt-[3px] grid h-[17px] w-[17px] shrink-0 place-items-center rounded-full border text-emerald-300"><Check size={10} strokeWidth={3.2}/></span><span className="overview-point-copy">{renderKeyTerms(point)}</span></li>)}</ul>
        <button type="button" onClick={card.onClick} className="overview-card-action mt-auto inline-flex items-center gap-2 self-start rounded-lg border border-amber-200/25 bg-amber-200/[.08] px-3 py-2.5 text-xs font-black text-amber-200 transition-all duration-300 hover:gap-3 hover:border-amber-200/60 hover:bg-amber-200/[.15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">{isHindi?card.hiAction:card.action}<ArrowRight size={15}/></button>
       </article>)}
      </div>
@@ -331,9 +331,9 @@ export const HomepageIntroOverview: React.FC<{
    .overview-key-term { color:inherit; font-weight:800; transition:color .22s ease,text-shadow .22s ease; }
    .overview-key-term:hover { color:#fcd36b; text-shadow:0 0 12px rgba(252,211,107,.32); }
    .overview-point-check { border-color:rgba(245,190,75,.9); color:#6ee7b7; background:rgba(245,190,75,.08); transform:scale(.72); opacity:.35; }
-   .overview-card.is-visible .overview-point-check { animation:overview-check-circle .48s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--check-index, 0) * 95ms + .08s); }
+   .overview-card.is-visible .overview-point-check { animation:overview-check-circle .48s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--check-delay, 0ms) + .08s); }
    .overview-point-check svg path { stroke-dasharray:22; stroke-dashoffset:22; }
-   .overview-card.is-visible .overview-point-check svg path { animation:overview-check-draw .34s ease-out both; animation-delay:calc(var(--check-index, 0) * 95ms + .42s); }
+   .overview-card.is-visible .overview-point-check svg path { animation:overview-check-draw .34s ease-out both; animation-delay:calc(var(--check-delay, 0ms) + .42s); }
    .overview-card:hover .overview-point-check { border-color:#fcd34d; background:rgba(245,190,75,.16); box-shadow:0 0 12px rgba(245,190,75,.22); }
    @keyframes overview-check-circle { 0%{opacity:.25;transform:scale(.45)} 72%{opacity:1;transform:scale(1.16)} 100%{opacity:1;transform:scale(1)} }
    @keyframes overview-check-draw { to { stroke-dashoffset:0; } }
