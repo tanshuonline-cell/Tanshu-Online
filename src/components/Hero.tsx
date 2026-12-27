@@ -93,7 +93,15 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
         <img src={heroImage} alt="" aria-hidden="true" className="absolute right-0 top-0 h-[230px] w-full object-contain object-right sm:h-full" fetchPriority="high" />
 
       </div>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 opacity-[.16] [background-image:linear-gradient(rgba(255,255,255,.9)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.9)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:linear-gradient(90deg,transparent,#000_70%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <div className="absolute inset-0 opacity-[.24] [background-image:linear-gradient(rgba(224,194,140,.28)_1px,transparent_1px),linear-gradient(90deg,rgba(224,194,140,.28)_1px,transparent_1px)] [background-size:58px_58px] [mask-image:linear-gradient(90deg,#000_0%,#000_52%,transparent_88%)]" />
+        <div className="absolute inset-0 opacity-70 [background-image:linear-gradient(118deg,transparent_0%,rgba(215,173,103,.09)_34%,transparent_58%),radial-gradient(ellipse_at_18%_18%,rgba(42,92,119,.42),transparent_42%),radial-gradient(ellipse_at_52%_100%,rgba(17,57,83,.52),transparent_48%)]" />
+        <div className="absolute -left-20 top-[-105px] h-[390px] w-[590px] rotate-[-12deg] border border-amber-200/15 [box-shadow:0_0_0_22px_rgba(215,173,103,.025),0_0_0_48px_rgba(215,173,103,.025),0_0_0_76px_rgba(215,173,103,.018)]" />
+        <div className="absolute left-[8%] top-[18%] h-[54%] w-[42%] border border-sky-200/10 [background:linear-gradient(135deg,rgba(255,255,255,.035),transparent_55%)]" />
+        <div className="absolute left-[12%] top-[23%] h-[44%] w-[34%] border border-amber-200/10" />
+        <div className="absolute bottom-[-115px] left-[35%] h-[260px] w-[420px] rotate-[18deg] border border-sky-100/10 [box-shadow:0_0_0_18px_rgba(255,255,255,.018),0_0_0_38px_rgba(255,255,255,.012)]" />
+        <div className="absolute left-0 top-0 h-full w-full opacity-35 [background-image:linear-gradient(135deg,transparent_48.8%,rgba(215,173,103,.24)_49%,transparent_49.2%),linear-gradient(45deg,transparent_48.8%,rgba(125,180,205,.16)_49%,transparent_49.2%)] [background-size:180px_180px,240px_240px] [mask-image:linear-gradient(90deg,#000_0%,#000_48%,transparent_82%)]" />
+      </div>
 
       <div className="mx-auto flex min-h-[440px] w-full max-w-[1600px] flex-col items-start justify-center px-5 pb-10 pt-[250px] text-left sm:min-h-[500px] sm:px-8 sm:py-14 lg:min-h-[540px] lg:px-12">
         <div className="w-full max-w-[760px]">
