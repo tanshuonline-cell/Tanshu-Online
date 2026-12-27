@@ -7,7 +7,7 @@ import { Hero } from './components/Hero';
 import { HomepageCustomSections } from './components/HomepageCustomSections';
 import { BusinessServicesShowcase } from './features/business-services/BusinessServicesShowcase';
 import QuickAadhaarPanServices from './components/QuickAadhaarPanServices';
-import { HomepageServiceShortcuts } from './components/HomepageServiceShortcuts';
+import { HomepageServiceShortcuts, HomepageIntroOverview } from './components/HomepageServiceShortcuts';
 import { HomepagePremiumGuidesSection } from './components/HomepagePremiumGuidesSection';
 import { HomepageOpeningExperience } from './components/HomepageOpeningExperience';
 import { LiveActivityWidget } from './components/LiveActivityWidget';
@@ -627,7 +627,8 @@ function AppContent() {
           onSelectVideo={handleSelectVideoFromSearch}
         />
 
-        {/* Six main service shortcuts lead to existing demos and the video catalog. */}
+        {/* Editorial overview explains the full Tanshu Online offering; the original nine-image Core Services section remains immediately below it. */}
+        <HomepageIntroOverview onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} onOpenQuickGovernmentServices={() => document.getElementById('quick-aadhaar-pan')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
         <HomepageServiceShortcuts onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} />
 
         {/* Existing Aadhaar & PAN search, QR and Continue flow stays directly below services. */}
