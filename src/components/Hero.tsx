@@ -152,8 +152,8 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
             </p>
             <div className="relative border-b border-amber-300/45 pb-2 pl-3 sm:pb-2.5 sm:pl-4">
               <span aria-hidden="true" className="absolute bottom-0 left-0 top-0 w-[3px] -skew-x-[18deg] bg-gradient-to-b from-rose-500 to-amber-300" />
-              <p className="hero-headline-reveal text-[clamp(1.8rem,4vw,3.15rem)] font-black leading-[1.02] tracking-[-.045em] text-white drop-shadow-[0_3px_12px_rgba(0,0,0,.45)]">
-                {isHindi ? <><span className="hero-word-enter hero-word-enter-1">खोजें।</span> <span className="hero-word-enter hero-word-enter-2 text-yellow-400">सीखें।</span> <span className="hero-word-enter hero-word-enter-3">आगे बढ़ें।</span></> : <><span className="hero-word-enter hero-word-enter-1">Explore.</span> <span className="hero-word-enter hero-word-enter-2 text-yellow-400">Learn.</span> <span className="hero-word-enter hero-word-enter-3">Grow.</span></>}
+              <p style={{fontFamily:"'Playfair Display', Georgia, serif",fontStyle:"italic",fontWeight:700,letterSpacing:"-.025em"}} className="hero-headline-reveal text-[clamp(2rem,4.2vw,3.35rem)] leading-[1.08] text-white drop-shadow-[0_3px_12px_rgba(0,0,0,.45)]">
+                {isHindi ? <><span className="hero-word-enter hero-word-enter-1">खोजें।</span> <span className="hero-word-enter hero-word-enter-2 text-yellow-400">सीखें।</span> <span className="hero-word-enter hero-word-enter-3">आगे बढ़ें।</span></> : <><span className="hero-word-enter hero-word-enter-1">Explore</span><span className="mx-1.5 text-amber-300">·</span><span className="hero-word-enter hero-word-enter-2 text-yellow-400">Learn</span><span className="mx-1.5 text-amber-300">·</span><span className="hero-word-enter hero-word-enter-3">Grow</span></>}
               </p>
               <span aria-hidden="true" className="absolute -bottom-[2px] right-[5%] h-[3px] w-20 -skew-x-[35deg] bg-gradient-to-r from-amber-300 to-yellow-100" />
             </div>
