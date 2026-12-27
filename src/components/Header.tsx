@@ -51,14 +51,14 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
     <div className="sticky top-0 z-40 w-full">
       <header className="relative overflow-visible border-b border-[#D4B66F]/45 bg-[linear-gradient(110deg,#071426_0%,#10253D_48%,#09182B_100%)] text-white shadow-[0_12px_34px_rgba(3,10,22,.28)]">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F3D58F]/80 to-transparent" />
-        <div className="mx-auto flex min-h-[76px] max-w-[1440px] items-center justify-between gap-1 px-2 py-2.5 sm:gap-3 sm:px-5 lg:px-7 2xl:px-8">
+        <div className="mx-auto flex min-h-[68px] max-w-[1440px] items-center justify-between gap-1 px-2 py-1.5 sm:min-h-[74px] sm:gap-3 sm:px-5 sm:py-2 lg:px-7 2xl:px-8">
           <button
             type="button"
             onClick={() => handleLinkClick('home')}
             className="group flex min-w-0 shrink-0 items-center gap-2 text-left sm:gap-3"
             aria-label="Tanshu Online home"
           >
-            <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border-2 border-[#D8B96D] bg-[#13243A] shadow-[0_0_0_3px_rgba(216,185,109,.12),0_5px_15px_rgba(0,0,0,.25)] sm:h-11 sm:w-11">
+            <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border-2 border-[#D8B96D] bg-[#13243A] shadow-[0_0_0_3px_rgba(216,185,109,.12),0_5px_15px_rgba(0,0,0,.25)] sm:h-10 sm:w-10">
               <img
                 src={media['brand.header']?.imageUrl || homepageBrand.profilePhoto || TANSHU_PROFILE_PHOTO}
                 alt="Tanshu Online Founder & Instructor"
@@ -67,8 +67,8 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               />
             </span>
             <span className="flex min-w-0 flex-col justify-center">
-              <span className="whitespace-nowrap text-[12px] font-black tracking-[0.055em] text-white sm:text-[15px] sm:tracking-[0.075em]">
-                TANSHU <span className="text-[#E7C77F]">ONLINE</span>
+              <span style={{fontFamily:"'Plus Jakarta Sans', Arial, sans-serif",fontStyle:"normal",fontWeight:800,letterSpacing:"normal"}} className="inline-flex items-baseline whitespace-nowrap text-[13px] font-extrabold text-white sm:text-[17px]">
+                <span>TANSHU</span><span className="ml-[0.32em] text-[#E7C77F]">ONLINE</span>
               </span>
               <span className="mt-0.5 hidden text-[9px] font-semibold tracking-[0.19em] text-[#AFC2D5] sm:block">DIGITAL SEVA • LEARN • GROW</span>
             </span>

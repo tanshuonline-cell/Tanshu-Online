@@ -1,5 +1,5 @@
 import React from 'react';
-import { MonitorSmartphone, Smartphone, Code2, Video, Palette, GraduationCap, ArrowRight, Gem, Wrench, Laptop } from 'lucide-react';
+import { MonitorSmartphone, Smartphone, Code2, Video, Palette, GraduationCap, ArrowRight, Gem, Wrench, Laptop, BookOpen, Landmark, Sparkles, BriefcaseBusiness, FileText, Compass, ShieldCheck, ClipboardCheck, Volume2, Route, Check, CheckCheck } from 'lucide-react';
 import cscCyberCafeImage from '../assets/images/cyber_services_center_1793209558824.jpg';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteMedia } from '../context/SiteMediaContext';
@@ -24,6 +24,13 @@ const items: Shortcut[] = [
 export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; onOpenAcademy:()=>void }> = ({onOpenVideoLearning,onOpenAcademy}) => {
  const {isHindi}=useLanguage();
  const {media}=useSiteMedia();
+ React.useEffect(() => {
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.core-service-card'));
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { cards.forEach(card => card.classList.add('is-visible')); return; }
+  const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); } }), { threshold: 0.12, rootMargin: '0px 0px -4% 0px' });
+  cards.forEach(card => observer.observe(card));
+  return () => observer.disconnect();
+ }, []);
  const open=(id:string)=>{
   if(id==='csc-tools'){window.open('https://tanshu-digital-tools.pages.dev','_blank','noopener,noreferrer');return;}
   if(id==='premium-guides'){window.open(PREMIUM_GUIDES_URL,'_blank','noopener,noreferrer');return;}
@@ -65,7 +72,7 @@ export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; 
   .core-shard { position: absolute; top: var(--top); display: block; width: var(--size); height: calc(var(--size) * 1.55); opacity: 0; border: 1px solid rgba(255,255,255,.95); background: linear-gradient(135deg, #fff 0%, #f8d477 38%, #8bc5ff 72%, rgba(255,255,255,.2) 100%); box-shadow: 0 0 7px rgba(245,190,75,.7), 0 0 12px rgba(96,165,250,.35); clip-path: polygon(50% 0, 100% 38%, 72% 100%, 0 68%); }
   .shard-left { left: var(--left); --rise: var(--y); animation: core-shard-left 1250ms cubic-bezier(.16,.72,.22,1) var(--delay) both; }
   .shard-right { right: var(--right); --rise: var(--y); animation: core-shard-right 1250ms cubic-bezier(.16,.72,.22,1) var(--delay) both; }
-  .core-service-card { isolation: isolate; }
+  .core-service-card { isolation: isolate; opacity:0; transform:translate3d(0,18px,0); transition:opacity .8s cubic-bezier(.2,.75,.25,1),transform .8s cubic-bezier(.2,.75,.25,1),box-shadow .35s ease,border-color .35s ease; }\n  .core-service-card.is-visible { opacity:1; transform:translate3d(0,0,0); }\n  .core-service-card:hover { border-color:rgba(245,190,75,.95); box-shadow:0 18px 34px -20px rgba(180,125,36,.55),0 0 0 1px rgba(245,190,75,.28); transform:translate3d(0,-6px,0); }\n  .core-service-card:hover::before { animation:none; background:linear-gradient(135deg,#fff1b8,#d6a53b,#fff0a8); }
   .core-service-card::before {
     content: '';
     position: absolute;
@@ -113,5 +120,234 @@ export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; 
     {item.id==='premium-guides' ? <img src={media['showcase.premium-guides']?.imageUrl || media['showcase.video-learning']?.imageUrl || item.image} alt="" loading="lazy" className="absolute bottom-0 right-0 h-[92%] w-[48%] object-cover object-center opacity-90 transition duration-300 group-hover:scale-105 [mask-image:linear-gradient(to_left,black_72%,transparent)]"/> : item.id==='academy' ? <div className="absolute bottom-0 right-0 h-[92%] w-[48%]"><img src={media['academy.presenter']?.imageUrl || item.image} alt="" loading="lazy" className="h-full w-full object-cover object-center opacity-90 transition duration-300 group-hover:scale-105 [mask-image:linear-gradient(to_left,black_72%,transparent)]"/></div> : <img src={(media['showcase.'+item.id]?.imageUrl) || item.image} alt="" loading="lazy" className="absolute bottom-0 right-0 h-[92%] w-[48%] object-cover object-center opacity-90 transition duration-300 group-hover:scale-105 [mask-image:linear-gradient(to_left,black_72%,transparent)]"/>}
    </button>)}
   </div>
+ </section>;
+};
+
+
+export const HomepageFeatureHighlights: React.FC = () => {
+ const { isHindi } = useLanguage();
+ React.useEffect(() => {
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-home-feature-card]'));
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+   cards.forEach(card => card.classList.add('is-visible'));
+   return;
+  }
+  const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+   if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); }
+  }), { threshold: 0.12, rootMargin: '0px 0px -3% 0px' });
+  cards.forEach(card => observer.observe(card));
+  return () => observer.disconnect();
+ }, []);
+ const highlights = [
+  { id:'official', icon:<ShieldCheck size={19}/>, title:'Official Portals', hi:'आधिकारिक पोर्टल', detail:'Useful official links and references.', hiDetail:'ज़रूरी आधिकारिक लिंक और संदर्भ।', check:'Verified source direction', hiCheck:'सही स्रोत की जानकारी' },
+  { id:'documents', icon:<ClipboardCheck size={19}/>, title:'Document Checklist', hi:'दस्तावेज़ चेकलिस्ट', detail:'Know common requirements first.', hiDetail:'ज़रूरी दस्तावेज़ पहले जानें।', check:'Prepare before you start', hiCheck:'शुरू करने से पहले तैयारी' },
+  { id:'steps', icon:<Route size={19}/>, title:'Clear Next Steps', hi:'आगे के साफ़ कदम', detail:'Understand the process step by step.', hiDetail:'प्रक्रिया को आसान चरणों में समझें।', check:'Practical guidance', hiCheck:'काम की आसान जानकारी' },
+  { id:'read-listen', icon:<Volume2 size={19}/>, title:'Read, Listen & Learn', hi:'पढ़ें, सुनें और सीखें', detail:'Guides and audio where available.', hiDetail:'गाइड और जहाँ उपलब्ध हो ऑडियो।', check:'Flexible learning formats', hiCheck:'सीखने के अलग-अलग तरीके' },
+  { id:'csc-tools', icon:<Wrench size={19}/>, title:'Smart CSC Tools', hi:'स्मार्ट CSC टूल्स', detail:'Digital tools for CSC & cyber cafes.', hiDetail:'CSC और साइबर कैफे के डिजिटल टूल।', check:'Useful work utilities', hiCheck:'काम के उपयोगी टूल' },
+  { id:'photo-studio', icon:<Sparkles size={19}/>, title:'Photo & PVC Makers', hi:'फोटो और PVC मेकर', detail:'Passport photo and PVC card tools.', hiDetail:'पासपोर्ट फोटो और PVC कार्ड टूल।', check:'Instant photo workflows', hiCheck:'तुरंत फोटो बनाने के विकल्प' },
+  { id:'premium-guides', icon:<Laptop size={19}/>, title:'Premium Guides', hi:'प्रीमियम गाइड्स', detail:'Understand Aadhaar and document topics.', hiDetail:'आधार और दस्तावेज़ की आसान गाइड।', check:'Practical written guidance', hiCheck:'आसान लिखित जानकारी' },
+  { id:'video-learning', icon:<Video size={19}/>, title:'Video Learning', hi:'वीडियो लर्निंग सेंटर', detail:'Learn through practical video lessons.', hiDetail:'प्रैक्टिकल वीडियो से नई चीज़ें सीखें।', check:'Topic-based tutorials', hiCheck:'विषय के अनुसार ट्यूटोरियल' },
+  { id:'academy', icon:<GraduationCap size={19}/>, title:'Learn & Earn', hi:'सीखो और कमाओ', detail:'Digital skills, creativity and AI.', hiDetail:'डिजिटल स्किल्स, क्रिएटिविटी और AI।', check:'Skills for growth', hiCheck:'आगे बढ़ने वाली स्किल्स' },
+  { id:'quick-services', icon:<Landmark size={19}/>, title:'Quick Govt Services', hi:'क्विक गवर्नमेंट सर्विसेज़', detail:'Aadhaar, PAN and state services.', hiDetail:'आधार, PAN और राज्य की सेवाएँ।', check:'Find a relevant service', hiCheck:'सही सेवा खोजें' },
+  { id:'digital-seva', icon:<FileText size={19}/>, title:'Digital Seva Center', hi:'डिजिटल सेवा सेंटर', detail:'Assistance for services and documents.', hiDetail:'सेवाओं और दस्तावेज़ों में सहायता।', check:'Guided service requests', hiCheck:'सहायता के साथ सेवा अनुरोध' },
+  { id:'sarkari-talk', icon:<BookOpen size={19}/>, title:'Sarkari Talk', hi:'सरकारी टॉक', detail:'Schemes, updates and public information.', hiDetail:'योजनाएँ, अपडेट और जनसेवा जानकारी।', check:'Helpful public information', hiCheck:'उपयोगी सरकारी जानकारी' },
+ ];
+ return <section aria-label={isHindi?'Tanshu Online की खास सुविधाएँ':'Tanshu Online highlights'} className="home-highlights relative isolate overflow-hidden border-y border-amber-300/20 bg-[#10172b] px-3 py-4 text-white sm:px-5 sm:py-5 lg:px-8">
+  <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_10%_0%,rgba(126,34,66,.24),transparent_42%),radial-gradient(ellipse_at_90%_100%,rgba(184,134,48,.13),transparent_38%)]"/>
+  <div className="relative mx-auto max-w-7xl">
+   <div className="mb-3 flex flex-col items-center justify-center gap-1 text-center">
+    <span className="text-[9px] font-black uppercase tracking-[.25em] text-amber-300">TANSHU ONLINE — THE EXPERIENCE</span>
+    <h2 style={{fontFamily:"'DM Serif Display', 'Mukta', serif",fontWeight:400,letterSpacing:"-.01em"}} className="rounded-lg border border-amber-300/35 bg-gradient-to-r from-[#4b1d39]/75 via-[#39243b]/90 to-[#57351f]/75 px-3 py-1.5 text-base tracking-wide text-amber-100 shadow-[0_8px_24px_-18px_rgba(245,190,75,.65)] sm:text-lg">{isHindi?'यहाँ आपको क्या-क्या मिलेगा?':'What You Will Find at Tanshu Online'}</h2>
+    <span className="text-[9px] font-semibold text-sky-200">{isHindi?'जानकारी • टूल्स • सीखना • सहायता':'Guidance • Tools • Learning • Support'}</span>
+   </div>
+   <div className="home-highlights-track flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain pt-3 pb-3" role="list" aria-label={isHindi?'वेबसाइट की सुविधाएँ':'Website features'}>
+    {highlights.map((item,index)=><article key={item.id} role="listitem" data-home-feature-card data-side={index%2===0?'left':'right'} className="home-highlight-card group relative flex min-h-[116px] w-[148px] shrink-0 snap-start flex-col rounded-xl border border-amber-200/20 bg-gradient-to-br from-[#1b2b49] via-[#25213f] to-[#421d36] p-2.5 shadow-[0_12px_30px_-22px_rgba(0,0,0,.9)] backdrop-blur-sm sm:w-[166px] sm:p-3">
+     <div className="flex items-center justify-between gap-2">
+      <span className="highlight-icon grid h-8 w-8 place-items-center rounded-lg border border-amber-200/35 bg-gradient-to-br from-amber-200/20 to-rose-300/10 text-amber-200 shadow-[0_5px_18px_rgba(245,190,75,.12)]">{item.icon}</span>
+      <span className="text-[9px] font-black tracking-[.16em] text-amber-300/80">0{index+1}</span>
+     </div>
+     <h3 className="mt-2 text-[11px] font-black leading-[1.35] text-amber-200 sm:text-xs">{isHindi?item.hi:item.title}</h3>
+     <p className="mt-1 text-[10px] font-medium leading-[1.5] text-sky-100 sm:text-[11px]">{renderKeyTerms(isHindi?item.hiDetail:item.detail)}</p>
+     <span className="mt-auto flex items-center gap-1 pt-1.5 text-[9px] font-bold text-emerald-200"><span className="highlight-check inline-flex h-4 w-4 shrink-0 items-center justify-center text-amber-300" style={{'--highlight-check-delay':(index*90)+'ms'} as React.CSSProperties}><CheckCheck size={15} strokeWidth={1.65}/></span>{isHindi?item.hiCheck:item.check}</span>
+    </article>)}
+   </div>
+  </div>
+  <style>{`
+   .home-highlights-track { scrollbar-width:thin; scrollbar-color:rgba(245,190,75,.45) rgba(255,255,255,.06); }
+   .home-highlights-track::-webkit-scrollbar { height:5px; }
+   .home-highlights-track::-webkit-scrollbar-track { background:rgba(255,255,255,.06); border-radius:99px; }
+   .home-highlights-track::-webkit-scrollbar-thumb { background:rgba(245,190,75,.45); border-radius:99px; }
+   .home-highlight-card { opacity:0; transform:translate3d(0,16px,0) scale(.985); transition:opacity .95s cubic-bezier(.2,.75,.25,1),transform .95s cubic-bezier(.2,.75,.25,1),border-color .35s ease,box-shadow .35s ease,background .35s ease; }
+   .home-highlight-card[data-side="left"] { transform:translate3d(-18px,12px,0) scale(.985); }
+   .home-highlight-card[data-side="right"] { transform:translate3d(18px,12px,0) scale(.985); }
+   .home-highlight-card.is-visible { opacity:1; transform:translate3d(0,0,0) scale(1); }
+   .home-highlight-card:hover { z-index:5; border-color:rgba(245,190,75,.9); background:rgba(255,255,255,.075); box-shadow:0 14px 28px -18px rgba(245,190,75,.28),inset 0 0 0 1px rgba(245,190,75,.16); transform:translate3d(0,-4px,0) scale(1.012); }
+   .highlight-icon { transition:transform .5s cubic-bezier(.2,.8,.2,1),background .35s ease,box-shadow .35s ease; }
+   .home-highlight-card:hover .highlight-icon { transform:translateY(-2px) rotate(-5deg); background:rgba(245,190,75,.16); box-shadow:0 0 22px rgba(245,190,75,.18); }
+   .highlight-check { opacity:0; transform:translateY(3px); color:#fcd36d; }
+   .home-highlight-card.is-visible .highlight-check { animation:highlight-check-arrive .32s ease-out both; animation-delay:var(--highlight-check-delay, 0ms); }
+   .highlight-check svg path { stroke-dasharray:24; stroke-dashoffset:24; }
+   .home-highlight-card.is-visible .highlight-check svg path { animation:highlight-check-draw .62s cubic-bezier(.4,0,.2,1) both; animation-delay:calc(var(--highlight-check-delay, 0ms) + .18s); }
+   @keyframes highlight-check-arrive { to { opacity:1; transform:translateY(0); } }
+    @keyframes highlight-check-draw { to { stroke-dashoffset:0; } }
+    .home-highlight-card.is-visible .highlight-icon { animation:highlight-icon-arrive .72s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes highlight-icon-arrive { 0%{opacity:0;transform:translateY(8px) scale(.68) rotate(-12deg)} 72%{opacity:1;transform:translateY(-1px) scale(1.1) rotate(3deg)} 100%{opacity:1;transform:translateY(0) scale(1) rotate(0)} }
+   .home-highlight-card:hover .lucide-volume-2 { animation:highlight-sound-wave 1.1s ease-in-out infinite; transform-origin:center; }
+   .home-highlight-card:hover .highlight-icon svg { animation:highlight-icon-hover .8s ease-in-out; }
+   @keyframes highlight-icon-hover { 0%,100%{transform:translateY(0) rotate(0)} 35%{transform:translateY(-3px) rotate(-5deg)} 70%{transform:translateY(1px) rotate(3deg)} }
+   .home-highlight-card:hover .lucide-book-open,.home-highlight-card:hover .lucide-file-text { animation:highlight-page-flip .75s ease-in-out; transform-origin:center; }
+   @keyframes highlight-page-flip { 0%,100%{transform:perspective(40px) rotateY(0)} 50%{transform:perspective(40px) rotateY(-18deg)} }
+   @keyframes highlight-sound-wave { 0%,100%{transform:scale(1)} 50%{transform:scale(1.14)} }
+   @media(prefers-reduced-motion:reduce){.home-highlight-card,.highlight-icon,.highlight-check{opacity:1;transform:none;transition:none;animation:none!important}.highlight-check svg path{stroke-dasharray:none;stroke-dashoffset:0}.home-highlight-card:hover{transform:none}}
+  `}</style>
+ </section>;
+};
+
+
+
+// Subtly call out important service terms without changing the underlying copy.
+const renderKeyTerms = (value: string): React.ReactNode => {
+ const parts = value.split(/(\bDOB\b|\bC\x2FO\b|\bAadhaar\b|\bPAN\b|\bAI\b|\bYouTube\b|\bAndroid\b|\biOS\b|\bCRM\b|\bPVC\b|आधार|जन्मतिथि|दस्तावेज़|मोबाइल|वेबसाइट|वीडियो)/gi);
+ return parts.map((part,index) => /^(DOB|C\x2FO|Aadhaar|PAN|AI|YouTube|Android|iOS|CRM|PVC|आधार|जन्मतिथि|दस्तावेज़|मोबाइल|वेबसाइट|वीडियो)$/i.test(part)
+  ? <span key={index} className="overview-key-term">{part}</span>
+  : <React.Fragment key={index}>{part}</React.Fragment>);
+};
+
+type HomepageOverviewCard = {
+ id: string;
+ title: string;
+ hindi: string;
+ description: string;
+ hiDescription: string;
+ points: string[];
+ hiPoints: string[];
+ action: string;
+ hiAction: string;
+ icon: React.ReactNode;
+ onClick: () => void;
+};
+
+export const HomepageIntroOverview: React.FC<{
+ onOpenVideoLearning: () => void;
+ onOpenAcademy: () => void;
+ onOpenQuickGovernmentServices: () => void;
+}> = ({ onOpenVideoLearning, onOpenAcademy, onOpenQuickGovernmentServices }) => {
+ const { isHindi } = useLanguage();
+ React.useEffect(() => {
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-overview-card]'));
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { cards.forEach(card => card.classList.add('is-visible')); return; }
+  const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); } }), { threshold: 0.14, rootMargin: '0px 0px -5% 0px' });
+  cards.forEach(card => observer.observe(card));
+  return () => observer.disconnect();
+ }, []);
+ const openExternal = (url: string) => window.open(url, '_blank', 'noopener,noreferrer');
+ const scrollToDigitalSeva = () => document.querySelector('[aria-label="Digital Seva Center"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+ const groups = [
+  {
+   id: 'digital-tools',
+   number: '01',
+   title: 'Digital Services & Tools',
+   hindi: 'डिजिटल सर्विसेज़ और टूल्स',
+   intro: 'Useful online tools and public-information resources for everyday digital work.',
+   hiIntro: 'रोज़मर्रा के डिजिटल काम के लिए उपयोगी ऑनलाइन टूल्स और सरकारी जानकारी।',
+   icon: <Landmark size={18} />,
+   cards: [
+    { id:'csc-tools', title:'Explore CSC Tools', hindi:'Explore CSC Tools', description:'Practical tools for CSC centres, cyber cafes and document-service operators.', hiDescription:'CSC सेंटर, साइबर कैफे और डॉक्यूमेंट सर्विस ऑपरेटर के लिए काम के डिजिटल टूल्स।', points:['Passport photo, PVC card and photo utilities','Document resize, crop and background tools','Useful workflows for faster customer service'], hiPoints:['पासपोर्ट फोटो, PVC कार्ड और फोटो से जुड़े टूल','डॉक्यूमेंट रिसाइज़, क्रॉप और बैकग्राउंड टूल','ग्राहकों का काम तेज़ी से करने वाले उपयोगी विकल्प'], action:'Explore CSC Tools', hiAction:'CSC Tools देखें', icon:<Compass size={19}/>, onClick:()=>openExternal('https://tanshu-digital-tools.pages.dev') },
+    { id:'sarkari-talk', title:'Sarkari Talk', hindi:'Sarkari Talk', description:'Explore information about government schemes, public services and useful updates.', hiDescription:'सरकारी योजनाओं, जनसेवाओं और उपयोगी अपडेट की जानकारी एक जगह देखें।', points:['Government schemes and public-benefit information','Service-related explainers and updates','A starting point to understand available options'], hiPoints:['सरकारी योजनाओं और जनकल्याण की जानकारी','सेवाओं से जुड़े आसान समझाने वाले लेख और अपडेट','उपलब्ध विकल्प समझने के लिए शुरुआती जानकारी'], action:'Explore Sarkari Talk', hiAction:'Sarkari Talk देखें', icon:<Landmark size={19}/>, onClick:()=>openExternal('https://portal.sarkaritalk.workers.dev/') }
+   ]
+  },
+  {
+   id: 'learn-grow',
+   number: '02',
+   title: 'Learn & Grow',
+   hindi: 'सीखें, समझें और आगे बढ़ें',
+   intro: 'Understand a process, learn a skill or get guided help for an important online task.',
+   hiIntro: 'किसी प्रक्रिया को समझें, नई स्किल सीखें या ज़रूरी ऑनलाइन काम में सहायता पाएँ।',
+   icon: <BookOpen size={18}/>,
+   cards: [
+    { id:'premium-guides', title:'Tanshu Online Premium Guides', hindi:'Tanshu Online Premium Guides', description:'Step-by-step learning guides for common document corrections and application questions.', hiDescription:'आधार, PAN और अन्य दस्तावेज़ों से जुड़ी समस्याओं को समझने के लिए आसान स्टेप-बाय-स्टेप गाइड।', points:['Aadhaar name, surname, DOB and C/O guidance','Document checklists and practical examples','Official references and next-step guidance'], hiPoints:['आधार नाम, सरनेम, DOB और C/O से जुड़ी जानकारी','ज़रूरी दस्तावेज़ों की चेकलिस्ट और उदाहरण','आधिकारिक लिंक और आगे क्या करना है इसकी जानकारी'], action:'Explore Premium Guides', hiAction:'Premium Guides देखें', icon:<FileText size={19}/>, onClick:()=>openExternal(PREMIUM_GUIDES_URL) },
+    { id:'digital-seva', title:'Digital Seva Center', hindi:'Digital Seva Center', description:'Request assistance for government services and document-related work through the existing service process.', hiDescription:'मौजूदा सेवा प्रक्रिया के ज़रिए सरकारी सेवाओं और दस्तावेज़ संबंधी काम के लिए सहायता का अनुरोध करें।', points:['Choose the relevant service and review requirements','Submit the request with the required details','Track the process using the available recovery options'], hiPoints:['संबंधित सेवा चुनें और ज़रूरी शर्तें देखें','ज़रूरी जानकारी के साथ अनुरोध जमा करें','मौजूद रिकवरी विकल्पों से प्रक्रिया आगे बढ़ाएँ'], action:'Explore Digital Seva', hiAction:'Digital Seva देखें', icon:<Landmark size={19}/>, onClick:scrollToDigitalSeva },
+    { id:'quick-government', title:'Quick Government Services', hindi:'Quick Government Services', description:'Find a relevant Aadhaar, PAN or state document service and understand what is needed before continuing.', hiDescription:'आधार, PAN या राज्य के दस्तावेज़ से जुड़ी सेवा खोजें और आगे बढ़ने से पहले ज़रूरी जानकारी समझें।', points:['Aadhaar address and C/O-related assistance','PAN correction options and document services','Search by service name and review the available steps'], hiPoints:['आधार एड्रेस और C/O से जुड़ी सहायता','PAN सुधार और दस्तावेज़ संबंधी विकल्प','सेवा का नाम खोजें और उपलब्ध प्रक्रिया देखें'], action:'View Government Services', hiAction:'सरकारी सेवाएँ देखें', icon:<FileText size={19}/>, onClick:onOpenQuickGovernmentServices },
+    { id:'video-learning', title:'Video Learning Center', hindi:'Video Learning Center', description:'Learn practical tasks through the existing video lessons and tutorials.', hiDescription:'मौजूदा वीडियो लेसन और ट्यूटोरियल के ज़रिए काम की चीज़ें सीखें।', points:['Practical, topic-focused video lessons','Learn at your own pace','Open the learning catalog to see available lessons'], hiPoints:['काम के विषयों पर आधारित प्रैक्टिकल वीडियो','अपनी सुविधा के अनुसार सीखें','उपलब्ध लेसन देखने के लिए वीडियो कैटलॉग खोलें'], action:'Open Video Learning', hiAction:'वीडियो लर्निंग खोलें', icon:<GraduationCap size={19}/>, onClick:onOpenVideoLearning },
+    { id:'academy', title:'Learn & Earn Academy', hindi:'Learn & Earn Academy', description:'Build digital skills that can support learning, creativity and earning opportunities.', hiDescription:'सीखने, क्रिएटिव काम और कमाई के अवसरों में मदद करने वाली डिजिटल स्किल्स सीखें।', points:['YouTube and content creation','Video editing and creative skills','AI, websites, apps and digital skills'], hiPoints:['YouTube और कंटेंट क्रिएशन','वीडियो एडिटिंग और क्रिएटिव स्किल्स','AI, वेबसाइट, ऐप और डिजिटल स्किल्स'], action:'Explore Academy', hiAction:'Academy देखें', icon:<BookOpen size={19}/>, onClick:onOpenAcademy }
+   ]
+  },
+  {
+   id: 'build-business',
+   number: '03',
+   title: 'Build Your Business',
+   hindi: 'अपना बिज़नेस बनाएँ',
+   intro: 'Bring your business online with creative services, websites, apps and custom solutions.',
+   hiIntro: 'क्रिएटिव सर्विसेज़, वेबसाइट, ऐप और कस्टम सॉल्यूशन के साथ अपने बिज़नेस को ऑनलाइन लाएँ।',
+   icon: <BriefcaseBusiness size={18}/>,
+   cards: [
+    { id:'website', title:'Website Design', hindi:'Website Design', description:'Create a professional online presence for your business, service or store.', hiDescription:'अपने बिज़नेस, सर्विस या स्टोर के लिए प्रोफेशनल वेबसाइट बनवाएँ।', points:['Business and service websites','Product and e-commerce pages','Responsive layouts for mobile and desktop'], hiPoints:['बिज़नेस और सर्विस वेबसाइट','प्रोडक्ट और ई-कॉमर्स पेज','मोबाइल और डेस्कटॉप के लिए responsive डिजाइन'], action:'Explore Website Design', hiAction:'Website Design देखें', icon:<MonitorSmartphone size={19}/>, onClick:()=>document.dispatchEvent(new CustomEvent('tanshu:open-business-service',{detail:{id:'website'}})) },
+    { id:'mobile', title:'Mobile App Development', hindi:'Mobile App Development', description:'Plan an Android or iOS app around your business or customer workflow.', hiDescription:'अपने बिज़नेस या ग्राहक की ज़रूरत के अनुसार Android या iOS ऐप बनवाएँ।', points:['Android and iOS app solutions','Customer and service workflows','App concepts tailored to your requirements'], hiPoints:['Android और iOS ऐप सॉल्यूशन','ग्राहक और सर्विस से जुड़े वर्कफ़्लो','आपकी ज़रूरत के अनुसार ऐप का कॉन्सेप्ट'], action:'Explore App Development', hiAction:'App Development देखें', icon:<Smartphone size={19}/>, onClick:()=>document.dispatchEvent(new CustomEvent('tanshu:open-business-service',{detail:{id:'mobile'}})) },
+    { id:'webapp', title:'Web Application', hindi:'Web Application', description:'Build browser-based tools that help manage day-to-day business operations.', hiDescription:'रोज़मर्रा के बिज़नेस ऑपरेशन को मैनेज करने के लिए वेब-आधारित एप्लिकेशन बनवाएँ।', points:['CRM, booking and management systems','Custom dashboards and workflows','Solutions designed around your process'], hiPoints:['CRM, बुकिंग और मैनेजमेंट सिस्टम','कस्टम डैशबोर्ड और वर्कफ़्लो','आपकी प्रक्रिया के अनुसार सॉल्यूशन'], action:'Explore Web Applications', hiAction:'Web Application देखें', icon:<Code2 size={19}/>, onClick:()=>document.dispatchEvent(new CustomEvent('tanshu:open-business-service',{detail:{id:'webapp'}})) },
+    { id:'video-editing', title:'Video Editing', hindi:'Video Editing', description:'Turn raw footage into clear, engaging videos for online platforms and businesses.', hiDescription:'Raw वीडियो को ऑनलाइन प्लेटफॉर्म और बिज़नेस के लिए आकर्षक वीडियो में बदलें।', points:['YouTube videos and short-form Reels','Business and promotional videos','Editing support for your content style'], hiPoints:['YouTube वीडियो और छोटे Reels','बिज़नेस और प्रमोशनल वीडियो','आपके कंटेंट स्टाइल के अनुसार एडिटिंग'], action:'Explore Video Editing', hiAction:'Video Editing देखें', icon:<Video size={19}/>, onClick:()=>document.getElementById('video-editing-services')?.scrollIntoView({behavior:'smooth',block:'start'}) },
+    { id:'design', title:'Graphic & Creative Design', hindi:'Graphic & Creative Design', description:'Create visual material that gives your brand a consistent and professional look.', hiDescription:'अपने ब्रांड को एक जैसी और प्रोफेशनल पहचान देने के लिए विज़ुअल डिजाइन बनवाएँ।', points:['Logos, posters and social media creatives','Promotional banners and brand material','Designs for online and print use'], hiPoints:['लोगो, पोस्टर और सोशल मीडिया क्रिएटिव','प्रमोशनल बैनर और ब्रांड मटेरियल','ऑनलाइन और प्रिंट के लिए डिजाइन'], action:'Explore Creative Design', hiAction:'Creative Design देखें', icon:<Palette size={19}/>, onClick:()=>document.dispatchEvent(new CustomEvent('tanshu:open-business-service',{detail:{id:'design'}})) }
+   ]
+  }
+ ];
+ return <section aria-labelledby="homepage-overview-title" className="relative isolate w-full overflow-hidden border-y border-amber-200/15 bg-[#0c1428] px-4 py-12 text-white sm:px-6 sm:py-16 lg:px-8">
+  <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_12%_8%,rgba(107,30,65,.28),transparent_38%),radial-gradient(ellipse_at_88%_85%,rgba(156,94,42,.13),transparent_34%),linear-gradient(130deg,#0d1830,#11152a_62%,#211329)]"/>
+  <div className="relative mx-auto max-w-7xl">
+   <div className="mx-auto max-w-4xl text-center">
+    <div className="mb-3 inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.24em] text-amber-300"><Sparkles size={14}/> TANSHU ONLINE / EXPLORE WHAT'S POSSIBLE</div>
+    <h2 id="homepage-overview-title" style={{fontFamily:"'Plus Jakarta Sans', 'Mukta', sans-serif",fontWeight:750,letterSpacing:"-.025em"}} className="mx-auto inline-flex max-w-full items-center justify-center rounded-xl border border-amber-300/45 bg-gradient-to-r from-[#411a35]/90 via-[#34243b]/95 to-[#55351d]/85 px-4 py-3 text-3xl leading-[1.12] tracking-wide text-amber-100 shadow-[0_14px_38px_-18px_rgba(245,190,75,.5)] sm:px-6 sm:py-3.5 sm:text-4xl lg:text-5xl">{isHindi?'आपकी अगली शुरुआत, सही जगह से।':'Your Next Step Starts With The Right Place.'}</h2>
+    <p className="mx-auto mt-4 max-w-3xl text-sm font-semibold leading-7 text-sky-100 sm:text-base">{renderKeyTerms(isHindi?'Tanshu Online पर सरकारी सेवाओं की जानकारी, डिजिटल टूल्स, सीखने के संसाधन और बिज़नेस सॉल्यूशन—सबका परिचय यहीं पाएँ। अपनी ज़रूरत समझें और फिर सही विकल्प चुनें।':'Discover what Tanshu Online offers: government-service guidance, digital tools, learning resources and business solutions. Understand each option first, then explore the one that fits your need.')}</p>
+   </div>
+   <div className="mt-10 space-y-10">
+    {groups.map(group=><section key={group.id} aria-labelledby={'overview-'+group.id}>
+     <div className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-3">
+      <div><div className="mb-1 flex items-center gap-2 text-[10px] font-black uppercase tracking-[.2em] text-amber-300"><span>{group.number}</span><span className="h-px w-8 bg-amber-300/60"/>{group.icon}<span>TANSHU ONLINE</span></div><h3 id={'overview-'+group.id} style={{fontFamily:"'Plus Jakarta Sans', 'Mukta', sans-serif",fontWeight:750,letterSpacing:"-.025em"}} className="inline-flex items-center rounded-lg border border-amber-300/45 bg-gradient-to-r from-[#4b1d39]/80 via-[#39243b]/90 to-[#57351f]/75 px-3.5 py-2 text-xl text-amber-100 shadow-[0_9px_26px_-16px_rgba(245,190,75,.55)] sm:text-2xl">{isHindi?group.hindi:group.title}</h3></div>
+      <p className="max-w-xl text-xs font-semibold leading-6 text-sky-100 sm:text-sm">{renderKeyTerms(isHindi?group.hiIntro:group.intro)}</p>
+     </div>
+     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {group.cards.map((card,index)=><article key={card.id} className="overview-card flex min-h-[250px] flex-col rounded-2xl border border-amber-100/20 bg-gradient-to-br from-[#1b2d4b] via-[#25213f] to-[#421f39] p-4 shadow-[0_16px_35px_-24px_rgba(0,0,0,.9)] sm:p-5" data-overview-card data-side={index%2===0?"left":"right"} style={{transitionDelay:(index*90)+'ms'}}>
+       <div className="flex items-center justify-between gap-3"><span className="overview-icon grid h-10 w-10 place-items-center rounded-xl border border-amber-200/40 bg-gradient-to-br from-amber-200/20 to-rose-300/10 text-amber-200 shadow-[0_7px_20px_rgba(245,190,75,.13)]">{card.icon}</span><span className="text-[10px] font-black tracking-[.2em] text-amber-300">{String(index+1).padStart(2,'0')}</span></div>
+       <h4 style={{fontFamily:"'Plus Jakarta Sans', 'Mukta', sans-serif",fontWeight:750,letterSpacing:"-.02em"}} className="overview-card-title mt-4 text-base leading-6 text-amber-200 sm:text-lg">{isHindi?card.hindi:card.title}</h4>
+       <p className="overview-card-description mt-2 text-[13px] font-semibold leading-6 text-sky-100">{renderKeyTerms(isHindi?card.hiDescription:card.description)}</p>
+       <ul className="overview-card-points mt-3 space-y-2 text-xs font-medium leading-6 text-slate-100">{(isHindi?card.hiPoints:card.points).map((point,pointIndex)=><li key={point} className="flex items-start gap-2.5" style={{'--check-delay':((index*3+pointIndex)*95)+'ms'} as React.CSSProperties}><span className="overview-point-check mt-[2px] inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center text-amber-300"><CheckCheck size={16} strokeWidth={1.65}/></span><span className="overview-point-copy">{renderKeyTerms(point)}</span></li>)}</ul>
+       <button type="button" onClick={card.onClick} className="overview-card-action mt-auto inline-flex items-center gap-2 self-start rounded-lg border border-amber-200/25 bg-amber-200/[.08] px-3 py-2.5 text-xs font-black text-amber-200 transition-all duration-300 hover:gap-3 hover:border-amber-200/60 hover:bg-amber-200/[.15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">{isHindi?card.hiAction:card.action}<ArrowRight size={15}/></button>
+      </article>)}
+     </div>
+    </section>)}
+   </div>
+  </div>
+  <style>{`
+   .overview-card { opacity:0; transform:translate3d(-28px,0,0); transition:opacity .85s cubic-bezier(.2,.75,.25,1), transform .85s cubic-bezier(.2,.75,.25,1), border-color .35s ease, box-shadow .35s ease, background .35s ease; }
+   .overview-card[data-side="right"] { transform:translate3d(28px,0,0); }
+   .overview-card.is-visible { opacity:1; transform:translate3d(0,0,0); }
+   .overview-icon { opacity:.65; transform:translateY(7px) scale(.82); }
+   .overview-card.is-visible .overview-icon { animation:overview-icon-arrive .7s cubic-bezier(.2,.8,.2,1) .04s both; }
+   .overview-card-title,.overview-card-description,.overview-card-points,.overview-card-action { opacity:0; transform:translateY(9px); }
+   .overview-card.is-visible .overview-card-title { animation:overview-text-arrive .6s ease .18s both; }
+   .overview-card.is-visible .overview-card-description { animation:overview-text-arrive .6s ease .3s both; }
+   .overview-card.is-visible .overview-card-points { animation:overview-text-arrive .6s ease .42s both; }
+   .overview-card.is-visible .overview-card-action { animation:overview-text-arrive .6s ease .54s both; }
+   @keyframes overview-icon-arrive { 0%{opacity:0;transform:translateY(9px) scale(.72) rotate(-12deg)} 75%{opacity:1;transform:translateY(-1px) scale(1.08) rotate(3deg)} 100%{opacity:1;transform:translateY(0) scale(1) rotate(0)} }
+   @keyframes overview-text-arrive { to { opacity:1; transform:translateY(0); } }
+   .overview-key-term { color:inherit; font-weight:800; transition:color .22s ease,text-shadow .22s ease; }
+   .overview-key-term:hover { color:#fcd36b; text-shadow:0 0 12px rgba(252,211,107,.32); }
+   .overview-point-check { color:#fcd36d; opacity:0; transform:translateY(3px); }
+   .overview-card.is-visible .overview-point-check { animation:overview-check-arrive .32s ease-out both; animation-delay:var(--check-delay, 0ms); }
+   .overview-point-check svg path { stroke-dasharray:24; stroke-dashoffset:24; }
+   .overview-card.is-visible .overview-point-check svg path { animation:overview-check-draw .62s cubic-bezier(.4,0,.2,1) both; animation-delay:calc(var(--check-delay, 0ms) + .2s); }
+   
+   @keyframes overview-check-arrive { to { opacity:1; transform:translateY(0); } }
+   @keyframes overview-check-draw { to { stroke-dashoffset:0; } }
+   .overview-point-copy { color:#e0f2fe; transition:color .22s ease; }
+   .overview-card:hover .overview-point-copy { color:#fff; }
+   .overview-card-action svg { transition:transform .28s ease; }
+   .overview-card-action:hover svg { animation:overview-arrow-nudge .65s ease-in-out infinite; }
+   @keyframes overview-arrow-nudge { 0%,100%{transform:translateX(0)} 50%{transform:translateX(4px)} }
+   .overview-icon svg { transition:transform .35s ease,filter .35s ease; }
+   .overview-card:hover .overview-icon svg { animation:overview-icon-hover .8s ease-in-out; filter:drop-shadow(0 2px 5px rgba(252,211,107,.35)); }
+   @keyframes overview-icon-hover { 0%,100%{transform:translateY(0) rotate(0)} 35%{transform:translateY(-3px) rotate(-5deg)} 70%{transform:translateY(1px) rotate(3deg)} }
+   .overview-card:hover { border-color:rgba(245,190,75,.88); box-shadow:0 22px 42px -22px rgba(245,190,75,.25),inset 0 0 0 1px rgba(245,190,75,.14); transform:translate3d(0,-7px,0); }
+   @media (prefers-reduced-motion: reduce) { .overview-card,.overview-icon,.overview-card-title,.overview-card-description,.overview-card-points,.overview-card-action,.overview-key-term,.overview-point-check { opacity:1; transform:none; transition:none; animation:none!important; }
+   .overview-point-check svg path { stroke-dasharray:none; stroke-dashoffset:0; } }
+  `}</style>
  </section>;
 };
