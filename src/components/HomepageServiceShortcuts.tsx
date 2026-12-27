@@ -200,8 +200,8 @@ export const HomepageFeatureHighlights: React.FC = () => {
 
 // Subtly call out important service terms without changing the underlying copy.
 const renderKeyTerms = (value: string): React.ReactNode => {
- const parts = value.split(/(\\bDOB\\b|\\bC\\/O\\b|\\bAadhaar\\b|\\bPAN\\b|\\bAI\\b|\\bYouTube\\b|\\bAndroid\\b|\\biOS\\b|\\bCRM\\b|\\bPVC\\b|आधार|जन्मतिथि|दस्तावेज़|मोबाइल|वेबसाइट|वीडियो)/gi);
- return parts.map((part,index) => /^(DOB|C\\/O|Aadhaar|PAN|AI|YouTube|Android|iOS|CRM|PVC|आधार|जन्मतिथि|दस्तावेज़|मोबाइल|वेबसाइट|वीडियो)$/i.test(part)
+ const parts = value.split(/(\bDOB\b|\bC\/O\b|\bAadhaar\b|\bPAN\b|\bAI\b|\bYouTube\b|\bAndroid\b|\biOS\b|\bCRM\b|\bPVC\b|आधार|जन्मतिथि|दस्तावेज़|मोबाइल|वेबसाइट|वीडियो)/gi);
+ return parts.map((part,index) => /^(DOB|C\/O|Aadhaar|PAN|AI|YouTube|Android|iOS|CRM|PVC|आधार|जन्मतिथि|दस्तावेज़|मोबाइल|वेबसाइट|वीडियो)$/i.test(part)
   ? <span key={index} className="overview-key-term">{part}</span>
   : <React.Fragment key={index}>{part}</React.Fragment>);
 };
@@ -311,7 +311,23 @@ export const HomepageIntroOverview: React.FC<{
   <style>{`
    .overview-card { opacity:0; transform:translate3d(-28px,0,0); transition:opacity .85s cubic-bezier(.2,.75,.25,1), transform .85s cubic-bezier(.2,.75,.25,1), border-color .35s ease, box-shadow .35s ease, background .35s ease; }
    .overview-card[data-side="right"] { transform:translate3d(28px,0,0); }
-   .overview-card.is-visible { opacity:1; transform:translate3d(0,0,0); }\n   .overview-icon { opacity:.65; transform:translateY(7px) scale(.82); }\n   .overview-card.is-visible .overview-icon { animation:overview-icon-arrive .7s cubic-bezier(.2,.8,.2,1) .04s both; }\n   .overview-card-title,.overview-card-description,.overview-card-points,.overview-card-action { opacity:0; transform:translateY(9px); }\n   .overview-card.is-visible .overview-card-title { animation:overview-text-arrive .6s ease .18s both; }\n   .overview-card.is-visible .overview-card-description { animation:overview-text-arrive .6s ease .3s both; }\n   .overview-card.is-visible .overview-card-points { animation:overview-text-arrive .6s ease .42s both; }\n   .overview-card.is-visible .overview-card-action { animation:overview-text-arrive .6s ease .54s both; }\n   @keyframes overview-icon-arrive { 0%{opacity:0;transform:translateY(9px) scale(.72) rotate(-12deg)} 75%{opacity:1;transform:translateY(-1px) scale(1.08) rotate(3deg)} 100%{opacity:1;transform:translateY(0) scale(1) rotate(0)} }\n   @keyframes overview-text-arrive { to { opacity:1; transform:translateY(0); } }\n   .overview-key-term { display:inline-block; margin:0 .04em; padding:0 .22em; border:1px solid rgba(245,190,75,.28); border-radius:.35em; background:rgba(245,190,75,.12); color:#fde68a; font-weight:850; transition:background .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease; }\n   .overview-card:hover .overview-key-term { border-color:rgba(251,113,133,.72); background:rgba(136,19,55,.48); color:#fff1f2; box-shadow:0 0 12px rgba(244,63,94,.16); }\n   .overview-point-check { transition:transform .25s ease,background .25s ease,border-color .25s ease,box-shadow .25s ease; }\n   .overview-card:hover .overview-point-check { transform:scale(1.08); border-color:rgba(110,231,183,.9); background:rgba(16,185,129,.16); box-shadow:0 0 12px rgba(16,185,129,.2); }\n   .overview-point-copy { color:#e0f2fe; transition:color .22s ease; }\n   .overview-card:hover .overview-point-copy { color:#fff; }\n   .overview-card:hover { border-color:rgba(245,190,75,.88); box-shadow:0 22px 42px -22px rgba(245,190,75,.25),inset 0 0 0 1px rgba(245,190,75,.14); transform:translate3d(0,-7px,0); }
+   .overview-card.is-visible { opacity:1; transform:translate3d(0,0,0); }
+   .overview-icon { opacity:.65; transform:translateY(7px) scale(.82); }
+   .overview-card.is-visible .overview-icon { animation:overview-icon-arrive .7s cubic-bezier(.2,.8,.2,1) .04s both; }
+   .overview-card-title,.overview-card-description,.overview-card-points,.overview-card-action { opacity:0; transform:translateY(9px); }
+   .overview-card.is-visible .overview-card-title { animation:overview-text-arrive .6s ease .18s both; }
+   .overview-card.is-visible .overview-card-description { animation:overview-text-arrive .6s ease .3s both; }
+   .overview-card.is-visible .overview-card-points { animation:overview-text-arrive .6s ease .42s both; }
+   .overview-card.is-visible .overview-card-action { animation:overview-text-arrive .6s ease .54s both; }
+   @keyframes overview-icon-arrive { 0%{opacity:0;transform:translateY(9px) scale(.72) rotate(-12deg)} 75%{opacity:1;transform:translateY(-1px) scale(1.08) rotate(3deg)} 100%{opacity:1;transform:translateY(0) scale(1) rotate(0)} }
+   @keyframes overview-text-arrive { to { opacity:1; transform:translateY(0); } }
+   .overview-key-term { display:inline-block; margin:0 .04em; padding:0 .22em; border:1px solid rgba(245,190,75,.28); border-radius:.35em; background:rgba(245,190,75,.12); color:#fde68a; font-weight:850; transition:background .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease; }
+   .overview-card:hover .overview-key-term { border-color:rgba(251,113,133,.72); background:rgba(136,19,55,.48); color:#fff1f2; box-shadow:0 0 12px rgba(244,63,94,.16); }
+   .overview-point-check { transition:transform .25s ease,background .25s ease,border-color .25s ease,box-shadow .25s ease; }
+   .overview-card:hover .overview-point-check { transform:scale(1.08); border-color:rgba(110,231,183,.9); background:rgba(16,185,129,.16); box-shadow:0 0 12px rgba(16,185,129,.2); }
+   .overview-point-copy { color:#e0f2fe; transition:color .22s ease; }
+   .overview-card:hover .overview-point-copy { color:#fff; }
+   .overview-card:hover { border-color:rgba(245,190,75,.88); box-shadow:0 22px 42px -22px rgba(245,190,75,.25),inset 0 0 0 1px rgba(245,190,75,.14); transform:translate3d(0,-7px,0); }
    @media (prefers-reduced-motion: reduce) { .overview-card,.overview-icon,.overview-card-title,.overview-card-description,.overview-card-points,.overview-card-action,.overview-key-term,.overview-point-check { opacity:1; transform:none; transition:none; animation:none!important; } }
   `}</style>
  </section>;
