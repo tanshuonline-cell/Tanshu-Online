@@ -64,7 +64,7 @@ function AppContent() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
     const style = document.createElement('style');
     style.setAttribute('data-homepage-reveal-style', 'true');
-    style.textContent = '.home-page-reveal{opacity:0;transform:translate3d(0,22px,0);transition:opacity 1.05s cubic-bezier(.2,.75,.25,1),transform 1.05s cubic-bezier(.2,.75,.25,1)}.home-page-reveal.is-page-visible{opacity:1;transform:translate3d(0,0,0)}@media(prefers-reduced-motion:reduce){.home-page-reveal{opacity:1;transform:none;transition:none}}';
+    style.textContent = '.home-page-reveal{opacity:0;transform:translate3d(0,22px,0);transition:opacity 1.05s cubic-bezier(.2,.75,.25,1),transform 1.05s cubic-bezier(.2,.75,.25,1)}.home-page-reveal.is-page-visible{opacity:1;transform:translate3d(0,0,0)}.home-page-reveal.is-page-visible svg{animation:homepage-icon-arrive .68s cubic-bezier(.2,.8,.2,1) both}.home-page-reveal .tanshu-cta-arrow{transition:transform .28s ease}.home-page-reveal a:hover .tanshu-cta-arrow,.home-page-reveal button:hover .tanshu-cta-arrow{transform:translateX(4px)}@keyframes homepage-icon-arrive{0%{opacity:0;transform:translateY(7px) scale(.72) rotate(-10deg)}70%{opacity:1;transform:translateY(-1px) scale(1.08) rotate(2deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}.homepage-divider-glint{animation:homepage-divider-glint 3.8s ease-in-out infinite}@keyframes homepage-divider-glint{0%,100%{opacity:.35;transform:scaleX(.72)}50%{opacity:1;transform:scaleX(1.25)}}@media(prefers-reduced-motion:reduce){.home-page-reveal{opacity:1;transform:none;transition:none}.home-page-reveal.is-page-visible svg,.home-page-reveal .tanshu-cta-arrow,.homepage-divider-glint{animation:none;transition:none;transform:none}}';
     document.head.appendChild(style);
     sections.forEach(section => section.classList.add('home-page-reveal'));
     const observer = new IntersectionObserver(entries => entries.forEach(entry => {
@@ -655,9 +655,10 @@ function AppContent() {
         />
 
         {/* Clear white divider separates the hero banner from the compact feature showcase. */}
-        <div aria-hidden="true" className="h-[0.5in] w-full bg-white shadow-[0_3px_12px_rgba(15,23,42,.08)]" />
+        <div aria-hidden="true" className="homepage-hero-divider relative flex h-8 w-full items-center justify-center overflow-hidden bg-white shadow-[0_3px_12px_rgba(15,23,42,.08)]"><span className="homepage-divider-glint h-[3px] w-24 rounded-full bg-gradient-to-r from-transparent via-amber-400 to-transparent" /></div>
         {/* Compact, display-only feature highlights; real service navigation begins in the overview below. */}
         <HomepageFeatureHighlights />
+        <div aria-hidden="true" className="h-px w-full bg-gradient-to-r from-transparent via-white to-transparent" />
 
         {/* Editorial overview explains the full Tanshu Online offering; the original nine-image Core Services section remains immediately below it. */}
         <HomepageIntroOverview onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} onOpenQuickGovernmentServices={() => document.getElementById('quick-aadhaar-pan')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
