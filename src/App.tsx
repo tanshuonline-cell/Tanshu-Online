@@ -628,7 +628,7 @@ function AppContent() {
         />
 
         {/* Six main service shortcuts lead to existing demos and the video catalog. */}
-        <HomepageServiceShortcuts onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} />
+        <HomepageServiceShortcuts onOpenQuickGovernment={() => scrollToSection('quick-aadhaar-pan')} onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} />
 
         {/* Existing Aadhaar & PAN search, QR and Continue flow stays directly below services. */}
         <QuickAadhaarPanServices onContinue={openQuickGovernmentServiceFlow} onRestore={() => setRestoreFlowOpen(true)} />
