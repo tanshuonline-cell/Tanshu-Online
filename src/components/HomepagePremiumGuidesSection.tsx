@@ -3,7 +3,7 @@ import { ArrowRight, AudioLines, BookOpen, BookOpenCheck, CalendarDays, Check, F
 import { useLanguage } from '../context/LanguageContext';
 
 const PREMIUM_GUIDES_URL = typeof window !== 'undefined' && window.location.hostname.endsWith('.tanshu-online.pages.dev')
-  ? 'https://release-premium-guides-media-studio-2026-12-27.tanshu-premium-guides.pages.dev'
+  ? 'https://release-premium-guides-media.tanshu-premium-guides.pages.dev'
   : 'https://tanshu-premium-guides.pages.dev';
 
 export const HomepagePremiumGuidesSection: React.FC = () => {
