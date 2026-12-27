@@ -34,12 +34,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
     const mode=contentType==='blog'?guide.blog_access_mode:guide.video_access_mode;
     const amountPaise=Number(contentType==='blog'?guide.blog_price_paise:guide.video_price_paise);
     if(!enabled||mode!=='paid'||!Number.isSafeInteger(amountPaise)||amountPaise<100) return json({success:false,error:'This content is not configured for paid checkout.'},409,origin);
-    if(contentType==='video'){
-      const lessonCount=await env.DB.prepare('SELECT COUNT(*) AS total, SUM(is_published) AS published FROM premium_guide_video_lessons WHERE guide_id=?').bind(guideId).first();
-      const hasPublishedLessons=Number(lessonCount?.published||0)>0;
-      const hasLegacyVideo=Number(lessonCount?.total||0)===0&&Boolean(guide.video_source_url);
-      if(!hasPublishedLessons&&!hasLegacyVideo) return json({success:false,error:'This paid course has no published video lessons yet.'},409,origin);
-    }
+    // Video checkout is deliberately rejected above until the user approves release of real lessons.
     const orderId='PG_'+crypto.randomUUID().replace(/-/g,'').toUpperCase();
     const amount=amountPaise/100;
     const customerDetails:any={customer_id:'pg_'+phone,customer_phone:phone};
