@@ -1,5 +1,5 @@
 import React from 'react';
-import { MonitorSmartphone, Smartphone, Code2, Video, Palette, GraduationCap, ArrowRight, Gem, Wrench, BookOpenCheck } from 'lucide-react';
+import { MonitorSmartphone, Smartphone, Code2, Video, Palette, GraduationCap, ArrowRight, Gem, Wrench, Laptop } from 'lucide-react';
 import cscCyberCafeImage from '../assets/images/cyber_services_center_1793209558824.jpg';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteMedia } from '../context/SiteMediaContext';
@@ -14,7 +14,7 @@ const items: Shortcut[] = [
  {id:'video-learning',title:'Video Learning Center',hindi:'वीडियो लर्निंग सेंटर',subtitle:'Learn with practical tutorials',hiSubtitle:'प्रैक्टिकल वीडियो से सीखें',image:'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=900&q=85',tone:'from-teal-100 to-cyan-200',icon:<GraduationCap size={22}/>},
  {id:'academy',title:'Learn & Earn Academy',hindi:'सीखो और कमाओ',subtitle:'YouTube • Editing • AI & Digital Skills',hiSubtitle:'YouTube • एडिटिंग • AI और डिजिटल स्किल्स',image:'/images/academy-presenters.jpg',tone:'from-indigo-100 via-violet-100 to-cyan-100',icon:<GraduationCap size={22}/>},
  {id:'csc-tools',title:'Explore CSC Tools',hindi:'CSC टूल्स देखें',subtitle:'Digital tools for CSC & cyber cafes',hiSubtitle:'CSC और साइबर कैफे के उपयोगी डिजिटल टूल्स',image:cscCyberCafeImage,tone:'from-orange-100 via-amber-100 to-yellow-200',icon:<Wrench size={22}/>},
- {id:'premium-guides',title:'Tanshu Online Premium Guides',hindi:'तंसू ऑनलाइन प्रीमियम गाइड्स',subtitle:'Learn • Listen • Watch',hiSubtitle:'पढ़ें • सुनें • देखकर सीखें',image:'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=900&q=85',tone:'from-[#3b071b] via-[#64102c] to-[#260b1b]',icon:<BookOpenCheck size={22}/>},
+ {id:'premium-guides',title:'Tanshu Online Premium Guides',hindi:'तंसू ऑनलाइन प्रीमियम गाइड्स',subtitle:'Aadhaar name, DOB & mobile updates',hiSubtitle:'आधार नाम, DOB और मोबाइल अपडेट',image:'',tone:'from-[#3b071b] via-[#64102c] to-[#260b1b]',icon:<Laptop size={22}/>},
 ];
 
 export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; onOpenAcademy:()=>void }> = ({onOpenVideoLearning,onOpenAcademy}) => {
@@ -99,14 +99,30 @@ export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; 
    <span aria-hidden="true" className="h-px w-7 bg-gradient-to-l from-transparent to-amber-400 sm:w-20"/>
   </div>
   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-   {items.map(item=><button key={item.id} type="button" onClick={()=>open(item.id)} className={`core-service-card group relative flex min-h-[142px] overflow-hidden rounded-2xl border border-white/55 bg-gradient-to-br ${item.tone} p-3 text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:min-h-[158px]`}>
+   {items.map(item=><button key={item.id} type="button" onClick={()=>open(item.id)} className={`core-service-card group relative flex ${item.id==='premium-guides'?'min-h-[190px] sm:min-h-[198px]':'min-h-[142px]'} overflow-hidden rounded-2xl border border-white/55 bg-gradient-to-br ${item.tone} p-3 text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:min-h-[158px]`}>
     <div className="relative z-10 flex w-[58%] flex-col items-start">
      <span className={`mb-2 grid h-10 w-10 place-items-center rounded-xl shadow-md ${item.id==='premium-guides'?'bg-rose-950/80 text-amber-200':'bg-white/90 text-blue-900'}`}>{item.icon}</span>
      <strong className={`text-sm font-black leading-5 sm:text-base ${item.id==='premium-guides'?'text-white':'text-slate-950'}`}>{isHindi?item.hindi:item.title}</strong>
      <span className={`mt-1 text-[10px] font-semibold leading-4 sm:text-xs ${item.id==='premium-guides'?'text-rose-100':'text-slate-700'}`}>{isHindi?item.hiSubtitle:item.subtitle}</span>
+     {item.id==='premium-guides' && <span className="mt-1.5 max-w-full text-[9px] font-bold leading-[1.35] text-amber-100 sm:text-[10px]">{isHindi?'First / Middle / Surname • DOB • मोबाइल • Father / C/O • लिमिट केस':'First / Middle / Surname • DOB • Mobile • Father / C/O • Limit cases'}</span>}
      <span className={`mt-auto inline-flex items-center gap-1 pt-2 text-[11px] font-extrabold ${item.id==='premium-guides'?'text-amber-200':'text-blue-800'}`}>{isHindi?'देखें':'Explore'} <ArrowRight className="tanshu-cta-arrow" size={13}/></span>
     </div>
-    {item.id==='academy' ? <div className="absolute bottom-0 right-0 h-[92%] w-[48%]"><img src={media['academy.presenter']?.imageUrl || item.image} alt="" loading="lazy" className="h-full w-full object-cover object-center opacity-90 transition duration-300 group-hover:scale-105 [mask-image:linear-gradient(to_left,black_72%,transparent)]"/></div> : <img src={(media['showcase.'+item.id]?.imageUrl) || item.image} alt="" loading="lazy" className="absolute bottom-0 right-0 h-[92%] w-[48%] object-cover object-center opacity-90 transition duration-300 group-hover:scale-105 [mask-image:linear-gradient(to_left,black_72%,transparent)]"/>}
+    {item.id==='premium-guides' ? <div aria-hidden="true" className="absolute bottom-1 right-1 flex h-[94%] w-[43%] items-end justify-center">
+      <div className="relative mb-2 h-[76%] w-[94%] rounded-t-xl border-[3px] border-slate-900 bg-slate-800 p-1 shadow-xl transition duration-300 group-hover:-translate-y-1">
+       <div className="relative h-full overflow-hidden rounded-md bg-gradient-to-br from-rose-100 via-amber-50 to-white p-1.5">
+        <div className="flex items-center justify-between border-b border-rose-200 pb-1"><span className="text-[6px] font-black tracking-wider text-rose-950">AADHAAR GUIDE</span><span className="rounded bg-rose-900 px-1 py-0.5 text-[5px] font-extrabold text-white">DEMO</span></div>
+        <div className="mt-1 rounded border border-rose-200 bg-white/90 p-1 shadow-sm">
+         <div className="flex items-center gap-1"><span className="grid h-4 w-4 place-items-center rounded-full bg-rose-900 text-[7px] font-black text-amber-100">A</span><span className="text-[6px] font-extrabold leading-tight text-slate-800">IDENTITY UPDATE</span></div>
+         <div className="mt-1 space-y-1"><div className="h-1 w-4/5 rounded bg-slate-300"/><div className="h-1 w-3/5 rounded bg-slate-300"/><div className="h-1 w-2/3 rounded bg-slate-300"/></div>
+         <div className="mt-1 text-center text-[5px] font-black tracking-widest text-rose-800">SAMPLE • NOT VALID</div>
+        </div>
+        <div className="mt-1 flex flex-wrap gap-0.5"><span className="rounded bg-rose-900 px-1 py-0.5 text-[5px] font-bold text-white">NAME</span><span className="rounded bg-amber-200 px-1 py-0.5 text-[5px] font-bold text-rose-950">DOB</span><span className="rounded bg-slate-200 px-1 py-0.5 text-[5px] font-bold text-slate-800">MOBILE</span></div>
+       </div>
+       <div className="absolute -bottom-2 left-1/2 h-2 w-[118%] -translate-x-1/2 rounded-b-lg bg-gradient-to-b from-slate-500 to-slate-900 shadow-lg"/>
+       <div className="absolute -bottom-1 left-1/2 h-1 w-1/3 -translate-x-1/2 rounded-full bg-slate-400"/>
+      </div>
+      <span className="absolute bottom-0 right-0 rounded-tl-lg bg-amber-300 px-1.5 py-1 text-[7px] font-black tracking-wider text-rose-950 shadow">LEARN • LISTEN</span>
+     </div> : item.id==='academy' ? <div className="absolute bottom-0 right-0 h-[92%] w-[48%]"><img src={media['academy.presenter']?.imageUrl || item.image} alt="" loading="lazy" className="h-full w-full object-cover object-center opacity-90 transition duration-300 group-hover:scale-105 [mask-image:linear-gradient(to_left,black_72%,transparent)]"/></div> : <img src={(media['showcase.'+item.id]?.imageUrl) || item.image} alt="" loading="lazy" className="absolute bottom-0 right-0 h-[92%] w-[48%] object-cover object-center opacity-90 transition duration-300 group-hover:scale-105 [mask-image:linear-gradient(to_left,black_72%,transparent)]"/>}
    </button>)}
   </div>
  </section>;
