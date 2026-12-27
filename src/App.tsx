@@ -54,6 +54,33 @@ const PUBLIC_FALLBACK_VIDEOS = LATEST_VIDEOS.filter((video) => !HIDDEN_PREMIUM_V
 function AppContent() {
   const { media } = useSiteMedia();
   const [currentPage, setCurrentPage] = useState<'home' | 'videos' | 'video-detail' | 'academy' | 'admin'>('home');
+  // Apply one gentle, page-wide reveal to homepage sections while preserving each section's own card animations.
+  useEffect(() => {
+    if (currentPage !== 'home') return;
+    const main = document.querySelector('main');
+    if (!main) return;
+    const sections = Array.from(main.querySelectorAll<HTMLElement>(':scope > *:not(:first-child):not([aria-hidden="true"])'));
+    if (!sections.length) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+    const style = document.createElement('style');
+    style.setAttribute('data-homepage-reveal-style', 'true');
+    style.textContent = '.home-page-reveal{opacity:0;transform:translate3d(0,22px,0);transition:opacity 1.05s cubic-bezier(.2,.75,.25,1),transform 1.05s cubic-bezier(.2,.75,.25,1)}.home-page-reveal.is-page-visible{opacity:1;transform:translate3d(0,0,0)}@media(prefers-reduced-motion:reduce){.home-page-reveal{opacity:1;transform:none;transition:none}}';
+    document.head.appendChild(style);
+    sections.forEach(section => section.classList.add('home-page-reveal'));
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-page-visible');
+        observer.unobserve(entry.target);
+      }
+    }), { threshold: 0.06, rootMargin: '0px 0px -6% 0px' });
+    sections.forEach(section => observer.observe(section));
+    return () => {
+      observer.disconnect();
+      sections.forEach(section => section.classList.remove('home-page-reveal', 'is-page-visible'));
+      style.remove();
+    };
+  }, [currentPage]);
+
   const [selectedDetailVideo, setSelectedDetailVideo] = useState<VideoGuide | null>(null);
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
   const [adminCopyAllowed, setAdminCopyAllowed] = useState(false);
