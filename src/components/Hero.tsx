@@ -89,7 +89,7 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
 
   return (
     <section ref={heroSectionRef} id="home" className={`relative isolate w-full overflow-hidden border-b border-[#d7ad67]/30 text-white ${heroMotionActive ? 'hero-motion-active' : ''}`} style={{ background: 'radial-gradient(ellipse at 77% 42%, #25435a 0%, #172b3d 26%, #101d2b 62%)' }}>
-      <div aria-hidden="true" className="pointer-events-none absolute left-0 right-0 top-0 z-0 h-[230px] overflow-hidden sm:h-[min(calc(100svh-76px),56.25vw)]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_18%_22%,rgba(48,91,119,.34),transparent_43%),radial-gradient(ellipse_at_45%_100%,rgba(13,54,79,.42),transparent_52%),linear-gradient(120deg,#142b3d_0%,#101d2b_72%)]" />
         <div className="absolute inset-y-[10%] left-[3%] w-[55%] border border-sky-100/10 bg-[linear-gradient(135deg,rgba(255,255,255,.035),rgba(18,49,70,.08)_55%,transparent)] shadow-[inset_0_0_70px_rgba(125,180,205,.035)]" />
         <div className="absolute inset-y-[16%] left-[7%] w-[47%] border-l border-y border-amber-200/15" />
@@ -97,8 +97,8 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
         <div className="absolute left-[7%] top-[10%] h-[2px] w-[16%] bg-gradient-to-r from-amber-200/65 to-transparent" />
         <div className="absolute bottom-[10%] left-[7%] h-px w-[30%] bg-gradient-to-r from-sky-100/25 via-amber-200/25 to-transparent" />
       </div>
-      <div className="pointer-events-none absolute left-0 right-0 top-0 z-10 h-[230px] sm:h-[min(calc(100svh-76px),56.25vw)]">
-        <img src={heroImage} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-contain object-right" fetchPriority="high" />
+      <div className="pointer-events-none absolute inset-0 z-10">
+        <img src={heroImage} alt="" aria-hidden="true" className="absolute right-0 top-0 h-[230px] w-full object-contain object-right sm:h-full" fetchPriority="high" />
       </div>
 
       <div className="relative z-20 mx-auto flex min-h-[440px] w-full max-w-[1600px] flex-col items-start justify-center px-5 pb-10 pt-[250px] text-left sm:min-h-[500px] sm:px-8 sm:py-14 lg:min-h-[540px] lg:px-12">
