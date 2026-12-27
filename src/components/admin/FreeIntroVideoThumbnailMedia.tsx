@@ -116,7 +116,7 @@ export const FreeIntroVideoThumbnailMedia: React.FC = () => {
           <p className="text-[10px] text-slate-400">Free Intro Video · {video.isActive ? 'Active / Published' : 'Inactive / Hidden'}</p>
           <label className="inline-flex cursor-pointer items-center justify-center rounded-lg border-2 border-emerald-300 bg-emerald-400 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-emerald-300">
             📁 Thumbnail Upload करें
-            <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e => { const file = e.currentTarget.files?.[0]; e.currentTarget.value = ''; void upload(file); }} className="sr-only" />
+            <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e => { const file = e.currentTarget.files?.[0]; e.currentTarget.value = ''; void upload(file); }} className="hidden" />
           </label>
           <p className="text-[10px] text-slate-400">JPG, PNG या WebP · अधिकतम 5 MB · 16:9 (1280 × 720 px बेहतर)</p>
           <button type="button" onClick={() => void save()} disabled={busy || !pendingUrl.trim() || pendingUrl.trim() === (video.thumbnailUrl || '')} className="rounded-lg bg-blue-700 px-4 py-2 text-[10px] font-bold text-white disabled:opacity-40">{busy ? 'Saving…' : 'Save Thumbnail'}</button>
