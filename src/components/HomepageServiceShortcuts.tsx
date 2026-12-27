@@ -198,7 +198,7 @@ export const HomepageFeatureHighlights: React.FC = () => {
    .home-highlight-card:hover .lucide-book-open,.home-highlight-card:hover .lucide-file-text { animation:highlight-page-flip .75s ease-in-out; transform-origin:center; }
    @keyframes highlight-page-flip { 0%,100%{transform:perspective(40px) rotateY(0)} 50%{transform:perspective(40px) rotateY(-18deg)} }
    @keyframes highlight-sound-wave { 0%,100%{transform:scale(1)} 50%{transform:scale(1.14)} }
-   @media(prefers-reduced-motion:reduce){.home-highlight-card,.highlight-icon,.highlight-check{opacity:1;transform:none;transition:none;animation:none!important}.home-highlight-card:hover{transform:none}}
+   @media(prefers-reduced-motion:reduce){.home-highlight-card,.highlight-icon,.highlight-check{opacity:1;transform:none;transition:none;animation:none!important}.highlight-check svg path{stroke-dasharray:none;stroke-dashoffset:0}.home-highlight-card:hover{transform:none}}
   `}</style>
  </section>;
 };
@@ -329,7 +329,7 @@ export const HomepageIntroOverview: React.FC<{
    @keyframes overview-icon-arrive { 0%{opacity:0;transform:translateY(9px) scale(.72) rotate(-12deg)} 75%{opacity:1;transform:translateY(-1px) scale(1.08) rotate(3deg)} 100%{opacity:1;transform:translateY(0) scale(1) rotate(0)} }
    @keyframes overview-text-arrive { to { opacity:1; transform:translateY(0); } }
    .overview-key-term { color:inherit; font-weight:800; transition:color .22s ease,text-shadow .22s ease; }
-   .overview-card:hover .overview-key-term,.overview-card:focus-within .overview-key-term { color:#fcd36b; text-shadow:0 0 12px rgba(252,211,107,.28); }
+   .overview-key-term:hover { color:#fcd36b; text-shadow:0 0 12px rgba(252,211,107,.32); }
    .overview-point-check { border-color:rgba(245,190,75,.9); color:#6ee7b7; background:rgba(245,190,75,.08); transform:scale(.72); opacity:.35; }
    .overview-card.is-visible .overview-point-check { animation:overview-check-circle .48s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--check-index, 0) * 95ms + .08s); }
    .overview-point-check svg path { stroke-dasharray:22; stroke-dashoffset:22; }
