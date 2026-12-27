@@ -39,7 +39,7 @@ export const MembershipPlansSection: React.FC = () => {
   const [selectedPlan, setSelectedPlan] = useState<(typeof plans)[number] | null>(null);
 
   return (
-    <section id="membership" className="membership-section scroll-mt-24 border-y border-slate-200 bg-slate-950 px-4 py-12 text-white sm:px-6 sm:py-14 lg:px-8" aria-labelledby="membership-title">
+    <section id="membership" className="membership-section scroll-mt-24 border-y border-slate-200 bg-slate-950 px-4 py-8 text-white sm:px-6 sm:py-12 lg:px-8" aria-labelledby="membership-title">
       <style>{`
         @keyframes membership-water-shimmer {
           0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; }
@@ -165,7 +165,7 @@ export const MembershipPlansSection: React.FC = () => {
         }
       `}</style>
       <div className="mx-auto max-w-7xl">
-        <div className="mx-auto mb-8 max-w-2xl text-center">
+        <div className="mx-auto mb-5 max-w-2xl text-center">
           <p className="text-xs font-extrabold uppercase tracking-[.2em] text-amber-300">TANSHU ONLINE · MEMBER ACCESS</p>
           <h2 id="membership-title" className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">Membership Plans · सदस्यता प्लान</h2>
           <p className="mt-3 text-sm leading-relaxed text-slate-300">
@@ -173,9 +173,9 @@ export const MembershipPlansSection: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
           {plans.map((plan) => (
-            <article key={plan.code} className={`membership-card relative flex flex-col rounded-2xl border p-5 pt-12 text-slate-900 shadow-lg sm:p-6 sm:pt-12 ${plan.theme}`}>
+            <article key={plan.code} className={`membership-card relative flex w-[82vw] max-w-[310px] shrink-0 snap-start flex-col rounded-2xl border p-4 pt-10 text-slate-900 shadow-lg sm:w-auto sm:max-w-none sm:p-5 sm:pt-11 ${plan.theme}`}>
               {plan.popular && <span className="absolute left-1/2 top-2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/80 bg-sky-800 px-4 py-1.5 text-[11px] font-black uppercase tracking-wider text-white shadow-lg ring-1 ring-sky-300/70">Popular plan</span>}
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-xl font-black tracking-wide">{plan.name}</h3>
