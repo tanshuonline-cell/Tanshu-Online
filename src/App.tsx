@@ -8,7 +8,6 @@ import { HomepageCustomSections } from './components/HomepageCustomSections';
 import { BusinessServicesShowcase } from './features/business-services/BusinessServicesShowcase';
 import QuickAadhaarPanServices from './components/QuickAadhaarPanServices';
 import { HomepageServiceShortcuts } from './components/HomepageServiceShortcuts';
-import { HomepageServiceDirectory } from './components/HomepageServiceDirectory';
 import { HomepagePremiumGuidesSection } from './components/HomepagePremiumGuidesSection';
 import { HomepageOpeningExperience } from './components/HomepageOpeningExperience';
 import { LiveActivityWidget } from './components/LiveActivityWidget';
@@ -628,10 +627,7 @@ function AppContent() {
           onSelectVideo={handleSelectVideoFromSearch}
         />
 
-        {/* Full service directory appears immediately after the hero for first-time visitors. */}
-        <HomepageServiceDirectory />
-
-        {/* Original nine-card Our Core Services design remains a separate section. */}
+        {/* Premium editorial service directory: one unified entry point, without a duplicate directory. */}
         <HomepageServiceShortcuts onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} />
 
         {/* Existing Aadhaar & PAN search, QR and Continue flow stays directly below services. */}
