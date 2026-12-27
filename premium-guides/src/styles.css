@@ -967,3 +967,14 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}
  .dob-rule-grid{grid-template-columns:1fr}
  .dob-limit-table article{padding:13px}
 }
+
+/* India-wide state-aware birth registration directory in the Aadhaar DOB guide. */
+.dob-state-selector{display:grid;grid-template-columns:1fr;gap:8px;margin:16px 0;padding:16px;border:1px solid #e2e8e4;border-radius:13px;background:#f8faf8}
+.dob-state-selector label{font-size:11px;font-weight:900;color:#304b59;margin-top:3px}
+.dob-state-selector select,.dob-state-selector input{width:100%;min-height:44px;padding:10px 12px;border:1px solid #d7e0dc;border-radius:9px;background:#fff;color:#263f4c;font:600 12px 'DM Sans','Noto Sans Devanagari',sans-serif;outline:none}
+.dob-state-selector select:focus,.dob-state-selector input:focus{border-color:#b68c4d;box-shadow:0 0 0 3px #bd955822}
+.dob-state-result{margin:12px 0;padding:16px;border:1px solid #e3e9e4;border-radius:12px;background:linear-gradient(145deg,#fff,#f7f9f6)}
+.dob-state-result>b{display:block;color:#2a4553;font-size:13px;line-height:1.5}
+.dob-state-result>p{margin:7px 0;color:#64757a;font-size:11px;line-height:1.85}
+.dob-state-result>a{display:inline-flex;align-items:center;gap:6px;margin-top:4px;color:#245b7b;font-size:11px;font-weight:900;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:650px){.dob-state-selector{padding:13px}.dob-state-result{padding:13px}}
