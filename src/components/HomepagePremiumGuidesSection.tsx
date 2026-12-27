@@ -52,7 +52,7 @@ export const HomepagePremiumGuidesSection: React.FC = () => {
           <div className="rounded-2xl border border-amber-300/70 bg-gradient-to-br from-white via-[#fffaf2] to-rose-50 p-4 shadow-[0_12px_32px_-18px_rgba(0,0,0,.55)] sm:p-5">
             <div className="flex items-center gap-3">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-rose-100 to-amber-100 text-rose-950"><BookOpenCheck size={25}/></span>
-              <div><div className="text-sm font-extrabold text-slate-900">{hi ? 'एक जगह सीखने के तीन तरीके' : 'Three ways to learn in one place'}</div><div className="mt-1 text-xs text-slate-500">{hi ? 'अपनी सुविधा के अनुसार चुनें' : 'Choose the format that suits you'}</div></div>
+              <div><div className="text-sm font-extrabold text-slate-900">{hi ? 'एक जगह सीखने के तीन प्रारूप' : 'Three learning formats'}</div><div className="mt-1 text-xs text-slate-500">{hi ? 'लिखित और ऑडियो उपलब्ध · वीडियो जल्द आएगा' : 'Written and audio available · Video coming soon'}</div></div>
             </div>
             <div className="mt-4 grid grid-cols-3 gap-2">
               <div className="pg-format-card rounded-xl bg-gradient-to-br from-[#5b1238] via-[#861747] to-[#3c1748] p-3 text-center text-white">
@@ -65,7 +65,7 @@ export const HomepagePremiumGuidesSection: React.FC = () => {
               </div>
               <div className="pg-format-card rounded-xl bg-gradient-to-br from-[#86104b] via-[#be185d] to-[#701a75] p-3 text-center text-white">
                 <span className="relative mx-auto grid h-8 w-9 place-items-center text-pink-100"><Video size={25} className="pg-video-motion"/><Play size={10} className="absolute text-white"/></span>
-                <div className="mt-2 text-[11px] font-extrabold text-white">{hi ? 'वीडियो' : 'Video'}</div><div className="mt-1 text-[9px] font-semibold text-pink-100/90">{hi ? 'देखकर सीखें' : 'Watch & learn'}</div>
+                <div className="mt-2 text-[11px] font-extrabold text-white">{hi ? 'वीडियो' : 'Video'}</div><div className="mt-1 text-[9px] font-semibold text-pink-100/90">{hi ? 'जल्द उपलब्ध' : 'Coming Soon'}</div>
               </div>
             </div>
             <a href={PREMIUM_GUIDES_URL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#790b3b] via-[#9b1249] to-[#6f123e] px-5 py-3 text-sm font-extrabold text-white shadow-md shadow-rose-900/20 transition hover:from-[#5b082c] hover:to-[#4b1235]">{hi ? 'सभी प्रीमियम गाइड देखें' : 'Explore Premium Guides'} <ArrowRight size={16}/></a>
