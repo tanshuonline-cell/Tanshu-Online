@@ -4,10 +4,6 @@ import cscCyberCafeImage from '../assets/images/cyber_services_center_1793209558
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteMedia } from '../context/SiteMediaContext';
 
-const PREMIUM_GUIDES_URL = typeof window !== 'undefined' && window.location.hostname.endsWith('.tanshu-online.pages.dev')
-  ? 'https://release-premium-guides-media.tanshu-premium-guides.pages.dev'
-  : 'https://tanshu-premium-guides.pages.dev';
-
 type MainService = {
   id: string;
   title: string;
@@ -98,9 +94,10 @@ const mainServices: MainService[] = [
 
 export const HomepageServiceShortcuts: React.FC<{
   onOpenQuickGovernment: () => void;
+  onOpenPremiumGuides: () => void;
   onOpenVideoLearning: () => void;
   onOpenAcademy: () => void;
-}> = ({ onOpenQuickGovernment, onOpenVideoLearning, onOpenAcademy }) => {
+}> = ({ onOpenQuickGovernment, onOpenPremiumGuides, onOpenVideoLearning, onOpenAcademy }) => {
   const { isHindi } = useLanguage();
   const { media } = useSiteMedia();
 
@@ -110,7 +107,7 @@ export const HomepageServiceShortcuts: React.FC<{
       return;
     }
     if (id === 'premium-guides') {
-      window.open(PREMIUM_GUIDES_URL, '_blank', 'noopener,noreferrer');
+      onOpenPremiumGuides();
       return;
     }
     if (id === 'digital-seva') {
