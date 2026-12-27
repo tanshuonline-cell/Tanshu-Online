@@ -34,6 +34,7 @@ import { MediaStudio } from './MediaStudio';
 import { AcademyFinancePreview } from './AcademyFinancePreview';
 import { ContactAccessManager } from './ContactAccessManager';
 import { FreeIntroVideoManager } from './FreeIntroVideoManager';
+import { PremiumGuidesManager } from './PremiumGuidesManager';
 import { useSiteMedia } from '../../context/SiteMediaContext';
 
 interface Props {
@@ -44,7 +45,7 @@ interface Props {
 
 export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToSite }) => {
   const { media } = useSiteMedia();
-  const [activeTab, setActiveTab] = useState<'overview' | 'manage' | 'add' | 'purchases' | 'csp-customers' | 'homepage' | 'media' | 'academy-finance' | 'contact-access' | 'free-intro'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'manage' | 'add' | 'purchases' | 'csp-customers' | 'homepage' | 'media' | 'academy-finance' | 'contact-access' | 'free-intro' | 'premium-guides'>('overview');
   const [videos, setVideos] = useState<VideoGuide[]>(LATEST_VIDEOS);
   const [purchases, setPurchases] = useState<CustomerPurchaseRecord[]>([]);
   const [cspCustomers, setCspCustomers] = useState<any[]>([]);
@@ -446,7 +447,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col md:flex-row">
+    <div className="h-dvh min-h-0 overflow-hidden bg-slate-900 text-slate-100 flex flex-col md:flex-row">
       {/* Toast Notification */}
       {notification && (
         <div
@@ -466,7 +467,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
       )}
 
       {/* Sidebar */}
-      <aside className="w-full md:w-64 bg-slate-950 border-r border-slate-800 flex flex-col justify-between shrink-0">
+      <aside className="w-full h-[34dvh] md:h-dvh md:w-64 bg-slate-950 border-r border-slate-800 flex flex-col justify-between shrink-0 overflow-y-auto overscroll-contain">
         <div>
           {/* Logo / Header */}
           <div className="p-5 border-b border-slate-800">
@@ -550,6 +551,13 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
               <span>Website Contact Access</span>
             </button>
             <button
+              onClick={() => setActiveTab('premium-guides')}
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${activeTab === 'premium-guides' ? 'bg-amber-700 text-white shadow-sm' : 'text-slate-400 hover:text-white hover:bg-slate-900'}`}
+            >
+              <BookOpen className="w-4 h-4" />
+              <span>Premium Guides</span>
+            </button>
+            <button
               onClick={() => setActiveTab('media')}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${activeTab === 'media' ? 'bg-violet-700 text-white shadow-sm' : 'text-slate-400 hover:text-white hover:bg-slate-900'}`}
             >
@@ -595,7 +603,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto max-w-7xl">
+      <main className="flex-1 h-[66dvh] md:h-dvh min-h-0 p-4 sm:p-6 lg:p-8 overflow-y-auto overscroll-contain max-w-7xl">
         {activeTab === 'homepage' && <HomepageEditor />}
         {activeTab === 'media' && <MediaStudio />}
         {activeTab === 'academy-finance' && <AcademyFinancePreview />}
@@ -1467,6 +1475,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
         )}
 
         {activeTab === 'contact-access' && <ContactAccessManager />}
+        {activeTab === 'premium-guides' && <PremiumGuidesManager />}
       </main>
     </div>
   );

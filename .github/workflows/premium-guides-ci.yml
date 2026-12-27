@@ -1,0 +1,33 @@
+name: Premium Guides Preview Build
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'premium-guides/**'
+      - '.github/workflows/premium-guides-ci.yml'
+  push:
+    branches: [feature/premium-guides-foundation-preview-2026-12-26]
+    paths:
+      - 'premium-guides/**'
+      - '.github/workflows/premium-guides-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: premium-guides
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install isolated app dependencies
+        run: npm install --no-audit --no-fund
+      - name: TypeScript check and production build
+        run: npm run build
