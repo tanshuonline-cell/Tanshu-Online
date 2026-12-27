@@ -5,7 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useSiteMedia } from '../context/SiteMediaContext';
 
 const PREMIUM_GUIDES_URL = typeof window !== 'undefined' && window.location.hostname.endsWith('.tanshu-online.pages.dev')
-  ? 'https://release-premium-guides-media.tanshu-premium-guides.pages.dev'
+  ? 'https://release-premium-guides-media.tanshu-premium-guides.pages.dev/?mediaApiBase=https%3A%2F%2Frelease-premium-guides-media.tanshu-online.pages.dev'
   : 'https://tanshu-premium-guides.pages.dev';
 
 type Shortcut = { id:string; title:string; hindi:string; subtitle:string; hiSubtitle:string; details?:string[]; hiDetails?:string[]; image:string; tone:string; icon:React.ReactNode };
