@@ -48,8 +48,10 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
     .bind(crypto.randomUUID(),phone,local.customer_email||null,local.guide_id,entitlement,orderId));
   }
   await env.DB.batch(statements);
+  const guideRow=await env.DB.prepare('SELECT slug FROM premium_guides WHERE id=? LIMIT 1').bind(String(local.guide_id)).first();
+  const guideSlug=String(guideRow?.slug||'');
   const payload=btoa(JSON.stringify({orderId,guideId:String(local.guide_id),phone,entitlements:packageEntitlements,exp:Date.now()+30*24*60*60*1000}));
   const accessToken=payload+'.'+await hmac(payload,secret);
-  return reply({success:true,isPaid:true,orderId,accessToken,packageType,guideId:local.guide_id,entitlements:packageEntitlements,message:'Cashfree payment verified. Package access granted.'},200,origin);
+  return reply({success:true,isPaid:true,orderId,accessToken,packageType,guideId:local.guide_id,guideSlug,entitlements:packageEntitlements,message:'Cashfree payment verified. Package access granted.'},200,origin);
  }catch(error){return reply({success:false,error:error instanceof Error?error.message:'Unable to verify package payment.'},500,origin);}
 }
