@@ -94,13 +94,22 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
 
       </div>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute inset-0 opacity-[.24] [background-image:linear-gradient(rgba(224,194,140,.28)_1px,transparent_1px),linear-gradient(90deg,rgba(224,194,140,.28)_1px,transparent_1px)] [background-size:58px_58px] [mask-image:linear-gradient(90deg,#000_0%,#000_52%,transparent_88%)]" />
-        <div className="absolute inset-0 opacity-70 [background-image:linear-gradient(118deg,transparent_0%,rgba(215,173,103,.09)_34%,transparent_58%),radial-gradient(ellipse_at_18%_18%,rgba(42,92,119,.42),transparent_42%),radial-gradient(ellipse_at_52%_100%,rgba(17,57,83,.52),transparent_48%)]" />
-        <div className="absolute -left-20 top-[-105px] h-[390px] w-[590px] rotate-[-12deg] border border-amber-200/15 [box-shadow:0_0_0_22px_rgba(215,173,103,.025),0_0_0_48px_rgba(215,173,103,.025),0_0_0_76px_rgba(215,173,103,.018)]" />
-        <div className="absolute left-[8%] top-[18%] h-[54%] w-[42%] border border-sky-200/10 [background:linear-gradient(135deg,rgba(255,255,255,.035),transparent_55%)]" />
-        <div className="absolute left-[12%] top-[23%] h-[44%] w-[34%] border border-amber-200/10" />
-        <div className="absolute bottom-[-115px] left-[35%] h-[260px] w-[420px] rotate-[18deg] border border-sky-100/10 [box-shadow:0_0_0_18px_rgba(255,255,255,.018),0_0_0_38px_rgba(255,255,255,.012)]" />
-        <div className="absolute left-0 top-0 h-full w-full opacity-35 [background-image:linear-gradient(135deg,transparent_48.8%,rgba(215,173,103,.24)_49%,transparent_49.2%),linear-gradient(45deg,transparent_48.8%,rgba(125,180,205,.16)_49%,transparent_49.2%)] [background-size:180px_180px,240px_240px] [mask-image:linear-gradient(90deg,#000_0%,#000_48%,transparent_82%)]" />
+        <div className="absolute inset-0 opacity-90 [background-image:radial-gradient(ellipse_at_18%_20%,rgba(47,105,137,.42),transparent_42%),radial-gradient(ellipse_at_48%_92%,rgba(13,67,98,.58),transparent_48%),linear-gradient(118deg,rgba(5,16,30,.1),transparent_58%)]" />
+        <div className="absolute inset-0 opacity-[.13] [background-image:linear-gradient(rgba(220,231,239,.5)_1px,transparent_1px),linear-gradient(90deg,rgba(220,231,239,.5)_1px,transparent_1px)] [background-size:54px_54px] [mask-image:linear-gradient(90deg,#000_0%,#000_58%,transparent_82%)]" />
+        <div className="absolute -left-[7%] top-[-22%] h-[118%] w-[67%] rotate-[-8deg] border border-amber-200/25 bg-[linear-gradient(135deg,rgba(215,173,103,.07),rgba(15,42,62,.04)_42%,transparent_72%)] [box-shadow:0_0_0_12px_rgba(215,173,103,.035),0_0_0_30px_rgba(215,173,103,.025),0_0_0_58px_rgba(215,173,103,.018),inset_0_0_55px_rgba(215,173,103,.035)]" />
+        <div className="absolute left-[3%] top-[9%] h-[78%] w-[58%] border border-sky-100/20 bg-[linear-gradient(145deg,rgba(255,255,255,.055),rgba(20,51,73,.08)_48%,transparent)] shadow-[inset_0_1px_0_rgba(255,255,255,.12),0_18px_55px_rgba(0,0,0,.12)]" />
+        <div className="absolute left-[7%] top-[15%] h-[66%] w-[49%] border border-amber-200/25 bg-[linear-gradient(120deg,rgba(215,173,103,.075),transparent_48%)]" />
+        <div className="absolute left-[11%] top-[21%] h-[54%] w-[40%] border border-white/15 [background:linear-gradient(135deg,rgba(255,255,255,.045),transparent_58%)]" />
+        <div className="absolute left-[38%] top-[13%] h-[69%] w-[17%] border-x border-sky-100/20 bg-[linear-gradient(90deg,rgba(93,157,190,.1),transparent_65%)]" />
+        <div className="absolute left-[15%] top-[27%] h-[17%] w-[23%] border border-amber-100/20 bg-[linear-gradient(135deg,rgba(224,194,140,.12),transparent)]" />
+        <div className="absolute left-[40%] top-[52%] h-[22%] w-[13%] border border-sky-100/20 bg-[linear-gradient(145deg,rgba(125,180,205,.12),transparent)]" />
+        <div className="absolute left-[4%] bottom-[9%] h-[13%] w-[31%] border border-white/15 bg-[linear-gradient(90deg,rgba(255,255,255,.055),transparent)]" />
+        <div className="absolute left-[8%] top-[9%] h-[3px] w-[18%] bg-gradient-to-r from-amber-200/80 via-amber-100/35 to-transparent shadow-[0_0_16px_rgba(215,173,103,.4)]" />
+        <div className="absolute left-[7%] bottom-[8%] h-[2px] w-[43%] bg-gradient-to-r from-sky-100/45 via-amber-200/45 to-transparent" />
+        <div className="absolute left-[3%] top-[9%] h-3 w-3 border-l-2 border-t-2 border-amber-200/70" />
+        <div className="absolute left-[61%] top-[15%] h-2 w-2 rounded-full bg-amber-200/70 shadow-[0_0_18px_rgba(215,173,103,.65)]" />
+        <div className="absolute inset-0 opacity-30 [background-image:linear-gradient(135deg,transparent_49.35%,rgba(215,173,103,.22)_49.8%,transparent_50.2%),linear-gradient(45deg,transparent_49.35%,rgba(125,180,205,.16)_49.8%,transparent_50.2%)] [background-size:190px_190px,250px_250px] [mask-image:linear-gradient(90deg,#000_0%,#000_52%,transparent_78%)]" />
+        <div className="absolute inset-y-0 right-0 w-[43%] bg-gradient-to-l from-transparent via-[#101d2b]/10 to-transparent" />
       </div>
 
       <div className="mx-auto flex min-h-[440px] w-full max-w-[1600px] flex-col items-start justify-center px-5 pb-10 pt-[250px] text-left sm:min-h-[500px] sm:px-8 sm:py-14 lg:min-h-[540px] lg:px-12">
