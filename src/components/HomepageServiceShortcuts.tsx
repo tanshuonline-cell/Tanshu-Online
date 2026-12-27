@@ -171,7 +171,7 @@ export const HomepageFeatureHighlights: React.FC = () => {
    .home-highlight-card:hover,.home-highlight-card:focus-within { border-color:rgba(245,190,75,.9); background:rgba(255,255,255,.075); box-shadow:0 18px 38px -20px rgba(245,190,75,.28),inset 0 0 0 1px rgba(245,190,75,.16); transform:translate3d(0,-6px,0) scale(1.012); }
    .highlight-icon { transition:transform .5s cubic-bezier(.2,.8,.2,1),background .35s ease,box-shadow .35s ease; }
    .home-highlight-card:hover .highlight-icon { transform:translateY(-2px) rotate(-5deg); background:rgba(245,190,75,.16); box-shadow:0 0 22px rgba(245,190,75,.18); }
-   .highlight-check { opacity:.55; transform:scale(.72); animation:highlight-check-in .65s cubic-bezier(.2,.8,.2,1) both; }
+   .highlight-check { opacity:.55; transform:scale(.72); }\n   .home-highlight-card.is-visible .highlight-check { animation:highlight-check-in .65s cubic-bezier(.2,.8,.2,1) both; }
    @keyframes highlight-check-in { 0%{opacity:.15;transform:scale(.55) rotate(-25deg)} 65%{opacity:1;transform:scale(1.22) rotate(5deg)} 100%{opacity:1;transform:scale(1) rotate(0)} }
    .home-highlight-card:hover .lucide-volume-2 { animation:highlight-sound-wave 1.1s ease-in-out infinite; transform-origin:center; }
    @keyframes highlight-sound-wave { 0%,100%{transform:scale(1)} 50%{transform:scale(1.14)} }
@@ -283,7 +283,7 @@ export const HomepageIntroOverview: React.FC<{
    </div>
   </div>
   <style>{`
-   .overview-card { opacity:0; transform:translate3d(-28px,0,0); transition:opacity .85s cubic-bezier(.2,.75,.25,1), transform .85s cubic-bezier(.2,.75,.25,1); }
+   .overview-card { opacity:0; transform:translate3d(-28px,0,0); transition:opacity .85s cubic-bezier(.2,.75,.25,1), transform .85s cubic-bezier(.2,.75,.25,1), border-color .35s ease, box-shadow .35s ease, background .35s ease; }
    .overview-card[data-side="right"] { transform:translate3d(28px,0,0); }
    .overview-card.is-visible { opacity:1; transform:translate3d(0,0,0); }\n   .overview-card:hover { border-color:rgba(245,190,75,.88); box-shadow:0 22px 42px -22px rgba(245,190,75,.25),inset 0 0 0 1px rgba(245,190,75,.14); transform:translate3d(0,-7px,0); }
    @media (prefers-reduced-motion: reduce) { .overview-card { opacity:1; transform:none; transition:none; } }
