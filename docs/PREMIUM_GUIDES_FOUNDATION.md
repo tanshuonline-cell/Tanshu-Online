@@ -16,7 +16,7 @@ A standalone, mobile-first, bilingual knowledge product inside the Tanshu Online
 
 Recommended first deployment: a separate Cloudflare Pages project connected to this same repository, with its root directory set to `premium-guides`. Build command: `npm run build`; output directory: `dist`. This allows the existing root application and its Pages Functions to remain outside this deployment. Add a custom domain such as `guides.<owned-domain>` only after the domain is configured and the preview is accepted.
 
-The current scaffold has no server API, D1 binding, Cashfree checkout, customer authentication or protected document storage. These are intentionally not simulated in the UI.
+The current implementation now includes a standalone `premium-guides/` reader app, public catalogue API, admin-only guide manager, isolated Premium Guides D1 tables, Cashfree order creation and server-side payment verification for paid written guides. The API currently runs in the main Tanshu Online Pages Functions and uses its `DB` binding; the new tables are separately named but are not a separate D1 database binding. The standalone reader is deployed as its own Pages project and calls the main site's API. Paid video checkout, verification and playback remain explicitly disabled (Coming Soon). Private object storage, a webhook-based payment path, and a dedicated `PREMIUM_GUIDES_DB` binding are not implemented by this release.
 
 ## Planned backend boundaries
 
