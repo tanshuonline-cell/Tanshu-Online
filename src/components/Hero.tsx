@@ -112,8 +112,8 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
 
       <div className="mx-auto flex min-h-[440px] w-full max-w-[1600px] flex-col items-start justify-center px-5 pb-10 pt-[250px] text-left sm:min-h-[500px] sm:px-8 sm:py-14 lg:min-h-[540px] lg:px-12">
         <div className="w-full max-w-[680px]">
-          <div aria-hidden="true" className="hero-visual-constellation relative mb-4 hidden h-[132px] w-[420px] max-w-full md:block">
-            <div className="hero-visual-board absolute left-[20px] top-[15px] flex h-[98px] w-[326px] -rotate-[5deg] flex-col justify-between rounded-[20px] border border-amber-200/35 bg-gradient-to-br from-[#172b49]/95 via-[#20213d]/95 to-[#421d36]/95 p-3 shadow-[0_18px_38px_rgba(0,0,0,.42)] backdrop-blur-md">
+          <div aria-hidden="true" className="hero-visual-constellation relative mb-4 hidden h-[190px] w-[560px] max-w-full md:block">
+            <div className="hero-visual-board absolute left-[4px] top-[8px] flex h-[98px] w-[410px] -rotate-[3deg] flex-col justify-between rounded-[20px] border border-amber-200/35 bg-gradient-to-br from-[#172b49]/95 via-[#20213d]/95 to-[#421d36]/95 p-3 shadow-[0_18px_38px_rgba(0,0,0,.42)] backdrop-blur-md">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[8px] font-black uppercase tracking-[.2em] text-amber-200">TANSHU ONLINE · TRUSTED GUIDANCE</span>
                 <span className="rounded-full border border-emerald-200/35 bg-emerald-300/10 px-2 py-0.5 text-[7px] font-extrabold tracking-[.12em] text-emerald-100">VERIFY · SECURE</span>
@@ -125,17 +125,17 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
               </div>
               <div className="flex items-center gap-1.5 text-[8px] font-semibold text-slate-200"><span className="text-amber-300">✓</span> Official references <span className="text-amber-300">✓</span> Document checklist <span className="text-amber-300">✓</span> Next step guidance</div>
             </div>
-            <div className="hero-visual-id hero-visual-id-aadhaar absolute left-[0px] top-[58px] flex h-[58px] w-[108px] -rotate-[10deg] flex-col justify-between rounded-xl border border-rose-100/55 bg-gradient-to-br from-[#fff1e8] via-[#f8dfd2] to-[#e8c0b0] p-2 text-[#51352e] shadow-[0_12px_26px_rgba(0,0,0,.4)]">
+            <div className="hero-visual-id hero-visual-id-aadhaar absolute left-[34px] top-[116px] flex h-[58px] w-[108px] -rotate-[10deg] flex-col justify-between rounded-xl border border-rose-100/55 bg-gradient-to-br from-[#fff1e8] via-[#f8dfd2] to-[#e8c0b0] p-2 text-[#51352e] shadow-[0_12px_26px_rgba(0,0,0,.4)]">
               <div className="flex items-center justify-between"><CreditCard size={12}/><span className="text-[6px] font-black tracking-[.1em]">AADHAAR · SAMPLE</span></div>
               <span className="text-[8px] font-black">DEMO CARD</span>
               <span className="text-[5px] font-bold tracking-[.08em]">NOT A REAL ID</span>
             </div>
-            <div className="hero-visual-id hero-visual-id-pan absolute left-[112px] top-[69px] flex h-[54px] w-[102px] rotate-[7deg] flex-col justify-between rounded-xl border border-amber-100/60 bg-gradient-to-br from-[#f8e7c2] via-[#f2d8a4] to-[#d8b77b] p-2 text-[#3e3020] shadow-[0_12px_26px_rgba(0,0,0,.4)]">
+            <div className="hero-visual-id hero-visual-id-pan absolute left-[160px] top-[124px] flex h-[54px] w-[102px] rotate-[7deg] flex-col justify-between rounded-xl border border-amber-100/60 bg-gradient-to-br from-[#f8e7c2] via-[#f2d8a4] to-[#d8b77b] p-2 text-[#3e3020] shadow-[0_12px_26px_rgba(0,0,0,.4)]">
               <div className="flex items-center justify-between"><FileText size={11}/><span className="text-[6px] font-black tracking-[.12em]">PAN · SAMPLE</span></div>
               <span className="text-[8px] font-black">DEMO CARD</span>
               <span className="text-[5px] font-bold tracking-[.08em]">NOT A REAL ID</span>
             </div>
-            <div className="hero-visual-dob absolute left-[275px] top-[-1px] grid h-[112px] w-[112px] -rotate-[7deg] place-items-center rounded-full border border-amber-200/65 bg-[radial-gradient(circle_at_35%_25%,rgba(252,211,109,.28),rgba(30,34,59,.96)_62%)] shadow-[0_15px_34px_rgba(0,0,0,.42)]">
+            <div className="hero-visual-dob absolute left-[432px] top-[4px] grid h-[112px] w-[112px] -rotate-[7deg] place-items-center rounded-full border border-amber-200/65 bg-[radial-gradient(circle_at_35%_25%,rgba(252,211,109,.28),rgba(30,34,59,.96)_62%)] shadow-[0_15px_34px_rgba(0,0,0,.42)]">
               <div className="grid h-[92px] w-[92px] place-items-center rounded-full border border-dashed border-amber-200/60">
                 <div className="text-center">
                   <span className="block text-[7px] font-black tracking-[.16em] text-amber-200">AADHAAR</span>
