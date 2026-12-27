@@ -59,7 +59,7 @@ function AppContent() {
     if (currentPage !== 'home') return;
     const main = document.querySelector('main');
     if (!main) return;
-    const sections = Array.from(main.querySelectorAll<HTMLElement>(':scope > *:not(:first-child):not([aria-hidden="true"])'));
+    const sections = Array.from(main.querySelectorAll<HTMLElement>(':scope > *:not(:first-child):not([aria-hidden="true"])')).filter(section => !section.matches('#business-services'));
     if (!sections.length) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
     const style = document.createElement('style');
