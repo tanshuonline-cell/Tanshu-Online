@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, BookOpen, CheckCircle2, ExternalLink, Headphones, LockKeyhole, ShieldCheck } from 'lucide-react';
 
 type Props={guideId:string;language:'hi'|'en';brandDp?:string|null;thumbnailUrl?:string|null;onLanguageChange:()=>void;onClose:()=>void};
 const env=(import.meta as any).env||{};
 const host=typeof window!=='undefined'?window.location.hostname:'';
 const mainSite=host==='tanshu-online.pages.dev'||host.endsWith('.tanshu-online.pages.dev')||host==='tanshuonline.com'||host==='www.tanshuonline.com';
-const apiBase=mainSite?window.location.origin:(env.VITE_PREMIUM_GUIDES_API_BASE||'');
+const previewSite=host==='tanshu-premium-guides.pages.dev'||host.endsWith('.tanshu-premium-guides.pages.dev');
+const apiBase=(mainSite||previewSite)?(typeof window!=='undefined'?window.location.origin:''):(env.VITE_PREMIUM_GUIDES_API_BASE||'');
 const accessKey=(id:string)=>'pg_package_access_'+id;
 
 function pick(value:any,hi:boolean):string{
