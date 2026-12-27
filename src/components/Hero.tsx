@@ -94,8 +94,18 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
     <section ref={heroSectionRef} id="home" className={`relative isolate w-full overflow-hidden border-b border-slate-900 bg-[#06132c] text-white ${heroMotionActive ? 'hero-motion-active' : ''}`}>
       <div className="absolute inset-0 -z-20">
         <img src={heroImage} alt="" aria-hidden="true" className="absolute right-0 top-0 h-[230px] w-full object-contain object-right sm:h-full" fetchPriority="high" />
-
       </div>
+      {/* Subtle technical graph grid sits behind the transparent portrait PNG. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 opacity-[.16]"
+        style={{
+          backgroundImage: 'linear-gradient(rgba(255,255,255,.42) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.42) 1px, transparent 1px)',
+          backgroundSize: '64px 64px',
+          WebkitMaskImage: 'linear-gradient(90deg, #000 0%, #000 42%, transparent 62%)',
+          maskImage: 'linear-gradient(90deg, #000 0%, #000 42%, transparent 62%)',
+        }}
+      />
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(105deg,rgba(3,10,28,.24)_0%,rgba(4,17,43,.12)_48%,rgba(3,13,35,.04)_100%)]" />
       <div className="absolute inset-y-0 left-0 -z-10 w-full bg-[linear-gradient(90deg,rgba(3,10,28,.78)_0%,rgba(4,17,43,.58)_52%,rgba(3,13,35,.24)_72%,transparent_100%)] lg:w-[68%]" />
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_18%_8%,rgba(126,34,70,.24),transparent_48%),radial-gradient(ellipse_at_82%_88%,rgba(180,83,9,.10),transparent_36%),linear-gradient(0deg,rgba(2,8,23,.22),transparent_40%)]" />
