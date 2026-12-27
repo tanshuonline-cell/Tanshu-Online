@@ -160,7 +160,7 @@ export const HomepageFeatureHighlights: React.FC = () => {
     <h2 className="rounded-lg border border-amber-300/25 bg-gradient-to-r from-white/[.04] via-amber-200/[.10] to-white/[.04] px-3 py-1.5 text-base font-extrabold tracking-tight text-white shadow-[0_8px_24px_-18px_rgba(245,190,75,.65)] sm:text-lg">{isHindi?'यहाँ आपको क्या-क्या मिलेगा?':'What You’ll Find at Tanshu Online'}</h2>
     <span className="text-[9px] font-semibold text-slate-400">{isHindi?'जानकारी • टूल्स • सीखना • सहायता':'Guidance • Tools • Learning • Support'}</span>
    </div>
-   <div className="home-highlights-track flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain pb-2" role="list" aria-label={isHindi?'वेबसाइट की सुविधाएँ':'Website features'}>
+   <div className="home-highlights-track flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain pt-3 pb-3" role="list" aria-label={isHindi?'वेबसाइट की सुविधाएँ':'Website features'}>
     {highlights.map((item,index)=><article key={item.id} role="listitem" data-home-feature-card data-side={index%2===0?'left':'right'} className="home-highlight-card group relative flex min-h-[112px] w-[148px] shrink-0 snap-start flex-col rounded-xl border border-white/10 bg-white/[.045] p-2.5 shadow-[0_12px_30px_-22px_rgba(0,0,0,.9)] backdrop-blur-sm sm:w-[158px] sm:p-3">
      <div className="flex items-center justify-between gap-2">
       <span className="highlight-icon grid h-8 w-8 place-items-center rounded-lg border border-amber-300/20 bg-amber-300/[.09] text-amber-200">{item.icon}</span>
@@ -181,7 +181,7 @@ export const HomepageFeatureHighlights: React.FC = () => {
    .home-highlight-card[data-side="left"] { transform:translate3d(-18px,12px,0) scale(.985); }
    .home-highlight-card[data-side="right"] { transform:translate3d(18px,12px,0) scale(.985); }
    .home-highlight-card.is-visible { opacity:1; transform:translate3d(0,0,0) scale(1); }
-   .home-highlight-card:hover { border-color:rgba(245,190,75,.9); background:rgba(255,255,255,.075); box-shadow:0 14px 28px -18px rgba(245,190,75,.28),inset 0 0 0 1px rgba(245,190,75,.16); transform:translate3d(0,-4px,0) scale(1.012); }
+   .home-highlight-card:hover { z-index:5; border-color:rgba(245,190,75,.9); background:rgba(255,255,255,.075); box-shadow:0 14px 28px -18px rgba(245,190,75,.28),inset 0 0 0 1px rgba(245,190,75,.16); transform:translate3d(0,-4px,0) scale(1.012); }
    .highlight-icon { transition:transform .5s cubic-bezier(.2,.8,.2,1),background .35s ease,box-shadow .35s ease; }
    .home-highlight-card:hover .highlight-icon { transform:translateY(-2px) rotate(-5deg); background:rgba(245,190,75,.16); box-shadow:0 0 22px rgba(245,190,75,.18); }
    .highlight-check { opacity:.55; transform:scale(.72); }
