@@ -60,18 +60,23 @@ export const UniversalSmartSearch: React.FC<Props> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Keep the floating results panel inside the hero area, ending before Core Services.
+  // On mobile the suggestions stay in normal document flow, so opening them
+  // expands the hero instead of covering the intro panel or any page text.
+  // On desktop they sit beside the search dock and are capped to the remaining hero height.
   useEffect(() => {
     if (!isOpen) return;
     const updatePanelSpace = () => {
       const anchor = containerRef.current;
-      const heading = document.getElementById('homepage-main-services');
-      if (!anchor || !heading) return;
-      const anchorRect = anchor.getBoundingClientRect();
-      const headingRect = heading.getBoundingClientRect();
+      const hero = anchor?.closest<HTMLElement>('#home');
+      if (!anchor || !hero) return;
       const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
-      const panelTop = isDesktop ? anchorRect.top : anchorRect.bottom + 8;
-      const available = Math.floor(headingRect.top - panelTop - 12);
+      if (!isDesktop) {
+        setPanelMaxHeight(Math.min(320, Math.max(180, Math.floor(window.innerHeight * 0.45))));
+        return;
+      }
+      const anchorRect = anchor.getBoundingClientRect();
+      const heroRect = hero.getBoundingClientRect();
+      const available = Math.floor(heroRect.bottom - anchorRect.top - 12);
       setPanelMaxHeight(Math.max(0, Math.min(420, available)));
     };
     updatePanelSpace();
@@ -375,7 +380,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
 
       {/* Floating Popover Dropdown */}
       {isOpen && (
-        <div style={{ maxHeight: `${panelMaxHeight}px` }} className={`search-glass-panel search-glass-enter search-glass-${scrollDirection} absolute left-0 top-[calc(100%+8px)] z-40 flex w-full min-h-0 flex-col overflow-hidden rounded-[1.1rem] text-left lg:left-[calc(100%+14px)] lg:top-0 lg:w-[420px]`}>
+        <div style={{ maxHeight: `${panelMaxHeight}px` }} className={`search-glass-panel search-glass-enter search-glass-${scrollDirection} relative z-40 mt-2 flex w-full min-h-0 flex-col overflow-hidden rounded-[1.1rem] text-left lg:absolute lg:left-[calc(100%+14px)] lg:top-0 lg:mt-0 lg:w-[420px]`}>
           <span className="search-glass-shard search-glass-shard-one" aria-hidden="true" />
           <span className="search-glass-shard search-glass-shard-two" aria-hidden="true" />
           <span className="search-glass-shard search-glass-shard-three" aria-hidden="true" />
