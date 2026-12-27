@@ -157,7 +157,7 @@ export const HomepageFeatureHighlights: React.FC = () => {
   <div className="relative mx-auto max-w-7xl">
    <div className="mb-3 flex flex-col items-center justify-center gap-1 text-center">
     <span className="text-[9px] font-black uppercase tracking-[.25em] text-amber-300">TANSHU ONLINE — THE EXPERIENCE</span>
-    <h2 className="text-base font-extrabold tracking-tight text-white sm:text-lg">{isHindi?'यहाँ आपको क्या-क्या मिलेगा?':'What You’ll Find at Tanshu Online'}</h2>
+    <h2 className="rounded-lg border border-amber-300/25 bg-gradient-to-r from-white/[.04] via-amber-200/[.10] to-white/[.04] px-3 py-1.5 text-base font-extrabold tracking-tight text-white shadow-[0_8px_24px_-18px_rgba(245,190,75,.65)] sm:text-lg">{isHindi?'यहाँ आपको क्या-क्या मिलेगा?':'What You’ll Find at Tanshu Online'}</h2>
     <span className="text-[9px] font-semibold text-slate-400">{isHindi?'जानकारी • टूल्स • सीखना • सहायता':'Guidance • Tools • Learning • Support'}</span>
    </div>
    <div className="home-highlights-track flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain pb-2" role="list" aria-label={isHindi?'वेबसाइट की सुविधाएँ':'Website features'}>
@@ -186,6 +186,8 @@ export const HomepageFeatureHighlights: React.FC = () => {
    .home-highlight-card:hover .highlight-icon { transform:translateY(-2px) rotate(-5deg); background:rgba(245,190,75,.16); box-shadow:0 0 22px rgba(245,190,75,.18); }
    .highlight-check { opacity:.55; transform:scale(.72); }
    .home-highlight-card.is-visible .highlight-check { animation:highlight-check-in .65s cubic-bezier(.2,.8,.2,1) both; }
+    .home-highlight-card.is-visible .highlight-icon { animation:highlight-icon-arrive .72s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes highlight-icon-arrive { 0%{opacity:0;transform:translateY(8px) scale(.68) rotate(-12deg)} 72%{opacity:1;transform:translateY(-1px) scale(1.1) rotate(3deg)} 100%{opacity:1;transform:translateY(0) scale(1) rotate(0)} }
    @keyframes highlight-check-in { 0%{opacity:.15;transform:scale(.55) rotate(-25deg)} 65%{opacity:1;transform:scale(1.18) rotate(5deg)} 100%{opacity:1;transform:scale(1) rotate(0)} }
    .home-highlight-card:hover .lucide-volume-2 { animation:highlight-sound-wave 1.1s ease-in-out infinite; transform-origin:center; }
    @keyframes highlight-sound-wave { 0%,100%{transform:scale(1)} 50%{transform:scale(1.14)} }
@@ -281,7 +283,7 @@ export const HomepageIntroOverview: React.FC<{
    <div className="mt-10 space-y-10">
     {groups.map(group=><section key={group.id} aria-labelledby={'overview-'+group.id}>
      <div className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-3">
-      <div><div className="mb-1 flex items-center gap-2 text-[10px] font-black uppercase tracking-[.2em] text-amber-300"><span>{group.number}</span><span className="h-px w-8 bg-amber-300/60"/>{group.icon}<span>TANSHU ONLINE</span></div><h3 id={'overview-'+group.id} className="text-xl font-extrabold text-white sm:text-2xl">{isHindi?group.hindi:group.title}</h3></div>
+      <div><div className="mb-1 flex items-center gap-2 text-[10px] font-black uppercase tracking-[.2em] text-amber-300"><span>{group.number}</span><span className="h-px w-8 bg-amber-300/60"/>{group.icon}<span>TANSHU ONLINE</span></div><h3 id={'overview-'+group.id} className="inline-flex items-center rounded-lg border border-amber-300/25 bg-gradient-to-r from-white/[.04] via-amber-200/[.10] to-white/[.04] px-3 py-1.5 text-xl font-extrabold text-white shadow-[0_8px_24px_-18px_rgba(245,190,75,.55)] sm:text-2xl">{isHindi?group.hindi:group.title}</h3></div>
       <p className="max-w-xl text-xs leading-5 text-slate-400 sm:text-sm">{isHindi?group.hiIntro:group.intro}</p>
      </div>
      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
