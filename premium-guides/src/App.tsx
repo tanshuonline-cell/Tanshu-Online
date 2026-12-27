@@ -26,7 +26,11 @@ const safeMediaApiBase = (() => {
     return url.protocol === 'https:' && (url.hostname === 'tanshu-online.pages.dev' || url.hostname.endsWith('.tanshu-online.pages.dev') || url.hostname === 'tanshuonline.com' || url.hostname === 'www.tanshuonline.com') ? url.origin : '';
   } catch { return ''; }
 })();
-const guideApiBase = safeMediaApiBase || (guideHost === 'tanshu-online.pages.dev' || guideHost.endsWith('.tanshu-online.pages.dev') || guideHost === 'tanshuonline.com' || guideHost === 'www.tanshuonline.com' ? guideOrigin : (guideApiEnv.VITE_PREMIUM_GUIDES_API_BASE || 'https://tanshu-online.pages.dev'));
+const isMainTanshuSite = guideHost === 'tanshu-online.pages.dev' || guideHost.endsWith('.tanshu-online.pages.dev') || guideHost === 'tanshuonline.com' || guideHost === 'www.tanshuonline.com';
+const isPremiumGuidesPreview = guideHost !== 'tanshu-premium-guides.pages.dev' && guideHost.endsWith('.tanshu-premium-guides.pages.dev');
+// Preview must use an explicitly supplied matching Preview API; never silently read Production data.
+const defaultGuideApiBase = guideApiEnv.VITE_PREMIUM_GUIDES_API_BASE || (isPremiumGuidesPreview ? '' : 'https://tanshu-online.pages.dev');
+const guideApiBase = safeMediaApiBase || (isMainTanshuSite ? guideOrigin : defaultGuideApiBase);
 
 const ALL_STATES = 'सभी राज्य';
 
