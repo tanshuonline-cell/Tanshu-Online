@@ -1,5 +1,5 @@
 import React from 'react';
-import { MonitorSmartphone, Smartphone, Code2, Video, Palette, GraduationCap, ArrowRight, Gem, Wrench, Laptop, BookOpen, Landmark, Sparkles, BriefcaseBusiness, FileText, Compass } from 'lucide-react';
+import { MonitorSmartphone, Smartphone, Code2, Video, Palette, GraduationCap, ArrowRight, Gem, Wrench, Laptop, BookOpen, Landmark, Sparkles, BriefcaseBusiness, FileText, Compass, ShieldCheck, ClipboardCheck, Volume2, Route, Check } from 'lucide-react';
 import cscCyberCafeImage from '../assets/images/cyber_services_center_1793209558824.jpg';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteMedia } from '../context/SiteMediaContext';
@@ -24,6 +24,13 @@ const items: Shortcut[] = [
 export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; onOpenAcademy:()=>void }> = ({onOpenVideoLearning,onOpenAcademy}) => {
  const {isHindi}=useLanguage();
  const {media}=useSiteMedia();
+ React.useEffect(() => {
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.core-service-card'));
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { cards.forEach(card => card.classList.add('is-visible')); return; }
+  const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); } }), { threshold: 0.12, rootMargin: '0px 0px -4% 0px' });
+  cards.forEach(card => observer.observe(card));
+  return () => observer.disconnect();
+ }, []);
  const open=(id:string)=>{
   if(id==='csc-tools'){window.open('https://tanshu-digital-tools.pages.dev','_blank','noopener,noreferrer');return;}
   if(id==='premium-guides'){window.open(PREMIUM_GUIDES_URL,'_blank','noopener,noreferrer');return;}
@@ -65,7 +72,7 @@ export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; 
   .core-shard { position: absolute; top: var(--top); display: block; width: var(--size); height: calc(var(--size) * 1.55); opacity: 0; border: 1px solid rgba(255,255,255,.95); background: linear-gradient(135deg, #fff 0%, #f8d477 38%, #8bc5ff 72%, rgba(255,255,255,.2) 100%); box-shadow: 0 0 7px rgba(245,190,75,.7), 0 0 12px rgba(96,165,250,.35); clip-path: polygon(50% 0, 100% 38%, 72% 100%, 0 68%); }
   .shard-left { left: var(--left); --rise: var(--y); animation: core-shard-left 1250ms cubic-bezier(.16,.72,.22,1) var(--delay) both; }
   .shard-right { right: var(--right); --rise: var(--y); animation: core-shard-right 1250ms cubic-bezier(.16,.72,.22,1) var(--delay) both; }
-  .core-service-card { isolation: isolate; }
+  .core-service-card { isolation: isolate; opacity:0; transform:translate3d(0,18px,0); transition:opacity .8s cubic-bezier(.2,.75,.25,1),transform .8s cubic-bezier(.2,.75,.25,1),box-shadow .35s ease,border-color .35s ease; }\n  .core-service-card.is-visible { opacity:1; transform:translate3d(0,0,0); }\n  .core-service-card:hover { border-color:rgba(245,190,75,.95); box-shadow:0 18px 34px -20px rgba(180,125,36,.55),0 0 0 1px rgba(245,190,75,.28); transform:translate3d(0,-6px,0); }\n  .core-service-card:hover::before { animation:none; background:linear-gradient(135deg,#fff1b8,#d6a53b,#fff0a8); }
   .core-service-card::before {
     content: '';
     position: absolute;
@@ -116,6 +123,62 @@ export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; 
  </section>;
 };
 
+
+export const HomepageFeatureHighlights: React.FC = () => {
+ const { isHindi } = useLanguage();
+ React.useEffect(() => {
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-home-feature-card]'));
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+   cards.forEach(card => card.classList.add('is-visible'));
+   return;
+  }
+  const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+   if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); }
+  }), { threshold: 0.18, rootMargin: '0px 0px -4% 0px' });
+  cards.forEach(card => observer.observe(card));
+  return () => observer.disconnect();
+ }, []);
+ const highlights = [
+  { id:'official', icon:<ShieldCheck size={22}/>, title:'Official Portals & References', hi:'आधिकारिक पोर्टल और संदर्भ', detail:'Find relevant official portals and reference links where available.', hiDetail:'जहाँ उपलब्ध हों, संबंधित सरकारी पोर्टल और मूल संदर्भ लिंक पहचानें।', checks:['Official links where available','Clear source direction'], hiChecks:['जहाँ उपलब्ध हों आधिकारिक लिंक','स्रोत तक पहुँचने का स्पष्ट रास्ता'] },
+  { id:'checklist', icon:<ClipboardCheck size={22}/>, title:'Know What You Need', hi:'ज़रूरी दस्तावेज़ पहले जानें', detail:'Understand common requirements and prepare before starting a service.', hiDetail:'सेवा शुरू करने से पहले सामान्य ज़रूरतें समझें और तैयारी करें।', checks:['Document guidance','Before-you-start clarity'], hiChecks:['दस्तावेज़ों की जानकारी','शुरू करने से पहले स्पष्टता'] },
+  { id:'steps', icon:<Route size={22}/>, title:'Clear Next Steps', hi:'आगे के कदम साफ़-साफ़', detail:'Explore practical explanations to understand what to do next.', hiDetail:'आगे क्या करना है, यह समझने के लिए आसान और उपयोगी जानकारी पाएँ।', checks:['Step-by-step explanations','Useful service pathways'], hiChecks:['स्टेप-बाय-स्टेप जानकारी','सेवा तक पहुँचने के रास्ते'] },
+  { id:'listen', icon:<Volume2 size={22}/>, title:'Read, Listen & Learn', hi:'पढ़ें, सुनें और सीखें', detail:'Use available learning formats, including audio on supported guides.', hiDetail:'उपलब्ध लर्निंग विकल्पों का उपयोग करें; समर्थित गाइड में ऑडियो भी।', checks:['Written learning resources','Audio where available'], hiChecks:['लिखित जानकारी और गाइड','जहाँ उपलब्ध हो ऑडियो'] },
+ ];
+ return <section aria-label={isHindi?'Tanshu Online की खास सुविधाएँ':'Tanshu Online highlights'} className="home-highlights relative isolate overflow-hidden border-b border-amber-300/20 bg-[#10172b] px-4 py-7 text-white sm:px-6 sm:py-9 lg:px-8">
+  <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_10%_0%,rgba(126,34,66,.24),transparent_42%),radial-gradient(ellipse_at_90%_100%,rgba(184,134,48,.13),transparent_38%)]"/>
+  <div className="relative mx-auto max-w-7xl">
+   <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
+    <div><span className="text-[9px] font-black uppercase tracking-[.25em] text-amber-300">TANSHU ONLINE / THE EXPERIENCE</span><h2 className="mt-1 text-lg font-extrabold tracking-tight text-white sm:text-xl">{isHindi?'यहाँ आपको क्या-क्या मिलेगा':'A clearer way to move forward'}</h2></div>
+    <span className="text-[10px] font-semibold text-slate-400">{isHindi?'जानकारी • टूल्स • सीखना • सहायता':'Guidance • Tools • Learning • Support'}</span>
+   </div>
+   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    {highlights.map((item,index)=><article key={item.id} data-home-feature-card data-side={index%2===0?'left':'right'} className="home-highlight-card group relative rounded-2xl border border-white/10 bg-white/[.045] p-4 shadow-[0_12px_30px_-22px_rgba(0,0,0,.9)] backdrop-blur-sm sm:p-4">
+     <div className="flex items-center justify-between gap-3">
+      <span className="highlight-icon grid h-10 w-10 place-items-center rounded-xl border border-amber-300/20 bg-amber-300/[.09] text-amber-200">{item.icon}</span>
+      <span className="text-[10px] font-black tracking-[.2em] text-amber-300/80">0{index+1}</span>
+     </div>
+     <h3 className="mt-3 text-sm font-extrabold leading-5 text-white">{isHindi?item.hi:item.title}</h3>
+     <p className="mt-1.5 min-h-[40px] text-[11px] leading-5 text-slate-300">{isHindi?item.hiDetail:item.detail}</p>
+     <ul className="mt-3 space-y-1.5">{(isHindi?item.hiChecks:item.checks).map((label,i)=><li key={label} className="flex items-center gap-2 text-[10px] font-semibold text-slate-200"><span className="highlight-check grid h-4 w-4 shrink-0 place-items-center rounded-full border border-amber-300/40 text-amber-300" style={{animationDelay:(index*160+i*260)+'ms'}}><Check size={10} strokeWidth={3}/></span>{label}</li>)}</ul>
+    </article>)}
+   </div>
+  </div>
+  <style>{`
+   .home-highlight-card { opacity:0; transform:translate3d(0,20px,0) scale(.985); transition:opacity .8s cubic-bezier(.2,.75,.25,1),transform .8s cubic-bezier(.2,.75,.25,1),border-color .35s ease,box-shadow .35s ease,background .35s ease; }
+   .home-highlight-card[data-side="left"] { transform:translate3d(-24px,16px,0) scale(.985); }
+   .home-highlight-card[data-side="right"] { transform:translate3d(24px,16px,0) scale(.985); }
+   .home-highlight-card.is-visible { opacity:1; transform:translate3d(0,0,0) scale(1); }
+   .home-highlight-card:hover,.home-highlight-card:focus-within { border-color:rgba(245,190,75,.9); background:rgba(255,255,255,.075); box-shadow:0 18px 38px -20px rgba(245,190,75,.28),inset 0 0 0 1px rgba(245,190,75,.16); transform:translate3d(0,-6px,0) scale(1.012); }
+   .highlight-icon { transition:transform .5s cubic-bezier(.2,.8,.2,1),background .35s ease,box-shadow .35s ease; }
+   .home-highlight-card:hover .highlight-icon { transform:translateY(-2px) rotate(-5deg); background:rgba(245,190,75,.16); box-shadow:0 0 22px rgba(245,190,75,.18); }
+   .highlight-check { opacity:.55; transform:scale(.72); animation:highlight-check-in .65s cubic-bezier(.2,.8,.2,1) both; }
+   @keyframes highlight-check-in { 0%{opacity:.15;transform:scale(.55) rotate(-25deg)} 65%{opacity:1;transform:scale(1.22) rotate(5deg)} 100%{opacity:1;transform:scale(1) rotate(0)} }
+   .home-highlight-card:hover .lucide-volume-2 { animation:highlight-sound-wave 1.1s ease-in-out infinite; transform-origin:center; }
+   @keyframes highlight-sound-wave { 0%,100%{transform:scale(1)} 50%{transform:scale(1.14)} }
+   @media(prefers-reduced-motion:reduce){.home-highlight-card,.highlight-icon,.highlight-check{opacity:1;transform:none;transition:none;animation:none!important}.home-highlight-card:hover{transform:none}}
+  `}</style>
+ </section>;
+};
 
 type HomepageOverviewCard = {
  id: string;
@@ -222,7 +285,7 @@ export const HomepageIntroOverview: React.FC<{
   <style>{`
    .overview-card { opacity:0; transform:translate3d(-28px,0,0); transition:opacity .85s cubic-bezier(.2,.75,.25,1), transform .85s cubic-bezier(.2,.75,.25,1); }
    .overview-card[data-side="right"] { transform:translate3d(28px,0,0); }
-   .overview-card.is-visible { opacity:1; transform:translate3d(0,0,0); }
+   .overview-card.is-visible { opacity:1; transform:translate3d(0,0,0); }\n   .overview-card:hover { border-color:rgba(245,190,75,.88); box-shadow:0 22px 42px -22px rgba(245,190,75,.25),inset 0 0 0 1px rgba(245,190,75,.14); transform:translate3d(0,-7px,0); }
    @media (prefers-reduced-motion: reduce) { .overview-card { opacity:1; transform:none; transition:none; } }
   `}</style>
  </section>;
