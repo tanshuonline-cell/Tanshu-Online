@@ -447,7 +447,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
   };
 
   return (
-    <div className="h-dvh min-h-0 overflow-hidden bg-slate-900 text-slate-100 flex flex-col md:flex-row">
+    <div className="h-screen min-h-0 overflow-hidden bg-slate-900 text-slate-100 flex flex-col md:flex-row">
       {/* Toast Notification */}
       {notification && (
         <div
@@ -467,7 +467,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
       )}
 
       {/* Sidebar */}
-      <aside className="w-full h-[34dvh] md:h-dvh md:w-64 bg-slate-950 border-r border-slate-800 flex flex-col justify-between shrink-0 overflow-y-auto overscroll-contain">
+      <aside className="w-full h-[34vh] md:h-screen md:w-64 bg-slate-950 border-r border-slate-800 flex flex-col justify-between shrink-0 overflow-y-auto overscroll-contain">
         <div>
           {/* Logo / Header */}
           <div className="p-5 border-b border-slate-800">
@@ -603,7 +603,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 h-[66dvh] md:h-dvh min-h-0 p-4 sm:p-6 lg:p-8 overflow-y-auto overscroll-contain max-w-7xl">
+      <main className="flex-1 h-[66vh] md:h-screen min-h-0 p-4 sm:p-6 lg:p-8 overflow-y-auto overscroll-contain max-w-7xl">
         {activeTab === 'homepage' && <HomepageEditor />}
         {activeTab === 'media' && <MediaStudio />}
         {activeTab === 'academy-finance' && <AcademyFinancePreview />}
