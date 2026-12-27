@@ -168,7 +168,7 @@ export const HomepageFeatureHighlights: React.FC = () => {
      </div>
      <h3 className="mt-2 text-[11px] font-black leading-[1.35] text-amber-200 sm:text-xs">{isHindi?item.hi:item.title}</h3>
      <p className="mt-1 text-[10px] font-medium leading-[1.5] text-sky-100 sm:text-[11px]">{renderKeyTerms(isHindi?item.hiDetail:item.detail)}</p>
-     <span className="mt-auto flex items-center gap-1 pt-1.5 text-[9px] font-bold text-emerald-200"><span className="highlight-check grid h-3.5 w-3.5 shrink-0 place-items-center rounded-full border border-amber-300/70 bg-amber-200/10 text-emerald-300" style={{animationDelay:(index*90)+'ms'}}><Check size={9} strokeWidth={3}/></span>{isHindi?item.hiCheck:item.check}</span>
+     <span className="mt-auto flex items-center gap-1 pt-1.5 text-[9px] font-bold text-emerald-200"><span className="highlight-check inline-flex h-4 w-4 shrink-0 items-center justify-center text-amber-300" style={{'--highlight-check-delay':(index*90)+'ms'} as React.CSSProperties}><Check size={14} strokeWidth={1.8}/></span>{isHindi?item.hiCheck:item.check}</span>
     </article>)}
    </div>
   </div>
@@ -184,11 +184,12 @@ export const HomepageFeatureHighlights: React.FC = () => {
    .home-highlight-card:hover { z-index:5; border-color:rgba(245,190,75,.9); background:rgba(255,255,255,.075); box-shadow:0 14px 28px -18px rgba(245,190,75,.28),inset 0 0 0 1px rgba(245,190,75,.16); transform:translate3d(0,-4px,0) scale(1.012); }
    .highlight-icon { transition:transform .5s cubic-bezier(.2,.8,.2,1),background .35s ease,box-shadow .35s ease; }
    .home-highlight-card:hover .highlight-icon { transform:translateY(-2px) rotate(-5deg); background:rgba(245,190,75,.16); box-shadow:0 0 22px rgba(245,190,75,.18); }
-   .highlight-check { opacity:.35; transform:scale(.65); border-color:rgba(245,190,75,.9); color:#6ee7b7; background:rgba(245,190,75,.08); }
-   .home-highlight-card.is-visible .highlight-check { animation:highlight-check-in .55s cubic-bezier(.2,.8,.2,1) both; }
-   .highlight-check svg path { stroke-dasharray:22; stroke-dashoffset:22; }
-   .home-highlight-card.is-visible .highlight-check svg path { animation:highlight-check-draw .34s ease-out .38s both; }
-   @keyframes highlight-check-draw { to { stroke-dashoffset:0; } }
+   .highlight-check { opacity:0; transform:translateY(3px); color:#fcd36d; }
+   .home-highlight-card.is-visible .highlight-check { animation:highlight-check-arrive .32s ease-out both; animation-delay:var(--highlight-check-delay, 0ms); }
+   .highlight-check svg path { stroke-dasharray:24; stroke-dashoffset:24; }
+   .home-highlight-card.is-visible .highlight-check svg path { animation:highlight-check-draw .62s cubic-bezier(.4,0,.2,1) both; animation-delay:calc(var(--highlight-check-delay, 0ms) + .18s); }
+   @keyframes highlight-check-arrive { to { opacity:1; transform:translateY(0); } }
+    @keyframes highlight-check-draw { to { stroke-dashoffset:0; } }
     .home-highlight-card.is-visible .highlight-icon { animation:highlight-icon-arrive .72s cubic-bezier(.2,.8,.2,1) both; }
     @keyframes highlight-icon-arrive { 0%{opacity:0;transform:translateY(8px) scale(.68) rotate(-12deg)} 72%{opacity:1;transform:translateY(-1px) scale(1.1) rotate(3deg)} 100%{opacity:1;transform:translateY(0) scale(1) rotate(0)} }
    @keyframes highlight-check-in { 0%{opacity:.15;transform:scale(.55) rotate(-25deg)} 65%{opacity:1;transform:scale(1.18) rotate(5deg)} 100%{opacity:1;transform:scale(1) rotate(0)} }
@@ -308,7 +309,7 @@ export const HomepageIntroOverview: React.FC<{
        <div className="flex items-center justify-between gap-3"><span className="overview-icon grid h-10 w-10 place-items-center rounded-xl border border-amber-200/40 bg-gradient-to-br from-amber-200/20 to-rose-300/10 text-amber-200 shadow-[0_7px_20px_rgba(245,190,75,.13)]">{card.icon}</span><span className="text-[10px] font-black tracking-[.2em] text-amber-300">{String(index+1).padStart(2,'0')}</span></div>
        <h4 className="overview-card-title mt-4 text-base font-black leading-6 text-amber-200 sm:text-lg">{isHindi?card.hindi:card.title}</h4>
        <p className="overview-card-description mt-2 text-[13px] font-semibold leading-6 text-sky-100">{renderKeyTerms(isHindi?card.hiDescription:card.description)}</p>
-       <ul className="overview-card-points mt-3 space-y-2 text-xs font-medium leading-6 text-slate-100">{(isHindi?card.hiPoints:card.points).map((point,pointIndex)=><li key={point} className="flex items-start gap-2.5" style={{'--check-delay':((index*3+pointIndex)*95)+'ms'} as React.CSSProperties}><span className="overview-point-check mt-[3px] grid h-[17px] w-[17px] shrink-0 place-items-center rounded-full border text-emerald-300"><Check size={10} strokeWidth={3.2}/></span><span className="overview-point-copy">{renderKeyTerms(point)}</span></li>)}</ul>
+       <ul className="overview-card-points mt-3 space-y-2 text-xs font-medium leading-6 text-slate-100">{(isHindi?card.hiPoints:card.points).map((point,pointIndex)=><li key={point} className="flex items-start gap-2.5" style={{'--check-delay':((index*3+pointIndex)*95)+'ms'} as React.CSSProperties}><span className="overview-point-check mt-[2px] inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center text-amber-300"><Check size={15} strokeWidth={1.8}/></span><span className="overview-point-copy">{renderKeyTerms(point)}</span></li>)}</ul>
        <button type="button" onClick={card.onClick} className="overview-card-action mt-auto inline-flex items-center gap-2 self-start rounded-lg border border-amber-200/25 bg-amber-200/[.08] px-3 py-2.5 text-xs font-black text-amber-200 transition-all duration-300 hover:gap-3 hover:border-amber-200/60 hover:bg-amber-200/[.15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">{isHindi?card.hiAction:card.action}<ArrowRight size={15}/></button>
       </article>)}
      </div>
@@ -330,12 +331,13 @@ export const HomepageIntroOverview: React.FC<{
    @keyframes overview-text-arrive { to { opacity:1; transform:translateY(0); } }
    .overview-key-term { color:inherit; font-weight:800; transition:color .22s ease,text-shadow .22s ease; }
    .overview-key-term:hover { color:#fcd36b; text-shadow:0 0 12px rgba(252,211,107,.32); }
-   .overview-point-check { border-color:rgba(245,190,75,.9); color:#6ee7b7; background:rgba(245,190,75,.08); transform:scale(.72); opacity:.35; }
-   .overview-card.is-visible .overview-point-check { animation:overview-check-circle .48s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--check-delay, 0ms) + .08s); }
-   .overview-point-check svg path { stroke-dasharray:22; stroke-dashoffset:22; }
-   .overview-card.is-visible .overview-point-check svg path { animation:overview-check-draw .34s ease-out both; animation-delay:calc(var(--check-delay, 0ms) + .42s); }
-   .overview-card:hover .overview-point-check { border-color:#fcd34d; background:rgba(245,190,75,.16); box-shadow:0 0 12px rgba(245,190,75,.22); }
+   .overview-point-check { color:#fcd36d; opacity:0; transform:translateY(3px); }
+   .overview-card.is-visible .overview-point-check { animation:overview-check-arrive .32s ease-out both; animation-delay:var(--check-delay, 0ms); }
+   .overview-point-check svg path { stroke-dasharray:24; stroke-dashoffset:24; }
+   .overview-card.is-visible .overview-point-check svg path { animation:overview-check-draw .62s cubic-bezier(.4,0,.2,1) both; animation-delay:calc(var(--check-delay, 0ms) + .2s); }
+   
    @keyframes overview-check-circle { 0%{opacity:.25;transform:scale(.45)} 72%{opacity:1;transform:scale(1.16)} 100%{opacity:1;transform:scale(1)} }
+   @keyframes overview-check-arrive { to { opacity:1; transform:translateY(0); } }
    @keyframes overview-check-draw { to { stroke-dashoffset:0; } }
    .overview-point-copy { color:#e0f2fe; transition:color .22s ease; }
    .overview-card:hover .overview-point-copy { color:#fff; }
