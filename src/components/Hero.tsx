@@ -16,6 +16,8 @@ interface Props {
 const HERO_IMAGE = 'https://i.ibb.co/GfvxN8Dm/Tanshu-Online-Digital-Studio-Hero.jpg';
 const SERVICE_LINES_EN = ['Website Design', 'Mobile Apps', 'Web Application', 'Video Editing', 'Convenient Online Service'];
 const SERVICE_LINES_HI = ['वेबसाइट डिज़ाइन', 'मोबाइल ऐप्स', 'वेब एप्लिकेशन', 'वीडियो एडिटिंग', 'सुविधाजनक ऑनलाइन सेवाएँ'];
+// Keep the Contact Us auto-typing panel available for a future re-enable, but hidden for now.
+const SHOW_HERO_CONTACT_PANEL = false;
 
 export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService, onSelectScheme, onSelectVideo }) => {
   const { isHindi } = useLanguage();
@@ -59,6 +61,7 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
   }, [isHindi]);
 
   useEffect(() => {
+    if (!SHOW_HERO_CONTACT_PANEL) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setTypedLine(serviceLines.length);
       return;
@@ -98,7 +101,7 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_18%_8%,rgba(126,34,70,.24),transparent_48%),radial-gradient(ellipse_at_82%_88%,rgba(180,83,9,.10),transparent_36%),linear-gradient(0deg,rgba(2,8,23,.22),transparent_40%)]" />
 
       <div className="mx-auto flex min-h-[440px] w-full max-w-[1600px] flex-col items-start justify-center px-5 pb-10 pt-[250px] text-left sm:min-h-[500px] sm:px-8 sm:py-14 lg:min-h-[540px] lg:px-12">
-        <div className="w-full max-w-[760px]">
+        <div className="w-full max-w-[680px]">
           <div className="relative mb-4 w-full max-w-[640px]">
             <p className="hero-text-enter hero-text-enter-1 mb-2 text-[9px] font-extrabold uppercase tracking-[.24em] text-amber-200 sm:text-[11px]">
               {isHindi ? 'तनशु ऑनलाइन की खासियत' : 'THE TANSHU ONLINE DIFFERENCE'}
@@ -114,10 +117,10 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
           <style>{" .hero-word-enter{display:inline-block}.hero-motion-active .hero-headline-reveal{animation:heroHeadlineReveal 1.1s cubic-bezier(.19,1,.22,1) both}.hero-motion-active .hero-word-enter{opacity:0;animation:heroWordArrive .95s cubic-bezier(.19,1,.22,1) both}.hero-motion-active .hero-word-enter-1{animation-delay:.12s}.hero-motion-active .hero-word-enter-2{animation-delay:.28s}.hero-motion-active .hero-word-enter-3{animation-delay:.44s}.hero-motion-active .hero-text-enter{opacity:0;animation:heroTextArrive .9s cubic-bezier(.19,1,.22,1) both}.hero-motion-active .hero-text-enter-1{animation-delay:.06s}.hero-motion-active .hero-text-enter-3{animation-delay:.52s}@keyframes heroWordArrive{from{opacity:0;transform:translate3d(24px,0,0);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}@keyframes heroTextArrive{from{opacity:0;transform:translate3d(18px,0,0);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}@keyframes heroHeadlineReveal{from{opacity:0;transform:translate3d(-14px,0,0);filter:blur(2px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}@media(prefers-reduced-motion:reduce){.hero-headline-reveal,.hero-word-enter,.hero-text-enter{animation:none;transform:none;filter:none;opacity:1}}"}</style>
           <p className="hero-text-enter hero-text-enter-3 mt-3 max-w-[620px] text-base font-semibold leading-snug tracking-tight text-white/90 drop-shadow-[0_3px_14px_rgba(0,0,0,.6)] sm:text-xl lg:text-2xl">
             {isHindi ? <>आपके <span className="bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent">डिजिटल बिज़नेस</span> और ऑनलाइन सेवाओं के लिए एक ही जगह</> : <>One place for your <span className="bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent">digital business</span> and online services</>}
-          </p>          <div className="mt-4 grid w-full max-w-[760px] grid-cols-2 gap-1.5 sm:mt-5 sm:grid-cols-3 lg:grid-cols-5">
+          </p>          <div className="mt-4 grid w-full max-w-[560px] grid-cols-2 gap-1.5 sm:mt-5 sm:grid-cols-3 lg:grid-cols-3">
             <button type="button" onClick={() => selectServicePoint('CSC Tools')} className="flex min-h-9 items-center gap-1.5 rounded-lg border border-amber-200/25 bg-slate-950/55 px-2 py-2 text-left text-[9px] font-bold leading-tight text-amber-50 shadow-sm backdrop-blur-sm transition hover:border-amber-200/70 hover:bg-slate-900/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:text-[10px]"><span className="shrink-0 text-amber-300">✦</span><span>{isHindi ? '7 सक्रिय CSC और साइबर कैफ़े टूल्स' : '7 Active CSC & Cyber Cafe Tools'}</span></button>
             <button type="button" onClick={() => selectServicePoint('Digital Seva Service Assistant')} className="flex min-h-9 items-center gap-1.5 rounded-lg border border-amber-200/25 bg-slate-950/55 px-2 py-2 text-left text-[9px] font-bold leading-tight text-amber-50 shadow-sm backdrop-blur-sm transition hover:border-amber-200/70 hover:bg-slate-900/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:text-[10px]"><span className="shrink-0 text-amber-300">✦</span><span>{isHindi ? 'डिजिटल सेवा सहायक' : 'Digital Seva Service Assistant'}</span></button>
-            <button type="button" onClick={() => selectServicePoint('Hindi English Bilingual Experience')} className="flex min-h-9 items-center gap-1.5 rounded-lg border border-amber-200/25 bg-slate-950/55 px-2 py-2 text-left text-[9px] font-bold leading-tight text-amber-50 shadow-sm backdrop-blur-sm transition hover:border-amber-200/70 hover:bg-slate-900/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:text-[10px]"><span className="shrink-0 text-amber-300">✦</span><span>{isHindi ? 'हिंदी और अंग्रेज़ी में सुविधा' : 'Hindi & English Bilingual Experience'}</span></button>
+            <button type="button" onClick={() => selectServicePoint('Hindi English')} className="flex min-h-9 items-center gap-1.5 rounded-lg border border-amber-200/25 bg-slate-950/55 px-2 py-2 text-left text-[9px] font-bold leading-tight text-amber-50 shadow-sm backdrop-blur-sm transition hover:border-amber-200/70 hover:bg-slate-900/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:text-[10px]"><span className="shrink-0 text-amber-300">✦</span><span>{isHindi ? 'हिंदी और अंग्रेज़ी' : 'Hindi & English'}</span></button>
             <button type="button" onClick={() => selectServicePoint('Video Learning Learn and Grow')} className="flex min-h-9 items-center gap-1.5 rounded-lg border border-amber-200/25 bg-slate-950/55 px-2 py-2 text-left text-[9px] font-bold leading-tight text-amber-50 shadow-sm backdrop-blur-sm transition hover:border-amber-200/70 hover:bg-slate-900/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:text-[10px]"><span className="shrink-0 text-amber-300">✦</span><span>{isHindi ? 'वीडियो से सीखें और आगे बढ़ें' : 'Video Learning · Learn &amp; Grow'}</span></button>
             <div className="col-span-2 flex min-h-9 items-center gap-1.5 rounded-lg border border-amber-200/35 bg-gradient-to-r from-[#3b0710]/90 to-[#17223b]/90 px-2 py-2 text-[9px] font-extrabold leading-tight text-amber-100 shadow-sm sm:col-span-1 sm:text-[10px]"><span className="shrink-0 text-amber-300">✦</span><span>{isHindi ? '1.275K+ ग्राहक और विज़िटर' : '1.275K+ Customers & Visitors'}</span></div>
           </div>
@@ -132,7 +135,7 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
             />
           </div>
 
-          <div className="relative z-0 mt-7 w-full max-w-2xl rounded-2xl border border-white/15 bg-slate-950/45 px-4 py-5 shadow-[0_18px_55px_rgba(0,0,0,.25)] backdrop-blur-md sm:mt-8 sm:px-7 sm:py-6">
+          {SHOW_HERO_CONTACT_PANEL && <div className="relative z-0 mt-7 w-full max-w-2xl rounded-2xl border border-white/15 bg-slate-950/45 px-4 py-5 shadow-[0_18px_55px_rgba(0,0,0,.25)] backdrop-blur-md sm:mt-8 sm:px-7 sm:py-6">
             <p className="mb-4 text-xs font-black uppercase tracking-[.22em] text-amber-200 sm:text-sm">{isHindi ? 'हमसे संपर्क करें' : 'Contact us for'}</p>
             <div className="grid min-h-[250px] grid-cols-1 grid-rows-5 gap-2.5 text-left sm:min-h-0 sm:grid-cols-2 sm:grid-rows-3 sm:gap-3">
               {serviceLines.map((service, index) => {
@@ -150,7 +153,7 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
                 );
               })}
             </div>
-          </div>
+          </div>}
         </div>
       </div>
     </section>
