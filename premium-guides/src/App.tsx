@@ -239,8 +239,16 @@ function App() {
     setListening(true);setVoiceStatus('listening');
     try{recognition.start();}catch{setListening(false);setVoiceStatus('idle');recognitionRef.current=null;}
   };
-  if(selectedGuide==='aadhaar-name') return <AadhaarNameGuide language={language} brandDp={brandDp} thumbnailUrl={guideThumbnails['aadhaar-name']||videoCatalog['aadhaar-name']?.thumbnail_url||null} onLanguageChange={()=>setLanguage(language==='hi'?'en':'hi')} onClose={()=>{window.location.hash='';setSelectedGuide(null);}} />;
-  if(selectedGuide){const guide=guides.find(g=>g.id===selectedGuide);if(guide)return <GenericGuideDetail guide={guide} language={language} brandDp={brandDp} thumbnailUrl={guideThumbnails[guide.id]||videoCatalog[guide.id]?.thumbnail_url||null} onLanguageChange={()=>setLanguage(language==='hi'?'en':'hi')} onClose={()=>{window.location.hash='';setSelectedGuide(null);}} />;}
+  const closeGuide = () => {
+    setSelectedGuide(null);
+    // Return to the directory, preserving the current search and filters.
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#guides`);
+    window.requestAnimationFrame(() => {
+      document.getElementById('guides')?.scrollIntoView({ behavior: 'instant', block: 'start' });
+    });
+  };
+  if(selectedGuide==='aadhaar-name') return <AadhaarNameGuide language={language} brandDp={brandDp} thumbnailUrl={guideThumbnails['aadhaar-name']||videoCatalog['aadhaar-name']?.thumbnail_url||null} onLanguageChange={()=>setLanguage(language==='hi'?'en':'hi')} onClose={closeGuide} />;
+  if(selectedGuide){const guide=guides.find(g=>g.id===selectedGuide);if(guide)return <GenericGuideDetail guide={guide} language={language} brandDp={brandDp} thumbnailUrl={guideThumbnails[guide.id]||videoCatalog[guide.id]?.thumbnail_url||null} onLanguageChange={()=>setLanguage(language==='hi'?'en':'hi')} onClose={closeGuide} />;}
   return <div className="app-shell">
     <header className="topbar">
       <a className="brand" href="#" aria-label="Tanshu Online Premium Guides home"><span className="brand-mark">{brandDp?<img src={brandDp} alt="Tanshu Online DP" className="premium-brand-dp"/>:<span>T<span>.</span></span>}</span><span className="brand-copy"><strong>TANSHU <b>ONLINE</b></strong><small>PREMIUM GUIDES</small></span></a>
