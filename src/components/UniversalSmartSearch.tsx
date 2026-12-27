@@ -60,32 +60,16 @@ export const UniversalSmartSearch: React.FC<Props> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // On mobile the suggestions stay in normal document flow, so opening them
-  // expands the hero instead of covering the intro panel or any page text.
-  // On desktop they sit beside the search dock and are capped to the remaining hero height.
+  // Keep suggestions compact but readable. The panel remains in normal document
+  // flow on every screen size, so it expands the Hero instead of covering page text.
   useEffect(() => {
     if (!isOpen) return;
     const updatePanelSpace = () => {
-      const anchor = containerRef.current;
-      const hero = anchor?.closest<HTMLElement>('#home');
-      if (!anchor || !hero) return;
-      const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
-      if (!isDesktop) {
-        setPanelMaxHeight(Math.min(320, Math.max(180, Math.floor(window.innerHeight * 0.45))));
-        return;
-      }
-      const anchorRect = anchor.getBoundingClientRect();
-      const heroRect = hero.getBoundingClientRect();
-      const available = Math.floor(heroRect.bottom - anchorRect.top - 12);
-      setPanelMaxHeight(Math.max(0, Math.min(420, available)));
+      setPanelMaxHeight(Math.min(280, Math.max(220, Math.floor(window.innerHeight * 0.38))));
     };
     updatePanelSpace();
     window.addEventListener('resize', updatePanelSpace);
-    window.addEventListener('scroll', updatePanelSpace, true);
-    return () => {
-      window.removeEventListener('resize', updatePanelSpace);
-      window.removeEventListener('scroll', updatePanelSpace, true);
-    };
+    return () => window.removeEventListener('resize', updatePanelSpace);
   }, [isOpen]);
 
   // Reset selected index when results change
@@ -380,7 +364,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
 
       {/* Floating Popover Dropdown */}
       {isOpen && (
-        <div style={{ maxHeight: `${panelMaxHeight}px` }} className={`search-glass-panel search-glass-enter search-glass-${scrollDirection} relative z-40 mt-2 flex w-full min-h-0 flex-col overflow-hidden rounded-[1.1rem] text-left lg:absolute lg:left-[calc(100%+14px)] lg:top-0 lg:mt-0 lg:w-[420px]`}>
+        <div style={{ maxHeight: `${panelMaxHeight}px` }} className={`search-glass-panel search-glass-enter search-glass-${scrollDirection} relative z-40 mt-2 flex w-full min-h-0 flex-col overflow-hidden rounded-[1.1rem] text-left`}>
           <span className="search-glass-shard search-glass-shard-one" aria-hidden="true" />
           <span className="search-glass-shard search-glass-shard-two" aria-hidden="true" />
           <span className="search-glass-shard search-glass-shard-three" aria-hidden="true" />
@@ -418,7 +402,7 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                         key={`${item.type}-${item.id}`}
                         onClick={() => handleSelectItem(item)}
                         onMouseEnter={() => setSelectedIndex(idx)}
-                        className={`mx-2 my-1.5 cursor-pointer rounded-xl border px-3 py-3 transition-all duration-200 flex items-center justify-between gap-3 group ${
+                        className={`mx-2 my-1 cursor-pointer rounded-lg border px-2.5 py-2 transition-all duration-200 flex items-center justify-between gap-2 group ${
                           isSelected ? 'border-amber-200/55 bg-amber-200/15 shadow-[0_4px_14px_rgba(0,0,0,.16)]' : 'border-white/10 bg-white/[.045] hover:border-white/20 hover:bg-white/[.09]'
                         }`}
                       >
@@ -426,10 +410,10 @@ export const UniversalSmartSearch: React.FC<Props> = ({
                           <div className="flex items-center gap-2 mb-1 flex-wrap">
                             {getItemBadge(item)}
                           </div>
-                          <div className="text-sm font-bold text-white group-hover:text-cyan-100 transition-colors line-clamp-1">
+                          <div className="text-[13px] font-bold leading-5 text-white group-hover:text-cyan-100 transition-colors line-clamp-1">
                             {getDisplayTitle(item)}
                           </div>
-                          <div className="text-xs text-white/70 line-clamp-1 mt-0.5">
+                          <div className="text-[11px] leading-4 text-white/75 line-clamp-1 mt-0.5">
                             {getDisplaySubtitle(item)}
                           </div>
                         </div>
