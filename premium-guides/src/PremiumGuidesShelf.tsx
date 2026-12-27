@@ -21,7 +21,7 @@ export default function PremiumGuidesShelf({language}:{language:'hi'|'en'}){
  const [restoreOpen,setRestoreOpen]=useState(false);
  const [restoreRef,setRestoreRef]=useState('');
  const [restorePhone,setRestorePhone]=useState('');
- const saveAccess=(guideId:string,token:string)=>{localStorage.setItem(tokenKey(guideId),token);const item=items.find(x=>x.id===guideId||x.slug===guideId);if(item)localStorage.setItem(tokenKey(item.slug),token);};
+ const saveAccess=(guideId:string,token:string,guideSlug?:string)=>{localStorage.setItem(tokenKey(guideId),token);if(guideSlug)localStorage.setItem(tokenKey(guideSlug),token);};
  useEffect(()=>{if(!API){setNotice(hi?'Preview API configure नहीं है।':'Preview API is not configured.');return;}fetch(API+'/api/premium-guides',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d.success&&Array.isArray(d.guides))setItems(d.guides);}).catch(()=>setNotice(hi?'गाइड सूची लोड नहीं हो सकी।':'Unable to load the guide catalogue.'));},[hi]);
  useEffect(()=>{const open=()=>setRestoreOpen(true);window.addEventListener('premium-guides:open-restore',open);return()=>window.removeEventListener('premium-guides:open-restore',open);},[]);
  useEffect(()=>{const buy=(event:Event)=>{const guideId=(event as CustomEvent<{guideId:string}>).detail?.guideId;const item=items.find(x=>x.id===guideId||x.slug===guideId);if(!item){setNotice(hi?'यह गाइड अभी catalogue में उपलब्ध नहीं है।':'This guide is not currently in the catalogue.');return;}setChosen(item);setNotice('');};window.addEventListener('premium-guides:buy-written-audio',buy);return()=>window.removeEventListener('premium-guides:buy-written-audio',buy);},[items,hi]);
@@ -32,16 +32,16 @@ export default function PremiumGuidesShelf({language}:{language:'hi'|'en'}){
    if(!API)throw new Error('Preview API is not configured.');
    const response=await fetch(API+'/api/premium-guides/verify-package-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId,customerPhone:savedPhone})});
    const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||'Payment verification failed.');
-   if(result.isPaid&&result.accessToken){saveAccess(result.guideId,result.accessToken);sessionStorage.removeItem('pg_package_phone_'+orderId);if(live)setNotice(hi?'भुगतान verify हो गया। गाइड खोलने पर access मिलेगा।':'Payment verified. Open the guide to access your purchase.');}
+   if(result.isPaid&&result.accessToken){saveAccess(result.guideId,result.accessToken,result.guideSlug);sessionStorage.removeItem('pg_package_phone_'+orderId);if(live)setNotice(hi?'भुगतान verify हो गया। गाइड खोलने पर access मिलेगा।':'Payment verified. Open the guide to access your purchase.');}
    else if(live)setNotice(hi?'भुगतान की पुष्टि अभी नहीं हुई; गाइड locked रहेगी।':'Payment is not confirmed yet; the guide remains locked.');
   }catch(e){if(live)setNotice(e instanceof Error?e.message:'Payment verification failed.');}finally{if(live){setBusy(false);const u=new URL(location.href);u.searchParams.delete('pg_package_order_id');history.replaceState({},'',u.toString());}}})();
   return()=>{live=false;};
- },[hi,items]);
+ },[hi]);
  const restore=async()=>{
   const ref=restoreRef.trim().toUpperCase();const mobile=restorePhone.replace(/\D/g,'').slice(-10);
   if(mobile.length!==10||!/^PGP_[A-F0-9]{32}$/.test(ref)){setNotice(hi?'PGP_ से शुरू सही Order Reference और 10 अंकों का मोबाइल डालें।':'Enter a valid PGP_ order reference and registered 10-digit mobile.');return;}
   setBusy(true);setNotice('');
-  try{const response=await fetch(API+'/api/premium-guides/verify-package-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:ref,customerPhone:mobile})});const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||'Purchase restore failed.');if(!result.isPaid||!result.accessToken)throw new Error(hi?'Cashfree ने इस ऑर्डर को paid confirm नहीं किया।':'Cashfree has not confirmed this order as paid.');saveAccess(result.guideId,result.accessToken);setRestoreOpen(false);setNotice(hi?'खरीद का access वापस मिल गया। अब संबंधित गाइड खोलें।':'Purchase access restored. Open the relevant guide to continue.');}
+  try{const response=await fetch(API+'/api/premium-guides/verify-package-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:ref,customerPhone:mobile})});const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||'Purchase restore failed.');if(!result.isPaid||!result.accessToken)throw new Error(hi?'Cashfree ने इस ऑर्डर को paid confirm नहीं किया।':'Cashfree has not confirmed this order as paid.');saveAccess(result.guideId,result.accessToken,result.guideSlug);setRestoreOpen(false);setNotice(hi?'खरीद का access वापस मिल गया। अब संबंधित गाइड खोलें।':'Purchase access restored. Open the relevant guide to continue.');}
   catch(e){setNotice(e instanceof Error?e.message:'Unable to restore purchase.');}finally{setBusy(false);}
  };
  const checkout=async()=>{
