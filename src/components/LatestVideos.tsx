@@ -142,8 +142,8 @@ export const LatestVideos: React.FC<Props> = ({ selectedVideoModal, onCloseModal
           </p>
         </div>
 
-        {/* Premium-only catalog summary; free guides are hidden from the public section. */}
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-3 border-b border-slate-200">
+        {/* Keep the payment-security note only when a public premium video is actually displayed. */}
+        {displayedVideos.length > 0 && <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-3 border-b border-slate-200">
           <div className="flex items-center gap-2 text-xs font-bold text-amber-800">
             <Sparkles className="w-3.5 h-3.5" />
             <span>{isHindi ? `प्रीमियम मास्टरक्लास (${displayedVideos.length})` : `Premium Masterclasses (${displayedVideos.length})`}</span>
@@ -152,7 +152,7 @@ export const LatestVideos: React.FC<Props> = ({ selectedVideoModal, onCloseModal
             <Shield className="w-3.5 h-3.5 text-emerald-600" />
             <span>{t('video.paymentSecurity', 'Secure UPI & card payments • Protected video access')}</span>
           </div>
-        </div>
+        </div>}
 
         {/* Video Cards Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-3 gap-5">
