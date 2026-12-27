@@ -5,7 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useSiteMedia } from '../context/SiteMediaContext';
 
 const PREMIUM_GUIDES_URL = typeof window !== 'undefined' && window.location.hostname.endsWith('.tanshu-online.pages.dev')
-  ? 'https://release-premium-guides-media.tanshu-premium-guides.pages.dev/?mediaApiBase=https%3A%2F%2Frelease-premium-guides-media.tanshu-online.pages.dev'
+  ? 'https://release-premium-guides-media.tanshu-premium-guides.pages.dev'
   : 'https://tanshu-premium-guides.pages.dev';
 
 type MainService = {
@@ -126,7 +126,7 @@ export const HomepageServiceShortcuts: React.FC<{
       return;
     }
     if (id === 'csc-tools') {
-      window.open('https://tanshu-digital-tools.pages.dev', '_blank', 'noopener,noreferrer');
+      document.getElementById('csc-toolkit')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
