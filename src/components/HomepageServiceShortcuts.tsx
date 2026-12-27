@@ -192,7 +192,6 @@ export const HomepageFeatureHighlights: React.FC = () => {
     @keyframes highlight-check-draw { to { stroke-dashoffset:0; } }
     .home-highlight-card.is-visible .highlight-icon { animation:highlight-icon-arrive .72s cubic-bezier(.2,.8,.2,1) both; }
     @keyframes highlight-icon-arrive { 0%{opacity:0;transform:translateY(8px) scale(.68) rotate(-12deg)} 72%{opacity:1;transform:translateY(-1px) scale(1.1) rotate(3deg)} 100%{opacity:1;transform:translateY(0) scale(1) rotate(0)} }
-   @keyframes highlight-check-in { 0%{opacity:.15;transform:scale(.55) rotate(-25deg)} 65%{opacity:1;transform:scale(1.18) rotate(5deg)} 100%{opacity:1;transform:scale(1) rotate(0)} }
    .home-highlight-card:hover .lucide-volume-2 { animation:highlight-sound-wave 1.1s ease-in-out infinite; transform-origin:center; }
    .home-highlight-card:hover .highlight-icon svg { animation:highlight-icon-hover .8s ease-in-out; }
    @keyframes highlight-icon-hover { 0%,100%{transform:translateY(0) rotate(0)} 35%{transform:translateY(-3px) rotate(-5deg)} 70%{transform:translateY(1px) rotate(3deg)} }
@@ -336,7 +335,6 @@ export const HomepageIntroOverview: React.FC<{
    .overview-point-check svg path { stroke-dasharray:24; stroke-dashoffset:24; }
    .overview-card.is-visible .overview-point-check svg path { animation:overview-check-draw .62s cubic-bezier(.4,0,.2,1) both; animation-delay:calc(var(--check-delay, 0ms) + .2s); }
    
-   @keyframes overview-check-circle { 0%{opacity:.25;transform:scale(.45)} 72%{opacity:1;transform:scale(1.16)} 100%{opacity:1;transform:scale(1)} }
    @keyframes overview-check-arrive { to { opacity:1; transform:translateY(0); } }
    @keyframes overview-check-draw { to { stroke-dashoffset:0; } }
    .overview-point-copy { color:#e0f2fe; transition:color .22s ease; }
