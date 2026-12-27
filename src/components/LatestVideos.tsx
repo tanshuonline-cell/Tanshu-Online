@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSiteMedia } from '../context/SiteMediaContext';
-import { Play, Clock, Video, BookOpen, X, Check, Lock, Shield, Sparkles, CheckCircle, Smartphone } from 'lucide-react';
+import { Play, Clock, Video, BookOpen, X, Check, Lock, Shield, CheckCircle, Smartphone } from 'lucide-react';
 import { LATEST_VIDEOS } from '../data/videosData';
 import { VideoGuide } from '../types';
 import { useLanguage } from '../context/LanguageContext';
@@ -142,14 +142,9 @@ export const LatestVideos: React.FC<Props> = ({ selectedVideoModal, onCloseModal
           </p>
         </div>
 
-        {/* Keep the payment-security note only when a public premium video is actually displayed. */}
-        {displayedVideos.length > 0 && <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-3 border-b border-slate-200">
-          <div className="flex items-center gap-2 text-xs font-bold text-amber-800">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{isHindi ? `प्रीमियम मास्टरक्लास (${displayedVideos.length})` : `Premium Masterclasses (${displayedVideos.length})`}</span>
-          </div>
-          <div className="flex items-center gap-2 text-[11px] text-slate-500 font-medium">
-            <Shield className="w-3.5 h-3.5 text-emerald-600" />
+        {displayedVideos.length > 0 && <div className="mb-6 flex justify-end border-b border-slate-200 pb-3">
+          <div className="flex items-center gap-2 text-[11px] font-medium text-slate-500">
+            <Shield className="h-3.5 w-3.5 text-emerald-600" />
             <span>{t('video.paymentSecurity', 'Secure UPI & card payments • Protected video access')}</span>
           </div>
         </div>}
