@@ -167,7 +167,7 @@ export const HomepageFeatureHighlights: React.FC = () => {
       <span className="text-[9px] font-black tracking-[.16em] text-amber-300/80">0{index+1}</span>
      </div>
      <h3 className="mt-2 text-[11px] font-black leading-[1.35] text-amber-200 sm:text-xs">{isHindi?item.hi:item.title}</h3>
-     <p className="mt-1 text-[10px] font-medium leading-[1.5] text-sky-100 sm:text-[11px]">{isHindi?item.hiDetail:item.detail}</p>
+     <p className="mt-1 text-[10px] font-medium leading-[1.5] text-sky-100 sm:text-[11px]">{renderKeyTerms(isHindi?item.hiDetail:item.detail)}</p>
      <span className="mt-auto flex items-center gap-1 pt-1.5 text-[9px] font-bold text-emerald-200"><span className="highlight-check grid h-3.5 w-3.5 shrink-0 place-items-center rounded-full border border-amber-300/70 bg-amber-200/10 text-emerald-300" style={{animationDelay:(index*90)+'ms'}}><Check size={9} strokeWidth={3}/></span>{isHindi?item.hiCheck:item.check}</span>
     </article>)}
    </div>
@@ -288,19 +288,19 @@ export const HomepageIntroOverview: React.FC<{
    <div className="mx-auto max-w-4xl text-center">
     <div className="mb-3 inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.24em] text-amber-300"><Sparkles size={14}/> TANSHU ONLINE / EXPLORE WHAT'S POSSIBLE</div>
     <h2 id="homepage-overview-title" className="mx-auto inline-flex max-w-full items-center justify-center rounded-xl border border-amber-300/45 bg-gradient-to-r from-[#411a35]/90 via-[#34243b]/95 to-[#55351d]/85 px-4 py-3 text-3xl font-black leading-[1.08] tracking-tight text-amber-100 shadow-[0_14px_38px_-18px_rgba(245,190,75,.5)] sm:px-6 sm:py-3.5 sm:text-4xl lg:text-5xl">{isHindi?'आपकी अगली शुरुआत, सही जगह से।':'Your next step starts with the right place.'}</h2>
-    <p className="mx-auto mt-4 max-w-3xl text-sm font-semibold leading-7 text-sky-100 sm:text-base">{isHindi?'Tanshu Online पर सरकारी सेवाओं की जानकारी, डिजिटल टूल्स, सीखने के संसाधन और बिज़नेस सॉल्यूशन—सबका परिचय यहीं पाएँ। अपनी ज़रूरत समझें और फिर सही विकल्प चुनें।':'Discover what Tanshu Online offers: government-service guidance, digital tools, learning resources and business solutions. Understand each option first, then explore the one that fits your need.'}</p>
+    <p className="mx-auto mt-4 max-w-3xl text-sm font-semibold leading-7 text-sky-100 sm:text-base">{renderKeyTerms(isHindi?'Tanshu Online पर सरकारी सेवाओं की जानकारी, डिजिटल टूल्स, सीखने के संसाधन और बिज़नेस सॉल्यूशन—सबका परिचय यहीं पाएँ। अपनी ज़रूरत समझें और फिर सही विकल्प चुनें।':'Discover what Tanshu Online offers: government-service guidance, digital tools, learning resources and business solutions. Understand each option first, then explore the one that fits your need.')}</p>
    </div>
    <div className="mt-10 space-y-10">
     {groups.map(group=><section key={group.id} aria-labelledby={'overview-'+group.id}>
      <div className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-3">
       <div><div className="mb-1 flex items-center gap-2 text-[10px] font-black uppercase tracking-[.2em] text-amber-300"><span>{group.number}</span><span className="h-px w-8 bg-amber-300/60"/>{group.icon}<span>TANSHU ONLINE</span></div><h3 id={'overview-'+group.id} className="inline-flex items-center rounded-lg border border-amber-300/45 bg-gradient-to-r from-[#4b1d39]/80 via-[#39243b]/90 to-[#57351f]/75 px-3.5 py-2 text-xl font-black text-amber-100 shadow-[0_9px_26px_-16px_rgba(245,190,75,.55)] sm:text-2xl">{isHindi?group.hindi:group.title}</h3></div>
-      <p className="max-w-xl text-xs font-semibold leading-6 text-sky-100 sm:text-sm">{isHindi?group.hiIntro:group.intro}</p>
+      <p className="max-w-xl text-xs font-semibold leading-6 text-sky-100 sm:text-sm">{renderKeyTerms(isHindi?group.hiIntro:group.intro)}</p>
      </div>
      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {group.cards.map((card,index)=><article key={card.id} className="overview-card flex min-h-[250px] flex-col rounded-2xl border border-amber-100/20 bg-gradient-to-br from-[#1b2d4b] via-[#25213f] to-[#421f39] p-4 shadow-[0_16px_35px_-24px_rgba(0,0,0,.9)] sm:p-5" data-overview-card data-side={index%2===0?"left":"right"} style={{transitionDelay:(index*90)+'ms'}}>
        <div className="flex items-center justify-between gap-3"><span className="overview-icon grid h-10 w-10 place-items-center rounded-xl border border-amber-200/40 bg-gradient-to-br from-amber-200/20 to-rose-300/10 text-amber-200 shadow-[0_7px_20px_rgba(245,190,75,.13)]">{card.icon}</span><span className="text-[10px] font-black tracking-[.2em] text-amber-300">{String(index+1).padStart(2,'0')}</span></div>
        <h4 className="overview-card-title mt-4 text-base font-black leading-6 text-amber-200 sm:text-lg">{isHindi?card.hindi:card.title}</h4>
-       <p className="overview-card-description mt-2 text-[13px] font-semibold leading-6 text-sky-100">{isHindi?card.hiDescription:card.description}</p>
+       <p className="overview-card-description mt-2 text-[13px] font-semibold leading-6 text-sky-100">{renderKeyTerms(isHindi?card.hiDescription:card.description)}</p>
        <ul className="overview-card-points mt-3 space-y-2 text-xs font-medium leading-6 text-slate-100">{(isHindi?card.hiPoints:card.points).map(point=><li key={point} className="flex items-start gap-2.5"><span className="overview-point-check mt-[3px] grid h-[17px] w-[17px] shrink-0 place-items-center rounded-full border border-amber-300/75 bg-amber-200/10 text-emerald-300 shadow-[0_0_12px_rgba(245,190,75,.12)]"><Check size={10} strokeWidth={3.2}/></span><span className="overview-point-copy">{renderKeyTerms(point)}</span></li>)}</ul>
        <button type="button" onClick={card.onClick} className="overview-card-action mt-auto inline-flex items-center gap-2 self-start rounded-lg border border-amber-200/25 bg-amber-200/[.08] px-3 py-2.5 text-xs font-black text-amber-200 transition-all duration-300 hover:gap-3 hover:border-amber-200/60 hover:bg-amber-200/[.15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">{isHindi?card.hiAction:card.action}<ArrowRight size={15}/></button>
       </article>)}
