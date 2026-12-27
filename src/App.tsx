@@ -8,6 +8,7 @@ import { HomepageCustomSections } from './components/HomepageCustomSections';
 import { BusinessServicesShowcase } from './features/business-services/BusinessServicesShowcase';
 import QuickAadhaarPanServices from './components/QuickAadhaarPanServices';
 import { HomepageServiceShortcuts } from './components/HomepageServiceShortcuts';
+import { HomepageServiceDirectory } from './components/HomepageServiceDirectory';
 import { HomepagePremiumGuidesSection } from './components/HomepagePremiumGuidesSection';
 import { HomepageOpeningExperience } from './components/HomepageOpeningExperience';
 import { LiveActivityWidget } from './components/LiveActivityWidget';
@@ -627,8 +628,11 @@ function AppContent() {
           onSelectVideo={handleSelectVideoFromSearch}
         />
 
-        {/* Six main service shortcuts lead to existing demos and the video catalog. */}
-        <HomepageServiceShortcuts onOpenQuickGovernment={() => scrollToSection('quick-aadhaar-pan')} onOpenPremiumGuides={() => scrollToSection('premium-guides-intro')} onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} />
+        {/* Full service directory appears immediately after the hero for first-time visitors. */}
+        <HomepageServiceDirectory />
+
+        {/* Original nine-card Our Core Services design remains a separate section. */}
+        <HomepageServiceShortcuts onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} />
 
         {/* Existing Aadhaar & PAN search, QR and Continue flow stays directly below services. */}
         <QuickAadhaarPanServices onContinue={openQuickGovernmentServiceFlow} onRestore={() => setRestoreFlowOpen(true)} />
