@@ -99,8 +99,8 @@ export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; 
    <span aria-hidden="true" className="h-px w-7 bg-gradient-to-l from-transparent to-amber-400 sm:w-20"/>
   </div>
   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-   {items.map(item=><button key={item.id} type="button" onClick={()=>open(item.id)} className={`core-service-card group relative flex ${item.id==='premium-guides'?'min-h-[190px] sm:min-h-[198px]':'min-h-[142px]'} overflow-hidden rounded-2xl border border-white/55 bg-gradient-to-br ${item.tone} p-3 text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:min-h-[158px]`}>
-    <div className="relative z-10 flex w-[58%] flex-col items-start">
+   {items.map(item=><button key={item.id} type="button" onClick={()=>open(item.id)} className={`core-service-card group relative flex ${item.id==='premium-guides'?'min-h-[190px] sm:min-h-[198px]':'min-h-[142px] sm:min-h-[158px]'} overflow-hidden rounded-2xl border border-white/55 bg-gradient-to-br ${item.tone} p-3 text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600`}>
+    <div className={`relative z-10 flex ${item.id==='premium-guides'?'w-[62%]':'w-[58%]'} flex-col items-start`}>
      <span className={`mb-2 grid h-10 w-10 place-items-center rounded-xl shadow-md ${item.id==='premium-guides'?'bg-rose-950/80 text-amber-200':'bg-white/90 text-blue-900'}`}>{item.icon}</span>
      <strong className={`text-sm font-black leading-5 sm:text-base ${item.id==='premium-guides'?'text-white':'text-slate-950'}`}>{isHindi?item.hindi:item.title}</strong>
      <span className={`mt-1 text-[10px] font-semibold leading-4 sm:text-xs ${item.id==='premium-guides'?'text-rose-100':'text-slate-700'}`}>{isHindi?item.hiSubtitle:item.subtitle}</span>
