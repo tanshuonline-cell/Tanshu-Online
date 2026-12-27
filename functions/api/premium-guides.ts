@@ -64,9 +64,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
     const { results } = await env.DB.prepare(`SELECT id, slug, title, description, homepage_featured,
       blog_enabled, blog_access_mode, blog_price_paise, blog_content_json,
       video_enabled, video_access_mode, video_price_paise, video_title, video_description,
-      video_source_type, video_source_url, video_thumbnail_url, updated_at,
-      (SELECT COUNT(*) FROM premium_guide_video_lessons l WHERE l.guide_id=premium_guides.id AND l.is_published=1) AS video_lesson_count,
-      (SELECT COUNT(*) FROM premium_guide_video_lessons l WHERE l.guide_id=premium_guides.id) AS video_lesson_total
+      video_source_type, video_source_url, video_thumbnail_url, updated_at
       FROM premium_guides WHERE is_published = 1 ORDER BY homepage_featured DESC, updated_at DESC`).all();
     const guides = (results || []).map((row: any) => {
       const blogFree = row.blog_enabled && row.blog_access_mode === 'free';
