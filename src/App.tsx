@@ -627,7 +627,9 @@ function AppContent() {
           onSelectVideo={handleSelectVideoFromSearch}
         />
 
-        {/* Compact feature highlights mirror the Premium Guides trust strip without changing any service or payment flow. */}
+        {/* Clear white divider separates the hero banner from the compact feature showcase. */}
+        <div aria-hidden="true" className="h-[0.5in] w-full bg-white shadow-[0_3px_12px_rgba(15,23,42,.08)]" />
+        {/* Compact, display-only feature highlights; real service navigation begins in the overview below. */}
         <HomepageFeatureHighlights />
 
         {/* Editorial overview explains the full Tanshu Online offering; the original nine-image Core Services section remains immediately below it. */}
