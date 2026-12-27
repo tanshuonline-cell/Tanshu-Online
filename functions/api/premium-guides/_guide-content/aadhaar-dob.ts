@@ -194,3 +194,618 @@ export const caseOfficialLinks = [
 ] as const;
 
 export const routeTitles: Bi[] = [['तैयारी','Preparation'],['केंद्र पर अनुरोध','At the centre'],['जाँच और अगला कदम','Review and next step']];
+
+export const staticCopy: [string,string][] = [
+  [
+    "आधार कार्ड में जन्मतिथि सुधार – पूरा गाइड",
+    "Aadhaar date of birth correction – complete guide"
+  ],
+  [
+    "पहली बार DOB अपडेट, दोबारा सुधार, तीसरी बार/लिमिट क्रॉस, बच्चों, ऑपरेटर की गलती और विशेष मामलों के लिए सही दस्तावेज़ और UIDAI की प्रक्रिया समझें।",
+    "Understand the correct documents and UIDAI process for first-time DOB updates, repeat corrections, third-time/limit-crossed cases, children, operator errors and exceptional situations."
+  ],
+  [
+    "2026 के नवीनतम UIDAI SOP और Corrigendum के अनुसार",
+    "Updated against the latest 2026 UIDAI SOP and corrigendum"
+  ],
+  [
+    "हिंदी + English",
+    "Hindi + English"
+  ],
+  [
+    "विस्तृत लिखित गाइड",
+    "Detailed written guide"
+  ],
+  [
+    "आधार DOB सुधार वीडियो कवर",
+    "Aadhaar DOB correction video cover"
+  ],
+  [
+    "वीडियो जल्द उपलब्ध",
+    "COMING SOON"
+  ],
+  [
+    "वीडियो सीखें",
+    "VIDEO LEARNING"
+  ],
+  [
+    "जन्मतिथि सुधार — वीडियो गाइड",
+    "Date of birth correction — video guide"
+  ],
+  [
+    "इस विषय का वीडियो आगे चलकर तैयार और प्रकाशित किया जाएगा। अभी केवल लिखित गाइड और डिवाइस की आवाज़ से ऑडियो उपलब्ध है। वीडियो खरीदना और चलाना बंद रहेगा।",
+    "The video for this topic will be prepared and published later. For now, only the written guide and device read-aloud are available. Video purchase and playback remain disabled."
+  ],
+  [
+    "अभी कोई वीडियो भुगतान या प्लेबैक उपलब्ध नहीं",
+    "No video payment or playback is available yet"
+  ],
+  [
+    "सबसे पहले यह जरूरी बात समझें",
+    "Important — read this first"
+  ],
+  [
+    "UIDAI की सामान्य नीति में DOB केवल एक बार अपडेट होती है। दूसरी या आगे की request केवल SOP के exceptional subsequent-update process में विचार की जा सकती है। यह कोई automatic approval या नया quota नहीं है। गलत/फर्जी दस्तावेज़ देने पर Aadhaar deactivate हो सकता है।",
+    "UIDAI’s normal policy allows one DOB update. A second or later request may be considered only through the SOP’s exceptional subsequent-update process. This is not automatic approval or a fresh quota. False/forged documents can lead to Aadhaar deactivation."
+  ],
+  [
+    "जन्म का राज्य / केंद्रशासित प्रदेश चुनें",
+    "Select the State / Union Territory of birth"
+  ],
+  [
+    "यह विकल्प सभी पाठकों के लिए खुला है। जन्म जहाँ वास्तव में हुआ था वही स्थान चुनें—वर्तमान पता नहीं। इससे संबंधित सरकारी पोर्टल और स्थानीय Registrar की दिशा मिलेगी।",
+    "This finder is available to every reader. Select where the birth actually occurred, not your current address. It will show the relevant official portal and local Registrar guidance."
+  ],
+  [
+    "केंद्रशासित प्रदेश",
+    "Union Territory"
+  ],
+  [
+    "राज्य",
+    "State"
+  ],
+  [
+    "यदि जन्म का रिकॉर्ड नहीं मिल रहा है",
+    "If no birth record can be found"
+  ],
+  [
+    "जन्म-स्थान के Registrar से संबंधित वर्ष और क्षेत्र में register search कराएँ। रिकॉर्ड न मिले तो उसी कार्यालय से NABC का आवेदन, शुल्क और प्रमाण लिखित रूप में पूछें। NABC केवल रिकॉर्ड न मिलने का प्रमाण है—Birth Certificate नहीं। Birth Report और NABC अलग फॉर्म/प्रक्रियाएँ हैं।",
+    "Ask the Registrar for a search of the relevant year and locality. If no entry is found, obtain written instructions from that office for the NABC application, fee and evidence. An NABC only confirms that no record was found; it is not a Birth Certificate. Birth Report and NABC are separate forms/processes."
+  ],
+  [
+    "विलंबित पंजीकरण और स्थानीय नियम",
+    "Delayed registration and local rules"
+  ],
+  [
+    "केंद्र के RBD Act की Section 13 के अनुसार: 30 दिन से अधिक और 1 वर्ष तक—District Registrar/अन्य निर्धारित authority की लिखित अनुमति, निर्धारित शुल्क और self-attested दस्तावेज़; 1 वर्ष से अधिक और 2 वर्ष तक—जन्म-स्थान पर अधिकार रखने वाले DM/SDM या DM द्वारा अधिकृत Executive Magistrate का आदेश; 2 वर्ष से अधिक—क्षेत्राधिकार वाले First Class Judicial Magistrate का आदेश। हर श्रेणी में State/UT के notified rules, स्थानीय जाँच, प्रमाण और शुल्क लागू होते हैं; आवेदन से पहले जन्म-स्थान के Registrar से वर्तमान checklist लें।",
+    "Under Section 13 of the central RBD Act: more than 30 days up to 1 year requires written permission from the District Registrar/other prescribed authority, the prescribed fee and self-attested documents; more than 1 year up to 2 years requires an order from the DM/SDM or a DM-authorised Executive Magistrate having jurisdiction over the place of birth; beyond 2 years requires an order from the jurisdictional Judicial Magistrate First Class. Notified State/UT rules, local verification, evidence and fees still apply in every category; obtain the current checklist from the Registrar for the place of birth before applying."
+  ],
+  [
+    "Central CRS पोर्टल केवल अपनी आधिकारिक सूची में दिए गए राज्यों/क्षेत्रों में ऑनलाइन event registration के लिए खुला है। अन्य क्षेत्रों में ऊपर दिखाया गया राज्य/स्थानीय पोर्टल या जन्म-स्थान का Registrar ही सही शुरुआती रास्ता है। पोर्टल पर लिंक होना NABC या विलंबित आवेदन की ऑनलाइन उपलब्धता की गारंटी नहीं है।",
+    "The Central CRS portal is open for online event registration only in the States/areas named on its official coverage list. For other areas, use the State/local portal shown above or start with the Registrar for the place of birth. A portal link does not guarantee that NABC or delayed registration can be completed online."
+  ],
+  [
+    "लिखित गाइड को सुनें",
+    "Listen to the written guide"
+  ],
+  [
+    "1. पहले अपनी सही स्थिति चुनें",
+    "1. Choose the situation that matches your case"
+  ],
+  [
+    "नीचे हर स्थिति का अलग रास्ता दिया है। जिस विकल्प से आपका मामला मिलता है, उसे चुनें—दस्तावेज़, प्रक्रिया और सावधानियाँ उसी के अनुसार दिखेंगी।",
+    "Each situation has a separate route below. Select the option that matches your case to see the relevant documents, process and cautions."
+  ],
+  [
+    "अब आगे क्या होगा?",
+    "What happens next?"
+  ],
+  [
+    "आपके चुने हुए केस के लिए नीचे तैयारी, केंद्र पर प्रक्रिया और UIDAI की जाँच के चरण दिए गए हैं।",
+    "The steps below explain preparation, the centre visit and UIDAI review for the selected case."
+  ],
+  [
+    "आपका चुना हुआ केस",
+    "YOUR SELECTED CASE"
+  ],
+  [
+    "इस हिस्से को सुनें",
+    "Listen to this part"
+  ],
+  [
+    "इस हिस्से को सुनें",
+    "Listen to this part"
+  ],
+  [
+    "इस केस में जरूरी/शर्त वाले दस्तावेज़",
+    "Documents required/conditional for this case"
+  ],
+  [
+    "इस स्थिति में लागू UIDAI घोषणा / शपथ-पत्र फॉर्म",
+    "UIDAI declaration / affidavit forms for this situation"
+  ],
+  [
+    "ये UIDAI SOP के आधिकारिक Annexures हैं। उम्र और केस के अनुसार केवल लागू फॉर्म चुनें; सभी फॉर्म भरना जरूरी नहीं है। PDF सीधे संबंधित पेज पर खुलेगी और वहीं से डाउनलोड की जा सकती है।",
+    "These are official annexures in UIDAI’s SOP. Choose only the form applicable to the person’s age and case; you do not need every form. The PDF opens at the relevant page and can be downloaded there."
+  ],
+  [
+    "Annexure I – वयस्क (PDF पेज 10)",
+    "Annexure I – Adult (PDF page 10)"
+  ],
+  [
+    "Annexure IA – बच्चा (PDF पेज 11)",
+    "Annexure IA – Child (PDF page 11)"
+  ],
+  [
+    "DOB correction के लिए Annexure I / IA affidavit का सही फॉर्म और डाउनलोड",
+    "correct Annexure I / IA DOB affidavit form and download"
+  ],
+  [
+    "ऑपरेटर की गलती के लिए UIDAI Self-Declaration",
+    "UIDAI self-declaration for operator error"
+  ],
+  [
+    "Annexure II वयस्क और Annexure IIA बच्चे के लिए है। यह केवल तब लागू हो सकता है जब Aadhaar में दर्ज DOB पहले जमा सही प्रमाण से अलग हो और मांगी गई DOB उसी पुराने प्रमाण वाली हो।",
+    "Annexure II is for adults and Annexure IIA for children. This may apply only when Aadhaar DOB differs from the correct proof submitted earlier and the requested DOB matches that earlier proof."
+  ],
+  [
+    "Annexure II – वयस्क (PDF पेज 12)",
+    "Annexure II – Adult (PDF page 12)"
+  ],
+  [
+    "Annexure IIA – बच्चा (PDF पेज 13)",
+    "Annexure IIA – Child (PDF page 13)"
+  ],
+  [
+    "operator error के लिए Annexure II / IIA self-declaration PDF",
+    "Annexure II / IIA operator-error self-declaration PDF"
+  ],
+  [
+    "गलत / फर्जी दस्तावेज़ वाले मामले का UIDAI Annexure",
+    "UIDAI annexure for false / invalid document cases"
+  ],
+  [
+    "यह गंभीर exceptional मामला है। Annexure III वयस्क और Annexure IIIA बच्चे के लिए है; इसे केवल लागू UIDAI प्रक्रिया में ही इस्तेमाल करें।",
+    "This is a serious exceptional case. Annexure III is for adults and Annexure IIIA for children; use them only under the applicable UIDAI process."
+  ],
+  [
+    "Annexure III – वयस्क (PDF पेज 14)",
+    "Annexure III – Adult (PDF page 14)"
+  ],
+  [
+    "Annexure IIIA – बच्चा (PDF पेज 15)",
+    "Annexure IIIA – Child (PDF page 15)"
+  ],
+  [
+    "गलत दस्तावेज़ वाले DOB केस के Annexure III / IIIA",
+    "Annexure III / IIIA for false-document DOB case"
+  ],
+  [
+    "जन्म-स्थान की राज्य/UT जानकारी ऊपर चुनें",
+    "Select the state/UT of birth above"
+  ],
+  [
+    "इस केस में जन्म का रिकॉर्ड खोजने, NABC और delayed registration के लिए ऊपर दिए गए राज्य/UT finder का उपयोग करें। जन्म का वास्तविक स्थान चुनें, वर्तमान रहने का पता नहीं।",
+    "For record search, NABC and delayed registration in this case, use the State/UT finder above. Choose the actual place of birth, not your current residence."
+  ],
+  [
+    "2. DOB प्रमाण को कैसे समझें?",
+    "2. Understand the DOB evidence"
+  ],
+  [
+    "यह काल्पनिक उदाहरण केवल यह समझाने के लिए है कि Aadhaar में दर्ज तारीख और सही प्रमाण में क्या अंतर हो सकता है। यह किसी वास्तविक व्यक्ति का रिकॉर्ड नहीं है।",
+    "This fictional example only illustrates the difference between the DOB recorded in Aadhaar and the correct evidence. It is not a real person’s record."
+  ],
+  [
+    "DOB दस्तावेज़-जैसा डेमो",
+    "DOB DOCUMENT-STYLE DEMO"
+  ],
+  [
+    "काल्पनिक नमूना",
+    "FICTIONAL SAMPLE"
+  ],
+  [
+    "Aadhaar में दर्ज",
+    "RECORDED IN AADHAAR"
+  ],
+  [
+    "सही PDB प्रमाण",
+    "CORRECT PDB EVIDENCE"
+  ],
+  [
+    "दस्तावेज़ / DOCUMENT",
+    "DOCUMENT"
+  ],
+  [
+    "यह UIDAI का असली Aadhaar, Birth Certificate, affidavit या सरकारी फॉर्म नहीं है। कोई वास्तविक Aadhaar नंबर या निजी जानकारी नहीं दिखाई गई है।",
+    "This is not an actual UIDAI Aadhaar, Birth Certificate, affidavit or government form. No real Aadhaar number or personal information is shown."
+  ],
+  [
+    "इस केस में कौन-सी फोटो/स्क्रीनशॉट दिखेगा?",
+    "Which photos/screenshots belong to this case?"
+  ],
+  [
+    "हर DOB स्थिति के लिए मीडिया का तय नक्शा है। अभी केवल काल्पनिक डेमो स्लॉट हैं; बाद में Media Studio से असली गाइड-डेमो इन्हीं स्थिर कुंजियों पर जोड़े जा सकते हैं।",
+    "Each DOB situation has a defined media map. Only illustrative demo slots appear now; later, real guide visuals can be connected through Media Studio using these stable keys."
+  ],
+  [
+    "मीडिया प्लान",
+    "MEDIA PLAN"
+  ],
+  [
+    "डेमो स्लॉट",
+    "DEMO SLOT"
+  ],
+  [
+    "दिखाने की जगह: ",
+    "Placement: "
+  ],
+  [
+    "इस DOB केस के लिए सीधे सरकारी स्रोत",
+    "Official sources for this DOB case"
+  ],
+  [
+    "लिंक नई टैब में खुलेंगे। जानकारी देखकर इसी गाइड पर लौटें—आपका चुना हुआ केस बना रहेगा।",
+    "Links open in a new tab. Return to this guide after checking the official information; your selected case will remain."
+  ],
+  [
+    "DOB फॉर्म कैसे समझें — काल्पनिक स्क्रीन डेमो",
+    "Understand the DOB form — illustrative screen demo"
+  ],
+  [
+    "असली सरकारी फॉर्म नहीं",
+    "NOT AN OFFICIAL FORM"
+  ],
+  [
+    "Aadhaar में दर्ज DOB",
+    "DOB CURRENTLY IN AADHAAR"
+  ],
+  [
+    "पहले जमा / सही PDB",
+    "EARLIER / CORRECT PDB"
+  ],
+  [
+    "मांगी गई सही DOB / अगला रास्ता",
+    "REQUESTED DOB / NEXT ROUTE"
+  ],
+  [
+    "सबमिट करने से पहले क्या जाँचें?",
+    "CHECK BEFORE SUBMISSION"
+  ],
+  [
+    "दिन + महीना + साल + PDB + पुरानी update history",
+    "Day + month + year + PDB + earlier update history"
+  ],
+  [
+    "यह केवल समझाने का डेमो है। असली request अधिकृत Aadhaar centre के software में ऑपरेटर दर्ज करता है। किसी निजी Aadhaar नंबर, OTP या biometric को इस गाइड में दर्ज न करें।",
+    "This is an illustrative teaching demo only. The operator enters the real request in authorised Aadhaar-centre software. Never enter a real Aadhaar number, OTP or biometric in this guide."
+  ],
+  [
+    "हर DOB केस में वही Annexure लागू नहीं होता—पहले चुनी हुई स्थिति और UIDAI SOP मिलाएँ।",
+    "Different DOB situations use different annexures—match the selected case to the UIDAI SOP first."
+  ],
+  [
+    "3. Declared, Approximate और Verified DOB का मतलब",
+    "3. What Declared, Approximate and Verified DOB mean"
+  ],
+  [
+    "DOB का प्रमाण enrolment/update में दिया गया था और रिकॉर्ड में सत्यापित flag है।",
+    "Documentary proof was provided at enrolment/update and the record carries a verified flag."
+  ],
+  [
+    "व्यक्ति ने DOB बताई, लेकिन उस समय कोई दस्तावेज़ी प्रमाण नहीं दिया।",
+    "The person stated a DOB but did not provide documentary proof at that time."
+  ],
+  [
+    "केवल उम्र बताई/अनुमानित हुई; सिस्टम ने जन्म-वर्ष calculate किया।",
+    "Only an age was stated/estimated; the system calculated the year of birth."
+  ],
+  [
+    "यदि DOB Verified दिखती है, लेकिन UIDAI database में PDB document मौजूद नहीं है, तो 24.12.2025 SOP के अनुसार उस स्थिति को Declared/Approximate वाले route की तरह संभाला जा सकता है।",
+    "If DOB appears Verified but no PDB document exists in UIDAI’s database, the 24 December 2025 SOP says the case may be handled like the Declared/Approximate route."
+  ],
+  [
+    "4. 2026 के UIDAI नियम: सबसे महत्वपूर्ण अंतर",
+    "4. Key UIDAI rules for 2026"
+  ],
+  [
+    "एक सामान्य DOB update",
+    "One normal DOB update"
+  ],
+  [
+    "सामान्य नीति में DOB एक बार अपडेट होती है। दूसरी/आगे की request exceptional process में जाती है।",
+    "The normal policy allows one DOB update. A second/later request goes through the exceptional process."
+  ],
+  [
+    "पहले Birth Certificate दिया था",
+    "Birth Certificate submitted earlier"
+  ],
+  [
+    "Corrected Birth Certificate में वही BRN और वही Registrar होना चाहिए; Annexure I/IA affidavit लागू होता है।",
+    "The corrected Birth Certificate must have the same BRN and same Registrar; Annexure I/IA affidavit applies."
+  ],
+  [
+    "पहले दूसरा PDB दिया था",
+    "Another PDB submitted earlier"
+  ],
+  [
+    "पहली verified correction में adult 18+ के लिए corrected same document या Birth Certificate + affidavit की शर्त लागू हो सकती है। Subsequent update में Birth Certificate + affidavit चाहिए।",
+    "For a first verified correction in adults 18+, a corrected version of the same document or Birth Certificate plus affidavit may apply. A subsequent update requires Birth Certificate plus affidavit."
+  ],
+  [
+    "ऑपरेटर की गलती अलग है",
+    "Operator error is different"
+  ],
+  [
+    "पहले जमा सही PDB से Aadhaar entry अलग हो तो Annexure II/IIA self-declaration वाला रास्ता लागू हो सकता है।",
+    "If the Aadhaar entry differs from the correct PDB previously submitted, the Annexure II/IIA self-declaration route may apply."
+  ],
+  [
+    "UIDAI की consolidated DOB SOP और संशोधित Annexures PDF खोलें",
+    "Open UIDAI’s consolidated DOB SOP and amended annexures PDF"
+  ],
+  [
+    "28 सितम्बर 2026 के Corrigendum ने Annexure I, IA, II, IIA, III और IIIA के कुछ declaration fields बदले। इसने पहले के प्रमाण की पूरी requirement या subsequent update की मूल शर्त खत्म नहीं की।",
+    "The 28 September 2026 corrigendum amended certain declaration fields in Annexures I, IA, II, IIA, III and IIIA. It did not remove the evidence requirement or the core subsequent-update conditions."
+  ],
+  [
+    "5. कौन-कौन से DOB प्रमाण मान्य हो सकते हैं?",
+    "5. Which DOB documents may be accepted?"
+  ],
+  [
+    "UIDAI List IV में PDB के रूप में अलग-अलग दस्तावेज़ दिए गए हैं। हर दस्तावेज़ हर उम्र/हर स्थिति में स्वीकार नहीं होता—विशेषकर बच्चों और subsequent update में SOP की अतिरिक्त शर्तें लागू होती हैं।",
+    "UIDAI List IV includes several documents as PDB. Not every document is accepted for every age/situation—especially for children and subsequent updates, where the SOP adds further conditions."
+  ],
+  [
+    "Birth Certificate",
+    "Birth Certificate"
+  ],
+  [
+    "अधिकृत Registrar द्वारा जारी; कई विशेष/बच्चों/subsequent मामलों में यही जरूरी प्रमाण है।",
+    "Issued by an authorised Registrar; mandatory in several special, child and subsequent-update cases."
+  ],
+  [
+    "Passport",
+    "Passport"
+  ],
+  [
+    "UIDAI List IV में PDB के रूप में स्वीकार्य; age/case और पहले जमा proof के अनुसार शर्तें अलग होंगी।",
+    "Accepted as PDB in UIDAI List IV; conditions depend on age, case and previously submitted proof."
+  ],
+  [
+    "Board / University Marksheet",
+    "Board / University marksheet"
+  ],
+  [
+    "मान्यता प्राप्त Board/University की marksheet/certificate में PDB column की स्वीकार्यता जाँचें।",
+    "Check PDB eligibility for a marksheet/certificate issued by a recognised Board/University."
+  ],
+  [
+    "Service / Pension Photo ID",
+    "Service / Pension photo ID"
+  ],
+  [
+    "कुछ सरकारी Service Photo ID और Pensioner Photo ID/PPO PDB के रूप में सूचीबद्ध हैं।",
+    "Certain government Service Photo IDs and Pensioner Photo IDs/PPOs are listed as PDB."
+  ],
+  [
+    "PAN card, voter ID, driving licence, ration card या कोई भी सामान्य पहचान-पत्र अपने-आप DOB proof नहीं बन जाता। UIDAI की PDF में PDB वाले column में ✓ होना और document का valid/online-verifiable होना जरूरी है।",
+    "A PAN card, voter ID, driving licence, ration card or any ordinary ID is not automatically DOB proof. The UIDAI PDF must show a tick in the PDB column, and the document must be valid/verifiable."
+  ],
+  [
+    "सरकारी शब्दों का आसान मतलब",
+    "Government terms, in simple words"
+  ],
+  [
+    "Proof of Date of Birth — जन्मतिथि का प्रमाण।",
+    "Proof of Date of Birth."
+  ],
+  [
+    "Birth Registration Number — जन्म पंजीकरण का वही मूल नंबर।",
+    "Birth Registration Number — the original birth-registration reference."
+  ],
+  [
+    "अपडेट/Enrolment की रसीद पर दिया reference number।",
+    "Reference number printed on the update/enrolment acknowledgement."
+  ],
+  [
+    "शपथ-पत्र; UIDAI के तय Annexure और अपने केस के अनुसार।",
+    "A sworn statement using the UIDAI annexure relevant to the case."
+  ],
+  [
+    "सामान्य सीमा से आगे UIDAI की विशेष जाँच वाली प्रक्रिया।",
+    "A special UIDAI review process beyond the normal update limit."
+  ],
+  [
+    "जन्म-मृत्यु का पंजीकरण करने वाला सक्षम सरकारी अधिकारी/कार्यालय।",
+    "The competent government officer/office responsible for birth registration."
+  ],
+  [
+    "6. Aadhaar Centre पर सामान्य प्रक्रिया",
+    "6. General process at an Aadhaar Centre"
+  ],
+  [
+    "सही केंद्र खोजें",
+    "Find an authorised centre"
+  ],
+  [
+    "DOB update के लिए Aadhaar Enrolment/Update Centre या Aadhaar Seva Kendra जाएँ।",
+    "Visit an Aadhaar Enrolment/Update Centre or Aadhaar Seva Kendra for a DOB update."
+  ],
+  [
+    "नजदीकी Aadhaar Centre खोजें",
+    "Find a nearby Aadhaar Centre"
+  ],
+  [
+    "पहले सही केस और PDB तय करें",
+    "Identify the correct case and PDB first"
+  ],
+  [
+    "पुरानी DOB, update history, पहले जमा PDB और सही DOB वाले मूल प्रमाण को मिलाएँ।",
+    "Compare the existing DOB, update history, previously submitted PDB and original proof showing the correct DOB."
+  ],
+  [
+    "Affidavit / self-declaration केवल लागू होने पर",
+    "Use affidavit/self-declaration only where required"
+  ],
+  [
+    "Annexure I/IA, II/IIA या III/IIIA अलग-अलग स्थितियों के लिए हैं। एक affidavit को हर केस में इस्तेमाल न करें।",
+    "Annexures I/IA, II/IIA and III/IIIA apply to different situations. Do not use one affidavit for every case."
+  ],
+  [
+    "DOB स्क्रीन पर जाँचें और request जमा करें",
+    "Verify the DOB on screen and submit"
+  ],
+  [
+    "दिन/महीना/साल, नाम और दस्तावेज़ के विवरण को सबमिट से पहले जाँचें।",
+    "Check day/month/year, name and document details before submission."
+  ],
+  [
+    "रसीद/URN लें",
+    "Collect the acknowledgement/URN"
+  ],
+  [
+    "रसीद सुरक्षित रखें; बाद में यही status, rejection और exception follow-up में काम आएगी।",
+    "Keep the receipt safe; it is needed for status, rejection and exception follow-up."
+  ],
+  [
+    "myAadhaar पर उपलब्ध status service देखें",
+    "Check available status services on myAadhaar"
+  ],
+  [
+    "Appointment और centre links",
+    "Appointment and centre links"
+  ],
+  [
+    "मुफ्त UIDAI appointment बुक करें",
+    "Book a free UIDAI appointment"
+  ],
+  [
+    "Centre Locator खोलें",
+    "Open Centre Locator"
+  ],
+  [
+    "7. DOB कितनी बार बदल सकती है?",
+    "7. How many times can DOB be updated?"
+  ],
+  [
+    "पहली बार",
+    "First time"
+  ],
+  [
+    "सामान्य update route, आपके DOB status और पहले जमा प्रमाण के अनुसार।",
+    "Normal update route, based on DOB status and earlier proof."
+  ],
+  [
+    "दूसरी बार",
+    "Second time"
+  ],
+  [
+    "केवल exceptional subsequent-update process; Birth Certificate और Annexure I/IA की शर्त लागू।",
+    "Only through exceptional subsequent-update process; Birth Certificate and Annexure I/IA conditions apply."
+  ],
+  [
+    "तीसरी या आगे",
+    "Third or later"
+  ],
+  [
+    "कोई नया सामान्य quota नहीं। वही strict subsequent-update rules, UIDAI scrutiny और आगे update न कराने का undertaking।",
+    "No fresh ordinary quota. The same strict subsequent-update rules, UIDAI scrutiny and undertaking not to update again."
+  ],
+  [
+    "UIDAI की FAQ कहती है कि DOB सामान्यतः केवल एक बार अपडेट हो सकती है और आगे बदलाव exceptional circumstances में UIDAI के निर्देशों के अनुसार होगा। इसलिए “तीन बार पक्का बदल सकते हैं” या “limit cross होने पर सिर्फ affidavit से हो जाएगा” कहना गलत है।",
+    "UIDAI’s FAQ says DOB can normally be updated only once; any further change is for exceptional circumstances and must follow UIDAI’s instructions. It is incorrect to claim that three updates are guaranteed or that an affidavit alone bypasses the limit."
+  ],
+  [
+    "UIDAI का DOB update FAQ पढ़ें",
+    "Read UIDAI’s DOB update FAQ"
+  ],
+  [
+    "8. कितना शुल्क और कितना समय?",
+    "8. Fee and processing time"
+  ],
+  [
+    "UIDAI की प्रकाशित Aadhaar Seva Kendra शुल्क सूची में अलग से Demographic Update (जिसमें DOB शामिल है) का शुल्क ₹75 है। यदि demographic update उसी समय biometric update के साथ किया जाता है, तो UIDAI की सूची में demographic update निःशुल्क बताया गया है। भुगतान से पहले केंद्र पर प्रदर्शित वर्तमान शुल्क और रसीद देखें।",
+    "UIDAI’s published Aadhaar Seva Kendra fee list shows ₹75 for a separate Demographic Update (which includes DOB). If the demographic update is done together with a biometric update, UIDAI lists the demographic update as free. Check the current displayed fee and receipt before paying."
+  ],
+  [
+    "अपवाद/Regional Office scrutiny, दस्तावेज़ सत्यापन या State Portal जाँच में समय अलग-अलग लग सकता है। किसी निश्चित दिन में update होने की guarantee न मानें।",
+    "Exception/Regional Office scrutiny, document verification or State Portal checks can take different amounts of time. Do not assume a guaranteed completion date."
+  ],
+  [
+    "UIDAI की current fee list देखें",
+    "Check UIDAI’s current fee list"
+  ],
+  [
+    "9. आवेदन Reject हो जाए तो क्या करें?",
+    "9. What to do if the request is rejected"
+  ],
+  [
+    "URN और rejection reason लिख लें; बार-बार नया request न डालें।",
+    "Note the URN and rejection reason; do not keep filing new requests."
+  ],
+  [
+    "जाँचें कि पहले कौन-सा PDB दिया गया था—Birth Certificate या दूसरा document।",
+    "Check which PDB was submitted earlier—a Birth Certificate or another document."
+  ],
+  [
+    "Operator error है तो उसी पहले जमा PDB और enrolment/update record से प्रमाणित करें।",
+    "For operator error, substantiate it using the earlier PDB and enrolment/update record."
+  ],
+  [
+    "Subsequent update है तो सही Birth Certificate/BRN/Registrar और Annexure I/IA की शर्त मिलाएँ।",
+    "For a subsequent update, check the correct Birth Certificate/BRN/Registrar and Annexure I/IA requirements."
+  ],
+  [
+    "UIDAI के आधिकारिक ऑनलाइन grievance/contact विकल्प पर अपने URN के साथ लिखित मार्गदर्शन लें।",
+    "Use UIDAI’s official online grievance/contact options and include your URN."
+  ],
+  [
+    "10. Update के बाद क्या जाँचें?",
+    "10. What to check after the update"
+  ],
+  [
+    "e-Aadhaar डाउनलोड करके दिन, महीना और साल जाँचें।",
+    "Download e-Aadhaar and verify the day, month and year."
+  ],
+  [
+    "DOB Verified status और spelling/format जाँचें; गलती दिखे तो पुरानी receipt और कारण सहित UIDAI से पूछें।",
+    "Check the Verified status and date format; if there is an error, contact UIDAI with the earlier receipt and explanation."
+  ],
+  [
+    "Birth Certificate, PAN, Passport, school records या bank records अपने-आप update नहीं होते; हर विभाग का अलग process है।",
+    "Birth Certificate, PAN, Passport, school records and bank records do not update automatically; each authority has its own process."
+  ],
+  [
+    "Aadhaar number update के बाद भी वही रहता है।",
+    "The Aadhaar number remains the same after an update."
+  ],
+  [
+    "11. आधिकारिक लिंक और मदद",
+    "11. Official links and support"
+  ],
+  [
+    "अपना पूरा Aadhaar नंबर, OTP, biometric या unredacted दस्तावेज़ WhatsApp/chat में साझा न करें। Tanshu Online स्वतंत्र शैक्षिक मार्गदर्शन देता है; अंतिम निर्णय UIDAI का है।",
+    "Do not share your full Aadhaar number, OTP, biometrics or unredacted documents in WhatsApp/chat. Tanshu Online provides independent educational guidance; UIDAI makes the final decision."
+  ],
+  [
+    "स्रोत और संपादकीय नोट",
+    "Sources and editorial note"
+  ],
+  [
+    "यह गाइड UIDAI के 24 दिसंबर 2025 DOB SOP, 28 सितंबर 2026 के Annexure Corrigendum, UIDAI List IV (acceptable documents), UIDAI FAQ और Aadhaar Seva Kendra fee page से मिलाकर तैयार की गई है। 2026 Corrigendum ने कुछ declaration fields बदले; मूल DOB proof और subsequent-update conditions बने हुए हैं। अंतिम स्रोत जाँच: 28 दिसंबर 2026। नियम/दस्तावेज़/शुल्क बदल सकते हैं—आवेदन से पहले UIDAI की live PDF और आधिकारिक ऑनलाइन संपर्क/शिकायत विकल्प पर उपलब्ध नवीनतम निर्देश देखें।",
+    "This guide is based on UIDAI’s DOB SOP dated 24 December 2025, the 28 September 2026 Annexure Corrigendum, UIDAI List IV (acceptable documents), UIDAI FAQs and the Aadhaar Seva Kendra fee page. The 2026 corrigendum changed certain declaration fields; the core DOB proof and subsequent-update conditions remain. Last source review: 28 December 2026. Rules, documents and fees may change—recheck UIDAI’s live PDFs and the latest instructions on UIDAI’s official online contact/grievance channels before applying."
+  ],
+  [
+    "यह स्वतंत्र शैक्षिक मार्गदर्शन है, सरकारी सेवा/एजेंसी नहीं। आवेदन की स्वीकृति की गारंटी नहीं दी जाती।",
+    "Independent educational guidance, not a government service or agency. No application approval is guaranteed."
+  ],
+  [
+    "यह स्वतंत्र जानकारी और शैक्षिक मार्गदर्शन सेवा है। यह किसी सरकारी विभाग से संबद्ध नहीं है और किसी आवेदन की स्वीकृति की गारंटी नहीं देती। अंतिम निर्णय UIDAI का होता है।",
+    "Independent information and educational guidance. Not affiliated with any government department and does not guarantee application approval. Final decisions rest with UIDAI."
+  ],
+  [
+    "अभी पढ़ रहे हैं",
+    "READING NOW"
+  ]
+];
