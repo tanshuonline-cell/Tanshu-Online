@@ -1,4 +1,6 @@
 import { hmac, safeEqual } from '../csp/_auth';
+import * as aadhaarDobServerContent from './_guide-content/aadhaar-dob';
+import * as aadhaarNameServerContent from './_guide-content/aadhaar-name';
 interface Env { DB?:any; ADMIN_SECRET_TOKEN?:string; }
 function allowedOrigin(origin:string){return /^https:\/\/([a-z0-9-]+\.)?(tanshu-premium-guides|tanshu-online)\.pages\.dev$/i.test(origin)||origin==='https://tanshuonline.com'||origin==='https://www.tanshuonline.com';}
 function reply(data:unknown,status:number,origin:string){return new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store, private',...(origin?{'Access-Control-Allow-Origin':origin,'Vary':'Origin'}:{})}});}
@@ -29,7 +31,13 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
   const response:any={success:true,guide:{id:guide.id,slug:guide.slug,title:guide.title,description:guide.description},entitlements:granted};
   if(granted.includes('written')){
    if(Number(guide.blog_enabled)!==1||guide.blog_access_mode!=='paid')return reply({success:false,error:'Written guide access is currently unavailable.'},409,origin);
-   try{response.guide.content=JSON.parse(guide.blog_content_json||'{}');}catch{return reply({success:false,error:'Written guide content is temporarily unavailable.'},503,origin);}
+   let configuredContent:any={};
+   try{configuredContent=JSON.parse(guide.blog_content_json||'{}');}catch{return reply({success:false,error:'Written guide content is temporarily unavailable.'},503,origin);}
+   // Detailed guide datasets are imported only by this authenticated server route.
+   // They are never included in the public catalogue or the browser application bundle.
+   const serverContent=String(guide.slug)==='aadhaar-dob'?aadhaarDobServerContent:String(guide.slug)==='aadhaar-name'?aadhaarNameServerContent:null;
+   if(!serverContent&&!Object.keys(configuredContent||{}).length)return reply({success:false,error:'Written guide content is not configured yet.'},503,origin);
+   response.guide.content={...configuredContent, ...(serverContent?{serverContent}: {})};
   }
   if(granted.includes('audio')){
    if(Number(guide.audio_enabled)!==1||!guide.audio_source_url)return reply({success:false,error:'Included audio is not currently configured.'},409,origin);
