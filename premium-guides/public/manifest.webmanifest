@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "Tanshu Online Premium Guides",
+  "short_name": "Tanshu Guides",
+  "description": "Official-source-first guides for difficult government document processes.",
+  "lang": "hi-IN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f7f8",
+  "theme_color": "#101d2b",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
