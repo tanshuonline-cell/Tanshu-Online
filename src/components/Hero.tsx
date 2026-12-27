@@ -180,7 +180,7 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
           <div aria-hidden="true" className="absolute inset-[8%] rounded-[2.5rem] border border-amber-200/20 bg-gradient-to-br from-[#17345b]/65 via-[#0c1d38]/45 to-[#a47b35]/15 shadow-[0_30px_90px_rgba(0,0,0,.35)]" />
           <div aria-hidden="true" className="absolute -inset-2 rounded-[2.8rem] border border-white/[.06]" />
           <div className="relative w-full overflow-hidden rounded-[2rem] border border-[#D9BD7B]/55 bg-[#101f37] p-2 shadow-[0_28px_85px_rgba(0,0,0,.48)]">
-            <img src={profilePhoto} alt={isHindi ? 'तनशु ऑनलाइन संस्थापक' : 'Tanshu Online founder'} className="aspect-[4/5] w-full rounded-[1.5rem] object-cover object-center" loading="eager" />
+            <img src={profilePhoto} alt={isHindi ? 'तनशु ऑनलाइन संस्थापक' : 'Tanshu Online founder'} className="aspect-square w-full rounded-[1.5rem] object-contain object-center" loading="eager" />
             <div className="pointer-events-none absolute inset-x-2 bottom-2 rounded-b-[1.5rem] bg-gradient-to-t from-[#030b1a]/95 via-[#030b1a]/45 to-transparent px-5 pb-5 pt-16">
               <p className="text-[10px] font-bold uppercase tracking-[.24em] text-amber-200">{isHindi ? 'आपकी डिजिटल सेवा का साथी' : 'YOUR DIGITAL SERVICE PARTNER'}</p>
               <p className="mt-1 text-lg font-extrabold text-white sm:text-xl">TANSHU ONLINE</p>
