@@ -93,7 +93,7 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_18%_22%,rgba(48,91,119,.34),transparent_43%),radial-gradient(ellipse_at_45%_100%,rgba(13,54,79,.42),transparent_52%),linear-gradient(120deg,#142b3d_0%,#101d2b_72%)]" />
         <div className="absolute inset-y-[10%] left-[3%] w-[55%] border border-sky-100/10 bg-[linear-gradient(135deg,rgba(255,255,255,.035),rgba(18,49,70,.08)_55%,transparent)] shadow-[inset_0_0_70px_rgba(125,180,205,.035)]" />
         <div className="absolute inset-y-[16%] left-[7%] w-[47%] border-l border-y border-amber-200/15" />
-        <div className="absolute inset-0 opacity-[.16] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:64px_64px] [mask-image:linear-gradient(90deg,transparent_0%,#000_70%)]" />
+        <div className="absolute right-0 top-0 h-[230px] w-full opacity-[.16] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:64px_64px] [mask-image:linear-gradient(90deg,transparent_0%,#000_70%)] sm:h-[calc(100svh-76px)]" />
         <div className="absolute left-[7%] top-[10%] h-[2px] w-[16%] bg-gradient-to-r from-amber-200/65 to-transparent" />
         <div className="absolute bottom-[10%] left-[7%] h-px w-[30%] bg-gradient-to-r from-sky-100/25 via-amber-200/25 to-transparent" />
       </div>
