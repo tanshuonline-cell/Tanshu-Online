@@ -100,33 +100,35 @@ export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; 
   </div>
   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
    {items.map(item=><button key={item.id} type="button" onClick={()=>open(item.id)} className={`core-service-card group relative flex ${item.id==='premium-guides'?'min-h-[190px] sm:min-h-[198px]':'min-h-[142px] sm:min-h-[158px]'} overflow-hidden rounded-2xl border border-white/55 bg-gradient-to-br ${item.tone} p-3 text-left shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600`}>
-    <div className={`relative z-10 flex ${item.id==='premium-guides'?'w-[62%]':'w-[58%]'} flex-col items-start`}>
+    <div className={`relative z-10 flex ${item.id==='premium-guides'?'w-[68%] pr-1':'w-[58%]'} flex-col items-start`}>
      <span className={`mb-2 grid h-10 w-10 place-items-center rounded-xl shadow-md ${item.id==='premium-guides'?'bg-rose-950/80 text-amber-200':'bg-white/90 text-blue-900'}`}>{item.icon}</span>
      <strong className={`text-sm font-black leading-5 sm:text-base ${item.id==='premium-guides'?'text-white':'text-slate-950'}`}>{isHindi?item.hindi:item.title}</strong>
      <span className={`mt-1 text-[10px] font-semibold leading-4 sm:text-xs ${item.id==='premium-guides'?'text-rose-100':'text-slate-700'}`}>{isHindi?item.hiSubtitle:item.subtitle}</span>
-     {item.id==='premium-guides' && <span className="mt-1.5 max-w-full text-[9px] font-bold leading-[1.35] text-amber-100 sm:text-[10px]">{isHindi ? <>First / Middle / Surname • DOB • मोबाइल • Father / C/O<br/>Birth Certificate • PAN • अन्य दस्तावेज़ गाइड्स</> : <>First / Middle / Surname • DOB • Mobile • Father / C/O<br/>Birth Certificate • PAN • More document guides</>}</span>}
+     {item.id==='premium-guides' && <div className="mt-1.5 max-w-full space-y-0.5 text-[9px] font-extrabold leading-[1.35] sm:text-[10px]"><span className="block text-sky-200">{isHindi ? 'First / Middle / Surname • DOB • मोबाइल • Father / C/O' : 'First / Middle / Surname • DOB • Mobile • Father / C/O'}</span><span className="block text-amber-200">{isHindi ? 'Birth Certificate • PAN • अन्य दस्तावेज़ गाइड्स' : 'Birth Certificate • PAN • More document guides'}</span></div>}
      <span className={`mt-auto inline-flex items-center gap-1 pt-2 text-[11px] font-extrabold ${item.id==='premium-guides'?'text-amber-200':'text-blue-800'}`}>{isHindi?'देखें':'Explore'} <ArrowRight className="tanshu-cta-arrow" size={13}/></span>
     </div>
-    {item.id==='premium-guides' ? <div aria-hidden="true" className="absolute inset-y-2 right-1 flex w-[42%] items-center justify-center">
-      <div className="relative h-[150px] w-full max-w-[190px]">
-       <div className="absolute right-1 top-2 h-[112px] w-[72px] rotate-[10deg] rounded-lg border border-sky-200 bg-gradient-to-br from-sky-50 to-blue-100 p-1.5 shadow-lg">
-        <div className="flex items-center justify-between"><span className="text-[6px] font-black text-blue-950">PAN</span><span className="rounded bg-blue-800 px-1 py-0.5 text-[5px] font-black text-white">DEMO</span></div>
-        <div className="mt-3 space-y-1"><div className="h-1 w-full rounded bg-blue-300"/><div className="h-1 w-4/5 rounded bg-blue-200"/><div className="h-1 w-3/4 rounded bg-blue-200"/></div>
-        <div className="absolute bottom-2 left-1 right-1 text-center text-[5px] font-black leading-tight text-blue-900">SAMPLE<br/>NOT VALID</div>
+    {item.id==='premium-guides' ? <div aria-hidden="true" className="absolute inset-y-2 right-1 flex w-[29%] items-center justify-center">
+      <div className="relative h-[142px] w-full max-w-[132px]">
+       <div className="absolute right-0 top-2 h-[100px] w-[62px] rotate-[9deg] overflow-hidden rounded-lg border border-sky-200 bg-gradient-to-br from-sky-50 to-blue-100 p-1.5 shadow-lg">
+        <div className="flex items-center justify-between"><span className="text-[6px] font-black text-blue-950">PAN STYLE</span><span className="rounded bg-blue-800 px-1 py-0.5 text-[5px] font-black text-white">DEMO</span></div>
+        <div className="mt-3 flex h-8 items-center justify-center rounded bg-blue-100"><span className="h-5 w-5 rounded-full border-2 border-blue-400/70"/></div>
+        <div className="mt-2 h-1 w-full rounded bg-blue-300"/><div className="mt-1 h-1 w-4/5 rounded bg-blue-200"/>
+        <div className="absolute bottom-1 left-1 right-1 rounded bg-white/90 py-0.5 text-center text-[5px] font-black text-blue-900">SAMPLE • NOT VALID</div>
        </div>
-       <div className="absolute bottom-1 right-3 h-[108px] w-[76px] -rotate-[9deg] rounded-lg border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-100 p-1.5 shadow-lg">
+       <div className="absolute bottom-1 right-1 h-[96px] w-[64px] -rotate-[8deg] overflow-hidden rounded-lg border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-100 p-1.5 shadow-lg">
         <div className="text-center text-[6px] font-black leading-tight text-amber-950">BIRTH<br/>CERTIFICATE</div>
         <div className="mx-auto mt-2 h-5 w-5 rounded-full border-2 border-amber-400 bg-amber-100"/>
-        <div className="mt-2 space-y-1"><div className="h-1 w-full rounded bg-amber-300"/><div className="h-1 w-4/5 rounded bg-amber-200"/></div>
-        <div className="absolute bottom-2 left-1 right-1 text-center text-[5px] font-black leading-tight text-rose-800">DEMO • NOT VALID</div>
+        <div className="mt-2 h-1 w-full rounded bg-amber-300"/><div className="mt-1 h-1 w-4/5 rounded bg-amber-200"/>
+        <div className="absolute bottom-1 left-1 right-1 rounded bg-white/90 py-0.5 text-center text-[5px] font-black text-rose-800">DEMO • NOT VALID</div>
        </div>
-       <div className="absolute left-0 top-5 h-[112px] w-[82px] rotate-[2deg] rounded-lg border-2 border-rose-300 bg-gradient-to-br from-rose-50 via-white to-amber-50 p-1.5 shadow-2xl transition duration-300 group-hover:-translate-y-1">
-        <div className="flex items-center justify-between border-b border-rose-200 pb-1"><span className="text-[6px] font-black tracking-wide text-rose-950">AADHAAR</span><span className="rounded bg-rose-900 px-1 py-0.5 text-[5px] font-extrabold text-white">DEMO</span></div>
-        <div className="mt-2 flex items-center gap-1"><span className="grid h-5 w-5 place-items-center rounded-full bg-rose-200 text-[6px] font-black text-rose-950">PHOTO</span><span className="text-[6px] font-extrabold text-slate-700">NAME<br/>SURNAME</span></div>
-        <div className="mt-2 space-y-1"><div className="h-1 w-full rounded bg-slate-300"/><div className="h-1 w-4/5 rounded bg-slate-300"/><div className="h-1 w-2/3 rounded bg-slate-300"/></div>
-        <div className="mt-2 rounded bg-rose-100 px-1 py-1 text-center text-[5px] font-black leading-tight tracking-wide text-rose-900">SAMPLE • NOT VALID</div>
+       <div className="absolute left-0 top-4 h-[104px] w-[68px] rotate-[1deg] overflow-hidden rounded-xl border border-orange-200 bg-gradient-to-br from-orange-50 via-white to-emerald-50 shadow-2xl transition duration-300 group-hover:-translate-y-1">
+        <div className="h-2 w-full bg-gradient-to-r from-orange-400 via-white to-emerald-500"/>
+        <div className="flex items-center justify-between px-1 pt-1"><span className="text-[6px] font-black tracking-wide text-slate-800">AADHAAR</span><span className="rounded bg-rose-900 px-1 py-0.5 text-[5px] font-extrabold text-white">DEMO</span></div>
+        <div className="mx-auto mt-2 flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-orange-100 via-white to-emerald-100"><span className="text-[16px] font-black text-emerald-700">◎</span></div>
+        <div className="mx-1 mt-2 h-1 rounded bg-orange-200"/><div className="mx-1 mt-1 h-1 w-4/5 rounded bg-emerald-200"/>
+        <div className="absolute bottom-1 left-1 right-1 rounded bg-white/95 py-0.5 text-center text-[5px] font-black tracking-wide text-rose-900">DEMO • NOT VALID</div>
        </div>
-       <span className="absolute bottom-0 right-0 rounded-lg bg-amber-300 px-1.5 py-1 text-[7px] font-black tracking-wider text-rose-950 shadow">DOCUMENT GUIDES</span>
+       <span className="absolute bottom-0 right-0 rounded-lg bg-amber-300 px-1.5 py-1 text-[6px] font-black tracking-wider text-rose-950 shadow">DOCUMENT GUIDES</span>
       </div>
      </div> : item.id==='academy' ? <div className="absolute bottom-0 right-0 h-[92%] w-[48%]"><img src={media['academy.presenter']?.imageUrl || item.image} alt="" loading="lazy" className="h-full w-full object-cover object-center opacity-90 transition duration-300 group-hover:scale-105 [mask-image:linear-gradient(to_left,black_72%,transparent)]"/></div> : <img src={(media['showcase.'+item.id]?.imageUrl) || item.image} alt="" loading="lazy" className="absolute bottom-0 right-0 h-[92%] w-[48%] object-cover object-center opacity-90 transition duration-300 group-hover:scale-105 [mask-image:linear-gradient(to_left,black_72%,transparent)]"/>}
    </button>)}
