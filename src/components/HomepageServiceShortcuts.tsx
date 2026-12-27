@@ -134,45 +134,59 @@ export const HomepageFeatureHighlights: React.FC = () => {
   }
   const observer = new IntersectionObserver(entries => entries.forEach(entry => {
    if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); }
-  }), { threshold: 0.18, rootMargin: '0px 0px -4% 0px' });
+  }), { threshold: 0.12, rootMargin: '0px 0px -3% 0px' });
   cards.forEach(card => observer.observe(card));
   return () => observer.disconnect();
  }, []);
  const highlights = [
-  { id:'official', icon:<ShieldCheck size={22}/>, title:'Official Portals & References', hi:'आधिकारिक पोर्टल और संदर्भ', detail:'Find relevant official portals and reference links where available.', hiDetail:'जहाँ उपलब्ध हों, संबंधित सरकारी पोर्टल और मूल संदर्भ लिंक पहचानें।', checks:['Official links where available','Clear source direction'], hiChecks:['जहाँ उपलब्ध हों आधिकारिक लिंक','स्रोत तक पहुँचने का स्पष्ट रास्ता'] },
-  { id:'checklist', icon:<ClipboardCheck size={22}/>, title:'Know What You Need', hi:'ज़रूरी दस्तावेज़ पहले जानें', detail:'Understand common requirements and prepare before starting a service.', hiDetail:'सेवा शुरू करने से पहले सामान्य ज़रूरतें समझें और तैयारी करें।', checks:['Document guidance','Before-you-start clarity'], hiChecks:['दस्तावेज़ों की जानकारी','शुरू करने से पहले स्पष्टता'] },
-  { id:'steps', icon:<Route size={22}/>, title:'Clear Next Steps', hi:'आगे के कदम साफ़-साफ़', detail:'Explore practical explanations to understand what to do next.', hiDetail:'आगे क्या करना है, यह समझने के लिए आसान और उपयोगी जानकारी पाएँ।', checks:['Step-by-step explanations','Useful service pathways'], hiChecks:['स्टेप-बाय-स्टेप जानकारी','सेवा तक पहुँचने के रास्ते'] },
-  { id:'listen', icon:<Volume2 size={22}/>, title:'Read, Listen & Learn', hi:'पढ़ें, सुनें और सीखें', detail:'Use available learning formats, including audio on supported guides.', hiDetail:'उपलब्ध लर्निंग विकल्पों का उपयोग करें; समर्थित गाइड में ऑडियो भी।', checks:['Written learning resources','Audio where available'], hiChecks:['लिखित जानकारी और गाइड','जहाँ उपलब्ध हो ऑडियो'] },
+  { id:'official', icon:<ShieldCheck size={19}/>, title:'Official Portals', hi:'आधिकारिक पोर्टल', detail:'Useful official links and references.', hiDetail:'ज़रूरी आधिकारिक लिंक और संदर्भ।', check:'Verified source direction', hiCheck:'सही स्रोत की जानकारी' },
+  { id:'documents', icon:<ClipboardCheck size={19}/>, title:'Document Checklist', hi:'दस्तावेज़ चेकलिस्ट', detail:'Know common requirements first.', hiDetail:'ज़रूरी दस्तावेज़ पहले जानें।', check:'Prepare before you start', hiCheck:'शुरू करने से पहले तैयारी' },
+  { id:'steps', icon:<Route size={19}/>, title:'Clear Next Steps', hi:'आगे के साफ़ कदम', detail:'Understand the process step by step.', hiDetail:'प्रक्रिया को आसान चरणों में समझें।', check:'Practical guidance', hiCheck:'काम की आसान जानकारी' },
+  { id:'read-listen', icon:<Volume2 size={19}/>, title:'Read, Listen & Learn', hi:'पढ़ें, सुनें और सीखें', detail:'Guides and audio where available.', hiDetail:'गाइड और जहाँ उपलब्ध हो ऑडियो।', check:'Flexible learning formats', hiCheck:'सीखने के अलग-अलग तरीके' },
+  { id:'csc-tools', icon:<Wrench size={19}/>, title:'Smart CSC Tools', hi:'स्मार्ट CSC टूल्स', detail:'Digital tools for CSC & cyber cafes.', hiDetail:'CSC और साइबर कैफे के डिजिटल टूल।', check:'Useful work utilities', hiCheck:'काम के उपयोगी टूल' },
+  { id:'photo-studio', icon:<Sparkles size={19}/>, title:'Photo & PVC Makers', hi:'फोटो और PVC मेकर', detail:'Passport photo and PVC card tools.', hiDetail:'पासपोर्ट फोटो और PVC कार्ड टूल।', check:'Instant photo workflows', hiCheck:'तुरंत फोटो बनाने के विकल्प' },
+  { id:'premium-guides', icon:<Laptop size={19}/>, title:'Premium Guides', hi:'प्रीमियम गाइड्स', detail:'Understand Aadhaar and document topics.', hiDetail:'आधार और दस्तावेज़ की आसान गाइड।', check:'Practical written guidance', hiCheck:'आसान लिखित जानकारी' },
+  { id:'video-learning', icon:<Video size={19}/>, title:'Video Learning', hi:'वीडियो लर्निंग सेंटर', detail:'Learn through practical video lessons.', hiDetail:'प्रैक्टिकल वीडियो से नई चीज़ें सीखें।', check:'Topic-based tutorials', hiCheck:'विषय के अनुसार ट्यूटोरियल' },
+  { id:'academy', icon:<GraduationCap size={19}/>, title:'Learn & Earn', hi:'सीखो और कमाओ', detail:'Digital skills, creativity and AI.', hiDetail:'डिजिटल स्किल्स, क्रिएटिविटी और AI।', check:'Skills for growth', hiCheck:'आगे बढ़ने वाली स्किल्स' },
+  { id:'quick-services', icon:<Landmark size={19}/>, title:'Quick Govt Services', hi:'क्विक गवर्नमेंट सर्विसेज़', detail:'Aadhaar, PAN and state services.', hiDetail:'आधार, PAN और राज्य की सेवाएँ।', check:'Find a relevant service', hiCheck:'सही सेवा खोजें' },
+  { id:'digital-seva', icon:<FileText size={19}/>, title:'Digital Seva Center', hi:'डिजिटल सेवा सेंटर', detail:'Assistance for services and documents.', hiDetail:'सेवाओं और दस्तावेज़ों में सहायता।', check:'Guided service requests', hiCheck:'सहायता के साथ सेवा अनुरोध' },
+  { id:'sarkari-talk', icon:<BookOpen size={19}/>, title:'Sarkari Talk', hi:'सरकारी टॉक', detail:'Schemes, updates and public information.', hiDetail:'योजनाएँ, अपडेट और जनसेवा जानकारी।', check:'Helpful public information', hiCheck:'उपयोगी सरकारी जानकारी' },
  ];
- return <section aria-label={isHindi?'Tanshu Online की खास सुविधाएँ':'Tanshu Online highlights'} className="home-highlights relative isolate overflow-hidden border-b border-amber-300/20 bg-[#10172b] px-4 py-7 text-white sm:px-6 sm:py-9 lg:px-8">
+ return <section aria-label={isHindi?'Tanshu Online की खास सुविधाएँ':'Tanshu Online highlights'} className="home-highlights relative isolate overflow-hidden border-y border-amber-300/20 bg-[#10172b] px-3 py-4 text-white sm:px-5 sm:py-5 lg:px-8">
   <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_10%_0%,rgba(126,34,66,.24),transparent_42%),radial-gradient(ellipse_at_90%_100%,rgba(184,134,48,.13),transparent_38%)]"/>
   <div className="relative mx-auto max-w-7xl">
-   <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
-    <div><span className="text-[9px] font-black uppercase tracking-[.25em] text-amber-300">TANSHU ONLINE / THE EXPERIENCE</span><h2 className="mt-1 text-lg font-extrabold tracking-tight text-white sm:text-xl">{isHindi?'यहाँ आपको क्या-क्या मिलेगा':'A clearer way to move forward'}</h2></div>
-    <span className="text-[10px] font-semibold text-slate-400">{isHindi?'जानकारी • टूल्स • सीखना • सहायता':'Guidance • Tools • Learning • Support'}</span>
+   <div className="mb-3 flex flex-col items-center justify-center gap-1 text-center">
+    <span className="text-[9px] font-black uppercase tracking-[.25em] text-amber-300">TANSHU ONLINE — THE EXPERIENCE</span>
+    <h2 className="text-base font-extrabold tracking-tight text-white sm:text-lg">{isHindi?'यहाँ आपको क्या-क्या मिलेगा?':'What You’ll Find at Tanshu Online'}</h2>
+    <span className="text-[9px] font-semibold text-slate-400">{isHindi?'जानकारी • टूल्स • सीखना • सहायता':'Guidance • Tools • Learning • Support'}</span>
    </div>
-   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-    {highlights.map((item,index)=><article key={item.id} data-home-feature-card data-side={index%2===0?'left':'right'} className="home-highlight-card group relative rounded-2xl border border-white/10 bg-white/[.045] p-4 shadow-[0_12px_30px_-22px_rgba(0,0,0,.9)] backdrop-blur-sm sm:p-4">
-     <div className="flex items-center justify-between gap-3">
-      <span className="highlight-icon grid h-10 w-10 place-items-center rounded-xl border border-amber-300/20 bg-amber-300/[.09] text-amber-200">{item.icon}</span>
-      <span className="text-[10px] font-black tracking-[.2em] text-amber-300/80">0{index+1}</span>
+   <div className="home-highlights-track flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain pb-2" role="list" aria-label={isHindi?'वेबसाइट की सुविधाएँ':'Website features'}>
+    {highlights.map((item,index)=><article key={item.id} role="listitem" data-home-feature-card data-side={index%2===0?'left':'right'} className="home-highlight-card group relative flex min-h-[112px] w-[148px] shrink-0 snap-start flex-col rounded-xl border border-white/10 bg-white/[.045] p-2.5 shadow-[0_12px_30px_-22px_rgba(0,0,0,.9)] backdrop-blur-sm sm:w-[158px] sm:p-3">
+     <div className="flex items-center justify-between gap-2">
+      <span className="highlight-icon grid h-8 w-8 place-items-center rounded-lg border border-amber-300/20 bg-amber-300/[.09] text-amber-200">{item.icon}</span>
+      <span className="text-[9px] font-black tracking-[.16em] text-amber-300/80">0{index+1}</span>
      </div>
-     <h3 className="mt-3 text-sm font-extrabold leading-5 text-white">{isHindi?item.hi:item.title}</h3>
-     <p className="mt-1.5 min-h-[40px] text-[11px] leading-5 text-slate-300">{isHindi?item.hiDetail:item.detail}</p>
-     <ul className="mt-3 space-y-1.5">{(isHindi?item.hiChecks:item.checks).map((label,i)=><li key={label} className="flex items-center gap-2 text-[10px] font-semibold text-slate-200"><span className="highlight-check grid h-4 w-4 shrink-0 place-items-center rounded-full border border-amber-300/40 text-amber-300" style={{animationDelay:(index*160+i*260)+'ms'}}><Check size={10} strokeWidth={3}/></span>{label}</li>)}</ul>
+     <h3 className="mt-2 text-[11px] font-extrabold leading-[1.3] text-white">{isHindi?item.hi:item.title}</h3>
+     <p className="mt-1 text-[9px] leading-[1.4] text-slate-300">{isHindi?item.hiDetail:item.detail}</p>
+     <span className="mt-auto flex items-center gap-1 pt-1.5 text-[8px] font-bold text-slate-200"><span className="highlight-check grid h-3.5 w-3.5 shrink-0 place-items-center rounded-full border border-amber-300/40 text-amber-300" style={{animationDelay:(index*90)+'ms'}}><Check size={9} strokeWidth={3}/></span>{isHindi?item.hiCheck:item.check}</span>
     </article>)}
    </div>
   </div>
   <style>{`
-   .home-highlight-card { opacity:0; transform:translate3d(0,20px,0) scale(.985); transition:opacity .8s cubic-bezier(.2,.75,.25,1),transform .8s cubic-bezier(.2,.75,.25,1),border-color .35s ease,box-shadow .35s ease,background .35s ease; }
-   .home-highlight-card[data-side="left"] { transform:translate3d(-24px,16px,0) scale(.985); }
-   .home-highlight-card[data-side="right"] { transform:translate3d(24px,16px,0) scale(.985); }
+   .home-highlights-track { scrollbar-width:thin; scrollbar-color:rgba(245,190,75,.45) rgba(255,255,255,.06); }
+   .home-highlights-track::-webkit-scrollbar { height:5px; }
+   .home-highlights-track::-webkit-scrollbar-track { background:rgba(255,255,255,.06); border-radius:99px; }
+   .home-highlights-track::-webkit-scrollbar-thumb { background:rgba(245,190,75,.45); border-radius:99px; }
+   .home-highlight-card { opacity:0; transform:translate3d(0,16px,0) scale(.985); transition:opacity .95s cubic-bezier(.2,.75,.25,1),transform .95s cubic-bezier(.2,.75,.25,1),border-color .35s ease,box-shadow .35s ease,background .35s ease; }
+   .home-highlight-card[data-side="left"] { transform:translate3d(-18px,12px,0) scale(.985); }
+   .home-highlight-card[data-side="right"] { transform:translate3d(18px,12px,0) scale(.985); }
    .home-highlight-card.is-visible { opacity:1; transform:translate3d(0,0,0) scale(1); }
-   .home-highlight-card:hover,.home-highlight-card:focus-within { border-color:rgba(245,190,75,.9); background:rgba(255,255,255,.075); box-shadow:0 18px 38px -20px rgba(245,190,75,.28),inset 0 0 0 1px rgba(245,190,75,.16); transform:translate3d(0,-6px,0) scale(1.012); }
+   .home-highlight-card:hover { border-color:rgba(245,190,75,.9); background:rgba(255,255,255,.075); box-shadow:0 14px 28px -18px rgba(245,190,75,.28),inset 0 0 0 1px rgba(245,190,75,.16); transform:translate3d(0,-4px,0) scale(1.012); }
    .highlight-icon { transition:transform .5s cubic-bezier(.2,.8,.2,1),background .35s ease,box-shadow .35s ease; }
    .home-highlight-card:hover .highlight-icon { transform:translateY(-2px) rotate(-5deg); background:rgba(245,190,75,.16); box-shadow:0 0 22px rgba(245,190,75,.18); }
-   .highlight-check { opacity:.55; transform:scale(.72); }\n   .home-highlight-card.is-visible .highlight-check { animation:highlight-check-in .65s cubic-bezier(.2,.8,.2,1) both; }
-   @keyframes highlight-check-in { 0%{opacity:.15;transform:scale(.55) rotate(-25deg)} 65%{opacity:1;transform:scale(1.22) rotate(5deg)} 100%{opacity:1;transform:scale(1) rotate(0)} }
+   .highlight-check { opacity:.55; transform:scale(.72); }
+   .home-highlight-card.is-visible .highlight-check { animation:highlight-check-in .65s cubic-bezier(.2,.8,.2,1) both; }
+   @keyframes highlight-check-in { 0%{opacity:.15;transform:scale(.55) rotate(-25deg)} 65%{opacity:1;transform:scale(1.18) rotate(5deg)} 100%{opacity:1;transform:scale(1) rotate(0)} }
    .home-highlight-card:hover .lucide-volume-2 { animation:highlight-sound-wave 1.1s ease-in-out infinite; transform-origin:center; }
    @keyframes highlight-sound-wave { 0%,100%{transform:scale(1)} 50%{transform:scale(1.14)} }
    @media(prefers-reduced-motion:reduce){.home-highlight-card,.highlight-icon,.highlight-check{opacity:1;transform:none;transition:none;animation:none!important}.home-highlight-card:hover{transform:none}}
