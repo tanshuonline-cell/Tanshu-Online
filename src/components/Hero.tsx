@@ -98,7 +98,7 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
         <div className="absolute bottom-[10%] left-[7%] h-px w-[30%] bg-gradient-to-r from-sky-100/25 via-amber-200/25 to-transparent" />
       </div>
       <div className="pointer-events-none absolute inset-0 z-10">
-        <img src={heroImage} alt="" aria-hidden="true" className="absolute right-0 top-0 h-[230px] w-full object-contain object-right sm:h-full" fetchPriority="high" />
+        <img src={heroImage} alt="" aria-hidden="true" className="absolute right-0 top-0 h-[230px] w-full object-contain object-right sm:h-full sm:max-h-[calc(100svh-76px)]" fetchPriority="high" />
       </div>
 
       <div className="relative z-20 mx-auto flex min-h-[440px] w-full max-w-[1600px] flex-col items-start justify-center px-5 pb-10 pt-[250px] text-left sm:min-h-[500px] sm:px-8 sm:py-14 lg:min-h-[540px] lg:px-12">
