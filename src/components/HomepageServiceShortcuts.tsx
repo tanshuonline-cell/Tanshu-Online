@@ -30,7 +30,7 @@ const mainServices: MainService[] = [
     hiSubtitle: 'Aadhaar, PAN और राज्यवार दस्तावेज़ सेवाएँ आसानी से खोजें।',
     image: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=1200&q=85',
     mediaKey: 'showcase.quick-government',
-    tone: 'from-[#102b4d] via-[#173d62] to-[#10243f]',
+    tone: 'from-[#1e5b83] via-[#397fa0] to-[#e3a94f]',
     accent: 'text-amber-200',
     icon: <Landmark size={23} />,
   },
@@ -42,7 +42,7 @@ const mainServices: MainService[] = [
     hiSubtitle: 'Tanshu Online Premium Guides · आसान भाषा में सही और स्टेप-बाय-स्टेप जानकारी।',
     image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200&q=85',
     mediaKey: 'showcase.premium-guides',
-    tone: 'from-[#4a1029] via-[#791c3d] to-[#25152f]',
+    tone: 'from-[#8f234d] via-[#c64b70] to-[#e7b85c]',
     accent: 'text-amber-200',
     icon: <BookOpenCheck size={23} />,
   },
@@ -54,7 +54,7 @@ const mainServices: MainService[] = [
     hiSubtitle: 'सरकारी सेवाओं और दस्तावेज़ संबंधी आवेदनों में सहायता।',
     image: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1200&q=85',
     mediaKey: 'brand.digital-seva',
-    tone: 'from-[#3b1025] via-[#741d3b] to-[#25172d]',
+    tone: 'from-[#8a2948] via-[#b54d67] to-[#e2a15b]',
     accent: 'text-rose-100',
     icon: <FileText size={23} />,
   },
@@ -66,7 +66,7 @@ const mainServices: MainService[] = [
     hiSubtitle: 'प्रैक्टिकल वीडियो के माध्यम से जरूरी डिजिटल प्रक्रियाएँ सीखें।',
     image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200&q=85',
     mediaKey: 'showcase.video-learning',
-    tone: 'from-[#123c4b] via-[#14566a] to-[#102d42]',
+    tone: 'from-[#16768a] via-[#3c9fa5] to-[#e8b65d]',
     accent: 'text-cyan-100',
     icon: <PlayCircle size={23} />,
   },
@@ -78,7 +78,7 @@ const mainServices: MainService[] = [
     hiSubtitle: 'Online Courses, YouTube, एडिटिंग, AI और डिजिटल स्किल्स।',
     image: '/images/academy-presenters.jpg',
     mediaKey: 'academy.presenter',
-    tone: 'from-[#20204c] via-[#343078] to-[#192c50]',
+    tone: 'from-[#48428c] via-[#6f71b6] to-[#e5b85e]',
     accent: 'text-sky-100',
     icon: <GraduationCap size={23} />,
   },
@@ -90,7 +90,7 @@ const mainServices: MainService[] = [
     hiSubtitle: 'CSC ऑपरेटर और साइबर कैफे के लिए उपयोगी डिजिटल टूल्स।',
     image: '',
     mediaKey: 'showcase.csc-tools',
-    tone: 'from-[#4a2c12] via-[#875018] to-[#302316]',
+    tone: 'from-[#8b5722] via-[#c18a3e] to-[#e9c36d]',
     accent: 'text-amber-100',
     icon: <Wrench size={23} />,
   },
@@ -155,20 +155,20 @@ export const HomepageServiceShortcuts: React.FC<{
               key={item.id}
               type="button"
               onClick={() => open(item.id)}
-              className="group relative isolate flex min-h-[218px] overflow-hidden rounded-[24px] border border-slate-200 bg-slate-950 text-left shadow-[0_12px_30px_-18px_rgba(15,23,42,.55)] transition duration-300 hover:-translate-y-1 hover:border-amber-300/80 hover:shadow-[0_22px_42px_-18px_rgba(15,23,42,.48)] focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/70 sm:min-h-[236px]"
+              className="group relative isolate flex min-h-[218px] overflow-hidden rounded-[24px] border border-white/80 bg-gradient-to-br from-amber-50 via-rose-50 to-sky-50 text-left shadow-[0_14px_34px_-18px_rgba(67,45,54,.35)] transition duration-300 hover:-translate-y-1 hover:border-amber-300 hover:shadow-[0_24px_46px_-18px_rgba(67,45,54,.4)] focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/70 sm:min-h-[236px]"
               aria-label={isHindi ? item.hindi : item.title}
             >
-              <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-35 transition duration-700 group-hover:scale-[1.06] group-hover:opacity-45" />
-              <div className={`absolute inset-0 bg-gradient-to-br ${item.tone} opacity-[.94] mix-blend-multiply`} />
-              <div className="absolute inset-0 bg-[linear-gradient(115deg,rgba(5,15,30,.96)_0%,rgba(5,15,30,.72)_52%,rgba(5,15,30,.24)_100%)]" />
-              <div aria-hidden="true" className="absolute inset-3 rounded-[17px] border border-white/15 transition duration-300 group-hover:inset-2 group-hover:border-amber-200/45" />
+              <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-75 saturate-[1.12] transition duration-700 group-hover:scale-[1.045] group-hover:opacity-90" />
+              <div className={`absolute inset-0 bg-gradient-to-br ${item.tone} opacity-[.38]`} />
+              <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(31,22,39,.88)_0%,rgba(31,22,39,.58)_34%,rgba(31,22,39,.12)_72%,transparent_100%)]" />
+              <div aria-hidden="true" className="absolute inset-3 rounded-[17px] border border-white/45 transition duration-300 group-hover:inset-2 group-hover:border-amber-100/90" />
               <div aria-hidden="true" className="absolute -right-12 -top-16 h-40 w-40 rounded-full border border-white/10 transition duration-500 group-hover:scale-125 group-hover:border-amber-200/30" />
               <div className="relative z-10 flex w-full flex-col items-start p-5 sm:p-6">
                 <div className="mb-4 flex w-full items-center justify-between">
-                  <span className={`grid h-12 w-12 place-items-center rounded-2xl border border-white/20 bg-white/10 shadow-lg backdrop-blur-sm ${item.accent}`}>
+                  <span className={`grid h-12 w-12 place-items-center rounded-2xl border border-white/45 bg-white/20 shadow-lg backdrop-blur-sm ${item.accent}`}>
                     {item.icon}
                   </span>
-                  <span className="rounded-full border border-white/20 bg-black/20 px-2.5 py-1 text-[9px] font-extrabold tracking-[.16em] text-white/80">
+                  <span className="rounded-full border border-white/35 bg-white/20 px-2.5 py-1 text-[9px] font-extrabold tracking-[.16em] text-white">
                     0{index + 1} / 06
                   </span>
                 </div>
