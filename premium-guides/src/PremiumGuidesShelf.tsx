@@ -9,9 +9,17 @@ const buildEnv = (import.meta as any).env || {};
 const currentOrigin = typeof window !== 'undefined' ? window.location.origin : '';
 const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
 const isMainTanshuSite = currentHost === 'tanshu-online.pages.dev' || currentHost.endsWith('.tanshu-online.pages.dev') || currentHost === 'tanshuonline.com' || currentHost === 'www.tanshuonline.com';
-// The main site must call its own origin so Preview never falls through to Production.
-// A separately hosted Premium Guides frontend may use its explicit API base.
-const API = isMainTanshuSite ? currentOrigin : (buildEnv.VITE_PREMIUM_GUIDES_API_BASE || currentOrigin);
+const requestedApiBase = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('mediaApiBase') || '' : '';
+const safeRequestedApiBase = (() => {
+ try {
+  const url = new URL(requestedApiBase);
+  return url.protocol === 'https:' && (url.hostname === 'tanshu-online.pages.dev' || url.hostname.endsWith('.tanshu-online.pages.dev') || url.hostname === 'tanshuonline.com' || url.hostname === 'www.tanshuonline.com') ? url.origin : '';
+ } catch { return ''; }
+})();
+const isPremiumGuidesPreview = currentHost !== 'tanshu-premium-guides.pages.dev' && currentHost.endsWith('.tanshu-premium-guides.pages.dev');
+// Preview requires an explicit matching Preview API; production uses the main site's stable API.
+const defaultApiBase = buildEnv.VITE_PREMIUM_GUIDES_API_BASE || (isPremiumGuidesPreview ? '' : 'https://tanshu-online.pages.dev');
+const API = isMainTanshuSite ? currentOrigin : (safeRequestedApiBase || defaultApiBase);
 
 export default function PremiumGuidesShelf({language}:{language:'hi'|'en'}) {
  const hi=language==='hi';
