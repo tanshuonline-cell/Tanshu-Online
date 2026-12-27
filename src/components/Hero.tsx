@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, CreditCard, FileText, ShieldCheck } from 'lucide-react';
 import { UniversalSmartSearch } from './UniversalSmartSearch';
 import { ToolItem, GovernmentService, GovernmentScheme, VideoGuide } from '../types';
 import { useLanguage } from '../context/LanguageContext';
@@ -112,8 +112,25 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
 
       <div className="mx-auto flex min-h-[440px] w-full max-w-[1600px] flex-col items-start justify-center px-5 pb-10 pt-[250px] text-left sm:min-h-[500px] sm:px-8 sm:py-14 lg:min-h-[540px] lg:px-12">
         <div className="w-full max-w-[680px]">
+          <div aria-hidden="true" className="hero-doc-constellation relative mb-3 hidden h-[76px] w-[310px] md:block">
+            <div className="hero-doc-card hero-doc-card-back absolute left-[174px] top-[7px] flex h-[64px] w-[116px] flex-col justify-between rounded-xl border border-sky-200/45 bg-gradient-to-br from-slate-100 via-sky-50 to-slate-200 p-2 text-slate-700 shadow-[0_12px_28px_rgba(0,0,0,.32)]">
+              <div className="flex items-center justify-between"><FileText size={13}/><span className="text-[6px] font-black tracking-[.12em]">DOCUMENT</span></div>
+              <span className="text-[8px] font-extrabold tracking-[.12em]">SAMPLE FILE</span>
+              <span className="text-[6px] font-bold text-slate-500">ILLUSTRATION ONLY</span>
+            </div>
+            <div className="hero-doc-card hero-doc-card-pan absolute left-[88px] top-[2px] flex h-[66px] w-[120px] flex-col justify-between rounded-xl border border-amber-200/55 bg-gradient-to-br from-[#f8e7c2] via-[#f2d8a4] to-[#d8b77b] p-2 text-[#3e3020] shadow-[0_12px_28px_rgba(0,0,0,.34)]">
+              <div className="flex items-center justify-between"><CreditCard size={13}/><span className="text-[7px] font-black tracking-[.16em]">PAN · SAMPLE</span></div>
+              <span className="text-[9px] font-black tracking-[.12em]">DEMO CARD</span>
+              <span className="text-[6px] font-bold tracking-[.08em]">NOT A REAL ID</span>
+            </div>
+            <div className="hero-doc-card hero-doc-card-aadhaar absolute left-0 top-[8px] flex h-[66px] w-[124px] flex-col justify-between rounded-xl border border-rose-200/50 bg-gradient-to-br from-[#fff1e8] via-[#f8dfd2] to-[#e8c0b0] p-2 text-[#51352e] shadow-[0_12px_28px_rgba(0,0,0,.36)]">
+              <div className="flex items-center justify-between"><ShieldCheck size={13}/><span className="text-[7px] font-black tracking-[.12em]">AADHAAR · SAMPLE</span></div>
+              <span className="text-[9px] font-black tracking-[.1em]">DEMO CARD</span>
+              <span className="text-[6px] font-bold tracking-[.08em]">NOT A REAL ID</span>
+            </div>
+          </div>
           <div className="relative mb-4 w-full max-w-[640px]">
-            <p className="hero-text-enter hero-text-enter-1 mb-2 text-[9px] font-extrabold uppercase tracking-[.24em] text-amber-200 sm:text-[11px]">
+            <p className="hero-difference-motion hero-text-enter-1 mb-2 text-[9px] font-extrabold uppercase tracking-[.24em] text-amber-200 sm:text-[11px]">
               {isHindi ? 'तनशु ऑनलाइन की खासियत' : 'THE TANSHU ONLINE DIFFERENCE'}
             </p>
             <div className="relative border-b border-amber-300/45 pb-2 pl-3 sm:pb-2.5 sm:pl-4">
@@ -124,7 +141,7 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
               <span aria-hidden="true" className="absolute -bottom-[2px] right-[5%] h-[3px] w-20 -skew-x-[35deg] bg-gradient-to-r from-amber-300 to-yellow-100" />
             </div>
           </div>
-          <style>{" .hero-word-enter{display:inline-block}.hero-motion-active .hero-headline-reveal{animation:heroHeadlineReveal 1.1s cubic-bezier(.19,1,.22,1) both}.hero-motion-active .hero-word-enter{opacity:0;animation:heroWordArrive .95s cubic-bezier(.19,1,.22,1) both}.hero-motion-active .hero-word-enter-1{animation-delay:.12s}.hero-motion-active .hero-word-enter-2{animation-delay:.28s}.hero-motion-active .hero-word-enter-3{animation-delay:.44s}.hero-motion-active .hero-text-enter{opacity:0;animation:heroTextArrive .9s cubic-bezier(.19,1,.22,1) both}.hero-motion-active .hero-text-enter-1{animation-delay:.06s}.hero-motion-active .hero-text-enter-3{animation-delay:.52s}@keyframes heroWordArrive{from{opacity:0;transform:translate3d(24px,0,0);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}@keyframes heroTextArrive{from{opacity:0;transform:translate3d(18px,0,0);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}@keyframes heroHeadlineReveal{from{opacity:0;transform:translate3d(-14px,0,0);filter:blur(2px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}@media(prefers-reduced-motion:reduce){.hero-headline-reveal,.hero-word-enter,.hero-text-enter{animation:none;transform:none;filter:none;opacity:1}}"}</style>
+          <style>{" .hero-word-enter{display:inline-block}.hero-motion-active .hero-headline-reveal{animation:heroHeadlineReveal 1.1s cubic-bezier(.19,1,.22,1) both}.hero-motion-active .hero-word-enter{opacity:0;animation:heroWordArrive .95s cubic-bezier(.19,1,.22,1) both}.hero-motion-active .hero-word-enter-1{animation-delay:.12s}.hero-motion-active .hero-word-enter-2{animation-delay:.28s}.hero-motion-active .hero-word-enter-3{animation-delay:.44s}.hero-motion-active .hero-text-enter{opacity:0;animation:heroTextArrive .9s cubic-bezier(.19,1,.22,1) both}.hero-motion-active .hero-text-enter-1{animation-delay:.06s}.hero-motion-active .hero-text-enter-3{animation-delay:.52s}.hero-motion-active .hero-difference-motion{opacity:0;animation:heroTextArrive .9s cubic-bezier(.19,1,.22,1) both,heroDifferenceDrift 11s ease-in-out 1s infinite alternate}.hero-doc-card{transform-origin:center;backface-visibility:hidden}.hero-doc-card-aadhaar{animation:heroDocFloatA 6.8s ease-in-out infinite}.hero-doc-card-pan{animation:heroDocFloatB 7.6s ease-in-out -1.4s infinite}.hero-doc-card-back{animation:heroDocFloatC 8.2s ease-in-out -2.1s infinite}@keyframes heroDifferenceDrift{0%{transform:translate3d(-7px,0,0)}100%{transform:translate3d(11px,0,0)}}@keyframes heroDocFloatA{0%,100%{transform:translate3d(0,0,0) rotate(-7deg)}50%{transform:translate3d(-2px,-9px,0) rotate(-3deg)}}@keyframes heroDocFloatB{0%,100%{transform:translate3d(0,0,0) rotate(5deg)}50%{transform:translate3d(2px,-11px,0) rotate(9deg)}}@keyframes heroDocFloatC{0%,100%{transform:translate3d(0,0,0) rotate(9deg)}50%{transform:translate3d(2px,-7px,0) rotate(4deg)}}@keyframes heroWordArrive{from{opacity:0;transform:translate3d(24px,0,0);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}@keyframes heroTextArrive{from{opacity:0;transform:translate3d(18px,0,0);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}@keyframes heroHeadlineReveal{from{opacity:0;transform:translate3d(-14px,0,0);filter:blur(2px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}@media(prefers-reduced-motion:reduce){.hero-headline-reveal,.hero-word-enter,.hero-text-enter,.hero-difference-motion,.hero-doc-card{animation:none!important;transform:none;filter:none;opacity:1}}"}</style>
           <p className="hero-text-enter hero-text-enter-3 mt-3 max-w-[620px] text-base font-semibold leading-snug tracking-tight text-white/90 drop-shadow-[0_3px_14px_rgba(0,0,0,.6)] sm:text-xl lg:text-2xl">
             {isHindi ? <>आपके <span className="bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent">डिजिटल बिज़नेस</span> और ऑनलाइन सेवाओं के लिए एक ही जगह</> : <>One place for your <span className="bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-transparent">digital business</span> and online services</>}
           </p>          <div className="mt-4 grid w-full max-w-[560px] grid-cols-2 gap-1.5 sm:mt-5 sm:grid-cols-3 lg:grid-cols-3">
