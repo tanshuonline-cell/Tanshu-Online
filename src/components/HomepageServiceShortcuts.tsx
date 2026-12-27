@@ -161,14 +161,14 @@ export const HomepageFeatureHighlights: React.FC = () => {
     <span className="text-[9px] font-semibold text-slate-400">{isHindi?'जानकारी • टूल्स • सीखना • सहायता':'Guidance • Tools • Learning • Support'}</span>
    </div>
    <div className="home-highlights-track flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain pt-3 pb-3" role="list" aria-label={isHindi?'वेबसाइट की सुविधाएँ':'Website features'}>
-    {highlights.map((item,index)=><article key={item.id} role="listitem" data-home-feature-card data-side={index%2===0?'left':'right'} className="home-highlight-card group relative flex min-h-[112px] w-[148px] shrink-0 snap-start flex-col rounded-xl border border-white/10 bg-white/[.045] p-2.5 shadow-[0_12px_30px_-22px_rgba(0,0,0,.9)] backdrop-blur-sm sm:w-[158px] sm:p-3">
+    {highlights.map((item,index)=><article key={item.id} role="listitem" data-home-feature-card data-side={index%2===0?'left':'right'} className="home-highlight-card group relative flex min-h-[116px] w-[148px] shrink-0 snap-start flex-col rounded-xl border border-amber-200/20 bg-gradient-to-br from-[#1b2b49] via-[#25213f] to-[#421d36] p-2.5 shadow-[0_12px_30px_-22px_rgba(0,0,0,.9)] backdrop-blur-sm sm:w-[166px] sm:p-3">
      <div className="flex items-center justify-between gap-2">
-      <span className="highlight-icon grid h-8 w-8 place-items-center rounded-lg border border-amber-300/20 bg-amber-300/[.09] text-amber-200">{item.icon}</span>
+      <span className="highlight-icon grid h-8 w-8 place-items-center rounded-lg border border-amber-200/35 bg-gradient-to-br from-amber-200/20 to-rose-300/10 text-amber-200 shadow-[0_5px_18px_rgba(245,190,75,.12)]">{item.icon}</span>
       <span className="text-[9px] font-black tracking-[.16em] text-amber-300/80">0{index+1}</span>
      </div>
-     <h3 className="mt-2 text-[11px] font-extrabold leading-[1.3] text-white">{isHindi?item.hi:item.title}</h3>
-     <p className="mt-1 text-[9px] leading-[1.4] text-slate-300">{isHindi?item.hiDetail:item.detail}</p>
-     <span className="mt-auto flex items-center gap-1 pt-1.5 text-[8px] font-bold text-slate-200"><span className="highlight-check grid h-3.5 w-3.5 shrink-0 place-items-center rounded-full border border-amber-300/40 text-amber-300" style={{animationDelay:(index*90)+'ms'}}><Check size={9} strokeWidth={3}/></span>{isHindi?item.hiCheck:item.check}</span>
+     <h3 className="mt-2 text-[11px] font-extrabold leading-[1.35] text-amber-100 sm:text-xs">{isHindi?item.hi:item.title}</h3>
+     <p className="mt-1 text-[10px] leading-[1.5] text-slate-100 sm:text-[11px]">{isHindi?item.hiDetail:item.detail}</p>
+     <span className="mt-auto flex items-center gap-1 pt-1.5 text-[9px] font-bold text-emerald-200"><span className="highlight-check grid h-3.5 w-3.5 shrink-0 place-items-center rounded-full border border-amber-300/40 text-amber-300" style={{animationDelay:(index*90)+'ms'}}><Check size={9} strokeWidth={3}/></span>{isHindi?item.hiCheck:item.check}</span>
     </article>)}
    </div>
   </div>
@@ -277,22 +277,22 @@ export const HomepageIntroOverview: React.FC<{
   <div className="relative mx-auto max-w-7xl">
    <div className="mx-auto max-w-4xl text-center">
     <div className="mb-3 inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.24em] text-amber-300"><Sparkles size={14}/> TANSHU ONLINE / EXPLORE WHAT'S POSSIBLE</div>
-    <h2 id="homepage-overview-title" className="mx-auto inline-flex max-w-full items-center justify-center rounded-xl border border-amber-300/30 bg-gradient-to-r from-white/[.035] via-amber-200/[.10] to-white/[.035] px-4 py-2.5 text-3xl font-black leading-[1.08] tracking-tight text-white shadow-[0_12px_32px_-22px_rgba(245,190,75,.65)] sm:px-6 sm:py-3 sm:text-4xl lg:text-5xl">{isHindi?'आपकी अगली शुरुआत, सही जगह से।':'Your next step starts with the right place.'}</h2>
-    <p className="mx-auto mt-4 max-w-3xl text-sm leading-7 text-slate-300 sm:text-base">{isHindi?'Tanshu Online पर सरकारी सेवाओं की जानकारी, डिजिटल टूल्स, सीखने के संसाधन और बिज़नेस सॉल्यूशन—सबका परिचय यहीं पाएँ। अपनी ज़रूरत समझें और फिर सही विकल्प चुनें।':'Discover what Tanshu Online offers: government-service guidance, digital tools, learning resources and business solutions. Understand each option first, then explore the one that fits your need.'}</p>
+    <h2 id="homepage-overview-title" className="mx-auto inline-flex max-w-full items-center justify-center rounded-xl border border-amber-300/45 bg-gradient-to-r from-[#411a35]/90 via-[#34243b]/95 to-[#55351d]/85 px-4 py-3 text-3xl font-black leading-[1.08] tracking-tight text-amber-100 shadow-[0_14px_38px_-18px_rgba(245,190,75,.5)] sm:px-6 sm:py-3.5 sm:text-4xl lg:text-5xl">{isHindi?'आपकी अगली शुरुआत, सही जगह से।':'Your next step starts with the right place.'}</h2>
+    <p className="mx-auto mt-4 max-w-3xl text-sm font-medium leading-7 text-slate-100 sm:text-base">{isHindi?'Tanshu Online पर सरकारी सेवाओं की जानकारी, डिजिटल टूल्स, सीखने के संसाधन और बिज़नेस सॉल्यूशन—सबका परिचय यहीं पाएँ। अपनी ज़रूरत समझें और फिर सही विकल्प चुनें।':'Discover what Tanshu Online offers: government-service guidance, digital tools, learning resources and business solutions. Understand each option first, then explore the one that fits your need.'}</p>
    </div>
    <div className="mt-10 space-y-10">
     {groups.map(group=><section key={group.id} aria-labelledby={'overview-'+group.id}>
      <div className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-3">
-      <div><div className="mb-1 flex items-center gap-2 text-[10px] font-black uppercase tracking-[.2em] text-amber-300"><span>{group.number}</span><span className="h-px w-8 bg-amber-300/60"/>{group.icon}<span>TANSHU ONLINE</span></div><h3 id={'overview-'+group.id} className="inline-flex items-center rounded-lg border border-amber-300/25 bg-gradient-to-r from-white/[.04] via-amber-200/[.10] to-white/[.04] px-3 py-1.5 text-xl font-extrabold text-white shadow-[0_8px_24px_-18px_rgba(245,190,75,.55)] sm:text-2xl">{isHindi?group.hindi:group.title}</h3></div>
-      <p className="max-w-xl text-xs leading-5 text-slate-400 sm:text-sm">{isHindi?group.hiIntro:group.intro}</p>
+      <div><div className="mb-1 flex items-center gap-2 text-[10px] font-black uppercase tracking-[.2em] text-amber-300"><span>{group.number}</span><span className="h-px w-8 bg-amber-300/60"/>{group.icon}<span>TANSHU ONLINE</span></div><h3 id={'overview-'+group.id} className="inline-flex items-center rounded-lg border border-amber-300/45 bg-gradient-to-r from-[#4b1d39]/80 via-[#39243b]/90 to-[#57351f]/75 px-3.5 py-2 text-xl font-black text-amber-100 shadow-[0_9px_26px_-16px_rgba(245,190,75,.55)] sm:text-2xl">{isHindi?group.hindi:group.title}</h3></div>
+      <p className="max-w-xl text-xs font-medium leading-6 text-slate-100 sm:text-sm">{isHindi?group.hiIntro:group.intro}</p>
      </div>
      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {group.cards.map((card,index)=><article key={card.id} className="overview-card flex min-h-[250px] flex-col rounded-2xl border border-white/15 bg-gradient-to-br from-[#17233c] via-[#172039] to-[#291a31] p-4 shadow-[0_16px_35px_-24px_rgba(0,0,0,.9)] sm:p-5" data-overview-card data-side={index%2===0?"left":"right"} style={{transitionDelay:(index*90)+'ms'}}>
-       <div className="flex items-center justify-between gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl border border-amber-200/25 bg-white/10 text-amber-200">{card.icon}</span><span className="text-[10px] font-black tracking-[.2em] text-amber-300">{String(index+1).padStart(2,'0')}</span></div>
-       <h4 className="mt-4 text-base font-extrabold leading-6 text-white">{isHindi?card.hindi:card.title}</h4>
-       <p className="mt-2 text-xs leading-5 text-slate-300">{isHindi?card.hiDescription:card.description}</p>
-       <ul className="mt-3 space-y-2 text-[11px] leading-5 text-slate-300">{(isHindi?card.hiPoints:card.points).map(point=><li key={point} className="flex gap-2"><span className="mt-1 text-amber-300">•</span><span>{point}</span></li>)}</ul>
-       <button type="button" onClick={card.onClick} className="mt-auto inline-flex items-center gap-2 self-start pt-5 text-xs font-extrabold text-amber-200 transition-all duration-300 hover:gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">{isHindi?card.hiAction:card.action}<ArrowRight size={15}/></button>
+      {group.cards.map((card,index)=><article key={card.id} className="overview-card flex min-h-[250px] flex-col rounded-2xl border border-amber-100/20 bg-gradient-to-br from-[#1b2d4b] via-[#25213f] to-[#421f39] p-4 shadow-[0_16px_35px_-24px_rgba(0,0,0,.9)] sm:p-5" data-overview-card data-side={index%2===0?"left":"right"} style={{transitionDelay:(index*90)+'ms'}}>
+       <div className="flex items-center justify-between gap-3"><span className="overview-icon grid h-10 w-10 place-items-center rounded-xl border border-amber-200/40 bg-gradient-to-br from-amber-200/20 to-rose-300/10 text-amber-200 shadow-[0_7px_20px_rgba(245,190,75,.13)]">{card.icon}</span><span className="text-[10px] font-black tracking-[.2em] text-amber-300">{String(index+1).padStart(2,'0')}</span></div>
+       <h4 className="overview-card-title mt-4 text-base font-black leading-6 text-amber-100 sm:text-lg">{isHindi?card.hindi:card.title}</h4>
+       <p className="overview-card-description mt-2 text-[13px] font-medium leading-6 text-slate-100">{isHindi?card.hiDescription:card.description}</p>
+       <ul className="overview-card-points mt-3 space-y-2 text-xs font-medium leading-6 text-slate-100">{(isHindi?card.hiPoints:card.points).map(point=><li key={point} className="flex gap-2"><span className="mt-1 text-rose-300">✦</span><span>{point}</span></li>)}</ul>
+       <button type="button" onClick={card.onClick} className="overview-card-action mt-auto inline-flex items-center gap-2 self-start rounded-lg border border-amber-200/25 bg-amber-200/[.08] px-3 py-2.5 text-xs font-black text-amber-200 transition-all duration-300 hover:gap-3 hover:border-amber-200/60 hover:bg-amber-200/[.15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">{isHindi?card.hiAction:card.action}<ArrowRight size={15}/></button>
       </article>)}
      </div>
     </section>)}
@@ -301,8 +301,8 @@ export const HomepageIntroOverview: React.FC<{
   <style>{`
    .overview-card { opacity:0; transform:translate3d(-28px,0,0); transition:opacity .85s cubic-bezier(.2,.75,.25,1), transform .85s cubic-bezier(.2,.75,.25,1), border-color .35s ease, box-shadow .35s ease, background .35s ease; }
    .overview-card[data-side="right"] { transform:translate3d(28px,0,0); }
-   .overview-card.is-visible { opacity:1; transform:translate3d(0,0,0); }\n   .overview-card:hover { border-color:rgba(245,190,75,.88); box-shadow:0 22px 42px -22px rgba(245,190,75,.25),inset 0 0 0 1px rgba(245,190,75,.14); transform:translate3d(0,-7px,0); }
-   @media (prefers-reduced-motion: reduce) { .overview-card { opacity:1; transform:none; transition:none; } }
+   .overview-card.is-visible { opacity:1; transform:translate3d(0,0,0); }\n   .overview-icon { opacity:.65; transform:translateY(7px) scale(.82); }\n   .overview-card.is-visible .overview-icon { animation:overview-icon-arrive .7s cubic-bezier(.2,.8,.2,1) .04s both; }\n   .overview-card-title,.overview-card-description,.overview-card-points,.overview-card-action { opacity:0; transform:translateY(9px); }\n   .overview-card.is-visible .overview-card-title { animation:overview-text-arrive .6s ease .18s both; }\n   .overview-card.is-visible .overview-card-description { animation:overview-text-arrive .6s ease .3s both; }\n   .overview-card.is-visible .overview-card-points { animation:overview-text-arrive .6s ease .42s both; }\n   .overview-card.is-visible .overview-card-action { animation:overview-text-arrive .6s ease .54s both; }\n   @keyframes overview-icon-arrive { 0%{opacity:0;transform:translateY(9px) scale(.72) rotate(-12deg)} 75%{opacity:1;transform:translateY(-1px) scale(1.08) rotate(3deg)} 100%{opacity:1;transform:translateY(0) scale(1) rotate(0)} }\n   @keyframes overview-text-arrive { to { opacity:1; transform:translateY(0); } }\n   .overview-card:hover { border-color:rgba(245,190,75,.88); box-shadow:0 22px 42px -22px rgba(245,190,75,.25),inset 0 0 0 1px rgba(245,190,75,.14); transform:translate3d(0,-7px,0); }
+   @media (prefers-reduced-motion: reduce) { .overview-card,.overview-icon,.overview-card-title,.overview-card-description,.overview-card-points,.overview-card-action { opacity:1; transform:none; transition:none; animation:none!important; } }
   `}</style>
  </section>;
 };
