@@ -21,7 +21,7 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
   const { isHindi } = useLanguage();
   const serviceLines = isHindi ? SERVICE_LINES_HI : SERVICE_LINES_EN;
   const { media } = useSiteMedia();
-  const [content, setContent] = useState<{ heroImage?: string; profilePhoto?: string }>({});
+  const [content, setContent] = useState<{ heroImage?: string }>({});
   const [typedLine, setTypedLine] = useState(0);
   const [typedCharacters, setTypedCharacters] = useState(0);
   const [heroMotionActive, setHeroMotionActive] = useState(false);
@@ -86,16 +86,16 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
 
   const heroMedia = media['homepage.hero'];
   const heroImage = heroMedia?.imageUrl || content.heroImage || HERO_IMAGE;
-  const profilePhoto = content.profilePhoto || '/assets/aistudio/WhatsApp_Image_2026-10-31_at_4.17.05_PM_d70d41a1.jpeg';
 
   return (
-    <section ref={heroSectionRef} id="home" className={`relative isolate w-full overflow-hidden border-b border-[#D5B56C]/25 bg-[#06132c] text-white ${heroMotionActive ? 'hero-motion-active' : ''}`}>
-      <div className="pointer-events-none absolute inset-0 -z-20 opacity-[.13]">
-        <img src={heroImage} alt="" aria-hidden="true" className="h-full w-full object-cover object-center" fetchPriority="high" />
+    <section ref={heroSectionRef} id="home" className={`relative isolate w-full overflow-hidden border-b border-[#d7ad67]/30 text-white ${heroMotionActive ? 'hero-motion-active' : ''}`} style={{ background: 'radial-gradient(ellipse at 77% 42%, #25435a 0%, #172b3d 26%, #101d2b 62%)' }}>
+      <div className="absolute inset-0 -z-20">
+        <img src={heroImage} alt="" aria-hidden="true" className="absolute right-0 top-0 h-[230px] w-full object-contain object-right sm:h-full" fetchPriority="high" />
+
       </div>
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_16%_8%,rgba(35,91,170,.24),transparent_42%),radial-gradient(ellipse_at_86%_72%,rgba(190,145,63,.12),transparent_38%),linear-gradient(115deg,rgba(3,10,28,.97),rgba(5,20,45,.94)_58%,rgba(7,22,43,.96))]" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 opacity-[.16] [background-image:linear-gradient(rgba(208,183,126,.16)_1px,transparent_1px),linear-gradient(90deg,rgba(208,183,126,.16)_1px,transparent_1px)] [background-size:54px_54px] [mask-image:linear-gradient(90deg,black,transparent_92%)]" />
-      <div className="mx-auto grid min-h-[560px] w-full max-w-[1600px] items-center gap-9 px-5 py-10 text-left sm:px-8 sm:py-14 lg:min-h-[620px] lg:grid-cols-[minmax(0,1.12fr)_minmax(320px,.88fr)] lg:gap-12 lg:px-12">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 opacity-[.16] [background-image:linear-gradient(rgba(255,255,255,.9)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.9)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:linear-gradient(90deg,transparent,#000_70%)]" />
+
+      <div className="mx-auto flex min-h-[440px] w-full max-w-[1600px] flex-col items-start justify-center px-5 pb-10 pt-[250px] text-left sm:min-h-[500px] sm:px-8 sm:py-14 lg:min-h-[540px] lg:px-12">
         <div className="w-full max-w-[760px]">
           <div className="relative mb-3 w-full max-w-[630px] sm:mb-3.5">
             <div className="relative max-w-[520px] overflow-hidden bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 px-3.5 py-0.5 shadow-[0_5px_18px_rgba(245,158,11,.2)] sm:px-4 sm:py-1" style={{ clipPath: 'polygon(5% 0, 100% 0, 95% 100%, 0 100%)' }}>
@@ -176,19 +176,6 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
             </div>
           </div>
         </div>
-        <aside className="relative mx-auto flex w-full max-w-[470px] items-center justify-center lg:mx-0 lg:ml-auto lg:max-w-[500px]" aria-label={isHindi ? 'तनशु ऑनलाइन संस्थापक की तस्वीर' : 'Tanshu Online founder portrait'}>
-          <div aria-hidden="true" className="absolute inset-[8%] rounded-[2.5rem] border border-amber-200/20 bg-gradient-to-br from-[#17345b]/65 via-[#0c1d38]/45 to-[#a47b35]/15 shadow-[0_30px_90px_rgba(0,0,0,.35)]" />
-          <div aria-hidden="true" className="absolute -inset-2 rounded-[2.8rem] border border-white/[.06]" />
-          <div className="relative w-full overflow-hidden rounded-[2rem] border border-[#D9BD7B]/55 bg-[#101f37] p-2 shadow-[0_28px_85px_rgba(0,0,0,.48)]">
-            <img src={profilePhoto} alt={isHindi ? 'तनशु ऑनलाइन संस्थापक' : 'Tanshu Online founder'} className="aspect-square w-full rounded-[1.5rem] object-contain object-center" loading="eager" />
-            <div className="pointer-events-none absolute inset-x-2 bottom-2 rounded-b-[1.5rem] bg-gradient-to-t from-[#030b1a]/95 via-[#030b1a]/45 to-transparent px-5 pb-5 pt-16">
-              <p className="text-[10px] font-bold uppercase tracking-[.24em] text-amber-200">{isHindi ? 'आपकी डिजिटल सेवा का साथी' : 'YOUR DIGITAL SERVICE PARTNER'}</p>
-              <p className="mt-1 text-lg font-extrabold text-white sm:text-xl">TANSHU ONLINE</p>
-            </div>
-          </div>
-          <span aria-hidden="true" className="absolute -right-2 top-[12%] h-16 w-16 rounded-full border border-amber-200/20 bg-amber-200/[.04] blur-[1px]" />
-          <span aria-hidden="true" className="absolute -bottom-3 left-[12%] h-20 w-20 rounded-full border border-sky-200/15 bg-sky-200/[.03]" />
-        </aside>
       </div>
     </section>
   );
