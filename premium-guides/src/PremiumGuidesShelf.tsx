@@ -1,70 +1,65 @@
 import { useEffect, useState } from 'react';
 import { LockKeyhole, X } from 'lucide-react';
 
-type Item = { id:string; slug:string; title:string; description:string; homepage_featured:boolean;
- blog:{access:'free'|'paid';price:number;content:any}|null;
- audio:{source_type:string;source_url:string}|null;
- video:{status?:'coming-soon'|'available';access:'free'|'paid';price:number;title:string;description:string;thumbnail_url:string|null;lesson_count?:number;source_type?:string;source_url?:string}|null };
-const buildEnv = (import.meta as any).env || {};
-const currentOrigin = typeof window !== 'undefined' ? window.location.origin : '';
-const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
-const isMainTanshuSite = currentHost === 'tanshu-online.pages.dev' || currentHost.endsWith('.tanshu-online.pages.dev') || currentHost === 'tanshuonline.com' || currentHost === 'www.tanshuonline.com';
-const requestedApiBase = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('mediaApiBase') || '' : '';
-const safeRequestedApiBase = (() => {
- try {
-  const url = new URL(requestedApiBase);
-  return url.protocol === 'https:' && (url.hostname === 'tanshu-online.pages.dev' || url.hostname.endsWith('.tanshu-online.pages.dev') || url.hostname === 'tanshuonline.com' || url.hostname === 'www.tanshuonline.com') ? url.origin : '';
- } catch { return ''; }
-})();
-const isPremiumGuidesPreview = currentHost !== 'tanshu-premium-guides.pages.dev' && currentHost.endsWith('.tanshu-premium-guides.pages.dev');
-// Preview requires an explicit matching Preview API; production uses the main site's stable API.
-const defaultApiBase = buildEnv.VITE_PREMIUM_GUIDES_API_BASE || (isPremiumGuidesPreview ? '' : 'https://tanshu-online.pages.dev');
-const API = isMainTanshuSite ? currentOrigin : (safeRequestedApiBase || defaultApiBase);
+type Item={id:string;slug:string;title:string;description:string;blog?:{access:'free'|'paid';price:number}|null;video?:{status?:'coming-soon'|'available'}|null};
+const host=typeof window!=='undefined'?window.location.hostname:'';
+const origin=typeof window!=='undefined'?window.location.origin:'';
+const env=(import.meta as any).env||{};
+const isPreview=host==='tanshu-premium-guides.pages.dev'||host.endsWith('.tanshu-premium-guides.pages.dev');
+const isMain=host==='tanshu-online.pages.dev'||host.endsWith('.tanshu-online.pages.dev')||host==='tanshuonline.com'||host==='www.tanshuonline.com';
+const API=(isPreview||isMain)?origin:(env.VITE_PREMIUM_GUIDES_API_BASE||'');
+const tokenKey=(id:string)=>'pg_package_access_'+id;
 
-export default function PremiumGuidesShelf({language}:{language:'hi'|'en'}) {
+export default function PremiumGuidesShelf({language}:{language:'hi'|'en'}){
  const hi=language==='hi';
  const [items,setItems]=useState<Item[]>([]);
- const [chosen,setChosen]=useState<{item:Item;kind:'blog'|'video'}|null>(null);
+ const [chosen,setChosen]=useState<Item|null>(null);
  const [phone,setPhone]=useState('');
  const [email,setEmail]=useState('');
  const [notice,setNotice]=useState('');
  const [busy,setBusy]=useState(false);
- const [opened,setOpened]=useState<any>(null);
  const [restoreOpen,setRestoreOpen]=useState(false);
  const [restoreRef,setRestoreRef]=useState('');
  const [restorePhone,setRestorePhone]=useState('');
- useEffect(()=>{fetch(API+'/api/premium-guides',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d.success&&Array.isArray(d.guides))setItems(d.guides);}).catch(()=>{});},[]);
- const key=(id:string,kind:string)=>'pg_access_'+id+'_'+kind;
-
- useEffect(()=>{const openRestore=()=>setRestoreOpen(true);window.addEventListener('premium-guides:open-restore',openRestore);return()=>window.removeEventListener('premium-guides:open-restore',openRestore);},[]);
-
- useEffect(()=>{const orderId=new URLSearchParams(location.search).get('pg_order_id');if(!orderId)return;let live=true;const savedPhone=sessionStorage.getItem('pg_checkout_phone_'+orderId)||'';(async()=>{setBusy(true);setNotice(hi?'भुगतान सत्यापित किया जा रहा है…':'Verifying payment…');try{const r=await fetch(API+'/api/premium-guides/verify-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId,customerPhone:savedPhone})});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||'Payment verification failed');if(d.isPaid&&d.accessToken){localStorage.setItem(key(d.guideId,d.contentType),d.accessToken);sessionStorage.removeItem('pg_checkout_phone_'+orderId);setNotice(hi?'भुगतान सत्यापित। अब गाइड खोल सकते हैं।':'Payment verified. You can now open your content.');}else setNotice(hi?'भुगतान अभी पुष्टि नहीं हुआ। कंटेंट लॉक रहेगा।':'Payment is not confirmed yet. Content remains locked.');}catch(e){if(live)setNotice(e instanceof Error?e.message:'Payment verification failed.');}finally{if(live){setBusy(false);const u=new URL(location.href);u.searchParams.delete('pg_order_id');history.replaceState({},'',u.toString());}}})();return()=>{live=false;};},[]);
- useEffect(()=>{const onBuy=(event:Event)=>{const guideId=(event as CustomEvent<{guideId:string}>).detail?.guideId;const item=items.find(entry=>entry.id===guideId||entry.slug===guideId);if(!item?.video||item.video.status==='coming-soon'||item.video.lesson_count===0){setNotice(hi?'इस गाइड का वीडियो अभी खरीदने के लिए उपलब्ध नहीं है।':'This guide video is not available for purchase yet.');return;}setChosen({item,kind:'video'});setNotice('');};window.addEventListener('premium-guides:buy-video',onBuy);return()=>window.removeEventListener('premium-guides:buy-video',onBuy);},[items,hi]);
+ useEffect(()=>{if(!API){setNotice(hi?'Preview API configure नहीं है।':'Preview API is not configured.');return;}fetch(API+'/api/premium-guides',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d.success&&Array.isArray(d.guides))setItems(d.guides);}).catch(()=>setNotice(hi?'गाइड सूची लोड नहीं हो सकी।':'Unable to load the guide catalogue.'));},[hi]);
+ useEffect(()=>{const open=()=>setRestoreOpen(true);window.addEventListener('premium-guides:open-restore',open);return()=>window.removeEventListener('premium-guides:open-restore',open);},[]);
+ useEffect(()=>{const buy=(event:Event)=>{const guideId=(event as CustomEvent<{guideId:string}>).detail?.guideId;const item=items.find(x=>x.id===guideId||x.slug===guideId);if(!item){setNotice(hi?'यह गाइड अभी catalogue में उपलब्ध नहीं है।':'This guide is not currently in the catalogue.');return;}setChosen(item);setNotice('');};window.addEventListener('premium-guides:buy-written-audio',buy);return()=>window.removeEventListener('premium-guides:buy-written-audio',buy);},[items,hi]);
+ useEffect(()=>{
+  const params=new URLSearchParams(location.search);const orderId=params.get('pg_package_order_id');if(!orderId)return;
+  let live=true;const savedPhone=sessionStorage.getItem('pg_package_phone_'+orderId)||'';
+  (async()=>{setBusy(true);setNotice(hi?'Cashfree भुगतान सत्यापित किया जा रहा है…':'Verifying Cashfree payment…');try{
+   if(!API)throw new Error('Preview API is not configured.');
+   const response=await fetch(API+'/api/premium-guides/verify-package-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId,customerPhone:savedPhone})});
+   const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||'Payment verification failed.');
+   if(result.isPaid&&result.accessToken){localStorage.setItem(tokenKey(result.guideId),result.accessToken);sessionStorage.removeItem('pg_package_phone_'+orderId);if(live)setNotice(hi?'भुगतान verify हो गया। गाइड खोलने पर access मिलेगा।':'Payment verified. Open the guide to access your purchase.');}
+   else if(live)setNotice(hi?'भुगतान की पुष्टि अभी नहीं हुई; गाइड locked रहेगी।':'Payment is not confirmed yet; the guide remains locked.');
+  }catch(e){if(live)setNotice(e instanceof Error?e.message:'Payment verification failed.');}finally{if(live){setBusy(false);const u=new URL(location.href);u.searchParams.delete('pg_package_order_id');history.replaceState({},'',u.toString());}}})();
+  return()=>{live=false;};
+ },[hi]);
  const restore=async()=>{
   const ref=restoreRef.trim().toUpperCase();const mobile=restorePhone.replace(/\D/g,'').slice(-10);
-  if(mobile.length!==10||!/^PG_[A-F0-9]{32}$/.test(ref)){setNotice(hi?'सही Order Reference और 10 अंकों का मोबाइल नंबर डालें।':'Enter a valid order reference and registered 10-digit mobile.');return;}
+  if(mobile.length!==10||!/^PGP_[A-F0-9]{32}$/.test(ref)){setNotice(hi?'PGP_ से शुरू सही Order Reference और 10 अंकों का मोबाइल डालें।':'Enter a valid PGP_ order reference and registered 10-digit mobile.');return;}
   setBusy(true);setNotice('');
-  try{const r=await fetch(API+'/api/premium-guides/verify-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:ref,customerPhone:mobile})});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||'Purchase restore failed.');if(!d.isPaid||!d.accessToken)throw new Error(hi?'इस ऑर्डर का भुगतान Cashfree से पुष्टि नहीं हुआ।':'Cashfree has not confirmed this order as paid.');localStorage.setItem(key(d.guideId,d.contentType),d.accessToken);setRestoreOpen(false);setNotice(hi?'खरीद का एक्सेस वापस मिल गया। गाइड में Open दबाएँ।':'Purchase access restored. Choose Open on the guide card.');}
-  catch(e){setNotice(e instanceof Error?e.message:'Unable to restore purchase.');}
-  finally{setBusy(false);}
+  try{const response=await fetch(API+'/api/premium-guides/verify-package-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:ref,customerPhone:mobile})});const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||'Purchase restore failed.');if(!result.isPaid||!result.accessToken)throw new Error(hi?'Cashfree ने इस ऑर्डर को paid confirm नहीं किया।':'Cashfree has not confirmed this order as paid.');localStorage.setItem(tokenKey(result.guideId),result.accessToken);setRestoreOpen(false);setNotice(hi?'खरीद का access वापस मिल गया। अब संबंधित गाइड खोलें।':'Purchase access restored. Open the relevant guide to continue.');}
+  catch(e){setNotice(e instanceof Error?e.message:'Unable to restore purchase.');}finally{setBusy(false);}
  };
  const checkout=async()=>{
   if(!chosen)return;const mobile=phone.replace(/\D/g,'').slice(-10);if(mobile.length!==10){setNotice(hi?'10 अंकों का मोबाइल नंबर डालें।':'Enter a valid 10-digit mobile number.');return;}
   setBusy(true);setNotice('');
   try{
-   const r=await fetch(API+'/api/premium-guides/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guideId:chosen.item.id,contentType:chosen.kind,customerPhone:mobile,customerEmail:email.trim()})});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||'Checkout could not start.');sessionStorage.setItem('pg_checkout_phone_'+d.orderId,mobile);
-   const sdkWindow=window as unknown as {Cashfree?: (options:{mode:'sandbox'|'production'})=>{checkout:(options:{paymentSessionId:string;redirectTarget:string})=>Promise<any>}};
-   if(!sdkWindow.Cashfree){await new Promise<void>((resolve,reject)=>{const s=document.createElement('script');s.src='https://sdk.cashfree.com/js/v3/cashfree.js';s.async=true;s.onload=()=>resolve();s.onerror=()=>reject(new Error('Cashfree SDK failed to load.'));document.head.appendChild(s);});}
-   if(!sdkWindow.Cashfree)throw new Error('Cashfree SDK unavailable.');
-   await sdkWindow.Cashfree({mode:d.environment==='production'?'production':'sandbox'}).checkout({paymentSessionId:d.paymentSessionId,redirectTarget:'_self'});
+   const response=await fetch(API+'/api/premium-guides/create-package-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guideId:chosen.id,packageType:'written_audio',customerPhone:mobile,customerEmail:email.trim()})});
+   const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||'Checkout could not start.');
+   sessionStorage.setItem('pg_package_phone_'+result.orderId,mobile);
+   const w=window as unknown as {Cashfree?: (options:{mode:'sandbox'|'production'})=>{checkout:(options:{paymentSessionId:string;redirectTarget:string})=>Promise<any>}};
+   if(!w.Cashfree){await new Promise<void>((resolve,reject)=>{const script=document.createElement('script');script.src='https://sdk.cashfree.com/js/v3/cashfree.js';script.async=true;script.onload=()=>resolve();script.onerror=()=>reject(new Error('Cashfree SDK failed to load.'));document.head.appendChild(script);});}
+   if(!w.Cashfree)throw new Error('Cashfree SDK unavailable.');
+   await w.Cashfree({mode:result.environment==='production'?'production':'sandbox'}).checkout({paymentSessionId:result.paymentSessionId,redirectTarget:'_self'});
   }catch(e){setNotice(e instanceof Error?e.message:'Checkout failed.');setBusy(false);}
  };
-
- const buttonStyle={border:'1px solid #d7b46d',borderRadius:9,padding:'8px 12px',background:'#fff8e8',color:'#513b19',fontWeight:700,cursor:'pointer'} as const;
+ const button={border:'1px solid #d7b46d',borderRadius:9,padding:'10px 13px',background:'#fff8e8',color:'#513b19',fontWeight:750,cursor:'pointer'} as const;
  return <section className="pg-restore-host" aria-label={hi?'खरीद एक्सेस वापस पाएं':'Restore a previous purchase'}>
   {notice&&<p role="status" style={{marginTop:12,color:'#765321'}}>{notice}</p>}
-  {restoreOpen&&<div style={{position:'fixed',inset:0,zIndex:1000,background:'#071421bb',display:'grid',placeItems:'center',padding:16}}><div style={{background:'#fff',borderRadius:18,padding:24,width:'min(440px,100%)',position:'relative'}}><button onClick={()=>setRestoreOpen(false)} style={{position:'absolute',right:12,top:12,border:0,background:'transparent'}} aria-label="Close"><X/></button><h3>{hi?'खरीदी हुई गाइड Restore करें':'Restore a previous purchase'}</h3><label style={{display:'block',marginTop:14,fontSize:12,fontWeight:700}}>Order reference<input value={restoreRef} onChange={e=>setRestoreRef(e.target.value)} placeholder="PG_..." style={{display:'block',width:'100%',padding:12,border:'1px solid #d8dfe3',borderRadius:9,marginTop:5}}/></label><label style={{display:'block',marginTop:12,fontSize:12,fontWeight:700}}>Registered mobile<input value={restorePhone} onChange={e=>setRestorePhone(e.target.value)} maxLength={10} inputMode="numeric" placeholder="10-digit mobile" style={{display:'block',width:'100%',padding:12,border:'1px solid #d8dfe3',borderRadius:9,marginTop:5}}/></label><button disabled={busy} onClick={()=>void restore()} style={{...buttonStyle,width:'100%',marginTop:14}}>{busy?'Please wait…':(hi?'Restore करें':'Restore access')}</button></div></div>}
-  {chosen&&<div style={{position:'fixed',inset:0,zIndex:1000,background:'#071421bb',display:'grid',placeItems:'center',padding:16}}><div style={{background:'#fff',borderRadius:18,padding:24,width:'min(440px,100%)',position:'relative'}}><button onClick={()=>setChosen(null)} style={{position:'absolute',right:12,top:12,border:0,background:'transparent',cursor:'pointer'}} aria-label="Close"><X/></button><div style={{fontSize:10,color:'#a47d46',fontWeight:800,letterSpacing:1}}><LockKeyhole size={13} style={{verticalAlign:'middle',marginRight:5}}/>CASHFREE SANDBOX</div><h3>{chosen.item.title}</h3><p>{chosen.kind==='blog'?'Written guide':'Video lesson'} · ₹{chosen.kind==='blog'?chosen.item.blog?.price:chosen.item.video?.price}</p><label style={{display:'block',marginTop:14,fontSize:12,fontWeight:700}}>Mobile number<input value={phone} onChange={e=>setPhone(e.target.value)} maxLength={10} inputMode="numeric" placeholder="10-digit mobile" style={{display:'block',width:'100%',padding:12,border:'1px solid #d8dfe3',borderRadius:9,marginTop:5}}/></label><label style={{display:'block',marginTop:12,fontSize:12,fontWeight:700}}>Email (optional)<input value={email} onChange={e=>setEmail(e.target.value)} type="email" placeholder="name@example.com" style={{display:'block',width:'100%',padding:12,border:'1px solid #d8dfe3',borderRadius:9,marginTop:5}}/></label><p style={{fontSize:11,color:'#75828a',marginTop:14}}>Cashfree payment is verified server-side. No Gmail sign-in required.</p><button disabled={busy} onClick={()=>void checkout()} style={{...buttonStyle,width:'100%',marginTop:10,background:'#e8b94e'}}>{busy?'Please wait…':'Pay with Cashfree'}</button></div></div>}
-  {opened&&<div style={{position:'fixed',inset:0,zIndex:1001,background:'#071421bb',display:'grid',placeItems:'center',padding:16}}><div style={{background:'#fff',borderRadius:18,padding:24,width:'min(760px,100%)',maxHeight:'85vh',overflow:'auto',position:'relative'}}><button onClick={()=>setOpened(null)} style={{position:'absolute',right:12,top:12,border:0,background:'transparent'}} aria-label="Close"><X/></button><h2>{opened.guide?.title}</h2>{opened.contentType==='blog'?(typeof opened.guide?.content?.markdown==='string'?<div style={{lineHeight:1.9}}>{opened.guide.content.markdown.split(/\n\s*\n/).filter((p:string)=>p.trim()).map((p:string,i:number)=><p key={i} style={{margin:'0 0 14px',whiteSpace:'pre-wrap'}}>{p}</p>)}</div>:<pre style={{whiteSpace:'pre-wrap',fontFamily:'inherit',lineHeight:1.8}}>{JSON.stringify(opened.guide?.content,null,2)}</pre>):<><p>{opened.guide?.description}</p><div style={{display:'grid',gap:10}}>{(opened.guide?.lessons||[]).map((lesson:any)=><div key={lesson.id} style={{border:'1px solid #e4e8eb',borderRadius:12,padding:13,display:'flex',alignItems:'center',justifyContent:'space-between',gap:12}}>{lesson.thumbnailUrl&&<img src={lesson.thumbnailUrl} alt="" style={{width:82,height:58,objectFit:'cover',borderRadius:8}}/>}<div style={{flex:1}}><strong>{hi?'लेसन':'Lesson'} {lesson.lessonNumber}: {lesson.title}</strong>{lesson.description&&<p style={{fontSize:12,color:'#71808a',margin:'4px 0 0'}}>{lesson.description}</p>}</div><a href={lesson.sourceUrl} target="_blank" rel="noreferrer" style={{...buttonStyle,textDecoration:'none',whiteSpace:'nowrap'}}>{hi?'देखें':'Watch'}</a></div>)}</div><p style={{fontSize:12,color:'#71808a'}}>{opened.guide?.sharingNotice}</p></>}</div></div>}
+  {restoreOpen&&<div style={{position:'fixed',inset:0,zIndex:1000,background:'#071421bb',display:'grid',placeItems:'center',padding:16}}><div style={{background:'#fff',borderRadius:18,padding:24,width:'min(440px,100%)',position:'relative'}}><button onClick={()=>setRestoreOpen(false)} style={{position:'absolute',right:12,top:12,border:0,background:'transparent'}} aria-label="Close"><X/></button><h3>{hi?'खरीदी हुई गाइड Restore करें':'Restore a previous purchase'}</h3><label style={{display:'block',marginTop:14,fontSize:12,fontWeight:700}}>Order reference<input value={restoreRef} onChange={e=>setRestoreRef(e.target.value)} placeholder="PGP_..." style={{display:'block',width:'100%',padding:12,border:'1px solid #d8dfe3',borderRadius:9,marginTop:5}}/></label><label style={{display:'block',marginTop:12,fontSize:12,fontWeight:700}}>Registered mobile<input value={restorePhone} onChange={e=>setRestorePhone(e.target.value)} maxLength={10} inputMode="numeric" placeholder="10-digit mobile" style={{display:'block',width:'100%',padding:12,border:'1px solid #d8dfe3',borderRadius:9,marginTop:5}}/></label><button disabled={busy} onClick={()=>void restore()} style={{...button,width:'100%',marginTop:14}}>{busy?'Please wait…':(hi?'Restore करें':'Restore access')}</button></div></div>}
+  {chosen&&<div style={{position:'fixed',inset:0,zIndex:1000,background:'#071421bb',display:'grid',placeItems:'center',padding:16}}><div style={{background:'#fff',borderRadius:18,padding:24,width:'min(440px,100%)',position:'relative'}}><button onClick={()=>setChosen(null)} style={{position:'absolute',right:12,top:12,border:0,background:'transparent',cursor:'pointer'}} aria-label="Close"><X/></button><div style={{fontSize:10,color:'#a47d46',fontWeight:800,letterSpacing:1}}><LockKeyhole size={13} style={{verticalAlign:'middle',marginRight:5}}/>CASHFREE PAYMENT</div><h3>{chosen.title}</h3><p>{hi?'लिखित गाइड + ऑडियो':'Written guide + audio'} · ₹49</p><label style={{display:'block',marginTop:14,fontSize:12,fontWeight:700}}>{hi?'मोबाइल नंबर':'Mobile number'}<input value={phone} onChange={e=>setPhone(e.target.value)} maxLength={10} inputMode="numeric" placeholder="10-digit mobile" style={{display:'block',width:'100%',padding:12,border:'1px solid #d8dfe3',borderRadius:9,marginTop:5}}/></label><label style={{display:'block',marginTop:12,fontSize:12,fontWeight:700}}>Email (optional)<input value={email} onChange={e=>setEmail(e.target.value)} type="email" placeholder="name@example.com" style={{display:'block',width:'100%',padding:12,border:'1px solid #d8dfe3',borderRadius:9,marginTop:5}}/></label><p style={{fontSize:11,color:'#75828a',marginTop:14}}>{hi?'Cashfree भुगतान server पर verify होगा। Gmail sign-in जरूरी नहीं।':'Cashfree payment is verified server-side. No Gmail sign-in required.'}</p><button disabled={busy} onClick={()=>void checkout()} style={{...button,width:'100%',marginTop:10,background:'#e8b94e'}}>{busy?'Please wait…':(hi?'₹49 भुगतान करें':'Pay ₹49 with Cashfree')}</button></div></div>}
  </section>;
 }
