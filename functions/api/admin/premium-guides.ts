@@ -95,9 +95,10 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       thumbnail_url: lesson.thumbnail_url ? validHttpsUrl(lesson.thumbnail_url) : null,
       is_published: lesson.is_published === false ? 0 : 1
     }));
-    if (toBool(body.is_published) && toBool(body.video_enabled) && !lessons.some((lesson: any) => lesson.is_published && lesson.title && lesson.source_type && lesson.source_url)) {
-      return reply({ success: false, error: 'हर प्रकाशित course में कम-से-कम एक complete published lesson जरूरी है; published lesson के लिए title, source और valid HTTPS URL भरें।' }, 400);
-    }
+    // Video courses are globally Coming Soon and are blocked by the public catalogue,
+    // checkout and access endpoints. Do not make a written guide impossible to publish
+    // just because its future video lesson has not been configured yet.
+    // Add lesson-completeness validation when video availability is explicitly activated.
     const savedLessons = lessons.filter((lesson: any) => lesson.title && lesson.source_type && lesson.source_url);
     if (body.video_source_url && !videoUrl) return reply({ success: false, error: 'Video source must be a valid HTTPS URL.' }, 400);
     if (body.audio_source_url && !audioUrl) return reply({ success: false, error: 'Audio source must be a valid HTTPS URL.' }, 400);
