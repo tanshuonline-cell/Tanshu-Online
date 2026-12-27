@@ -4,6 +4,10 @@ import cscCyberCafeImage from '../assets/images/cyber_services_center_1793209558
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteMedia } from '../context/SiteMediaContext';
 
+const PREMIUM_GUIDES_URL = typeof window !== 'undefined' && window.location.hostname.endsWith('.tanshu-online.pages.dev')
+  ? 'https://release-premium-guides-media.tanshu-premium-guides.pages.dev'
+  : 'https://tanshu-premium-guides.pages.dev';
+
 type Shortcut = { id:string; title:string; hindi:string; subtitle:string; hiSubtitle:string; details?:string[]; hiDetails?:string[]; image:string; tone:string; icon:React.ReactNode };
 const items: Shortcut[] = [
  {id:'website',title:'Website Design',hindi:'वेबसाइट डिजाइन',subtitle:'Business websites & e-commerce',hiSubtitle:'बिज़नेस वेबसाइट और ई-कॉमर्स',image:'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?w=900&q=85',tone:'from-sky-100 to-blue-200',icon:<MonitorSmartphone size={22}/>},
@@ -22,7 +26,7 @@ export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; 
  const {media}=useSiteMedia();
  const open=(id:string)=>{
   if(id==='csc-tools'){window.open('https://tanshu-digital-tools.pages.dev','_blank','noopener,noreferrer');return;}
-  if(id==='premium-guides'){window.open('https://tanshu-premium-guides.pages.dev','_blank','noopener,noreferrer');return;}
+  if(id==='premium-guides'){window.open(PREMIUM_GUIDES_URL,'_blank','noopener,noreferrer');return;}
   if(id==='video-learning'){onOpenVideoLearning();return;}
   if(id==='academy'){onOpenAcademy();return;}
   if(id==='video-editing'){document.getElementById('video-editing-services')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
