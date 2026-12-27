@@ -14,7 +14,7 @@ const items: Shortcut[] = [
  {id:'video-learning',title:'Video Learning Center',hindi:'वीडियो लर्निंग सेंटर',subtitle:'Learn with practical tutorials',hiSubtitle:'प्रैक्टिकल वीडियो से सीखें',image:'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=900&q=85',tone:'from-teal-100 to-cyan-200',icon:<GraduationCap size={22}/>},
  {id:'academy',title:'Learn & Earn Academy',hindi:'सीखो और कमाओ',subtitle:'YouTube • Editing • AI & Digital Skills',hiSubtitle:'YouTube • एडिटिंग • AI और डिजिटल स्किल्स',image:'/images/academy-presenters.jpg',tone:'from-indigo-100 via-violet-100 to-cyan-100',icon:<GraduationCap size={22}/>},
  {id:'csc-tools',title:'Explore CSC Tools',hindi:'CSC टूल्स देखें',subtitle:'Digital tools for CSC & cyber cafes',hiSubtitle:'CSC और साइबर कैफे के उपयोगी डिजिटल टूल्स',image:cscCyberCafeImage,tone:'from-orange-100 via-amber-100 to-yellow-200',icon:<Wrench size={22}/>},
- {id:'premium-guides',title:'Tanshu Online Premium Guides',hindi:'तंसू ऑनलाइन प्रीमियम गाइड्स',subtitle:'Aadhaar • DOB • Mobile • Document Guides & More',hiSubtitle:'आधार • DOB • मोबाइल • दस्तावेज़ गाइड्स और अन्य',image:'',tone:'from-[#3b071b] via-[#64102c] to-[#260b1b]',icon:<Laptop size={22}/>},
+ {id:'premium-guides',title:'Tanshu Online Premium Guides',hindi:'तंसू ऑनलाइन प्रीमियम गाइड्स',subtitle:'Aadhaar • Name & DOB • Mobile Updates',hiSubtitle:'आधार • नाम और DOB • मोबाइल अपडेट',image:'',tone:'from-[#3b071b] via-[#64102c] to-[#260b1b]',icon:<Laptop size={22}/>},
 ];
 
 export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; onOpenAcademy:()=>void }> = ({onOpenVideoLearning,onOpenAcademy}) => {
@@ -104,11 +104,12 @@ export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; 
      <span className={`mb-2 grid h-10 w-10 place-items-center rounded-xl shadow-md ${item.id==='premium-guides'?'bg-rose-950/80 text-amber-200':'bg-white/90 text-blue-900'}`}>{item.icon}</span>
      <strong className={`text-sm font-black leading-5 sm:text-base ${item.id==='premium-guides'?'text-white':'text-slate-950'}`}>{isHindi?item.hindi:item.title}</strong>
      <span className={`mt-1 text-[10px] font-semibold leading-4 sm:text-xs ${item.id==='premium-guides'?'text-rose-100':'text-slate-700'}`}>{isHindi?item.hiSubtitle:item.subtitle}</span>
-     {item.id==='premium-guides' && <div className="mt-1.5 max-w-full space-y-0.5 text-[9px] font-extrabold leading-[1.35] sm:text-[10px]"><span className="block text-sky-200">{isHindi ? 'First / Middle / Surname • DOB • मोबाइल • Father / C/O' : 'First / Middle / Surname • DOB • Mobile • Father / C/O'}</span><span className="block text-amber-200">{isHindi ? 'Birth Certificate • PAN • अन्य दस्तावेज़ गाइड्स' : 'Birth Certificate • PAN • More document guides'}</span></div>}
+     {item.id==='premium-guides' && <div className="mt-1.5 max-w-full space-y-0.5 text-[9px] font-extrabold leading-[1.35] sm:text-[10px]"><span className="block text-sky-200">{isHindi ? 'First / Middle / Surname • DOB • मोबाइल • Father / C/O' : 'First / Middle / Surname • DOB • Mobile • Father / C/O'}</span><span className="block text-amber-200">{isHindi ? 'Name / DOB Limit Exceeded • PAN • Birth Certificate • और भी' : 'Name / DOB Limit Exceeded • PAN • Birth Certificate • And More'}</span></div>}
      <span className={`mt-auto inline-flex items-center gap-1 pt-2 text-[11px] font-extrabold ${item.id==='premium-guides'?'text-amber-200':'text-blue-800'}`}>{isHindi?'देखें':'Explore'} <ArrowRight className="tanshu-cta-arrow" size={13}/></span>
     </div>
     {item.id==='premium-guides' ? <div aria-hidden="true" className="absolute inset-y-2 right-1 flex w-[29%] items-center justify-center">
       <div className="relative h-[142px] w-full max-w-[132px]">
+       <Laptop aria-hidden="true" size={112} strokeWidth={1.1} className="absolute -right-1 top-4 text-rose-100/15 drop-shadow-sm"/>
        <div className="absolute right-0 top-2 h-[100px] w-[62px] rotate-[9deg] overflow-hidden rounded-lg border border-sky-200 bg-gradient-to-br from-sky-50 to-blue-100 p-1.5 shadow-lg">
         <div className="flex items-center justify-between"><span className="text-[6px] font-black text-blue-950">PAN STYLE</span><span className="rounded bg-blue-800 px-1 py-0.5 text-[5px] font-black text-white">DEMO</span></div>
         <div className="mt-3 flex h-8 items-center justify-center rounded bg-blue-100"><span className="h-5 w-5 rounded-full border-2 border-blue-400/70"/></div>
