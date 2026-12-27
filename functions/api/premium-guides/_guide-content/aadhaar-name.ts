@@ -90,3 +90,661 @@ export const caseOfficialLinks = [
   ],
 ] as const;
 
+export const staticCopy: [string,string][] = [
+  [
+    "रीडिंग लेंस चालू/बंद करें",
+    "Toggle reading lens"
+  ],
+  [
+    "हिंदी",
+    "English"
+  ],
+  [
+    "आधार नाम सुधार वीडियो थंबनेल",
+    "Aadhaar name correction video thumbnail"
+  ],
+  [
+    "जल्द उपलब्ध",
+    "COMING SOON"
+  ],
+  [
+    "वीडियो सीखें",
+    "VIDEO LEARNING"
+  ],
+  [
+    "नाम और सरनेम सुधार — वीडियो गाइड",
+    "Name and surname correction — video guide"
+  ],
+  [
+    "इस गाइड का वीडियो तैयार किया जा रहा है। प्रकाशित होने तक वीडियो खरीदना और चलाना उपलब्ध नहीं है।",
+    "The video for this guide is being prepared. Purchase and playback remain unavailable until it is published."
+  ],
+  [
+    "अभी कोई भुगतान या वीडियो एक्सेस नहीं",
+    "No payment or video access is available yet"
+  ],
+  [
+    "गाइड सुनें",
+    "Listen to this guide"
+  ],
+  [
+    "आपके डिवाइस/ब्राउज़र की आवाज़ का उपयोग होगा; कोई ऑडियो अपलोड नहीं होता।",
+    "Uses your device/browser voice; no audio is uploaded."
+  ],
+  [
+    "UIDAI के आधिकारिक स्रोतों पर आधारित",
+    "Based on official UIDAI sources"
+  ],
+  [
+    "आधार कार्ड में नाम और सरनेम सुधार",
+    "Aadhaar name and surname correction"
+  ],
+  [
+    "नाम की स्पेलिंग, सरनेम, शादी के बाद नाम बदलना, पूरे नाम में बदलाव और आवेदन रिजेक्ट होने पर सही अगला कदम।",
+    "A practical guide to spelling corrections, surname changes, post-marriage name changes, full-name changes and what to do after rejection."
+  ],
+  [
+    "लागू क्षेत्र: पूरे भारत में",
+    "Coverage: All India"
+  ],
+  [
+    "अंतिम स्रोत जाँच: 27 दिसंबर 2026",
+    "Source review: 27 December 2026"
+  ],
+  [
+    "सबसे जरूरी बात",
+    "Important first"
+  ],
+  [
+    "आधार में नाम/सरनेम का सामान्य सुधार myAadhaar पर ऑनलाइन उपलब्ध नहीं है। UIDAI के अनुसार नाम में छोटी गलती या बदलाव के लिए नज़दीकी Aadhaar Seva Kendra / अधिकृत Enrolment-Update Centre जाना होता है। myAadhaar पर ऑनलाइन मुख्यतः पता और दस्तावेज़ अपडेट की सुविधाएँ उपलब्ध हैं।",
+    "A normal Aadhaar name correction cannot be completed online through myAadhaar. UIDAI directs residents to an authorised Aadhaar Enrolment/Update Centre for name or surname changes. Some other services, such as address and document update, have online routes."
+  ],
+  [
+    "UIDAI की आधिकारिक जानकारी देखें",
+    "View UIDAI official guidance"
+  ],
+  [
+    "1. पहले अपनी समस्या पहचानें",
+    "1. Identify your case first"
+  ],
+  [
+    "छोटी स्पेलिंग गलती",
+    "Minor spelling error"
+  ],
+  [
+    "नाम वही है, लेकिन अक्षर/वर्तनी गलत है। सही नाम दिखाने वाला मान्य PoI दस्तावेज़ तैयार रखें।",
+    "The intended name is unchanged but its spelling is wrong. Prepare an accepted Proof of Identity (PoI) document showing the correct name."
+  ],
+  [
+    "सरनेम जोड़ना/हटाना",
+    "Add or remove surname"
+  ],
+  [
+    "सरनेम जोड़ने या हटाने के लिए ऐसा स्वीकार्य दस्तावेज़ चुनें जिसमें वांछित नाम दर्ज हो। नाबालिग के कुछ HoF-based minor updates के लिए अलग नियम हैं।",
+    "Use an accepted document that carries the requested name. Specific HoF-based minor name updates for children have separate conditions."
+  ],
+  [
+    "शादी के बाद नाम बदलना",
+    "Name change after marriage"
+  ],
+  [
+    "शादी/तलाक के बाद सरनेम बदलने के लिए UIDAI की लागू Name Update SOP में दिए गए विशेष दस्तावेज़ और शपथ-पत्र की शर्त जाँचें। केवल Marriage Certificate को हर केस में पर्याप्त न मानें।",
+    "Check the specific documents and affidavit requirements in UIDAI’s applicable Name Update SOP for a post-marriage/divorce surname change. Do not assume a Marriage Certificate alone is sufficient."
+  ],
+  [
+    "पहला नाम या पूरा नाम बदलना",
+    "First-name or full-name change"
+  ],
+  [
+    "UIDAI की स्वीकार्य दस्तावेज़ सूची में Gazette notification को इस श्रेणी के लिए PoI के रूप में सूचीबद्ध किया गया है। UIDAI FAQ Gazette notification, Aadhaar में दर्ज पुराने नाम वाला PoI और Gazette में Aadhaar से मेल खाता पता बताता है।",
+    "UIDAI lists a Gazette notification as PoI for a first-name or full-name change. Its FAQ also says to provide the Gazette copy and an old PoI carrying the name currently in Aadhaar."
+  ],
+  [
+    "अब आगे क्या होगा?",
+    "What happens next?"
+  ],
+  [
+    "आपने जो समस्या ऊपर चुनी है, उसी के अनुसार नीचे उसका रास्ता और जानकारी दिखाई जा रही है। नाम का अपडेट अधिकृत आधार केंद्र पर होता है; घर से आप तैयारी कर सकते हैं।",
+    "The guidance below follows the problem you selected above. The name update itself is completed at an authorised Aadhaar centre; you can prepare from home."
+  ],
+  [
+    "इस हिस्से को सुनें",
+    "Listen to this part"
+  ],
+  [
+    "इस हिस्से को सुनें",
+    "Listen to this part"
+  ],
+  [
+    "2. आपके चुने हुए केस का सही रास्ता",
+    "2. The right route for your selected case"
+  ],
+  [
+    "आपका चुना हुआ केस",
+    "YOUR SELECTED CASE"
+  ],
+  [
+    "इस केस के लिए दस्तावेज़",
+    "Documents for this case"
+  ],
+  [
+    "नाबालिग, UIDAI डेटा एंट्री गलती और क्षेत्रीय भाषा की गलती अलग स्थितियाँ हैं। इन मामलों में संबंधित UIDAI SOP Annexure जाँचें।",
+    "Minor cases, UIDAI data-entry errors and regional-language errors have separate conditions. Check the relevant UIDAI SOP annexure."
+  ],
+  [
+    "नाम में बदलाव के उदाहरण — देखकर समझें",
+    "Name-change examples — visual walkthrough"
+  ],
+  [
+    "नीचे पुराने Aadhaar नाम और प्रस्तावित सही नाम की तुलना है। ये केवल काल्पनिक उदाहरण हैं, किसी वास्तविक व्यक्ति या सरकारी रिकॉर्ड के नहीं।",
+    "Compare the existing Aadhaar name with the proposed corrected name. These are fictional examples, not real people or government records."
+  ],
+  [
+    "उदाहरण",
+    "EXAMPLE"
+  ],
+  [
+    "Aadhaar में अभी",
+    "CURRENT AADHAAR NAME"
+  ],
+  [
+    "दस्तावेज़ के अनुसार प्रस्तावित नाम",
+    "NAME AS SUPPORTED BY DOCUMENT"
+  ],
+  [
+    "दस्तावेज़-जैसा डेमो",
+    "DOCUMENT-STYLE DEMO"
+  ],
+  [
+    "काल्पनिक",
+    "SAMPLE"
+  ],
+  [
+    "फोटो",
+    "PHOTO"
+  ],
+  [
+    "नाम / NAME",
+    "NAME"
+  ],
+  [
+    "दस्तावेज़ प्रकार / DOCUMENT TYPE",
+    "DOCUMENT TYPE"
+  ],
+  [
+    "उदाहरण: फोटोयुक्त पहचान-पत्र",
+    "Example: photo identity document"
+  ],
+  [
+    "यह UIDAI का असली फॉर्म या प्रमाण-पत्र नहीं है। केवल यह दिखाने के लिए है कि नाम कहाँ और कैसे पढ़ना है।",
+    "This is not an actual UIDAI form or certificate. It only illustrates where to read the name."
+  ],
+  [
+    "इस केस में कौन-सी फोटो/स्क्रीनशॉट दिखेगा?",
+    "Which photos/screenshots belong to this case?"
+  ],
+  [
+    "हर केस के लिए नीचे मीडिया का तय नक्शा है। अभी काल्पनिक डेमो दिखेगा; बाद में Media Studio से असली गाइड-डेमो अपलोड करके इन्हीं जगहों पर जोड़ा जाएगा।",
+    "Each case has a defined media map below. Illustrative demos appear for now; later, uploads from Media Studio will populate these exact slots."
+  ],
+  [
+    "मीडिया प्लान",
+    "MEDIA PLAN"
+  ],
+  [
+    "डेमो स्लॉट",
+    "DEMO SLOT"
+  ],
+  [
+    "दिखाने की जगह: ",
+    "Placement: "
+  ],
+  [
+    "इस केस के लिए सीधे सरकारी स्रोत",
+    "Official sources for this case"
+  ],
+  [
+    "लिंक नई टैब में खुलेगा। जानकारी देखकर इस गाइड वाली टैब पर लौटें—आपका चुना हुआ केस यहीं बना रहेगा।",
+    "Links open in a new tab. After checking the official information, return to this guide tab; your selected case will remain here."
+  ],
+  [
+    "फॉर्म कैसे समझें — काल्पनिक स्क्रीन डेमो",
+    "Understand the form — illustrative screen demo"
+  ],
+  [
+    "असली सरकारी फॉर्म नहीं",
+    "NOT AN OFFICIAL FORM"
+  ],
+  [
+    "मौजूदा Aadhaar नाम",
+    "CURRENT AADHAAR NAME"
+  ],
+  [
+    "समर्थन दस्तावेज़ में नाम",
+    "NAME ON SUPPORTING DOCUMENT"
+  ],
+  [
+    "ऑपरेटर द्वारा दर्ज किया जाने वाला प्रस्तावित नाम",
+    "REQUESTED NAME TO BE ENTERED"
+  ],
+  [
+    "जमा करने से पहले क्या जाँचें?",
+    "CHECK BEFORE SUBMISSION"
+  ],
+  [
+    "अंग्रेज़ी + स्थानीय भाषा + नाम का क्रम",
+    "English + local language + name order"
+  ],
+  [
+    "इस उदाहरण में Aadhaar पर ANIL KUMAR है, लेकिन सही समर्थन दस्तावेज़ पर ANEEL KUMAR लिखा है। यदि दस्तावेज़ UIDAI की सूची में आपके केस के लिए मान्य है, तो ऑपरेटर से उसी दस्तावेज़ के अनुसार ANEEL KUMAR दर्ज कराने और अंग्रेज़ी/स्थानीय भाषा की वर्तनी जाँचने को कहें।",
+    "In this example, Aadhaar says ANIL KUMAR, while the correct supporting document says ANEEL KUMAR. If that document is valid for your case under UIDAI rules, ask the operator to enter ANEEL KUMAR exactly as shown and verify both English and local-language spellings."
+  ],
+  [
+    "यह केवल पढ़ाने के लिए बनाया गया नमूना है। असली आवेदन केंद्र के अधिकृत सॉफ्टवेयर/फॉर्म में ऑपरेटर दर्ज करता है। किसी निजी Aadhaar नंबर या OTP को यहाँ न डालें।",
+    "This is a teaching mock-up only. The operator enters the request in the authorised centre software/form. Never enter a real Aadhaar number or OTP here."
+  ],
+  [
+    "3. दस्तावेज़ साथ ले जाने से पहले क्या जाँचें?",
+    "3. What to check before carrying a document"
+  ],
+  [
+    "ऊपर चुने गए केस के दस्तावेज़ अलग हो सकते हैं। नीचे दी गई जाँच हर बार करें—इससे गलत दस्तावेज़ लेकर केंद्र जाने की संभावना कम होगी।",
+    "The documents for your selected case may differ. Use this checklist each time to avoid visiting the centre with the wrong proof."
+  ],
+  [
+    "नाम और फोटो दोनों देखें",
+    "Check name and photograph"
+  ],
+  [
+    "PoI यानी पहचान के प्रमाण में आपका नाम और आपकी फोटो दोनों होने चाहिए। केवल नाम लिखा हुआ कागज़ PoI नहीं बन जाता।",
+    "A Proof of Identity (PoI) must contain both your name and photograph. A paper showing only your name is not automatically PoI."
+  ],
+  [
+    "UIDAI सूची में सही कॉलम देखें",
+    "Check the correct UIDAI column"
+  ],
+  [
+    "दस्तावेज़ सूची में PoI के सामने ✓ होना चाहिए। PoA, PoR और जन्म-तिथि वाले कॉलम अलग उद्देश्य के लिए हैं।",
+    "The UIDAI list must show ✓ under PoI. PoA, PoR and date-of-birth columns serve different purposes."
+  ],
+  [
+    "मूल दस्तावेज़ साथ रखें",
+    "Carry the original document"
+  ],
+  [
+    "जारी करने वाली संस्था का असली कार्ड/कागज़ साथ ले जाएँ। केंद्र पर जाँच/स्कैन के बाद उसे वापस लें। केवल फोटो-कॉपी पर निर्भर न रहें।",
+    "Carry the original card/paper issued by the authority. Collect it back after verification/scanning at the centre; do not rely only on a photocopy."
+  ],
+  [
+    "पुरानी रसीद कब जरूरी है?",
+    "When is an old receipt needed?"
+  ],
+  [
+    "अगर पहले नाम अपडेट कराया था, अनुरोध रिजेक्ट हुआ था या अपडेट सीमा/पुराने अनुरोध की जाँच हो रही है, तो पुरानी acknowledgement slip साथ रखें। उस पर URN/EID जैसे नंबर हो सकते हैं।",
+    "Carry an earlier acknowledgement slip if you previously requested a name update, it was rejected, or UIDAI needs to review the earlier request/update limit. It may contain a URN/EID."
+  ],
+  [
+    "दस्तावेज़ सूची — यहीं से खोलें या डाउनलोड करें",
+    "Document list — open or download directly"
+  ],
+  [
+    "UIDAI की आधिकारिक PDF डाउनलोड/खोलें",
+    "Open/download the official UIDAI PDF"
+  ],
+  [
+    "UIDAI की दस्तावेज़ और फॉर्म वाली वेबसाइट खोलें",
+    "Open UIDAI documents and forms page"
+  ],
+  [
+    "PDF में PoI (पहचान), PoA (पता), PoR (रिश्ता) और PDB (जन्म-तिथि) के अलग-अलग कॉलम देखें। हर दस्तावेज़ के सामने ✓ का मतलब उसी श्रेणी में स्वीकार्यता है।",
+    "In the PDF, check the separate PoI (identity), PoA (address), PoR (relationship) and PDB (date of birth) columns. A tick indicates acceptance for that specific category."
+  ],
+  [
+    "याद रखें: किसी दस्तावेज़ का उदाहरण देना उसकी मंजूरी की गारंटी नहीं है। UIDAI की लाइव सूची और आपके केस की विशेष शर्त ही अंतिम आधार है।",
+    "Remember: an example is not a guarantee of acceptance. The live UIDAI list and your case-specific conditions are the final reference."
+  ],
+  [
+    "सरकारी शब्दों का आसान मतलब",
+    "Government terms, in simple words"
+  ],
+  [
+    "इसका पूरा नाम Proof of Identity है। आसान भाषा में: ऐसा दस्तावेज़ जो आपकी पहचान बताए और जिस पर आपका नाम तथा आपकी फोटो दोनों हों। उदाहरण के तौर पर पासपोर्ट, PAN कार्ड, वोटर ID या ड्राइविंग लाइसेंस तभी उपयोगी हैं जब UIDAI की मौजूदा सूची में उस दस्तावेज़ को PoI के रूप में ✓ दिया गया हो और आपकी जानकारी/फोटो सही हो। हर कार्ड हर केस में अपने-आप मान्य नहीं होता।",
+    "A document that proves who you are and contains both your name and photograph. Examples may include a passport, PAN card, voter ID or driving licence only where the current UIDAI list marks that document as PoI and its details meet the rules. No card is automatically valid for every case."
+  ],
+  [
+    "PoI वाले कॉलम में ✓ देखकर जाँचें",
+    "Check the PoI column for ✓"
+  ],
+  [
+    "अपडेट अनुरोध संख्या: केंद्र की रसीद पर छपा नंबर, जिससे अपने आवेदन की स्थिति देखी जाती है। पुरानी रसीद तभी साथ रखें जब पहले भी नाम अपडेट कराया हो या UIDAI ने पुराने अनुरोध का नंबर माँगा हो।",
+    "The number printed on the acknowledgement for tracking an update/service request. Carry an old receipt only if you previously requested an update or UIDAI asks for the earlier request details."
+  ],
+  [
+    "जिस संस्था ने दस्तावेज़ जारी किया है उसका असली कागज़/कार्ड या मूल डिजिटल दस्तावेज़। उसकी साफ फोटो-कॉपी को मूल दस्तावेज़ न समझें। केंद्र पर दिखाने के बाद मूल दस्तावेज़ वापस लेना न भूलें।",
+    "The original paper/card issued by the authority, or the original verifiable digital document. A photocopy is not the original. Collect your original back after verification at the centre."
+  ],
+  [
+    "पते का प्रमाण: ऐसा दस्तावेज़ जिसमें आपका वर्तमान पता दर्ज हो।",
+    "A document that establishes your address."
+  ],
+  [
+    "रिश्ते का प्रमाण: ऐसा दस्तावेज़ जो परिवार के सदस्य/HoF से आपका संबंध दिखाए।",
+    "A document that establishes your relationship to a family member or Head of Family."
+  ],
+  [
+    "जन्म-तिथि का प्रमाण: ऐसा दस्तावेज़ जो आपकी जन्म तारीख साबित करे।",
+    "A document that establishes your date of birth."
+  ],
+  [
+    "परिवार का मुखिया: UIDAI की प्रक्रिया में वह परिवार सदस्य जिसके आधार पर पात्र पारिवारिक सदस्य का विवरण सत्यापित हो सकता है।",
+    "Head of Family: the family member used for eligible family-based verification under UIDAI rules."
+  ],
+  [
+    "मानक कार्य-प्रक्रिया: विभाग द्वारा जारी आधिकारिक नियम/कदम जिनके अनुसार काम किया जाता है।",
+    "The official step-by-step procedure issued by an authority."
+  ],
+  [
+    "लिखित घोषणा जिसे निर्धारित तरीके से शपथ लेकर/सत्यापित कराकर दिया जाता है।",
+    "A written declaration sworn or attested through the prescribed process."
+  ],
+  [
+    "मुख्य सरकारी नियम या SOP के साथ जुड़ा अलग निर्धारित फॉर्म/नमूना।",
+    "A prescribed form or attachment included with an official SOP."
+  ],
+  [
+    "राजपत्र अधिसूचना: सरकार के आधिकारिक राजपत्र में प्रकाशित नाम परिवर्तन की सूचना।",
+    "A name-change notice published in the government’s official Gazette."
+  ],
+  [
+    "भारतीय विशिष्ट पहचान प्राधिकरण: भारत में आधार व्यवस्था का संचालन करने वाली वैधानिक संस्था।",
+    "The statutory authority responsible for the Aadhaar system in India."
+  ],
+  [
+    "अक्सर पूछे जाने वाले प्रश्न: किसी सेवा या नियम के बारे में सामान्य सवालों के आधिकारिक जवाब।",
+    "Common questions and their answers about a service or rule."
+  ],
+  [
+    "एक बार उपयोग होने वाला पासवर्ड: मोबाइल/ईमेल पर आने वाला अस्थायी कोड; इसे किसी अनजान व्यक्ति से साझा न करें।",
+    "A temporary code used once for verification; never share it with an unknown person."
+  ],
+  [
+    "स्थायी खाता संख्या: आयकर विभाग द्वारा जारी पहचान संख्या।",
+    "A tax identification number issued by India’s Income Tax Department."
+  ],
+  [
+    "दस्तावेज़ की डिजिटल फ़ाइल का एक सामान्य प्रारूप, जिसे अलग-अलग डिवाइस पर समान रूप में खोला जा सकता है।",
+    "A common digital document file format that preserves layout across devices."
+  ],
+  [
+    "डाक सूचकांक संख्या: भारत में डाक पते के क्षेत्र की पहचान करने वाला छह अंकों का नंबर।",
+    "The six-digit postal code used to identify a delivery area in India."
+  ],
+  [
+    "पंजीकरण पहचान संख्या: आधार पंजीकरण/अपडेट रसीद पर दर्ज पहचान विवरण, जिससे अनुरोध खोजने में मदद मिलती है। रसीद सुरक्षित रखें।",
+    "The enrolment identification details printed on an Aadhaar enrolment/update acknowledgement and used to locate the request. Keep the receipt safe."
+  ],
+  [
+    "आधार सेवा केंद्र: UIDAI द्वारा संचालित केंद्र जहाँ आधार की विभिन्न सेवाएँ मिलती हैं।",
+    "An Aadhaar Seva Kendra is a UIDAI-run centre offering Aadhaar services."
+  ],
+  [
+    "पहचान दस्तावेज़: ऐसा कार्ड या प्रमाण-पत्र जो किसी व्यक्ति की पहचान बताता है। हर ID आधार अपडेट के लिए मान्य नहीं होती; UIDAI की सूची में संबंधित PoI कॉलम जाँचें।",
+    "An identity document is a card or certificate used to establish who a person is. Not every ID is accepted for Aadhaar updates; check the relevant PoI column in UIDAI’s list."
+  ],
+  [
+    "UIDAI की 18 सितम्बर 2026 SOP: कुछ खास स्थितियाँ",
+    "UIDAI’s 18 September 2026 SOP: special cases"
+  ],
+  [
+    "सामान्य नाम/सरनेम बदलाव और नीचे दिए गए विशेष केस एक जैसे नहीं हैं। सही Annexure और दस्तावेज़ आपके मामले पर निर्भर करते हैं। नाम की वर्तनी, क्रम और abbreviation वही रखें जो जमा किए गए मान्य दस्तावेज़ में है।",
+    "Ordinary name/surname changes and the special cases below are not interchangeable. The correct annexure and documents depend on your situation. Match the spelling, sequence and abbreviation shown in the accepted supporting document."
+  ],
+  [
+    "ऑपरेटर की डेटा-एंट्री गलती",
+    "Operator data-entry error"
+  ],
+  [
+    "यदि UIDAI के पास पहले जमा दस्तावेज़ में नाम सही था, लेकिन Aadhaar में ऑपरेटर से गलत दर्ज हुआ, तो वयस्क के लिए Annexure B और नाबालिग के लिए Annexure C का शपथ-पत्र तथा PoI/PoR चाहिए। नया अनुरोध UIDAI के पास पहले मौजूद सही दस्तावेज़ से मेल खाना चाहिए। शपथ-पत्र कम-से-कम ₹10 के Non-Judicial Stamp Paper पर होता है और Judicial Magistrate, Executive Magistrate या Notary Public के सामने हस्ताक्षर/सत्यापित कराया जा सकता है।",
+    "If the earlier document held by UIDAI showed the correct name but the operator entered it incorrectly in Aadhaar, Annexure B (adult) or C (minor) affidavit and PoI/PoR are required. The new request must match the correct document already held by UIDAI. The affidavit is on non-judicial stamp paper of at least ₹10 and may be signed/attested before a Judicial Magistrate, Executive Magistrate or Notary Public."
+  ],
+  [
+    "सिर्फ स्थानीय भाषा में गलती",
+    "Regional-language-only error"
+  ],
+  [
+    "यदि अंग्रेज़ी में नाम सही है लेकिन क्षेत्रीय भाषा में गलत है, तो SOP Annexure A के अनुसार PoI के साथ सुधार का अनुरोध करें। इसे सामान्य नाम परिवर्तन न समझें।",
+    "If the English name is correct but the regional-language version is wrong, request correction with PoI under SOP Annexure A. Do not treat this as an ordinary name change."
+  ],
+  [
+    "बच्चे का “Baby of …” नाम",
+    "Child recorded as “Baby of …”"
+  ],
+  [
+    "18 वर्ष से कम बच्चे का नाम HoF के आधार पर “Baby of …” से किसी नाम में बदलने के लिए SOP में लागू PoR दिया गया है। अन्य नाबालिग बदलावों में Annexure A की संबंधित श्रेणी के अनुसार PoI या लागू PoR देखें।",
+    "For an HoF-based update of a child under 18 from “Baby of …” to a name, the SOP specifies applicable PoR. For other minor updates, check PoI or applicable PoR under the relevant Annexure A category."
+  ],
+  [
+    "बेतरतीब बड़े अक्षर या नाम में डॉट",
+    "Random capital letters or dots in a name"
+  ],
+  [
+    "नाम के बीच में कुछ अक्षर अनियमित रूप से बड़े दर्ज हो गए हों या नाम से dots हटाने हों, तो Annexure A में इन खास सुधारों के लिए अलग दस्तावेज़ आवश्यक नहीं बताया गया है। यह छूट सामान्य spelling या नाम बदलने पर लागू नहीं होती।",
+    "For randomly occurring capital letters or removal of dots from a name, Annexure A says no supporting document is required for these specific corrections. This does not exempt ordinary spelling corrections or name changes."
+  ],
+  [
+    "“उर्फ़ / Alias” हटाना",
+    "Removing “urf / alias”"
+  ],
+  [
+    "Aadhaar में दो नाम “उर्फ़/Alias” के साथ दर्ज हों और उनमें से एक रखना हो, तो वयस्क के लिए Annexure E तथा नाबालिग के लिए Annexure F का शपथ-पत्र और PoI/PoR लागू होता है। शपथ-पत्र कम-से-कम ₹10 के Non-Judicial Stamp Paper पर होता है और Judicial Magistrate, Executive Magistrate या Notary Public के सामने हस्ताक्षर/सत्यापित कराया जा सकता है।",
+    "If two names are recorded with “urf/alias” and the holder wants to retain one, Annexure E (adult) or F (minor) affidavit and PoI/PoR apply. The affidavit is on non-judicial stamp paper of at least ₹10 and may be signed/attested before a Judicial Magistrate, Executive Magistrate or Notary Public."
+  ],
+  [
+    "पहला नाम या पूरी पहचान बदलना",
+    "First-name or complete identity change"
+  ],
+  [
+    "पूरे नाम/पहचान में बड़ा बदलाव होने पर UIDAI SOP Annexure A Gazette Notification को आवश्यक supporting document बताता है। नाम का क्रम और वर्तनी Gazette के अनुसार रखें; FAQ में बताई अतिरिक्त शर्तों को UIDAI 1947 से पुष्ट करें।",
+    "For a major change to the full name/identity, UIDAI SOP Annexure A specifies a Gazette Notification as the supporting document. Match the Gazette spelling and sequence; confirm any additional FAQ conditions with UIDAI 1947."
+  ],
+  [
+    "SOP में नाम से alias/urf, prefixes, military ranks, designations और awards/decorations हटाने तथा dots/special characters न रखने की शर्त भी है। किसी भी छूट को केवल उसी खास स्थिति में लागू मानें जिसके लिए SOP ने उसे लिखा है।",
+    "The SOP also says names must not include alias/urf, prefixes, military ranks, designations, awards/decorations, dots or special characters. Apply any document exemption only to the specific situation for which the SOP provides it."
+  ],
+  [
+    "4. Aadhaar Centre पर प्रक्रिया",
+    "4. Process at an Aadhaar Centre"
+  ],
+  [
+    "सही केंद्र खोजें",
+    "Find an authorised centre"
+  ],
+  [
+    "अपने PIN code या क्षेत्र से नजदीकी केंद्र खोजें और वहाँ नाम अपडेट की सुविधा उपलब्ध है या नहीं जाँचें।",
+    "Search by PIN code or area and check whether name update is available at that centre."
+  ],
+  [
+    "UIDAI/Bhuvan का सीधा Aadhaar Centre Locator खोलें",
+    "Open the official Aadhaar Centre Locator"
+  ],
+  [
+    "Aadhaar Centre Locator",
+    "Aadhaar Centre Locator"
+  ],
+  [
+    "मूल दस्तावेज़ साथ ले जाएँ",
+    "Carry original documents"
+  ],
+  [
+    "UIDAI की सूची में आपके केस के लिए मान्य दस्तावेज़ का मूल कार्ड/कागज़ साथ ले जाएँ। ऑपरेटर जाँच/स्कैन के बाद मूल दस्तावेज़ वापस करे—उसे वहीं वापस लेना न भूलें।",
+    "Carry the original card/paper that is accepted for your case in UIDAI’s list. The operator should return it after checking/scanning; make sure you collect it."
+  ],
+  [
+    "स्वीकार्य दस्तावेज़ों की UIDAI PDF सूची खोलें/डाउनलोड करें",
+    "Open/download UIDAI’s acceptable documents PDF"
+  ],
+  [
+    "UIDAI स्वीकार्य दस्तावेज़ सूची PDF (PoI/PoA/PoR/PDB)",
+    "UIDAI acceptable documents list PDF (PoI/PoA/PoR/PDB)"
+  ],
+  [
+    "नाम की सही वर्तनी ध्यान से बताएं",
+    "Confirm the exact spelling"
+  ],
+  [
+    "अपडेट स्क्रीन पर अंग्रेज़ी और स्थानीय भाषा में नाम ध्यान से जाँचें। नाम/क्रम आपके मान्य समर्थन दस्तावेज़ से मेल खाना चाहिए। सबमिट करने से पहले ऑपरेटर से पढ़कर पुष्टि करें।",
+    "Check the name in English and the local language on the update screen. The name/order should match your accepted supporting document. Ask the operator to show it to you before submission."
+  ],
+  [
+    "नाम के प्रमाण के लिए UIDAI की PoI सूची देखें",
+    "Check UIDAI’s PoI document list for name proof"
+  ],
+  [
+    "बायोमेट्रिक सत्यापन और शुल्क",
+    "Biometric verification and fee"
+  ],
+  [
+    "केंद्र पर आवश्यक प्रमाणीकरण पूरा करें और निर्धारित शुल्क ही दें। रसीद/acknowledgement slip अवश्य लें।",
+    "Complete the required authentication, pay only the prescribed fee and collect the acknowledgement slip."
+  ],
+  [
+    "URN/SRN सुरक्षित रखें और स्टेटस देखें",
+    "Keep the URN/SRN and track status"
+  ],
+  [
+    "रसीद पर दिया अपडेट अनुरोध नंबर सुरक्षित रखें। myAadhaar के आधिकारिक पोर्टल पर उपलब्ध Track Enrolment/Update Status विकल्प से स्थिति जाँचें।",
+    "Keep the update request number printed on the acknowledgement. Use the Track Enrolment/Update Status option on the official myAadhaar portal."
+  ],
+  [
+    "myAadhaar पर स्टेटस देखें",
+    "Track status on myAadhaar"
+  ],
+  [
+    "myAadhaar URN/SRN अपडेट स्टेटस लिंक",
+    "myAadhaar URN/SRN update status link"
+  ],
+  [
+    "केंद्र जाने और आवेदन ट्रैक करने के सीधे लिंक",
+    "Direct links to find a centre and track your request"
+  ],
+  [
+    "मुफ्त UIDAI अपॉइंटमेंट बुक करें",
+    "Book a free UIDAI appointment"
+  ],
+  [
+    "नजदीकी आधार केंद्र खोजें",
+    "Find an Aadhaar centre"
+  ],
+  [
+    "myAadhaar पोर्टल खोलें",
+    "Open myAadhaar portal"
+  ],
+  [
+    "ये लिंक नई टैब में खुलेंगे। काम पूरा देखकर इसी गाइड पर लौट सकते हैं।",
+    "These links open in a new tab. Return to this guide after completing the official step."
+  ],
+  [
+    "5. कितनी बार नाम बदल सकते हैं?",
+    "5. How many times can the name be updated?"
+  ],
+  [
+    "UIDAI के नाम अपडेट FAQ और नियम देखें",
+    "Read UIDAI name-update FAQs and rules"
+  ],
+  [
+    "UIDAI की प्रकाशित नीति के अनुसार Aadhaar में नाम अधिकतम दो बार अपडेट किया जा सकता है। यह सीमा पूरी होने पर सामान्य केंद्र प्रक्रिया से तीसरा बदलाव नहीं होता; UIDAI के निर्धारित exception process और क्षेत्रीय कार्यालय की प्रक्रिया लागू हो सकती है। केवल आवेदन देने से मंजूरी की गारंटी नहीं होती।",
+    "UIDAI’s published policy allows a name update up to two times. After the limit is exhausted, a third change is not handled through the ordinary centre process; UIDAI’s prescribed exception process and Regional Office route may apply. Submission does not guarantee approval."
+  ],
+  [
+    "यदि आपकी सीमा पूरी हो चुकी है, तो बार-बार नया अनुरोध जमा न करें। अपने पुराने अपडेट की जानकारी, वर्तमान Aadhaar, सही समर्थन दस्तावेज़ और कारण सहित UIDAI से पहले मार्गदर्शन लें।",
+    "If your limit is exhausted, do not keep filing repeated requests. First seek UIDAI guidance with prior update details, current Aadhaar, supporting documents and the reason for the exceptional request."
+  ],
+  [
+    "6. कितना शुल्क लगेगा और कितना समय लगेगा?",
+    "6. Fee and processing time"
+  ],
+  [
+    "UIDAI की वर्तमान फीस आधिकारिक पेज पर जाँचें",
+    "Verify the current fee on UIDAI’s official page"
+  ],
+  [
+    "UIDAI की वर्तमान Aadhaar Seva Kendra शुल्क जानकारी में अलग से Demographic Update (जिसमें नाम शामिल है) का शुल्क ₹75 बताया गया है। यदि उसी समय biometric update भी कराया जाता है, तो UIDAI पेज के अनुसार demographic update निःशुल्क है। केंद्र पर प्रदर्शित शुल्क और रसीद को अंतिम मानें; किसी एजेंट को अतिरिक्त “गारंटी शुल्क” न दें।",
+    "UIDAI’s current Aadhaar Seva Kendra fee page lists ₹75 for a separate demographic update, which includes name. If a demographic update is done at the same time as a biometric update, UIDAI lists the demographic update as free. Check the fee displayed at the centre and the receipt; do not pay an agent an extra “guarantee fee”."
+  ],
+  [
+    "प्रोसेसिंग में सत्यापन के कारण समय लग सकता है। कोई निश्चित तारीख मानकर यात्रा/नौकरी/बैंक का काम न तय करें। स्टेटस आधिकारिक पोर्टल पर देखते रहें।",
+    "Verification can take time. Do not plan travel, employment or banking deadlines around an assumed completion date. Keep checking the official status."
+  ],
+  [
+    "7. आवेदन रिजेक्ट हो जाए तो क्या करें?",
+    "7. What if the request is rejected?"
+  ],
+  [
+    "रिजेक्शन का कारण और request number रसीद/स्टेटस से नोट करें।",
+    "Note the rejection reason and request number from the acknowledgement/status."
+  ],
+  [
+    "देखें कि दस्तावेज़ मान्य था, नाम स्पष्ट था, और मांगा गया बदलाव उसी दस्तावेज़ से समर्थित था।",
+    "Check whether the document was accepted, legible and supported the exact name requested."
+  ],
+  [
+    "यदि केंद्र/ऑपरेटर की गलती लगती है, तो रसीद और प्रमाण के साथ UIDAI हेल्पलाइन 1947 पर संपर्क करें।",
+    "If you suspect a centre/operator error, contact UIDAI at 1947 with the receipt and supporting proof."
+  ],
+  [
+    "यदि नाम अपडेट की दो बार की सीमा पूरी हो गई है, तो सामान्य retry के बजाय UIDAI के exception process के बारे में पूछें।",
+    "If the two-update limit has been exhausted, ask about UIDAI’s exception process rather than making an ordinary repeat request."
+  ],
+  [
+    "8. अपडेट के बाद क्या जाँचें?",
+    "8. After the update"
+  ],
+  [
+    "e-Aadhaar डाउनलोड करके अंग्रेज़ी और स्थानीय भाषा में नाम की वर्तनी देखें।",
+    "Download e-Aadhaar and verify the spelling in English and the local language."
+  ],
+  [
+    "नाम गलत हो तो नया अनुरोध देने से पहले गलती का कारण और अपडेट लिमिट जाँचें।",
+    "If the name is still wrong, check the cause and remaining update limit before filing another request."
+  ],
+  [
+    "बैंक, PAN, पासपोर्ट या अन्य रिकॉर्ड अपने-आप अपडेट नहीं होते; संबंधित विभाग के अलग नियम लागू होंगे।",
+    "Banks, PAN, passport and other records do not update automatically; each authority has its own process."
+  ],
+  [
+    "9. आधिकारिक लिंक और मदद",
+    "9. Official links and support"
+  ],
+  [
+    "UIDAI संपर्क और शिकायत सहायता",
+    "UIDAI contact and grievance support"
+  ],
+  [
+    "Aadhaar Name Correction गाइड में सामान्य सहायता",
+    "general help with the Aadhaar Name Correction guide"
+  ],
+  [
+    "हेल्पलाइन: 1947। अपना Aadhaar नंबर, OTP या बायोमेट्रिक किसी अनजान व्यक्ति/एजेंट को साझा न करें।",
+    "Helpline: 1947. Never share your Aadhaar number, OTP or biometrics with an unknown person or agent."
+  ],
+  [
+    "स्रोत और संपादकीय नोट",
+    "Sources and editorial note"
+  ],
+  [
+    "यह गाइड UIDAI की 18 सितम्बर 2026 की Name Update SOP और उसके Annexures, वर्तमान स्वीकार्य दस्तावेज़ सूची, UIDAI FAQ तथा शुल्क पृष्ठ से मिलाकर जाँची गई है। नियम/दस्तावेज़/शुल्क बदल सकते हैं। अंतिम स्रोत जाँच: 27 दिसंबर 2026। उपयोग से पहले UIDAI के लाइव दस्तावेज़ और बाद के किसी corrigendum को फिर जाँचें।",
+    "Prepared against UIDAI’s Name Update SOP dated 18 September 2026, its Annexures, the current List of Acceptable Documents, UIDAI FAQs and the current fee page. Rules, documents and fees can change. Last source review: 27 December 2026. Recheck the live UIDAI documents and any later corrigendum before relying on this guide."
+  ],
+  [
+    "यह स्वतंत्र शैक्षिक मार्गदर्शन है, सरकारी सेवा/एजेंसी नहीं। अंतिम निर्णय UIDAI का होगा।",
+    "Independent educational guidance, not a government service or agency. UIDAI makes the final decision."
+  ],
+  [
+    "यह स्वतंत्र जानकारी और शैक्षिक मार्गदर्शन सेवा है। यह किसी सरकारी विभाग से संबद्ध नहीं है और किसी आवेदन की स्वीकृति की गारंटी नहीं देती। अंतिम निर्णय संबंधित सरकारी प्राधिकरण का होता है।",
+    "Independent information and educational guidance. Not affiliated with any government department and does not guarantee application approval. Final decisions rest with the relevant government authority."
+  ],
+  [
+    "अभी पढ़ रहे हैं",
+    "READING NOW"
+  ]
+];
