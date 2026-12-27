@@ -184,12 +184,19 @@ export const HomepageFeatureHighlights: React.FC = () => {
    .home-highlight-card:hover { z-index:5; border-color:rgba(245,190,75,.9); background:rgba(255,255,255,.075); box-shadow:0 14px 28px -18px rgba(245,190,75,.28),inset 0 0 0 1px rgba(245,190,75,.16); transform:translate3d(0,-4px,0) scale(1.012); }
    .highlight-icon { transition:transform .5s cubic-bezier(.2,.8,.2,1),background .35s ease,box-shadow .35s ease; }
    .home-highlight-card:hover .highlight-icon { transform:translateY(-2px) rotate(-5deg); background:rgba(245,190,75,.16); box-shadow:0 0 22px rgba(245,190,75,.18); }
-   .highlight-check { opacity:.55; transform:scale(.72); }
-   .home-highlight-card.is-visible .highlight-check { animation:highlight-check-in .65s cubic-bezier(.2,.8,.2,1) both; }
+   .highlight-check { opacity:.35; transform:scale(.65); border-color:rgba(245,190,75,.9); color:#6ee7b7; background:rgba(245,190,75,.08); }
+   .home-highlight-card.is-visible .highlight-check { animation:highlight-check-in .55s cubic-bezier(.2,.8,.2,1) both; }
+   .highlight-check svg path { stroke-dasharray:22; stroke-dashoffset:22; }
+   .home-highlight-card.is-visible .highlight-check svg path { animation:highlight-check-draw .34s ease-out .38s both; }
+   @keyframes highlight-check-draw { to { stroke-dashoffset:0; } }
     .home-highlight-card.is-visible .highlight-icon { animation:highlight-icon-arrive .72s cubic-bezier(.2,.8,.2,1) both; }
     @keyframes highlight-icon-arrive { 0%{opacity:0;transform:translateY(8px) scale(.68) rotate(-12deg)} 72%{opacity:1;transform:translateY(-1px) scale(1.1) rotate(3deg)} 100%{opacity:1;transform:translateY(0) scale(1) rotate(0)} }
    @keyframes highlight-check-in { 0%{opacity:.15;transform:scale(.55) rotate(-25deg)} 65%{opacity:1;transform:scale(1.18) rotate(5deg)} 100%{opacity:1;transform:scale(1) rotate(0)} }
    .home-highlight-card:hover .lucide-volume-2 { animation:highlight-sound-wave 1.1s ease-in-out infinite; transform-origin:center; }
+   .home-highlight-card:hover .highlight-icon svg { animation:highlight-icon-hover .8s ease-in-out; }
+   @keyframes highlight-icon-hover { 0%,100%{transform:translateY(0) rotate(0)} 35%{transform:translateY(-3px) rotate(-5deg)} 70%{transform:translateY(1px) rotate(3deg)} }
+   .home-highlight-card:hover .lucide-book-open,.home-highlight-card:hover .lucide-file-text { animation:highlight-page-flip .75s ease-in-out; transform-origin:center; }
+   @keyframes highlight-page-flip { 0%,100%{transform:perspective(40px) rotateY(0)} 50%{transform:perspective(40px) rotateY(-18deg)} }
    @keyframes highlight-sound-wave { 0%,100%{transform:scale(1)} 50%{transform:scale(1.14)} }
    @media(prefers-reduced-motion:reduce){.home-highlight-card,.highlight-icon,.highlight-check{opacity:1;transform:none;transition:none;animation:none!important}.home-highlight-card:hover{transform:none}}
   `}</style>
@@ -301,7 +308,7 @@ export const HomepageIntroOverview: React.FC<{
        <div className="flex items-center justify-between gap-3"><span className="overview-icon grid h-10 w-10 place-items-center rounded-xl border border-amber-200/40 bg-gradient-to-br from-amber-200/20 to-rose-300/10 text-amber-200 shadow-[0_7px_20px_rgba(245,190,75,.13)]">{card.icon}</span><span className="text-[10px] font-black tracking-[.2em] text-amber-300">{String(index+1).padStart(2,'0')}</span></div>
        <h4 className="overview-card-title mt-4 text-base font-black leading-6 text-amber-200 sm:text-lg">{isHindi?card.hindi:card.title}</h4>
        <p className="overview-card-description mt-2 text-[13px] font-semibold leading-6 text-sky-100">{renderKeyTerms(isHindi?card.hiDescription:card.description)}</p>
-       <ul className="overview-card-points mt-3 space-y-2 text-xs font-medium leading-6 text-slate-100">{(isHindi?card.hiPoints:card.points).map(point=><li key={point} className="flex items-start gap-2.5"><span className="overview-point-check mt-[3px] grid h-[17px] w-[17px] shrink-0 place-items-center rounded-full border border-amber-300/75 bg-amber-200/10 text-emerald-300 shadow-[0_0_12px_rgba(245,190,75,.12)]"><Check size={10} strokeWidth={3.2}/></span><span className="overview-point-copy">{renderKeyTerms(point)}</span></li>)}</ul>
+       <ul className="overview-card-points mt-3 space-y-2 text-xs font-medium leading-6 text-slate-100">{(isHindi?card.hiPoints:card.points).map(point=><li key={point} className="flex items-start gap-2.5" style={{'--check-index':index} as React.CSSProperties}><span className="overview-point-check mt-[3px] grid h-[17px] w-[17px] shrink-0 place-items-center rounded-full border text-emerald-300"><Check size={10} strokeWidth={3.2}/></span><span className="overview-point-copy">{renderKeyTerms(point)}</span></li>)}</ul>
        <button type="button" onClick={card.onClick} className="overview-card-action mt-auto inline-flex items-center gap-2 self-start rounded-lg border border-amber-200/25 bg-amber-200/[.08] px-3 py-2.5 text-xs font-black text-amber-200 transition-all duration-300 hover:gap-3 hover:border-amber-200/60 hover:bg-amber-200/[.15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">{isHindi?card.hiAction:card.action}<ArrowRight size={15}/></button>
       </article>)}
      </div>
@@ -321,14 +328,26 @@ export const HomepageIntroOverview: React.FC<{
    .overview-card.is-visible .overview-card-action { animation:overview-text-arrive .6s ease .54s both; }
    @keyframes overview-icon-arrive { 0%{opacity:0;transform:translateY(9px) scale(.72) rotate(-12deg)} 75%{opacity:1;transform:translateY(-1px) scale(1.08) rotate(3deg)} 100%{opacity:1;transform:translateY(0) scale(1) rotate(0)} }
    @keyframes overview-text-arrive { to { opacity:1; transform:translateY(0); } }
-   .overview-key-term { display:inline-block; margin:0 .04em; padding:0 .22em; border:1px solid rgba(245,190,75,.28); border-radius:.35em; background:rgba(245,190,75,.12); color:#fde68a; font-weight:850; transition:background .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease; }
-   .overview-card:hover .overview-key-term { border-color:rgba(251,113,133,.72); background:rgba(136,19,55,.48); color:#fff1f2; box-shadow:0 0 12px rgba(244,63,94,.16); }
-   .overview-point-check { transition:transform .25s ease,background .25s ease,border-color .25s ease,box-shadow .25s ease; }
-   .overview-card:hover .overview-point-check { transform:scale(1.08); border-color:rgba(110,231,183,.9); background:rgba(16,185,129,.16); box-shadow:0 0 12px rgba(16,185,129,.2); }
+   .overview-key-term { color:inherit; font-weight:800; transition:color .22s ease,text-shadow .22s ease; }
+   .overview-card:hover .overview-key-term,.overview-card:focus-within .overview-key-term { color:#fcd36b; text-shadow:0 0 12px rgba(252,211,107,.28); }
+   .overview-point-check { border-color:rgba(245,190,75,.9); color:#6ee7b7; background:rgba(245,190,75,.08); transform:scale(.72); opacity:.35; }
+   .overview-card.is-visible .overview-point-check { animation:overview-check-circle .48s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--check-index, 0) * 95ms + .08s); }
+   .overview-point-check svg path { stroke-dasharray:22; stroke-dashoffset:22; }
+   .overview-card.is-visible .overview-point-check svg path { animation:overview-check-draw .34s ease-out both; animation-delay:calc(var(--check-index, 0) * 95ms + .42s); }
+   .overview-card:hover .overview-point-check { border-color:#fcd34d; background:rgba(245,190,75,.16); box-shadow:0 0 12px rgba(245,190,75,.22); }
+   @keyframes overview-check-circle { 0%{opacity:.25;transform:scale(.45)} 72%{opacity:1;transform:scale(1.16)} 100%{opacity:1;transform:scale(1)} }
+   @keyframes overview-check-draw { to { stroke-dashoffset:0; } }
    .overview-point-copy { color:#e0f2fe; transition:color .22s ease; }
    .overview-card:hover .overview-point-copy { color:#fff; }
+   .overview-card-action svg { transition:transform .28s ease; }
+   .overview-card-action:hover svg { animation:overview-arrow-nudge .65s ease-in-out infinite; }
+   @keyframes overview-arrow-nudge { 0%,100%{transform:translateX(0)} 50%{transform:translateX(4px)} }
+   .overview-icon svg { transition:transform .35s ease,filter .35s ease; }
+   .overview-card:hover .overview-icon svg { animation:overview-icon-hover .8s ease-in-out; filter:drop-shadow(0 2px 5px rgba(252,211,107,.35)); }
+   @keyframes overview-icon-hover { 0%,100%{transform:translateY(0) rotate(0)} 35%{transform:translateY(-3px) rotate(-5deg)} 70%{transform:translateY(1px) rotate(3deg)} }
    .overview-card:hover { border-color:rgba(245,190,75,.88); box-shadow:0 22px 42px -22px rgba(245,190,75,.25),inset 0 0 0 1px rgba(245,190,75,.14); transform:translate3d(0,-7px,0); }
-   @media (prefers-reduced-motion: reduce) { .overview-card,.overview-icon,.overview-card-title,.overview-card-description,.overview-card-points,.overview-card-action,.overview-key-term,.overview-point-check { opacity:1; transform:none; transition:none; animation:none!important; } }
+   @media (prefers-reduced-motion: reduce) { .overview-card,.overview-icon,.overview-card-title,.overview-card-description,.overview-card-points,.overview-card-action,.overview-key-term,.overview-point-check { opacity:1; transform:none; transition:none; animation:none!important; }
+   .overview-point-check svg path { stroke-dasharray:none; stroke-dashoffset:0; } }
   `}</style>
  </section>;
 };
