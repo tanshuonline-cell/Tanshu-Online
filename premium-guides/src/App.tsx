@@ -199,7 +199,7 @@ function App() {
     },{threshold:0.01,rootMargin:'0px 0px -24px 0px'});
     nodes.forEach(node=>observer.observe(node));
     return()=>observer.disconnect();
-  },[filtered.length,category,state,language]);
+  },[filtered.length,category,state,language,selectedGuide]);
   const copy=language==='hi'?{
     eyebrow:'TANSHU ONLINE  /  KNOWLEDGE THAT MOVES YOU FORWARD',headline:<>सरकारी काम की<br/><em>परेशानी का सही रास्ता।</em></>,
     intro:'अपनी समस्या लिखें, विषय चुनें और सही सरकारी प्रक्रिया समझने की शुरुआत करें।',
