@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import AadhaarNameGuide from './AadhaarNameGuide';
-import AadhaarDobGuide from './AadhaarDobGuide';
+import VerifiedGuideReader from './VerifiedGuideReader';
 import GenericGuideDetail from './GenericGuideDetail';
 import PremiumGuidesShelf from './PremiumGuidesShelf';
 import { guides } from './guideCatalog';
@@ -252,8 +251,7 @@ function App() {
       document.getElementById('guides')?.scrollIntoView({ behavior: 'instant', block: 'start' });
     });
   };
-  if(selectedGuide==='aadhaar-name') return <AadhaarNameGuide language={language} brandDp={brandDp} thumbnailUrl={guideThumbnails['aadhaar-name']||videoCatalog['aadhaar-name']?.thumbnail_url||null} onLanguageChange={()=>setLanguage(language==='hi'?'en':'hi')} onClose={closeGuide} />;
-  if(selectedGuide==='aadhaar-dob') return <AadhaarDobGuide language={language} brandDp={brandDp} thumbnailUrl={guideThumbnails['aadhaar-dob']||videoCatalog['aadhaar-dob']?.thumbnail_url||null} onLanguageChange={()=>setLanguage(language==='hi'?'en':'hi')} onClose={closeGuide} />;
+  if(selectedGuide==='aadhaar-name'||selectedGuide==='aadhaar-dob') return <VerifiedGuideReader guideId={selectedGuide} language={language} brandDp={brandDp} thumbnailUrl={guideThumbnails[selectedGuide]||videoCatalog[selectedGuide]?.thumbnail_url||null} onLanguageChange={()=>setLanguage(language==='hi'?'en':'hi')} onClose={closeGuide} />;
   if(selectedGuide){const guide=guides.find(g=>g.id===selectedGuide);if(guide)return <GenericGuideDetail guide={guide} language={language} brandDp={brandDp} thumbnailUrl={guideThumbnails[guide.id]||videoCatalog[guide.id]?.thumbnail_url||null} onLanguageChange={()=>setLanguage(language==='hi'?'en':'hi')} onClose={closeGuide} />;}
   return <div className="app-shell">
     <header className="topbar">
