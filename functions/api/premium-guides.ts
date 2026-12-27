@@ -63,7 +63,6 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
     } catch { /* Keep the public catalogue available if optional media storage is unavailable. */ }
     const { results } = await env.DB.prepare(`SELECT id, slug, title, description, homepage_featured,
       blog_enabled, blog_access_mode, blog_price_paise, blog_content_json,
-      audio_enabled, audio_source_type, audio_source_url,
       video_enabled, video_access_mode, video_price_paise, video_title, video_description,
       video_source_type, video_source_url, video_thumbnail_url, updated_at,
       (SELECT COUNT(*) FROM premium_guide_video_lessons l WHERE l.guide_id=premium_guides.id AND l.is_published=1) AS video_lesson_count,
@@ -78,7 +77,6 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
         id: row.id, slug: row.slug, title: row.title, description: row.description,
         homepage_featured: Boolean(row.homepage_featured),
         blog: row.blog_enabled ? { access: row.blog_access_mode, price: Number(row.blog_price_paise || 0) / 100, content: blogContent } : null,
-        audio: row.audio_enabled ? { source_type: row.audio_source_type, source_url: row.audio_source_url } : null,
         video: row.video_enabled ? (VIDEO_COURSES_AVAILABLE ? {
           access: row.video_access_mode, price: Number(row.video_price_paise || 0) / 100,
           title: row.video_title, description: row.video_description,
