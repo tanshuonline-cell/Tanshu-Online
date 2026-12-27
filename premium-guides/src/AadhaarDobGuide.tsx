@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
-import { ExternalLink, ShieldCheck, CalendarDays, FileCheck2, Check, Volume2, Pause, Play, Video, LockKeyhole, Headphones, AlertTriangle, BookOpen, MapPin, ClipboardCheck } from 'lucide-react';
+import { ExternalLink, ShieldCheck, CalendarDays, FileCheck2, Check, Volume2, Pause, Play, Video, LockKeyhole, Headphones, BookOpen, MapPin, ClipboardCheck } from 'lucide-react';
 
 type Props = { language: 'hi' | 'en'; brandDp?: string | null; thumbnailUrl?: string | null; onLanguageChange: () => void; onClose: () => void };
 type Bi = [string, string];
