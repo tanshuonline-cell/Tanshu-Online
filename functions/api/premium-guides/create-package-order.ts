@@ -44,7 +44,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
   }
   const hasWritten=await hasEntitlement(env.DB,phone,guideId,'written');
   const hasVideo=await hasEntitlement(env.DB,phone,guideId,'video');
-  if(packageType==='written_audio'&&(hasWritten||hasEntitlement(env.DB,phone,guideId,'audio')))return json({success:false,error:'Written + Audio is already owned. Use the video upgrade when it becomes available.'},409,origin);
+  if(packageType==='written_audio'&&(hasWritten||await hasEntitlement(env.DB,phone,guideId,'audio')))return json({success:false,error:'Written + Audio is already owned. Use the video upgrade when it becomes available.'},409,origin);
   if(packageType==='video'&&hasVideo)return json({success:false,error:'Video access is already owned.'},409,origin);
   if(packageType==='bundle'&&(hasWritten||hasVideo||await hasEntitlement(env.DB,phone,guideId,'audio')))return json({success:false,error:'You already own part of this guide. Choose the applicable upgrade instead.'},409,origin);
   if(packageType==='written_to_video'&&(!hasWritten||hasVideo))return json({success:false,error:'This upgrade is available only after Written + Audio purchase and before Video access is owned.'},409,origin);
