@@ -277,7 +277,7 @@ export const HomepageIntroOverview: React.FC<{
   <div className="relative mx-auto max-w-7xl">
    <div className="mx-auto max-w-4xl text-center">
     <div className="mb-3 inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.24em] text-amber-300"><Sparkles size={14}/> TANSHU ONLINE / EXPLORE WHAT'S POSSIBLE</div>
-    <h2 id="homepage-overview-title" className="text-3xl font-black leading-[1.08] tracking-tight text-white sm:text-4xl lg:text-5xl">{isHindi?'आपकी अगली शुरुआत, सही जगह से।':'Your next step starts with the right place.'}</h2>
+    <h2 id="homepage-overview-title" className="mx-auto inline-flex max-w-full items-center justify-center rounded-xl border border-amber-300/30 bg-gradient-to-r from-white/[.035] via-amber-200/[.10] to-white/[.035] px-4 py-2.5 text-3xl font-black leading-[1.08] tracking-tight text-white shadow-[0_12px_32px_-22px_rgba(245,190,75,.65)] sm:px-6 sm:py-3 sm:text-4xl lg:text-5xl">{isHindi?'आपकी अगली शुरुआत, सही जगह से।':'Your next step starts with the right place.'}</h2>
     <p className="mx-auto mt-4 max-w-3xl text-sm leading-7 text-slate-300 sm:text-base">{isHindi?'Tanshu Online पर सरकारी सेवाओं की जानकारी, डिजिटल टूल्स, सीखने के संसाधन और बिज़नेस सॉल्यूशन—सबका परिचय यहीं पाएँ। अपनी ज़रूरत समझें और फिर सही विकल्प चुनें।':'Discover what Tanshu Online offers: government-service guidance, digital tools, learning resources and business solutions. Understand each option first, then explore the one that fits your need.'}</p>
    </div>
    <div className="mt-10 space-y-10">
