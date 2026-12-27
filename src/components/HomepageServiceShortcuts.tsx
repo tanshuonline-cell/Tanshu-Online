@@ -157,7 +157,7 @@ export const HomepageFeatureHighlights: React.FC = () => {
   <div className="relative mx-auto max-w-7xl">
    <div className="mb-3 flex flex-col items-center justify-center gap-1 text-center">
     <span className="text-[9px] font-black uppercase tracking-[.25em] text-amber-300">TANSHU ONLINE — THE EXPERIENCE</span>
-    <h2 className="rounded-lg border border-amber-300/35 bg-gradient-to-r from-[#4b1d39]/75 via-[#39243b]/90 to-[#57351f]/75 px-3 py-1.5 text-base font-black tracking-tight text-amber-100 shadow-[0_8px_24px_-18px_rgba(245,190,75,.65)] sm:text-lg">{isHindi?'यहाँ आपको क्या-क्या मिलेगा?':'What You’ll Find at Tanshu Online'}</h2>
+    <h2 className="rounded-lg border border-amber-300/35 bg-gradient-to-r from-[#4b1d39]/75 via-[#39243b]/90 to-[#57351f]/75 px-3 py-1.5 font-serif text-base font-bold tracking-wide text-amber-100 shadow-[0_8px_24px_-18px_rgba(245,190,75,.65)] sm:text-lg">{isHindi?'यहाँ आपको क्या-क्या मिलेगा?':'What You Will Find at Tanshu Online'}</h2>
     <span className="text-[9px] font-semibold text-sky-200">{isHindi?'जानकारी • टूल्स • सीखना • सहायता':'Guidance • Tools • Learning • Support'}</span>
    </div>
    <div className="home-highlights-track flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain pt-3 pb-3" role="list" aria-label={isHindi?'वेबसाइट की सुविधाएँ':'Website features'}>
@@ -294,7 +294,7 @@ export const HomepageIntroOverview: React.FC<{
   <div className="relative mx-auto max-w-7xl">
    <div className="mx-auto max-w-4xl text-center">
     <div className="mb-3 inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.24em] text-amber-300"><Sparkles size={14}/> TANSHU ONLINE / EXPLORE WHAT'S POSSIBLE</div>
-    <h2 id="homepage-overview-title" className="mx-auto inline-flex max-w-full items-center justify-center rounded-xl border border-amber-300/45 bg-gradient-to-r from-[#411a35]/90 via-[#34243b]/95 to-[#55351d]/85 px-4 py-3 text-3xl font-black leading-[1.08] tracking-tight text-amber-100 shadow-[0_14px_38px_-18px_rgba(245,190,75,.5)] sm:px-6 sm:py-3.5 sm:text-4xl lg:text-5xl">{isHindi?'आपकी अगली शुरुआत, सही जगह से।':'Your next step starts with the right place.'}</h2>
+    <h2 id="homepage-overview-title" className="mx-auto inline-flex max-w-full items-center justify-center rounded-xl border border-amber-300/45 bg-gradient-to-r from-[#411a35]/90 via-[#34243b]/95 to-[#55351d]/85 px-4 py-3 font-serif text-3xl font-bold leading-[1.12] tracking-wide text-amber-100 shadow-[0_14px_38px_-18px_rgba(245,190,75,.5)] sm:px-6 sm:py-3.5 sm:text-4xl lg:text-5xl">{isHindi?'आपकी अगली शुरुआत, सही जगह से।':'Your Next Step Starts With The Right Place.'}</h2>
     <p className="mx-auto mt-4 max-w-3xl text-sm font-semibold leading-7 text-sky-100 sm:text-base">{renderKeyTerms(isHindi?'Tanshu Online पर सरकारी सेवाओं की जानकारी, डिजिटल टूल्स, सीखने के संसाधन और बिज़नेस सॉल्यूशन—सबका परिचय यहीं पाएँ। अपनी ज़रूरत समझें और फिर सही विकल्प चुनें।':'Discover what Tanshu Online offers: government-service guidance, digital tools, learning resources and business solutions. Understand each option first, then explore the one that fits your need.')}</p>
    </div>
    <div className="mt-10 space-y-10">
