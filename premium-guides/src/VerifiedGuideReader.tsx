@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import AadhaarDobGuide from './AadhaarDobGuide';
 import { ArrowLeft, BookOpen, ExternalLink, Headphones, LockKeyhole, ShieldCheck } from 'lucide-react';
 
 type Props={guideId:string;apiBase:string;language:'hi'|'en';brandDp?:string|null;thumbnailUrl?:string|null;onLanguageChange:()=>void;onClose:()=>void};
@@ -169,7 +168,6 @@ export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,th
    </section>
   </div>
  </main>;
- if(guideId==='aadhaar-dob')return <AadhaarDobGuide language={language} brandDp={brandDp} thumbnailUrl={thumbnailUrl} onLanguageChange={onLanguageChange} onClose={onClose}/>;
  return <main style={{background:'#f7f5f0',minHeight:'100vh',padding:'22px 16px 60px',color:'#172638'}}>
   <div style={{maxWidth:1050,margin:'0 auto'}}>
    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap',marginBottom:18}}>
