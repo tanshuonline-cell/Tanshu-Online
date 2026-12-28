@@ -42,11 +42,20 @@ export const VideoLearningCenter: React.FC<Props> = ({
   const { t, isHindi } = useLanguage();
   const { media } = useSiteMedia();
 
-  // Give the actual intro-video frame its own slow reveal, independent of the blue section panel.
+  // Keep the free intro frame and every paid video card on the same slow, independent scroll-reveal.
+  // Derive a stable key so the observer reattaches when the live paid catalog changes.
+  // Show all active premium masterclasses from the live catalog.
+  // The approved ₹39 Aadhaar video and the three existing paid thumbnail cards remain intact.
+  // Free guides remain stored but are not shown in this premium section.
+  const mediaVideos = videos.map(video => ({ ...video, title: media['video:'+video.id]?.title || video.title, hindiTitle: media['video:'+video.id]?.hindiTitle || video.hindiTitle, thumbnailUrl: media['video:'+video.id]?.imageUrl || video.thumbnailUrl }));
+  const displayedVideos = mediaVideos.filter(
+    (video) => video.isActive !== false && (video.isPremium || video.accessType === 'premium')
+  );
+  const paidVideoRevealKey = displayedVideos.map(video => video.id).join('|');
   useEffect(() => {
     const section = document.getElementById('video-learning-center');
     if (!section) return;
-    const targets = Array.from(section.querySelectorAll<HTMLElement>('[data-vlc-video-reveal]'));
+    const targets = Array.from(section.querySelectorAll<HTMLElement>('[data-vlc-video-reveal], [data-vlc-paid-video-reveal]'));
     if (!targets.length) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
       targets.forEach(target => target.classList.add('is-vlc-video-visible'));
@@ -59,17 +68,10 @@ export const VideoLearningCenter: React.FC<Props> = ({
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -4% 0px' });
+    }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
     targets.forEach(target => observer.observe(target));
     return () => observer.disconnect();
-  }, [introVideo?.isActive, introVideo?.youtubeUrl]);
-  // Show all active premium masterclasses from the live catalog.
-  // The approved ₹39 Aadhaar video and the three existing paid thumbnail cards remain intact.
-  // Free guides remain stored but are not shown in this premium section.
-  const mediaVideos = videos.map(video => ({ ...video, title: media['video:'+video.id]?.title || video.title, hindiTitle: media['video:'+video.id]?.hindiTitle || video.hindiTitle, thumbnailUrl: media['video:'+video.id]?.imageUrl || video.thumbnailUrl }));
-  const displayedVideos = mediaVideos.filter(
-    (video) => video.isActive !== false && (video.isPremium || video.accessType === 'premium')
-  );
+  }, [introVideo?.isActive, introVideo?.youtubeUrl, paidVideoRevealKey]);
 
   return (
     <section id="video-learning-center" className="relative isolate overflow-hidden border-y border-amber-300/25 bg-gradient-to-br from-[#080f25] via-[#121c3b] to-[#24143d] py-10 sm:py-14">
@@ -162,7 +164,8 @@ export const VideoLearningCenter: React.FC<Props> = ({
             return (
               <div
                 key={video.id}
-                className={`group relative flex flex-col overflow-hidden rounded-2xl border border-amber-200/70 bg-gradient-to-b from-white to-slate-50 shadow-lg shadow-black/15 transition-all duration-500 ease-out hover:-translate-y-1.5 hover:border-amber-400 hover:shadow-2xl hover:shadow-amber-950/25 ${isActive39Video ? "video39-active-glow" : ""}`}
+                data-vlc-paid-video-reveal
+                className={`vlc-video-reveal group relative flex flex-col overflow-hidden rounded-2xl border border-amber-200/70 bg-gradient-to-b from-white to-slate-50 shadow-lg shadow-black/15 transition-all duration-500 ease-out hover:-translate-y-1.5 hover:border-amber-400 hover:shadow-2xl hover:shadow-amber-950/25 ${isActive39Video ? "video39-active-glow" : ""}`}
               >
                 {/* Compact Thumbnail Container (No preview playback before payment) */}
                 <div
