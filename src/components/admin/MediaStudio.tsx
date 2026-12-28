@@ -9,6 +9,7 @@ import { CSC_TOOLKIT_ENTRIES } from '../CscToolkitSeoPage';
 import { FreeIntroVideoThumbnailMedia } from './FreeIntroVideoThumbnailMedia';
 import { defaultAppIdeas } from '../../features/business-services/BusinessServicesShowcase';
 import { guides as PREMIUM_GUIDES } from '../../../premium-guides/src/guideCatalog';
+import { GOVERNMENT_GUIDE_CATALOG } from '../ExpandedGovernmentServices';
 
 type Asset = { key: string; title: string; location: string; category: string; current: string; aspect: string };
 type Value = { items?: Array<{id:string;title:string;hindiTitle?:string;description?:string;hindiDescription?:string;imageUrl?:string;enabled?:boolean}>; videos?: Array<{id:string;title:string;hindiTitle?:string;imageUrl?:string;videoUrl?:string}>; topics?: Array<{ id:string; title:string; hindiTitle?:string; imageUrl?:string; videoUrl?:string; enabled?:boolean }>; imageUrl?: string; imageScale?: number; imageOpacity?: number; title?: string; hindiTitle?: string; description?: string; hindiDescription?: string; videoUrl?: string; coursePrices?: Record<string, number | null>; comboPrices?: Record<string, number | null>; allCoursesPrice?: number | null; courseMrpPrices?: Record<string, number | null>; comboMrpPrices?: Record<string, number | null>; allCoursesMrpPrice?: number | null; offerEndsAt?: string; ratingAverage?: number | null; ratingCount?: number | null };
@@ -109,6 +110,14 @@ export const MediaStudio: React.FC = () => {
       { key:'showcase.premium-guides', title:'Premium Guides Card Photo', location:'Homepage Main Services · Tanshu Online Premium Guides card · right-side photo', category:'Homepage', current:'', aspect:'16:9' },
       { key:'academy.presenter', title:'सीखो और कमाओ · Main Presenter Image', location:'Homepage Academy banners · Academy page hero', category:'Academy', current:'/images/academy-presenters.jpg', aspect:'16:9' }
     ];
+    for (const service of GOVERNMENT_GUIDE_CATALOG) base.push({
+      key:'government-guide:'+service.id,
+      title:(service.title||service.id)+' · Government Guide Poster',
+      location:'Government Services Guide · '+(service.state||service.group)+' · '+service.id,
+      category:'Government Services Guide',
+      current:'',
+      aspect:'16:9'
+    });
     base.push({ key:'premium-guide:brand-dp', title:'Tanshu Online Premium Guides · DP / Logo', location:'Premium Guides · Header + all guide readers + footer · same 1:1 square DP', category:'Premium Guides', current:'', aspect:'1:1' });
     for (const guide of PREMIUM_GUIDES) base.push({
       key:'premium-guide:'+guide.id,
@@ -324,7 +333,7 @@ export const MediaStudio: React.FC = () => {
     <header><h2 className="text-xl font-extrabold text-white">Media Studio</h2><p className="mt-1 text-xs text-slate-400">YouTube Studio की तरह हर मीडिया आइटम की जगह पहचानें, एडिट करें और पहले Preview draft सेव करें।</p></header>
     <form className="flex flex-col gap-2 rounded-xl border border-slate-700 bg-slate-950/70 p-3 sm:flex-row" onSubmit={e=>{e.preventDefault();setEditingKey('');}}><input className={field+' min-w-0 flex-1'} value={query} autoComplete="off" onChange={e=>setQuery(e.target.value)} placeholder="Search: Logo, Admin Form, Digital Seva, Academy, CSC Tool, Thumbnail…" aria-label="Search all website media locations"/><button type="submit" className="rounded-lg bg-violet-700 px-5 py-2 text-xs font-extrabold text-white hover:bg-violet-600">⌕ Search</button><button type="button" onClick={()=>{setQuery('');setCategory('all');setEditingKey('');}} className="rounded-lg border border-slate-600 px-4 py-2 text-xs font-bold text-slate-200">Clear</button></form>
     {searchSuggestions.length>0 && query.trim() && <div className="rounded-xl border border-cyan-800 bg-slate-950 p-3"><p className="mb-2 text-[10px] font-extrabold uppercase tracking-wide text-cyan-200">Smart suggestions · चुनें और सीधे उस मीडिया पर जाएँ</p><div className="flex flex-wrap gap-2">{searchSuggestions.map(item=><button key={item.key} type="button" onClick={()=>{setCategory(item.category);setQuery(item.title);setEditingKey(item.key);}} className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-left text-[10px] text-slate-100 hover:border-cyan-400"><strong className="block">{item.title}</strong><span className="mt-0.5 block text-[9px] text-slate-400">{item.category} · {item.location}</span></button>)}</div></div>}
-    <div className="flex flex-wrap gap-2">{['all','Logos','Brand Photos','Homepage' ,'Academy','Premium Guides','Featured Tools','CSC & Cyber Cafe Toolkit','Tools','Government Services','Government Schemes'].map(c=><button key={c} type="button" onClick={()=>{setCategory(c);setEditingKey('');}} className={`rounded-full border px-3 py-1.5 text-[10px] font-bold transition-colors ${category===c?'border-violet-400 bg-violet-700 text-white':'border-slate-700 bg-slate-900 text-slate-300 hover:border-violet-400'}`}>{c==='all'?'All Media':c}</button>)}</div>
+    <div className="flex flex-wrap gap-2">{['all','Logos','Brand Photos','Homepage' ,'Academy','Premium Guides','Featured Tools','CSC & Cyber Cafe Toolkit','Tools','Government Services','Government Schemes','Government Services Guide'].map(c=><button key={c} type="button" onClick={()=>{setCategory(c);setEditingKey('');}} className={`rounded-full border px-3 py-1.5 text-[10px] font-bold transition-colors ${category===c?'border-violet-400 bg-violet-700 text-white':'border-slate-700 bg-slate-900 text-slate-300 hover:border-violet-400'}`}>{c==='all'?'All Media':c}</button>)}</div>
     <p className="text-[10px] text-slate-400">{filtered.length} media item(s) {query.trim()?'matching your search':''} · चुनी गई श्रेणी: {category==='all'?'All Media':category}</p>
     {status && <p role="status" className="rounded-lg border border-cyan-900 bg-cyan-950/40 p-3 text-xs text-cyan-200">{status}</p>}
     <details className="rounded-xl border border-violet-800 bg-slate-950/60 p-3"><summary className="cursor-pointer text-xs font-extrabold text-violet-200">Academy · Course Pricing Draft (खोलने के लिए क्लिक करें)</summary><div className="mt-4">
@@ -375,6 +384,46 @@ export const MediaStudio: React.FC = () => {
       <div className="grid gap-3 xl:grid-cols-2">{[...ACADEMY_COURSES.map(({id,title})=>({id,title})),{id:'all-courses',title:'All Courses Pass – Complete Academy'}].map(course=>{const key='academy.intro.'+course.id;const value=valueFor(key);const youtubeUrl=/^https:\/\/(www\.)?(youtube\.com\/(watch\?v=|embed\/|shorts\/)|youtu\.be\/)[\w-]{11}/i.test(value.videoUrl||'');const directVideoUrl=Boolean(value.videoUrl && /^https:\/\//i.test(value.videoUrl) && /\.(mp4|webm)(\?|$)/i.test(value.videoUrl));const valid=youtubeUrl||directVideoUrl;return <article key={course.id} className="space-y-2 rounded-xl border border-slate-700 bg-slate-950 p-3"><p className="text-xs font-bold text-white">{course.title}</p><input className={field} type="url" value={value.videoUrl||''} onChange={e=>update(key,{videoUrl:e.target.value})} placeholder="https://youtu.be/VIDEO_ID या https://example.com/intro.mp4"/><p className="text-[10px] text-slate-500">केवल सार्वजनिक Intro · YouTube Unlisted या MP4/WebM · HTTPS</p><div className="flex flex-wrap gap-2"><button type="button" disabled={Boolean(busyKey)||!valid} onClick={()=>save(key,'draft')} className="rounded-md bg-blue-700 px-3 py-1.5 text-[10px] font-bold text-white disabled:opacity-40">Save Intro Draft</button><button type="button" disabled={Boolean(busyKey)||!valid} onClick={()=>save(key,'publish')} className="rounded-md bg-emerald-700 px-3 py-1.5 text-[10px] font-bold text-white disabled:opacity-40">Publish Intro</button>{assets[key]?.published?.videoUrl&&<span className="self-center text-[10px] text-emerald-300">Published intro set</span>}</div></article>})}</div>
     </section>
     </div></details>
+    <details className="rounded-xl border border-amber-500/60 bg-slate-950/70 p-3">
+      <summary className="cursor-pointer text-xs font-extrabold text-amber-200">Government Services Guide · Content Manager (सभी सेवाओं की गाइड एडिट करें)</summary>
+      <div className="mt-4 space-y-3">
+       <header><h3 className="text-sm font-extrabold text-amber-200">Government Services Guide Manager</h3><p className="mt-1 text-[10px] leading-5 text-slate-300">हर सरकारी सेवा का About, जरूरी दस्तावेज़ और Tanshu Online आवेदन के चरण हिंदी / English में एडिट करें। Poster / thumbnail अलग-अलग Government Services Guide media category में upload करें। पहले Save Preview करें; Go Live केवल अंतिम जाँच और स्पष्ट अनुमति के बाद।</p></header>
+       {(() => {
+        const key='homepage.government-services-guides';
+        const stored=valueFor(key);
+        const defaults=GOVERNMENT_GUIDE_CATALOG.map(service=>({
+         id:service.id,title:service.title,hindiTitle:service.hindi,
+         description:service.note||'Check the eligibility, local rules and current service availability before applying.',
+         hindiDescription:service.note||'आवेदन से पहले पात्रता, स्थानीय नियम और सेवा की उपलब्धता जाँचें।',
+         documents:service.group==='aadhaar'?['Aadhaar details and UIDAI-accepted supporting proof, where applicable','Registered mobile access for customer-side authentication; never share OTP']:service.group==='pan'?['Existing PAN details','Aadhaar and correction-specific supporting proof, where applicable']:service.group==='driving'?['Existing licence / learner licence details, where applicable','Age and address proof accepted by the State / RTO']:service.group==='ration'?['Family member identity details and existing ration-card details, if any','Current residence proof and State-specific supporting documents']:service.group==='state'?['Applicant identity proof accepted by the State','Residence and category / income evidence as applicable']:['Identity and contact details required by the authority','Scheme / service-specific eligibility evidence as required'],
+         steps:['Choose the exact service and check State / district eligibility and required documents.','Select Continue with Tanshu Online only if this service has a verified Tanshu service mapping.','Complete the existing Tanshu customer form and accept the displayed terms.','Complete payment only through the existing enabled checkout.','Upload the requested documents and follow the existing application and receipt instructions.'],
+         officialUrl:service.officialUrl||'',serviceId:service.serviceId||'',taskKey:service.taskKey||'',pending:Boolean(service.pending)
+        }));
+        const items=GOVERNMENT_GUIDE_CATALOG.map(service=>stored.items?.find((item:any)=>item.id===service.id)||defaults.find(item=>item.id===service.id));
+        const patch=(id:string,changes:any)=>update(key,{items:items.map((item:any)=>item.id===id?{...item,...changes}:item)});
+        const textList=(value:any)=>Array.isArray(value)?value.join('\n'):'';
+        const parseList=(value:string)=>value.split('\n').map(line=>line.trim()).filter(Boolean);
+        return <div className="space-y-3">
+         <p className="text-[10px] text-slate-400">{items.length} Government Service Guides · प्रत्येक service का poster अलग से upload करें।</p>
+         <div className="grid gap-3 xl:grid-cols-2">{items.map((item:any,index:number)=>{
+          const poster=valueFor('government-guide:'+item.id).imageUrl||assets['government-guide:'+item.id]?.published?.imageUrl||'';
+          return <details key={item.id} className="min-w-0 rounded-xl border border-slate-700 bg-slate-900/80 p-3">
+           <summary className="cursor-pointer text-[11px] font-bold text-white">{index+1}. {item.title}</summary>
+           <div className="mt-3 space-y-2">
+            <div className="grid gap-2 sm:grid-cols-2"><input className={field} value={item.title||''} onChange={e=>patch(item.id,{title:e.target.value})} placeholder="Service name (English)"/><input className={field} value={item.hindiTitle||''} onChange={e=>patch(item.id,{hindiTitle:e.target.value})} placeholder="सेवा का नाम (Hindi)"/></div>
+            <div className="grid gap-3 sm:grid-cols-[120px_1fr]"><div className="aspect-[4/3] overflow-hidden rounded-lg border border-slate-700 bg-slate-950">{poster?<img src={poster} alt="" className="h-full w-full object-cover"/>:<div className="flex h-full items-center justify-center p-2 text-center text-[9px] text-slate-500">Poster upload करें</div>}</div><div className="space-y-2"><p className="text-[9px] text-slate-400">Poster / Thumbnail · JPG, PNG, WebP · अधिकतम 5 MB</p><label className="block cursor-pointer rounded-lg border border-amber-500/50 bg-slate-950 p-2 text-center text-[10px] font-bold text-amber-200">Poster Upload<input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={Boolean(busyKey)} onChange={e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value='';if(file)void upload('government-guide:'+item.id,file);}}/></label><p className="text-[9px] text-slate-500">Upload होने के बाद Save Preview दबाएँ।</p></div></div>
+            <label className="block space-y-1"><span className="text-[9px] font-bold text-amber-200">About · English</span><textarea className={field+' min-h-20'} value={item.description||''} onChange={e=>patch(item.id,{description:e.target.value})}/></label>
+            <label className="block space-y-1"><span className="text-[9px] font-bold text-amber-200">जानकारी · हिंदी</span><textarea className={field+' min-h-20'} value={item.hindiDescription||''} onChange={e=>patch(item.id,{hindiDescription:e.target.value})}/></label>
+            <div className="grid gap-2 sm:grid-cols-2"><label className="space-y-1"><span className="text-[9px] font-bold text-amber-200">Required documents · one per line</span><textarea className={field+' min-h-28'} value={textList(item.documents)} onChange={e=>patch(item.id,{documents:parseList(e.target.value)})}/></label><label className="space-y-1"><span className="text-[9px] font-bold text-amber-200">Tanshu application steps · one per line</span><textarea className={field+' min-h-28'} value={textList(item.steps)} onChange={e=>patch(item.id,{steps:parseList(e.target.value)})}/></label></div>
+            <div className="flex flex-wrap items-center gap-2"><span className="rounded bg-slate-950 px-2 py-1 text-[9px] text-slate-400">{item.serviceId&&!item.pending?'Tanshu mapping configured':'Tanshu mapping pending / official reference only'}</span><span className="text-[9px] text-slate-500">{item.officialUrl||'No official URL mapped'}</span></div>
+           </div>
+          </details>;
+         })}</div>
+         <div className="flex flex-wrap gap-2"><button type="button" disabled={Boolean(busyKey)} onClick={()=>save(key,'draft')} className="rounded-lg bg-blue-700 px-4 py-2 text-[10px] font-bold text-white disabled:opacity-50">Save Guide Preview</button><button type="button" disabled={Boolean(busyKey)} onClick={()=>save(key,'publish')} className="rounded-lg bg-emerald-700 px-4 py-2 text-[10px] font-bold text-white disabled:opacity-50">Publish Guides</button></div>
+        </div>;
+       })()}
+      </div>
+    </details>
     <section className="space-y-3 rounded-2xl border border-amber-500/60 bg-slate-950/70 p-4">
       <header><h3 className="text-sm font-extrabold text-amber-200">Document &amp; Learning Showcase · Homepage</h3><p className="mt-1 text-[10px] leading-5 text-slate-300">हर विषय का अपना अलग 9:16 thumbnail और direct HTTPS MP4/WebM वीडियो रखें। नए विषय जोड़ सकते हैं; कोई फोटो/वीडियो न हो तो खाली स्लॉट पर केवल विषय का नाम दिखेगा। बदलाव पहले Draft Preview में सेव करें।</p></header>
       {(() => {
