@@ -30,7 +30,7 @@ const isMainTanshuSite = guideHost === 'tanshu-online.pages.dev' || guideHost.en
 const isPremiumGuidesPreview = guideHost !== 'tanshu-premium-guides.pages.dev' && guideHost.endsWith('.tanshu-premium-guides.pages.dev');
 // Preview must use an explicitly supplied matching Preview API; never silently read Production data.
 const defaultGuideApiBase = isPremiumGuidesPreview ? '' : (guideApiEnv.VITE_PREMIUM_GUIDES_API_BASE || 'https://tanshu-online.pages.dev');
-const guideApiBase = safeMediaApiBase || (isMainTanshuSite ? guideOrigin : defaultGuideApiBase);
+const guideApiBase = isPremiumGuidesPreview ? guideOrigin : (safeMediaApiBase || (isMainTanshuSite ? guideOrigin : defaultGuideApiBase));
 
 const ALL_STATES = 'सभी राज्य';
 
