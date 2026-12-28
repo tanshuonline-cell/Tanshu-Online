@@ -55,7 +55,7 @@ export default function PremiumGuidesShelf({apiBase,language}:{apiBase:string;la
   const params=new URLSearchParams(location.search);const orderId=params.get('pg_package_order_id');if(!orderId)return;
   let live=true;const savedPhone=sessionStorage.getItem('pg_package_phone_'+orderId)||'';const savedName=sessionStorage.getItem('pg_package_name_'+orderId)||'';
   (async()=>{setBusy(true);setNotice(hi?'Cashfree भुगतान सत्यापित किया जा रहा है…':'Verifying Cashfree payment…');try{
-   if(!API)throw new Error('Preview API is not configured.');
+   if(!apiBase)throw new Error('Preview API is not configured.');
    const response=await fetch(apiBase+'/api/premium-guides/verify-package-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId,customerPhone:savedPhone,customerName:savedName})});
    const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||'Payment verification failed.');
    if(result.isPaid&&result.accessToken){saveAccess(result.guideId,result.accessToken,result.guideSlug,result.receipt?.guideTitle);if(savedPhone.length===10)rememberLegacyOrder(orderId,savedPhone);sessionStorage.removeItem('pg_package_phone_'+orderId);sessionStorage.removeItem('pg_package_name_'+orderId);if(live){setReceipt(result.receipt||null);setNotice(hi?'भुगतान सत्यापित हो गया। आपकी रसीद तैयार है।':'Payment verified. Your receipt is ready.');}}
