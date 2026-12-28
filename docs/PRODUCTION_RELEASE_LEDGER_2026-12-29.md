@@ -61,6 +61,43 @@ These PRs were independently rechecked on 2026-12-29 and were open/not merged at
 
 ## Current validation state
 - PR #192 is draft/open and not merged.
-- At the last GitHub workflow query for its initial PR head, no workflow runs were returned. Recheck after the latest commits.
+- The dedicated preview workflow is now configured; the first run failed at setup-node because the repository has no npm lockfile. The cache setting was removed. Recheck the current rerun before calling CI successful.
 - No verified Cloudflare Preview URL has been recorded yet.
 - Do not treat this branch or any listed PR as Production-ready until the final release gate is complete.
+
+
+## 2026-12-29 follow-up work — official routing and safeguards
+- Expanded the new directory with official portal actions for Aadhaar, Sarathi, Bihar Smart PDS 2.0/ePOS, Jharkhand Aahar/PDS, NFSA State Food Portals, Bihar ServicePlus RTPS, UP eDistrict, Chhattisgarh eDistrict, Jharsewa, Odisha eDistrict, Tamil Nadu e-Sevai, AP Seva, NHA Ayushman beneficiary, PM-KISAN, PMAY-G, PMAY-U, NSP, e-Shram, EPFO, ECI Voters' Services, Passport Seva, ABHA and Civil Registration System.
+- Added state-filter behavior: State Certificates and Ration Card categories display verified entries for the selected state, or clearly marked payment-disabled pending entries for other States/UTs. Selecting All displays the complete verified directory list.
+- Added the required Bihar and Jharkhand ration card passbook/RC-print entries as official-portal-only pending exact service confirmation; no false payment mapping.
+- Added Ayushman as a visually highlighted category and separated PMAY Rural and Urban.
+- Added Birth/Death certificate official CRS route with a note that CRS coverage is not uniform across all States/UTs.
+- Video cards are true 9:16 vertical slots. Scroll reveal uses IntersectionObserver with reduced-motion support and a subtle connecting-line animation.
+- Media Studio supports each slot's own English/Hindi title, thumbnail, visibility and HTTPS video URL. Accepted video sources: direct MP4/WebM, YouTube (including Shorts) and Google Drive file links. YouTube embeds use youtube-nocookie; Drive uses its preview endpoint.
+- Dedicated workflow: `.github/workflows/government-services-preview-ci.yml` runs TypeScript check and Vite build. Initial run failed before dependency installation because setup-node npm cache required a lockfile that this repository does not contain; cache setting was removed. A new run is being checked.
+- Existing QuickAadhaarPanServices.tsx, DigitalSevaPage.tsx, DigitalSevaApplicationForm.tsx, serviceCatalog.ts, Cashfree/payment handlers, D1/database and Production settings remain untouched by this follow-up.
+
+## Official source references used for route verification
+- UMANG trending/State services: https://web.umang.gov.in/
+- Ayushman beneficiary portal and NHA official guidance: https://beneficiary.nha.gov.in/
+- Sarathi: https://sarathi.parivahan.gov.in/
+- Bihar Smart PDS 2.0: https://ar.smartpds.nic.in/login
+- Bihar RTPS/ServicePlus: https://serviceonline.bihar.gov.in/
+- Jharkhand Aahar/PDS: https://aahar.jharkhand.gov.in/ and https://pds.jharkhand.gov.in/
+- NFSA State Food Portals: https://www.nfsa.gov.in/portal/State_Food_Portals
+- UP eDistrict: https://edistrict.up.gov.in/edistrictup/
+- Chhattisgarh eDistrict: https://edistrict.cgstate.gov.in/
+- Jharkhand Jharsewa: https://jharsewa.jharkhand.gov.in/
+- Odisha eDistrict: https://edistrict.odisha.gov.in/
+- Tamil Nadu e-Sevai: https://www.tnesevai.tn.gov.in/Citizen/
+- Andhra Pradesh AP Seva: https://vswsonline.ap.gov.in/#/home
+- PM-KISAN: https://pmkisan.gov.in/
+- PMAY-U 2.0: https://pmaymis.gov.in/PMAYMIS2_2024/PmayDefault.aspx
+- NSP: https://scholarships.gov.in/Students
+- e-Shram: https://register.eshram.gov.in/#/user/self
+- EPFO Passbook: https://passbook.epfindia.gov.in/MemberPassBook/login
+- ECI Voters' Services: https://voters.eci.gov.in/
+- Passport Seva: https://www.passportindia.gov.in/psp/Apply
+- ABHA: https://abha.abdm.gov.in/
+- Civil Registration System: https://dc.crsorgi.gov.in/crs/home
+
