@@ -191,8 +191,9 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
  const [activeGuide,setActiveGuide] = useState<string|null>(null);
  const [activeGuideMode,setActiveGuideMode] = useState<'about'|'full'>('about');
  const [guideModalClosing,setGuideModalClosing] = useState(false);
+ const [guideModalEntered,setGuideModalEntered] = useState(false);
  const guideModalCloseTimer = useRef<ReturnType<typeof setTimeout>|null>(null);
- const openGuide=(id:string,mode:'about'|'full')=>{if(guideModalCloseTimer.current)clearTimeout(guideModalCloseTimer.current);setGuideModalClosing(false);setActiveGuideMode(mode);setActiveGuide(id);};
+ const openGuide=(id:string,mode:'about'|'full')=>{if(guideModalCloseTimer.current)clearTimeout(guideModalCloseTimer.current);setGuideModalClosing(false);setGuideModalEntered(false);setActiveGuideMode(mode);setActiveGuide(id);};
  const closeGuide=()=>{if(!activeGuide||guideModalClosing)return;setGuideModalClosing(true);guideModalCloseTimer.current=setTimeout(()=>{setActiveGuide(null);setGuideModalClosing(false);guideModalCloseTimer.current=null;},260);};
  const [visibleGuideCount,setVisibleGuideCount] = useState(12);
  const guideNextBatchRef = useRef<HTMLElement>(null);
@@ -205,6 +206,7 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
   return()=>observer.disconnect();
  },[visibleGuideCount]);
  useEffect(()=>{if(!activeGuide)return;const previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';const closeOnEscape=(event:KeyboardEvent)=>{if(event.key==='Escape')closeGuide()};document.addEventListener('keydown',closeOnEscape);return()=>{document.body.style.overflow=previousOverflow;document.removeEventListener('keydown',closeOnEscape)}},[activeGuide,guideModalClosing]);
+ useEffect(()=>{if(!activeGuide)return;const frame=requestAnimationFrame(()=>setGuideModalEntered(true));return()=>cancelAnimationFrame(frame);},[activeGuide]);
  useEffect(()=>()=>{if(guideModalCloseTimer.current)clearTimeout(guideModalCloseTimer.current);},[]);
  const searchAreaRef = useRef<HTMLDivElement>(null);
  useEffect(()=>{
@@ -342,7 +344,7 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
         'Complete payment only through the existing checkout when the selected service is enabled.',
         'Upload the requested documents and follow the existing application / receipt instructions.'
        ];
-       return createPortal(<div className={["government-guide-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-[#020817]/85 p-3 backdrop-blur-md sm:p-6",guideModalClosing?"":"is-open"].join(" ")} onMouseDown={event=>{if(event.target===event.currentTarget)closeGuide();}}>
+       return createPortal(<div className={["government-guide-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-[#020817]/85 p-3 backdrop-blur-md sm:p-6",guideModalClosing?"":guideModalEntered?"is-open":""].join(" ")} onMouseDown={event=>{if(event.target===event.currentTarget)closeGuide();}}>
         <section role="dialog" aria-modal="true" aria-labelledby="government-guide-modal-title" className={["government-guide-dialog government-guide-dialog-content relative max-h-[88dvh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[#d8bd72]/70 bg-gradient-to-br from-[#0a1a32] via-[#101e37] to-[#281426] p-4 shadow-[0_28px_90px_rgba(0,0,0,.65)] sm:p-6",guideModalClosing?"":"is-open"].join(" ")}>
          <div className="sticky top-0 z-10 -mx-4 -mt-4 mb-4 flex items-start justify-between gap-3 border-b border-white/15 bg-[#0a1a32]/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:-mt-6 sm:px-6">
           <div><p className="text-[9px] font-black tracking-[.14em] text-[#f0d88e]">{activeGuideMode==='about'?(isHindi?'सेवा के बारे में':'ABOUT THIS SERVICE'):(isHindi?'पूरी सेवा गाइड':'FULL SERVICE GUIDE')}</p><h3 id="government-guide-modal-title" className="mt-1 text-base font-black text-white sm:text-lg">{isHindi?(content?.hindiTitle||service.hindi):(content?.title||service.title)}</h3></div>
