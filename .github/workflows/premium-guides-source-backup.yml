@@ -1,0 +1,36 @@
+name: Create Premium Guides Source Backup
+on:
+  push:
+    branches:
+      - backup/premium-guides-source-2026-12-28
+    paths:
+      - '.github/workflows/premium-guides-source-backup.yml'
+      - 'premium-guides/**'
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact backup revision
+        uses: actions/checkout@v4
+      - name: Create complete Premium Guides ZIP
+        run: |
+          mkdir -p backup-out
+          cat > backup-out/BACKUP-INFO.txt <<'EOF'
+          Tanshu Online Premium Guides source backup
+          Repository: tanshuonline-cell/Tanshu-Online
+          Source directory: premium-guides/
+          Revision: ${GITHUB_SHA}
+          Branch: ${GITHUB_REF_NAME}
+          Includes all tracked source, guide content, API handlers, public assets, and build configuration under premium-guides/.
+          Does not include runtime secrets, Cloudflare account settings, external database contents, or payment records.
+          EOF
+          zip -qr backup-out/Tanshu-Online-Premium-Guides-2026-12-28.zip premium-guides backup-out/BACKUP-INFO.txt
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tanshu-Online-Premium-Guides-2026-12-28
+          path: backup-out/Tanshu-Online-Premium-Guides-2026-12-28.zip
+          if-no-files-found: error
+          retention-days: 90
