@@ -254,3 +254,11 @@ Latest design-correction commits:
 - Existing deep-link mappings and Digital Seva payment/customer form code were not changed. No backend, database, migration, fee, or payment changes.
 - Verification: source diff confirms the search handler now matches the previously working two-step behavior from `3a86a35`. CI/Cloudflare Preview and browser interaction tests remain pending. Required checks: Aadhaar Address, Aadhaar HoF, PAN Name, PAN Father, PAN DOB, Bihar Residence, West Bengal Ration Card, and Official Portal-only result.
 - PR #192 remains draft/open; production untouched.
+
+
+## 2026-12-29 — Fix Quick Government Services dropdown click-dismissal race (Preview only)
+- Identified a concrete event-ordering defect in the Quick Government Services search dropdown: a document-level `pointerdown` outside-click listener was closing/hiding the result list before the result button's later `click` handler could reliably run. This explains why the dropdown appeared to close while the service was not selected and why the selected-service panel did not appear.
+- Changed only the outside-click listener from document `pointerdown` to document `click`. A result-row click now runs its own selection handler first; the document click handler then sees that the click target is inside the search area and leaves selection intact. Genuine clicks outside the search area still dismiss the dropdown, and Escape still closes it.
+- Preserved the result-row select → selected-service panel → explicit Continue interaction, service mappings, hover/focus styling, and existing Guide CTA/application/payment routes. No Digital Seva internals, payment, backend, database, fee, migration, login, WhatsApp, Schemes, or Restore/Resume logic changed.
+- Code commit: `c9ede9ebefd33d9d5175f46e4649a4cfc609ad4c`. This is a source-level root-cause fix; CI, Cloudflare Preview deployment for this exact commit, and manual browser confirmation remain pending. Do not claim the customer-facing issue is resolved until the first two Aadhaar rows and the PAN/state controls are tested on that exact Preview.
+- PR #192 remains draft/open; Production remains untouched.
