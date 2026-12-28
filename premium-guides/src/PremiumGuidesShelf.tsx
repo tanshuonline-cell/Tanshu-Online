@@ -40,6 +40,7 @@ export default function PremiumGuidesShelf({apiBase,language}:{apiBase:string;la
  const [receipt,setReceipt]=useState<Receipt|null>(null);
  const [purchaseComplete,setPurchaseComplete]=useState(false);
  const [openGuideBusy,setOpenGuideBusy]=useState(false);
+ const [openGuideError,setOpenGuideError]=useState('');
  const canonicalGuideRoute=(...values:string[])=>{const raw=values.filter(Boolean).join(' ').trim().toLowerCase().replace(/[_\s]+/g,'-');if(raw.includes('aadhaar')&&(raw.includes('dob')||raw.includes('date-of-birth')||raw.includes('birth-date')))return 'aadhaar-dob';if(raw.includes('aadhaar')&&(raw.includes('name')||raw.includes('surname')))return 'aadhaar-name';return '';};
   const saveAccess=(guideId:string,token:string,guideSlug?:string,guideTitle?:string)=>{const canonical=canonicalGuideRoute(guideSlug||'',guideId,guideTitle||'');const keys=Array.from(new Set([guideId,guideSlug,canonical,'aadhaar-dob','aadhaar-name'].filter((value):value is string=>Boolean(value)&&((value==='aadhaar-dob'&&canonical==='aadhaar-dob')||(value==='aadhaar-name'&&canonical==='aadhaar-name')||value===guideId||value===guideSlug||value===canonical))));let saved=0;for(const key of keys){const storageKey=tokenKey(key);try{localStorage.setItem(storageKey,token);if(localStorage.getItem(storageKey)===token)saved++;}catch{}try{sessionStorage.setItem(storageKey,token);if(sessionStorage.getItem(storageKey)===token)saved++;}catch{}}if(saved===0)throw new Error('ACCESS_STORAGE_WRITE_FAILED · Browser could not persist the verified purchase access.');if(!keys.some(key=>{try{return localStorage.getItem(tokenKey(key))===token||sessionStorage.getItem(tokenKey(key))===token;}catch{return false;}}))throw new Error('ACCESS_STORAGE_READBACK_FAILED · Verified access could not be read back.');};
  const rememberLegacyOrder=(orderId:string,mobile:string)=>{try{const key='pg_package_order_history_v1';const current=JSON.parse(localStorage.getItem(key)||'[]') as Array<{orderId:string;phone:string;createdAt:string}>;const next=[{orderId,phone:mobile,createdAt:new Date().toISOString()},...current.filter(x=>x.orderId!==orderId)].slice(0,12);localStorage.setItem(key,JSON.stringify(next));setSavedLegacyOrders(next.filter(x=>x.phone===mobile));}catch{}};
@@ -112,10 +113,10 @@ export default function PremiumGuidesShelf({apiBase,language}:{apiBase:string;la
  };
  const openPurchasedGuide=async(purchase:Receipt)=>{
   const routeId=canonicalGuideRoute(purchase.guideSlug,purchase.guideId,purchase.guideTitle);
-  if(!['aadhaar-dob','aadhaar-name'].includes(routeId)){setContinueError(hi?'इस खरीदारी से जुड़ी गाइड पहचान नहीं हो सकी। सहायता से संपर्क करें।':'The guide linked to this purchase could not be identified. Please contact support.');return;}
+  if(!['aadhaar-dob','aadhaar-name'].includes(routeId)){setOpenGuideError(hi?'इस खरीदारी से जुड़ी गाइड पहचान नहीं हो सकी। सहायता से संपर्क करें।':'The guide linked to this purchase could not be identified. Please contact support.');return;}
   const mobile=String(purchase.customerPhone||'').replace(/\D/g,'').slice(-10);
-  if(!apiBase||mobile.length!==10||!purchase.orderId){setContinueError(hi?'पुराने भुगतान की पुष्टि के लिए Order ID और रजिस्टर्ड मोबाइल उपलब्ध नहीं हैं। सहायता से संपर्क करें।':'Order ID or registered mobile is unavailable for payment re-verification. Contact support.');return;}
-  setOpenGuideBusy(true);setContinueError('');
+  if(!apiBase||mobile.length!==10||!purchase.orderId){setOpenGuideError(hi?'पुराने भुगतान की पुष्टि के लिए Order ID और रजिस्टर्ड मोबाइल उपलब्ध नहीं हैं। सहायता से संपर्क करें।':'Order ID or registered mobile is unavailable for payment re-verification. Contact support.');return;}
+  setOpenGuideBusy(true);setOpenGuideError('');
   try{
    const response=await fetch(apiBase+'/api/premium-guides/verify-package-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:purchase.orderId,customerPhone:mobile})});
    const result=await response.json();
@@ -127,7 +128,7 @@ export default function PremiumGuidesShelf({apiBase,language}:{apiBase:string;la
    window.history.replaceState(null,'',window.location.pathname+window.location.search+target);
    window.dispatchEvent(new HashChangeEvent('hashchange'));
    setPurchaseComplete(false);
-  }catch(error){setContinueError(error instanceof Error?error.message:(hi?'भुगतान की दोबारा पुष्टि नहीं हो सकी।':'Unable to re-verify payment.'));}
+  }catch(error){setOpenGuideError(error instanceof Error?error.message:(hi?'भुगतान की दोबारा पुष्टि नहीं हो सकी।':'Unable to re-verify payment.'));}
   finally{setOpenGuideBusy(false);}
  };
 
