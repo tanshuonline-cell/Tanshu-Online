@@ -231,7 +231,7 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
   });
  },[activeGroup,search,state]);
  const selectTab=(group:Group)=>{setActiveGroup(group);setSelected(null);setSearch('');setState('All States / UTs');setShowResults(true);};
- useEffect(()=>{if(!showResults)return;const close=(event:PointerEvent)=>{if(event.target instanceof Node&&!searchAreaRef.current?.contains(event.target))setShowResults(false)};const key=(event:KeyboardEvent)=>{if(event.key==='Escape')setShowResults(false)};document.addEventListener('pointerdown',close);document.addEventListener('keydown',key);return()=>{document.removeEventListener('pointerdown',close);document.removeEventListener('keydown',key)}},[showResults]);
+ useEffect(()=>{if(!showResults)return;const close=(event:MouseEvent)=>{if(event.target instanceof Node&&!searchAreaRef.current?.contains(event.target))setShowResults(false)};const key=(event:KeyboardEvent)=>{if(event.key==='Escape')setShowResults(false)};document.addEventListener('click',close);document.addEventListener('keydown',key);return()=>{document.removeEventListener('click',close);document.removeEventListener('keydown',key)}},[showResults]);
  const continueToTanshu=(url:string)=>{
   if(!activeGuide){onContinue?.(url);return;}
   if(guideModalCloseTimer.current)clearTimeout(guideModalCloseTimer.current);
