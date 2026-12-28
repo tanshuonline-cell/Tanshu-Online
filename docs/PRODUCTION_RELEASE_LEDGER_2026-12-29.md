@@ -178,3 +178,14 @@ Latest design-correction commits:
 - Code commit: 3042cb7fbd0cbbbd2c4f3d762ea1934e690859f9 (after intermediate layout/style commit 5ee9494ad660a2a8432bf6329c5715b643a7de07).
 - Validation: workflow run #85 (ID 52394889582) completed. Vite production build succeeded. TypeScript check failed with the same 11 known diagnostics confined to `functions/api/premium-guides/create-package-order.ts` (4) and `src/features/business-services/BusinessServicesShowcase.tsx` (7); no diagnostics were reported in `ExpandedGovernmentServices.tsx`, `MediaStudio.tsx` or `App.tsx`. Confirm the exact Cloudflare Preview deployment and visual behavior before asking owner to test.
 - No Production merge/deploy, SQL, D1/schema/migration, payment/Cashfree, customer application, QR, Restore/Resume, login, WhatsApp or Video Learning Center flow changes were intended.
+
+
+## 2026-12-29 — Government Services Guide modal, descriptions and arrow motion (Preview only)
+- Moved the guide reader into a React portal attached to `document.body`, avoiding the transformed full-width Guide section becoming the containing block for a fixed-position modal. This keeps About / Read Guide centered and independent of the card grid and surrounding panels.
+- Added coordinated backdrop fade and dialog fade/translate/scale opening and closing; backdrop click, close button and Escape use the same animated close path. Body scroll is locked while the reader is open and restored on cleanup; modal content has contained, smooth scrolling and reduced-motion fallbacks.
+- Added a compact check-mark description line to every service card using the configured short description, falling back to the service note or a safe generic description.
+- Gave About a cyan/blue visual treatment and Read Guide a rose/red treatment so the actions are distinct on the dark guide cards.
+- Added slow horizontal drift to right-arrow icons throughout the Government Services section and reader.
+- Commits: `7bd4e3f6221f72900dca43783e809d8f5180593e`, `dcfa96273ae2536b0271d9637a66abe1d4d24a7a`.
+- Validation: code committed to the Preview branch only. A workflow run for the latest commit was not yet returned by GitHub at ledger update; inspect TypeScript and Vite build before asking owner to test. Prior stacked-branch diagnostics remain known in Premium Guides and Digital Product Studio; do not attribute those to this component without fresh logs.
+- No Production merge/deploy, SQL, D1/schema/migration, payment/Cashfree, customer application, QR, Restore/Resume, login, WhatsApp or Video Learning Center flow changes were intended.
