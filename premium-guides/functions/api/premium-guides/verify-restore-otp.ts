@@ -13,9 +13,9 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}){
   const name=String(body.customerName||'').trim().replace(/\s+/g,' ').slice(0,120);
   const phone=String(body.customerPhone||'').replace(/\D/g,'').slice(-10);
   const code=String(body.recoveryCode||'').toUpperCase().replace(/[^A-F0-9]/g,'');
-  if(name.length<2||phone.length!==10||! /^[A-F0-9]{12}$/.test(code))return out({success:false,error:'Enter buyer name, registered 10-digit mobile and 12-character Recovery Code.'},400,origin);
+  if(name.length<2||phone.length!==10||! /^[A-F0-9]{16}$/.test(code))return out({success:false,error:'Enter buyer name, registered 10-digit mobile and 16-character Recovery Code.'},400,origin);
   const norm=name.toLocaleLowerCase('en-IN');
-  const expected=(await hmac('pg-restore-v1:'+phone+':'+norm,secret)).slice(0,12).toUpperCase();
+  const expected=(await hmac('pg-restore-v1:'+phone+':'+norm,secret)).slice(0,16).toUpperCase();
   if(!safeEqual(code,expected))return out({success:false,error:'Recovery Code, buyer name or mobile does not match. Check your payment receipt.'},403,origin);
   const {results}=await env.DB.prepare(`SELECT o.order_id,o.cf_order_id,o.guide_id,g.slug AS guide_slug,g.title AS guide_title,o.package_type,o.amount_paise,o.currency,o.order_status,o.customer_name,o.customer_phone,o.customer_email,o.payment_session_id,o.created_at,o.updated_at,o.cf_payment_id
     FROM premium_guide_package_orders o JOIN premium_guides g ON g.id=o.guide_id
