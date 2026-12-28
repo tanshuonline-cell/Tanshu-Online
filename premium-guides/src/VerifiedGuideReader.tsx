@@ -2,12 +2,7 @@ import { useEffect, useState } from 'react';
 import AadhaarDobGuide from './AadhaarDobGuide';
 import { ArrowLeft, BookOpen, ExternalLink, Headphones, LockKeyhole, ShieldCheck } from 'lucide-react';
 
-type Props={guideId:string;language:'hi'|'en';brandDp?:string|null;thumbnailUrl?:string|null;onLanguageChange:()=>void;onClose:()=>void};
-const env=(import.meta as any).env||{};
-const host=typeof window!=='undefined'?window.location.hostname:'';
-const mainSite=host==='tanshu-online.pages.dev'||host.endsWith('.tanshu-online.pages.dev')||host==='tanshuonline.com'||host==='www.tanshuonline.com';
-const previewSite=host==='tanshu-premium-guides.pages.dev'||host.endsWith('.tanshu-premium-guides.pages.dev');
-const apiBase=(mainSite||previewSite)?(typeof window!=='undefined'?window.location.origin:''):(env.VITE_PREMIUM_GUIDES_API_BASE||'');
+type Props={guideId:string;apiBase:string;language:'hi'|'en';brandDp?:string|null;thumbnailUrl?:string|null;onLanguageChange:()=>void;onClose:()=>void};
 const accessKey=(id:string)=>'pg_package_access_'+id;
 function diagnosticFor(status:number,error:string):string{
  const e=String(error||'').toLowerCase();
@@ -32,7 +27,7 @@ function LinkList({items,hi}:{items:any[];hi:boolean}){
   return <li key={i}>{item.url?<a href={item.url} target="_blank" rel="noreferrer" style={{color:'#a8792f',fontWeight:650}}>{label} <ExternalLink size={13}/></a>:label}</li>;
  })}</ul>;
 }
-export default function VerifiedGuideReader({guideId,language,brandDp,thumbnailUrl,onLanguageChange,onClose}:Props){
+export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,thumbnailUrl,onLanguageChange,onClose}:Props){
  const hi=language==='hi';
  const [access,setAccess]=useState<any>(null);
  const [busy,setBusy]=useState(true);
