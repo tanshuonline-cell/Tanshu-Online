@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Lock, Clock, ArrowRight, GraduationCap, Play } from 'lucide-react';
 import { VideoGuide } from '../../types';
 import { FreeIntroVideoCard } from './FreeIntroVideoCard';
@@ -41,6 +41,28 @@ export const VideoLearningCenter: React.FC<Props> = ({
 }) => {
   const { t, isHindi } = useLanguage();
   const { media } = useSiteMedia();
+
+  // Give the actual intro-video frame its own slow reveal, independent of the blue section panel.
+  useEffect(() => {
+    const section = document.getElementById('video-learning-center');
+    if (!section) return;
+    const targets = Array.from(section.querySelectorAll<HTMLElement>('[data-vlc-video-reveal]'));
+    if (!targets.length) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      targets.forEach(target => target.classList.add('is-vlc-video-visible'));
+      return;
+    }
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-vlc-video-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -4% 0px' });
+    targets.forEach(target => observer.observe(target));
+    return () => observer.disconnect();
+  }, []);
   // Show all active premium masterclasses from the live catalog.
   // The approved ₹39 Aadhaar video and the three existing paid thumbnail cards remain intact.
   // Free guides remain stored but are not shown in this premium section.
@@ -84,6 +106,9 @@ export const VideoLearningCenter: React.FC<Props> = ({
         {/* Public catalog shows paid videos only. */}
         {/* Visual-only highlight for the ₹39 Aadhaar offer card. Payment and playback components remain untouched. */}
         <style>{`
+.vlc-video-reveal { opacity: 0; transform: translate3d(0,30px,0) scale(.985); transition: opacity 1.15s cubic-bezier(.2,.75,.25,1), transform 1.15s cubic-bezier(.2,.75,.25,1); will-change: opacity, transform; }
+.vlc-video-reveal.is-vlc-video-visible { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+@media (prefers-reduced-motion: reduce) { .vlc-video-reveal, .vlc-video-reveal.is-vlc-video-visible { opacity: 1; transform: none; transition: none; will-change: auto; } }
 @keyframes premium-border-flow { 0% { background-position: -110% 0, 110% 100%, 0 110%, 100% -110%; } 100% { background-position: 110% 0, -110% 100%, 0 -110%, 100% 110%; } }
 @keyframes premium-halo-pulse { from { opacity: .32; filter: blur(10px); } to { opacity: .68; filter: blur(16px); } }
 .future-tool-glow, .video39-active-glow { position: relative; isolation: isolate; border-color: rgba(103,232,249,.78) !important; box-shadow: 0 0 0 1px rgba(103,232,249,.16), 0 0 22px rgba(34,211,238,.18), 0 0 38px rgba(168,85,247,.12); }
@@ -112,7 +137,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                 title={isHindi ? (media['vlc-guide:documents']?.hindiTitle || 'All Document List') : (media['vlc-guide:documents']?.title || 'All Document List')}
                 description={isHindi ? (media['vlc-guide:documents']?.hindiDescription || 'जरूरी दस्तावेज़ों की पूरी चेकलिस्ट') : (media['vlc-guide:documents']?.description || 'Complete checklist of required documents')}
               />
-              <div className="flex justify-center rounded-2xl border border-amber-300/30 bg-white/[.06] p-2.5 shadow-2xl shadow-black/20 sm:p-3">
+              <div data-vlc-video-reveal className="vlc-video-reveal flex justify-center rounded-2xl border border-amber-300/30 bg-white/[.06] p-2.5 shadow-2xl shadow-black/20 sm:p-3">
                 <FreeIntroVideoCard video={introVideo} />
               </div>
               <GuideTeaserCard
