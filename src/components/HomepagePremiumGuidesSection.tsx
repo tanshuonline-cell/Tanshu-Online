@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ArrowRight, AudioLines, BookOpen, BookOpenCheck, CalendarDays, Check, FileCheck2, Play, RefreshCw, ShieldCheck, UserRoundPen, Video } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteMedia } from '../context/SiteMediaContext';
@@ -9,6 +9,8 @@ export const HomepagePremiumGuidesSection: React.FC = () => {
   const { isHindi } = useLanguage();
   const { media } = useSiteMedia();
   const hi = isHindi;
+  const [playingTopic, setPlayingTopic] = useState<string>('');
+  const showcaseTopics = (media['homepage.document-learning-showcase']?.topics || []).filter((topic:any) => topic && topic.enabled !== false && topic.title && topic.id).slice(0, 12);
   const topics = [
     { icon: <CalendarDays size={22}/>, title: 'Date of Birth (DOB) Correction', hindi: 'जन्मतिथि (DOB) में सुधार', desc: 'See when a DOB entry may be corrected, which date-of-birth proofs are relevant, how to avoid date-format or document mismatches, and what changes when DOB has already been updated once.', hiDesc: 'जन्मतिथि में गलती, सही DOB प्रमाण, तारीख/फॉर्मेट की गड़बड़ी और पहले एक बार DOB अपडेट हो चुका हो तो आगे क्या विकल्प हैं—समझें।', tone: 'from-amber-50 to-orange-100', ink: 'text-amber-900' },
     { icon: <UserRoundPen size={22}/>, title: 'Name & Surname Correction', hindi: 'नाम और सरनेम में सुधार', desc: 'Explore first, middle and surname spelling corrections, missing or added surname, name-order differences and full-name changes—plus the proof appropriate to each case.', hiDesc: 'First/Middle Name की स्पेलिंग, सरनेम जोड़ना या सुधारना, नाम का क्रम और पूरा नाम बदलने जैसे मामलों में कौन-सा प्रमाण काम आ सकता है—जानें।', tone: 'from-sky-50 to-blue-100', ink: 'text-blue-900' },
@@ -70,6 +72,23 @@ export const HomepagePremiumGuidesSection: React.FC = () => {
               })()}
               {media['homepage.premium-guides']?.videoUrl && <span className="absolute right-2 top-2 rounded-full border border-white/20 bg-slate-950/65 px-2 py-1 text-[8px] font-bold text-white">VIDEO · MUTED</span>}
             </div>
+            {showcaseTopics.length > 0 && <section aria-label={hi ? 'दस्तावेज़ और सीखने के वीडियो' : 'Document and learning showcase'} className="mt-5 sm:mt-6">
+              <div className="mb-3 flex items-center justify-between gap-2"><h3 className="text-sm font-extrabold tracking-wide text-amber-100 sm:text-base">{hi ? 'दस्तावेज़ और सीखने की झलक' : 'DOCUMENT & LEARNING SHOWCASE'}</h3><span className="text-[9px] font-semibold text-slate-300 sm:text-[10px]">{hi ? 'फोटो और छोटे वीडियो' : 'Photos & short videos'}</span></div>
+              <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                {showcaseTopics.map((topic:any) => {
+                  const videoPath = (topic.videoUrl || '').split('?')[0].toLowerCase();
+                  const validVideo = /^https:\/\//i.test(topic.videoUrl || '') && (videoPath.endsWith('.mp4') || videoPath.endsWith('.webm'));
+                  const playing = playingTopic === topic.id && validVideo;
+                  return <article key={topic.id} className="min-w-0 overflow-hidden rounded-xl border border-amber-200/30 bg-slate-950/70 shadow-lg">
+                    <div className="relative aspect-[9/16] overflow-hidden bg-gradient-to-br from-slate-800 via-slate-900 to-rose-950">
+                      {playing ? <video key={topic.videoUrl} src={topic.videoUrl} controls autoPlay playsInline className="absolute inset-0 h-full w-full object-contain" onEnded={() => setPlayingTopic('')}/> : topic.imageUrl ? <img src={topic.imageUrl} alt={hi ? (topic.hindiTitle || topic.title) : topic.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover"/> : <div className="absolute inset-0 flex items-center justify-center p-2 text-center"><span className="text-[10px] font-bold leading-4 text-slate-300 sm:text-xs">{hi ? (topic.hindiTitle || topic.title) : topic.title}</span></div>}
+                      {validVideo && !playing && <button type="button" onClick={() => setPlayingTopic(topic.id)} aria-label={hi ? (topic.hindiTitle || topic.title) + ' वीडियो चलाएँ' : 'Play ' + topic.title + ' video'} className="absolute left-1/2 top-1/2 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/80 bg-slate-950/75 text-white shadow-xl transition hover:scale-110 sm:h-11 sm:w-11"><span className="ml-0.5 text-lg">▶</span></button>}
+                    </div>
+                    <div className="px-2 py-2 text-center"><p className="line-clamp-2 text-[10px] font-extrabold leading-4 text-white sm:text-xs">{hi ? (topic.hindiTitle || topic.title) : topic.title}</p><p className="mt-1 text-[8px] font-semibold text-amber-200/80 sm:text-[9px]">{validVideo ? (hi ? 'वीडियो देखें' : 'Watch video') : (hi ? 'फोटो' : 'Photo')}</p></div>
+                  </article>;
+                })}
+              </div>
+            </section>}
             <h2 id="premium-guides-home-title" className="max-w-3xl text-2xl font-black leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl">{hi ? 'आधार और जरूरी दस्तावेज़ों में सुधार की सही प्रक्रिया सीखें' : 'Learn the right process for Aadhaar and important document updates'}</h2>
             <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-100/90 sm:text-base">{hi ? 'DOB, नाम, सरनेम या पिता के नाम में सुधार करवाना है? अपनी स्थिति के अनुसार प्रक्रिया, जरूरी प्रमाण और अगले कदम को आसान भाषा में समझें।' : 'Need to correct your date of birth, name, surname or father’s name? Understand the process, supporting proof and next steps for your situation in simple language.'}</p>
             <p className="mt-2 max-w-3xl text-xs leading-6 text-slate-300">{hi ? 'पहली बार सुधार हो या दोबारा अनुरोध और लिमिट की समस्या — गाइड में लागू आधिकारिक नियमों और उपलब्ध विकल्पों को समझाया जाएगा।' : 'Whether it is a first-time correction, a repeat request or an update-limit issue, guides explain the applicable official rules and available options.'}</p>
