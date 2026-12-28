@@ -50,10 +50,48 @@ export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,th
   (async()=>{
    setBusy(true);setError('');setDiagnostic('CHECKING_ACCESS');
    let token='';
-   try{token=localStorage.getItem(accessKey(guideId))||'';}catch{
+   try{
+    // Resolve the canonical guide to its database ID and slug. Older releases stored
+    // access tokens under the database ID or slug, while newer releases also store
+    // the canonical route key. Check all known aliases before declaring access missing.
+    const routeFor=(...values:string[])=>{
+     const raw=values.filter(Boolean).join(' ').trim().toLowerCase().replace(/[_\\s]+/g,'-');
+     if(raw.includes('aadhaar')&&(raw.includes('dob')||raw.includes('date-of-birth')||raw.includes('birth-date')))return 'aadhaar-dob';
+     if(raw.includes('aadhaar')&&(raw.includes('name')||raw.includes('surname')))return 'aadhaar-name';
+     return '';
+    };
+    const keys=new Set<string>([guideId]);
+    let matchedGuide:any=null;
+    if(apiBase){
+     try{
+      const catalogueResponse=await fetch(apiBase+'/api/premium-guides',{cache:'no-store'});
+      const catalogue=await catalogueResponse.json();
+      const rows=Array.isArray(catalogue?.guides)?catalogue.guides:[];
+      matchedGuide=rows.find((row:any)=>routeFor(row.slug||'',row.id||'',row.title||'')===guideId||String(row.slug||'')===guideId)||null;
+      if(matchedGuide){
+       [matchedGuide.id,matchedGuide.slug,routeFor(matchedGuide.slug||'',matchedGuide.id||'',matchedGuide.title||'')].filter(Boolean).forEach((key:string)=>keys.add(key));
+      }
+     }catch{/* A previously stored canonical key can still be tried if catalogue lookup is unavailable. */}
+    }
+    for(const key of keys){const saved=localStorage.getItem(accessKey(key));if(saved){token=saved;break;}}
+    // Last-resort compatibility for older key formats: inspect only locally stored
+    // package tokens and select one whose signed payload names this exact guide ID.
+    if(!token&&matchedGuide?.id){
+     for(let i=0;i<localStorage.length;i++){
+      const key=localStorage.key(i)||'';
+      if(!key.startsWith('pg_package_access_'))continue;
+      const candidate=localStorage.getItem(key)||'';
+      try{
+       const payload=candidate.split('.')[0];
+       const claim=JSON.parse(atob(payload));
+       if(String(claim.guideId)===String(matchedGuide.id)){token=candidate;break;}
+      }catch{/* Ignore malformed or unrelated stored entries. */}
+     }
+    }
+   }catch{
     if(live){setAccess(null);setDiagnostic('LOCAL_STORAGE_UNAVAILABLE');setError(hi?'ब्राउज़र स्टोरेज पढ़ा नहीं जा सका।':'Browser storage could not be read.');setBusy(false);}return;
    }
-   if(!token){if(live){setAccess(null);setDiagnostic('TOKEN_MISSING · KEY='+accessKey(guideId));setBusy(false);}return;}
+   if(!token){if(live){setAccess(null);setDiagnostic('TOKEN_MISSING · CHECKED_CANONICAL_SLUG_AND_GUIDE_ID');setBusy(false);}return;}
    try{
     if(!apiBase){if(live)setDiagnostic('API_BASE_MISSING');throw new Error(hi?'Preview API अभी configure नहीं है।':'Preview API is not configured yet.');}
     const response=await fetch(apiBase+'/api/premium-guides/package-access',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({guideId})});
@@ -64,7 +102,7 @@ export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,th
    finally{if(live)setBusy(false);}
   })();
   return()=>{live=false;};
- },[guideId,hi]);
+ },[guideId,hi,apiBase]);
  const buy=()=>window.dispatchEvent(new CustomEvent('premium-guides:buy-written-audio',{detail:{guideId}}));
  const card={background:'#fff',border:'1px solid #e7dfd1',borderRadius:18,padding:22,boxShadow:'0 12px 32px #12243a0a'};
  if(busy)return <main style={{minHeight:'70vh',display:'grid',placeItems:'center',padding:24,color:'#536171'}}>{hi?'खरीद एक्सेस जाँचा जा रहा है…':'Checking purchase access…'}</main>;
