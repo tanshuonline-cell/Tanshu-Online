@@ -62,7 +62,7 @@ export default function PremiumGuidesShelf({language}:{language:'hi'|'en'}){
    if(!API)throw new Error('Preview API is not configured.');
    const response=await fetch(API+'/api/premium-guides/verify-package-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId,customerPhone:savedPhone,customerName:savedName})});
    const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||'Payment verification failed.');
-   if(result.isPaid&&result.accessToken){saveAccess(result.guideId,result.accessToken,result.guideSlug);sessionStorage.removeItem('pg_package_phone_'+orderId);sessionStorage.removeItem('pg_package_name_'+orderId);if(live){setReceipt(result.receipt||null);setNotice(hi?'भुगतान सत्यापित हो गया। आपकी रसीद तैयार है।':'Payment verified. Your receipt is ready.');}}
+   if(result.isPaid&&result.accessToken){saveAccess(result.guideId,result.accessToken,result.guideSlug);if(savedPhone.length===10)rememberLegacyOrder(orderId,savedPhone);sessionStorage.removeItem('pg_package_phone_'+orderId);sessionStorage.removeItem('pg_package_name_'+orderId);if(live){setReceipt(result.receipt||null);setNotice(hi?'भुगतान सत्यापित हो गया। आपकी रसीद तैयार है।':'Payment verified. Your receipt is ready.');}}
    else if(live)setNotice(hi?'भुगतान की पुष्टि अभी नहीं हुई; गाइड locked रहेगी। Restore से दोबारा जाँचें।':'Payment is not confirmed yet; guide remains locked. Use Restore to check again.');
   }catch(e){if(live)setNotice(e instanceof Error?e.message:'Payment verification failed.');}finally{if(live){setBusy(false);const u=new URL(location.href);u.searchParams.delete('pg_package_order_id');history.replaceState({},'',u.toString());}}})();
   return()=>{live=false;};
