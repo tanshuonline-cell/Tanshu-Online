@@ -22,6 +22,8 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
  const origin=request.headers.get('Origin')||'';
  if(!allowedOrigin(origin))return json({success:false,error:'Origin not allowed.'},403);
  if(!env.DB)return json({success:false,error:'Premium Guides database is unavailable.'},503,origin);
+ try{await env.DB.prepare('SELECT customer_name,terms_policy_version,refund_policy_version FROM premium_guide_package_orders LIMIT 1').first();}
+ catch{return json({success:false,code:'PREVIEW_MIGRATION_REQUIRED',error:'Premium Guides Preview database migration 0033 is required before checkout. No Cashfree order was created.'},503,origin);}
  const environment=cashfreeEnvironment(env);
  if(!cashfreeConfigured(env)||!environment)return json({success:false,error:'Cashfree credentials or branch-matched environment are not configured. Checkout is disabled.'},503,origin);
  try{
