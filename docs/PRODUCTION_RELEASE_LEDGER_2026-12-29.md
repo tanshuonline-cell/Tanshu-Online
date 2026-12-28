@@ -294,3 +294,11 @@ Latest design-correction commits:
 - No Guide content, service mappings, payment flow, customer form, QR destination, or backend/database behavior changed.
 - Code commit: `e517576589d23774bb1335a5e0be966f2daacc79`.
 - Verification: exact source-string check confirmed both duplicate detail actions were removed and one lower official-portal link remains in the component. Visual/browser verification and CI are still pending.
+
+## 2026-12-29 — Restore selection-first Quick Government Services search UX (Preview only)
+- Reverted the regression in the search-result interaction: clicking any search result now only selects that service, closes the suggestions, and places its bilingual title in the search field. It no longer calls `startService` directly from the result click.
+- Added a subtle pale-yellow selected-row state tied to the selected service ID, so the chosen result remains visibly highlighted.
+- The existing QR-side action row now reveals its existing Continue button for selected, mapped, non-pending services; clicking it calls the existing `startService(selected)` handoff to the existing customer form. Services without an active Tanshu mapping retain the single QR-side Official Portal action.
+- Kept the Government Services Guide implementation and its existing direct Apply Through Tanshu Online route unchanged. No service mappings, customer form, payment, Cashfree, backend, database, migration, fee, Schemes, Restore/Resume, Video Learning Center or Premium Guides code was changed in this correction.
+- Code commit: `8650cc7c62acb79bc4777322bfcd4ba60f3bfb9a`.
+- Validation: exact source assertions confirm selection-only result clicks, selected-row highlighting, existing QR-side Continue handler and single Official Portal branch. CI/build, Cloudflare Preview deployment for this exact commit, and manual browser tests are still pending. Required Preview checks: Aadhaar Address, Aadhaar Father/C/O, PAN mapped service, one mapped state certificate, and one portal-only service; verify Guide CTA remains unchanged. PR #192 remains draft/open; Production remains untouched.
