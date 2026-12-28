@@ -61,7 +61,7 @@ These PRs were independently rechecked on 2026-12-29 and were open/not merged at
 
 ## Current validation state
 - PR #192 is draft/open and not merged.
-- The dedicated preview workflow is now configured; the first run failed at setup-node because the repository has no npm lockfile. The cache setting was removed. Recheck the current rerun before calling CI successful.
+- The dedicated preview workflow is configured. First run failed at setup-node because the repository has no npm lockfile; the cache setting was removed. The next TypeScript run then reported 8 diagnostics in pre-existing files outside this feature: 4 in `functions/api/premium-guides/create-package-order.ts` (in the base Premium Guides code) and 4 in `src/features/business-services/BusinessServicesShowcase.tsx` (introduced by stacked PR #190). It reported no diagnostics in `ExpandedGovernmentServices.tsx`, `MediaStudio.tsx` or `App.tsx`. These unrelated Premium Guides payment and Digital Product Studio files have not been changed here. The workflow was adjusted so the Vite production build runs even when the repo-wide typecheck fails; check the build step separately and keep the known typecheck failures on the consolidated release blocker list.
 - No verified Cloudflare Preview URL has been recorded yet.
 - Do not treat this branch or any listed PR as Production-ready until the final release gate is complete.
 
