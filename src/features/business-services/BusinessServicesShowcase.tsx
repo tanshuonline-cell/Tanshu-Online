@@ -82,7 +82,7 @@ export const BusinessServicesShowcase: React.FC = () => {
   const selected = useMemo(() => services.find((service) => service.id === selectedId) || null, [selectedId]);
   const configuredAppItems = media['business-app-solutions']?.items;
   const appDisplayIdeas: AppIdea[] = configuredAppItems?.length
-    ? configuredAppItems.filter((item:any)=>item.enabled!==false && item.title).map((item:any)=>({...defaultAppIdeas.find((idea)=>idea.id===item.id),...item,icon:defaultAppIdeas.find((idea)=>idea.id===item.id)?.icon || <Code2 size={22}/>,examples:defaultAppIdeas.find((idea)=>idea.id===item.id)?.examples || ['Custom feature planning','User-friendly design','Admin and support options'],hiExamples:defaultAppIdeas.find((idea)=>idea.id===item.id)?.hiExamples || ['जरूरत के अनुसार फीचर','यूज़र-फ्रेंडली डिजाइन','एडमिन और सपोर्ट विकल्प']}))
+    ? configuredAppItems.filter((item:any)=>item.enabled!==false && item.title).map((item:any)=>{const base=defaultAppIdeas.find((idea)=>idea.id===item.id);return {id:item.id,title:item.title,hiTitle:item.hindiTitle||item.title,description:item.description||'',hiDescription:item.hindiDescription||item.description||'',posterUrl:base?.posterUrl, imageUrl:item.imageUrl,enabled:item.enabled,icon:base?.icon||<Code2 size={22}/>,examples:base?.examples||['Custom feature planning','User-friendly design','Admin and support options'],hiExamples:base?.hiExamples||['जरूरत के अनुसार फीचर','यूज़र-फ्रेंडली डिजाइन','एडमिन और सपोर्ट विकल्प']};})
     : defaultAppIdeas.filter((idea)=>idea.enabled!==false);
 
   const hi = isHindi;
