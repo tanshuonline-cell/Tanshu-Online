@@ -54,7 +54,7 @@ export const HomepagePremiumGuidesSection: React.FC = () => {
           <div className="rounded-2xl border border-amber-300/70 bg-gradient-to-br from-white via-[#fffaf2] to-rose-50 p-4 shadow-[0_12px_32px_-18px_rgba(0,0,0,.55)] sm:p-5">
             <div className="flex items-center gap-3">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-rose-100 to-amber-100 text-rose-950"><BookOpenCheck size={25}/></span>
-              <div><div className="text-sm font-extrabold text-slate-900">{hi ? 'एक जगह सीखने के तीन प्रारूप' : 'Three learning formats'}</div><div className="mt-1 text-xs text-slate-500">{hi ? 'लिखित और ऑडियो उपलब्ध · वीडियो जल्द आएगा' : 'Written and audio available · Video coming soon'}</div></div>
+              <div><div className="text-sm font-extrabold text-slate-900">{hi ? 'सीखने के विकल्प' : 'Learning formats'}</div><div className="mt-1 text-xs text-slate-500">{hi ? 'लिखित गाइड उपलब्ध · ऑडियो बाद में जोड़ा जा सकता है · वीडियो जल्द आएगा' : 'Written Guide available · Audio may be added later · Video coming soon'}</div></div>
             </div>
             <div className="mt-4 grid grid-cols-3 gap-2">
               <div className="pg-format-card rounded-xl bg-gradient-to-br from-[#5b1238] via-[#861747] to-[#3c1748] p-3 text-center text-white">
@@ -63,7 +63,7 @@ export const HomepagePremiumGuidesSection: React.FC = () => {
               </div>
               <div className="pg-format-card rounded-xl bg-gradient-to-br from-[#075985] via-[#0e7490] to-[#164e63] p-3 text-center text-white">
                 <span className="mx-auto flex h-8 items-center justify-center gap-[3px] text-cyan-100"><i className="pg-audio-motion h-3 w-[3px] rounded-full bg-current"/><i className="pg-audio-motion h-6 w-[3px] rounded-full bg-current"/><i className="pg-audio-motion h-4 w-[3px] rounded-full bg-current"/><i className="pg-audio-motion h-7 w-[3px] rounded-full bg-current"/><i className="pg-audio-motion h-3 w-[3px] rounded-full bg-current"/><AudioLines size={19} className="ml-1"/></span>
-                <div className="mt-2 text-[11px] font-extrabold text-white">{hi ? 'ऑडियो' : 'Audio'}</div><div className="mt-1 text-[9px] font-semibold text-cyan-100/90">{hi ? 'सुनकर सीखें' : 'Listen & learn'}</div>
+                <div className="mt-2 text-[11px] font-extrabold text-white">{hi ? 'ऑडियो' : 'Audio'}</div><div className="mt-1 text-[9px] font-semibold text-cyan-100/90">{hi ? 'भविष्य में संभव' : 'May be added later'}</div>
               </div>
               <div className="pg-format-card rounded-xl bg-gradient-to-br from-[#86104b] via-[#be185d] to-[#701a75] p-3 text-center text-white">
                 <span className="relative mx-auto grid h-8 w-9 place-items-center text-pink-100"><Video size={25} className="pg-video-motion"/><Play size={10} className="absolute text-white"/></span>
