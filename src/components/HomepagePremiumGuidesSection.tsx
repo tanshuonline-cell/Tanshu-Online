@@ -2,9 +2,7 @@ import React from 'react';
 import { ArrowRight, AudioLines, BookOpen, BookOpenCheck, CalendarDays, Check, FileCheck2, Play, RefreshCw, ShieldCheck, UserRoundPen, Video } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
-const PREMIUM_GUIDES_URL = typeof window !== 'undefined' && window.location.hostname.endsWith('.tanshu-online.pages.dev')
-  ? 'https://release-premium-guides-media.tanshu-premium-guides.pages.dev/?mediaApiBase=https%3A%2F%2Frelease-premium-guides-media.tanshu-online.pages.dev'
-  : 'https://tanshu-premium-guides.pages.dev';
+const PREMIUM_GUIDES_URL = '/premium-guides';
 
 export const HomepagePremiumGuidesSection: React.FC = () => {
   const { isHindi } = useLanguage();
@@ -70,11 +68,11 @@ export const HomepagePremiumGuidesSection: React.FC = () => {
                 <div className="mt-2 text-[11px] font-extrabold text-white">{hi ? 'वीडियो' : 'Video'}</div><div className="mt-1 text-[9px] font-semibold text-pink-100/90">{hi ? 'जल्द उपलब्ध' : 'Coming Soon'}</div>
               </div>
             </div>
-            <a href={PREMIUM_GUIDES_URL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#790b3b] via-[#9b1249] to-[#6f123e] px-5 py-3 text-sm font-extrabold text-white shadow-md shadow-rose-900/20 transition hover:from-[#5b082c] hover:to-[#4b1235]">{hi ? 'सभी प्रीमियम गाइड देखें' : 'Explore Premium Guides'} <ArrowRight size={16}/></a>
+            <a href={PREMIUM_GUIDES_URL} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#790b3b] via-[#9b1249] to-[#6f123e] px-5 py-3 text-sm font-extrabold text-white shadow-md shadow-rose-900/20 transition hover:from-[#5b082c] hover:to-[#4b1235]">{hi ? 'सभी प्रीमियम गाइड देखें' : 'Explore Premium Guides'} <ArrowRight size={16}/></a>
           </div>
         </div>
         <div className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {topics.map((topic) => <a key={topic.title} href={PREMIUM_GUIDES_URL} target="_blank" rel="noopener noreferrer" className={`pg-topic-card group rounded-2xl border border-white/90 bg-gradient-to-br ${topic.tone} p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600`}>
+          {topics.map((topic) => <a key={topic.title} href={PREMIUM_GUIDES_URL} className={`pg-topic-card group rounded-2xl border border-white/90 bg-gradient-to-br ${topic.tone} p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600`}>
             <div className={`flex items-center gap-3 ${topic.ink}`}><span className="pg-topic-icon grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/90 shadow-sm">{topic.icon}</span><h3 className="text-sm font-extrabold leading-5 text-slate-950">{hi ? topic.hindi : topic.title}</h3></div>
             <p className="mt-3 text-xs leading-6 text-slate-700">{hi ? topic.hiDesc : topic.desc}</p>
             <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-extrabold text-slate-900">{hi ? 'गाइड देखें' : 'Explore guide'} <ArrowRight size={13} className="transition-transform group-hover:translate-x-1"/></span>
