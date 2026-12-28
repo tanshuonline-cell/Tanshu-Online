@@ -25,6 +25,6 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Focused frontend TypeScript check
-        run: npx tsc --noEmit --target ES2022 --module ESNext --moduleResolution bundler --jsx react-jsx --types vite/client --lib ES2022,DOM,DOM.Iterable --skipLibCheck src/App.tsx src/features/premium-guides/PremiumGuidesRoute.tsx
+        run: npx tsc --ignoreConfig --noEmit --target ES2022 --module ESNext --moduleResolution bundler --jsx react-jsx --types vite/client --lib ES2022,DOM,DOM.Iterable --skipLibCheck src/App.tsx src/features/premium-guides/PremiumGuidesRoute.tsx
       - name: Production build
         run: npm run build
