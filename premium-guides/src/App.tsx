@@ -251,7 +251,7 @@ function App() {
       document.getElementById('guides')?.scrollIntoView({ behavior: 'instant', block: 'start' });
     });
   };
-  if(selectedGuide==='aadhaar-name'||selectedGuide==='aadhaar-dob') return <VerifiedGuideReader guideId={selectedGuide} language={language} brandDp={brandDp} thumbnailUrl={guideThumbnails[selectedGuide]||videoCatalog[selectedGuide]?.thumbnail_url||null} onLanguageChange={()=>setLanguage(language==='hi'?'en':'hi')} onClose={closeGuide} />;
+  if(selectedGuide==='aadhaar-name'||selectedGuide==='aadhaar-dob') return <><VerifiedGuideReader guideId={selectedGuide} language={language} brandDp={brandDp} thumbnailUrl={guideThumbnails[selectedGuide]||videoCatalog[selectedGuide]?.thumbnail_url||null} onLanguageChange={()=>setLanguage(language==='hi'?'en':'hi')} onClose={closeGuide} /><PremiumGuidesShelf language={language} /></>;
   if(selectedGuide){const guide=guides.find(g=>g.id===selectedGuide);if(guide)return <GenericGuideDetail guide={guide} language={language} brandDp={brandDp} thumbnailUrl={guideThumbnails[guide.id]||videoCatalog[guide.id]?.thumbnail_url||null} onLanguageChange={()=>setLanguage(language==='hi'?'en':'hi')} onClose={closeGuide} />;}
   return <div className="app-shell">
     <header className="topbar">
