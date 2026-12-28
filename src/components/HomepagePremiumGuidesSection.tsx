@@ -1,11 +1,13 @@
 import React from 'react';
 import { ArrowRight, AudioLines, BookOpen, BookOpenCheck, CalendarDays, Check, FileCheck2, Play, RefreshCw, ShieldCheck, UserRoundPen, Video } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useSiteMedia } from '../context/SiteMediaContext';
 
 const PREMIUM_GUIDES_URL = '/premium-guides';
 
 export const HomepagePremiumGuidesSection: React.FC = () => {
   const { isHindi } = useLanguage();
+  const { media } = useSiteMedia();
   const hi = isHindi;
   const topics = [
     { icon: <CalendarDays size={22}/>, title: 'Date of Birth (DOB) Correction', hindi: 'जन्मतिथि (DOB) में सुधार', desc: 'See when a DOB entry may be corrected, which date-of-birth proofs are relevant, how to avoid date-format or document mismatches, and what changes when DOB has already been updated once.', hiDesc: 'जन्मतिथि में गलती, सही DOB प्रमाण, तारीख/फॉर्मेट की गड़बड़ी और पहले एक बार DOB अपडेट हो चुका हो तो आगे क्या विकल्प हैं—समझें।', tone: 'from-amber-50 to-orange-100', ink: 'text-amber-900' },
@@ -15,7 +17,7 @@ export const HomepagePremiumGuidesSection: React.FC = () => {
     { icon: <BookOpenCheck size={22}/>, title: 'Father Name & C/O Update', hindi: 'पिता का नाम और C/O अपडेट', desc: 'Learn how parent/guardian details relate to the Aadhaar address, what C/O means, when it may be omitted, and why a C/O entry is not proof of a legal relationship. Check the current UIDAI/HoF process before applying.', hiDesc: 'Aadhaar के पते में माता-पिता/अभिभावक का विवरण कैसे जुड़ता है, C/O का अर्थ क्या है, इसे कब खाली छोड़ा जा सकता है और C/O कानूनी रिश्ते का प्रमाण क्यों नहीं है—समझें। आवेदन से पहले UIDAI/HoF की मौजूदा प्रक्रिया जाँचें।', tone: 'from-rose-50 to-pink-100', ink: 'text-rose-900' },
     { icon: <ShieldCheck size={22}/>, title: 'Documents & Step-by-Step Guidance', hindi: 'दस्तावेज और स्टेप-बाय-स्टेप गाइड', desc: 'Learn the difference between PoI (Proof of Identity) and PoA (Proof of Address), how to match the applicant’s name and details, prepare clear document scans, check the current accepted-document list and avoid incomplete applications.', hiDesc: 'PoI (पहचान का प्रमाण) और PoA (पते का प्रमाण) का अंतर, आवेदक के नाम/विवरण का मिलान, साफ दस्तावेज स्कैन, मान्य दस्तावेजों की मौजूदा सूची और अधूरे आवेदन से बचना सीखें।', tone: 'from-cyan-50 to-teal-100', ink: 'text-teal-900' },
   ];
-  return <section id="premium-guides-intro" aria-labelledby="premium-guides-home-title" className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+  return <section id="premium-guides-intro" aria-labelledby="premium-guides-home-title" className="mx-auto w-full max-w-7xl px-3 py-6 sm:px-6 sm:py-8 lg:px-8">
     <div className="relative overflow-hidden rounded-[28px] border border-amber-300/70 bg-gradient-to-br from-[#101c38] via-[#172744] to-[#260f2d] p-5 shadow-[0_22px_60px_-28px_rgba(8,16,38,.75)] sm:p-8 lg:p-10">
       <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-rose-500/20 blur-3xl"/>
       <div className="relative">
@@ -50,11 +52,24 @@ export const HomepagePremiumGuidesSection: React.FC = () => {
             <p className="mt-2 max-w-3xl text-xs leading-6 text-slate-300">{hi ? 'पहली बार सुधार हो या दोबारा अनुरोध और लिमिट की समस्या — गाइड में लागू आधिकारिक नियमों और उपलब्ध विकल्पों को समझाया जाएगा।' : 'Whether it is a first-time correction, a repeat request or an update-limit issue, guides explain the applicable official rules and available options.'}</p>
           </div>
           <div className="rounded-2xl border border-amber-300/70 bg-gradient-to-br from-white via-[#fffaf2] to-rose-50 p-4 shadow-[0_12px_32px_-18px_rgba(0,0,0,.55)] sm:p-5">
+            <div className="mb-4 relative aspect-[16/7] w-full overflow-hidden rounded-xl border border-amber-200/80 bg-slate-900 shadow-inner">
+              <img
+                src={media['homepage.premium-guides']?.imageUrl || 'https://images.unsplash.com/photo-1455390582262-044cdeath8e8?w=1280&q=85'}
+                alt={hi ? 'प्रीमियम दस्तावेज़ गाइड' : 'Premium document guidance'}
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-slate-950/75 via-slate-950/25 to-transparent"/>
+              <div className="absolute inset-y-0 left-0 flex max-w-[78%] flex-col justify-center p-3 sm:p-4">
+                <span className="text-[9px] font-black tracking-[.18em] text-amber-200 sm:text-[10px]">TANSHU ONLINE</span>
+                <span className="mt-1 text-sm font-black leading-tight text-white drop-shadow sm:text-lg">{hi ? 'सही जानकारी · सही दस्तावेज़ · सही अगला कदम' : 'Clear guidance · Relevant documents · Next steps'}</span>
+              </div>
+            </div>
             <div className="flex items-center gap-3">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-rose-100 to-amber-100 text-rose-950"><BookOpenCheck size={25}/></span>
               <div><div className="text-sm font-extrabold text-slate-900">{hi ? 'सीखने के विकल्प' : 'Learning formats'}</div><div className="mt-1 text-xs text-slate-500">{hi ? 'लिखित गाइड उपलब्ध · ऑडियो बाद में जोड़ा जा सकता है · वीडियो जल्द आएगा' : 'Written Guide available · Audio may be added later · Video coming soon'}</div></div>
             </div>
-            <div className="mt-4 grid grid-cols-3 gap-2">
+            <div className="mt-4 grid grid-cols-1 min-[420px]:grid-cols-3 gap-2">
               <div className="pg-format-card rounded-xl bg-gradient-to-br from-[#5b1238] via-[#861747] to-[#3c1748] p-3 text-center text-white">
                 <span className="relative mx-auto grid h-8 w-9 place-items-center text-amber-200"><BookOpen size={25} className="pg-book-motion"/><Check size={13} className="pg-check-motion absolute -right-1 -top-1 rounded-full bg-emerald-400 p-[2px] text-white"/></span>
                 <div className="mt-2 text-[11px] font-extrabold text-white">{hi ? 'लिखित गाइड' : 'Written Guide'}</div><div className="mt-1 text-[9px] font-semibold text-rose-100/90">{hi ? 'पढ़ें और समझें' : 'Read & understand'}</div>
