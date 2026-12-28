@@ -1,5 +1,11 @@
 name: Create Premium Guides Source Backup
 on:
+  pull_request:
+    branches:
+      - feature/premium-guides-both-aadhaar-guides-preview-2026-12-28
+    paths:
+      - '.github/workflows/premium-guides-source-backup.yml'
+      - 'premium-guides/**'
   push:
     branches:
       - backup/premium-guides-source-2026-12-28
