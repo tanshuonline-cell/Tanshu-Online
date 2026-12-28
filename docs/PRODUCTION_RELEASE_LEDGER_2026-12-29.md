@@ -168,3 +168,13 @@ Latest design-correction commits:
 - Bihar ration services now have a separate explicit “Apply for a New Ration Card” entry alongside the existing member add/remove/family split and RC print entries. The new-application entry opens Bihar Government Smart PDS 2.0; no unverified Tanshu checkout mapping or payment CTA was invented. Official Bihar district portal confirms new ration card applications and member operations through Smart PDS 2.0: https://sheikhpura.nic.in/service/online-civil-supply-pds-shop-tracking/ .
 - Code commits: `2309f09` (layout, modal, pagination and Bihar service split), `f72f3a9` (preserve default guide steps in modal).
 - Validation pending: fresh CI/build, exact-head Cloudflare Preview deployment, and owner visual confirmation. No Production deployment, merge, payment flow, database, login or WhatsApp changes.
+
+
+## 2026-12-29 — Government Services panel separation and Guide visual treatment (Preview only)
+- Corrected the structural nesting: the blue Quick Government Services panel now ends after its own QR and Important eligibility/safety note. The full-width Government Services Guide is a separate sibling section below it, with a deliberate vertical gap; it is no longer nested inside the blue panel.
+- Replaced the Guide's blue-toned backdrop with a dark black/charcoal graphic treatment using subtle red and muted gold/yellow line-grid geometry and angular accent lines. Kept the existing full-width breakout layout and card content.
+- Changed the desktop Guide grid to four columns at large breakpoints; it remains two columns on small/tablet layouts and one column on narrow mobile.
+- Added a dedicated IntersectionObserver reveal for Guide cards, including newly revealed batches after More Government Services, with smooth easing and reduced-motion support. Existing 12-card initial limit, More/Show Less, About/Read Guide modal, Bihar ration-card entries, official links, and existing Tanshu mappings remain intact.
+- Code commit: 3042cb7fbd0cbbbd2c4f3d762ea1934e690859f9 (after intermediate layout/style commit 5ee9494ad660a2a8432bf6329c5715b643a7de07).
+- Validation: workflow run #85 (ID 52394889582) was queued at ledger update; inspect its TypeScript and Vite build steps separately. Repo-wide TypeScript has known unrelated failures in Premium Guides and Digital Product Studio files from the stacked preview branch. Do not claim a clean typecheck unless a fresh run confirms it. Confirm exact Cloudflare Preview deployment and visual behavior before asking owner to test.
+- No Production merge/deploy, SQL, D1/schema/migration, payment/Cashfree, customer application, QR, Restore/Resume, login, WhatsApp or Video Learning Center flow changes were intended.
