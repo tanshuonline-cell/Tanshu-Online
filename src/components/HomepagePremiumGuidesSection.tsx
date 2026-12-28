@@ -54,7 +54,7 @@ export const HomepagePremiumGuidesSection: React.FC = () => {
           <div className="rounded-2xl border border-amber-300/70 bg-gradient-to-br from-white via-[#fffaf2] to-rose-50 p-4 shadow-[0_12px_32px_-18px_rgba(0,0,0,.55)] sm:p-5">
             <div className="mb-4 relative aspect-[16/7] w-full overflow-hidden rounded-xl border border-amber-200/80 bg-slate-900 shadow-inner">
               <img
-                src={media['homepage.premium-guides']?.imageUrl || 'https://images.unsplash.com/photo-1455390582262-044cdeath8e8?w=1280&q=85'}
+                src={media['homepage.premium-guides']?.imageUrl || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1280&q=85'}
                 alt={hi ? 'प्रीमियम दस्तावेज़ गाइड' : 'Premium document guidance'}
                 loading="lazy"
                 className="h-full w-full object-cover"
