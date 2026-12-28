@@ -21,7 +21,7 @@ function LinkList({items,hi}:{items:any[];hi:boolean}){
   return <li key={i}>{item.url?<a href={item.url} target="_blank" rel="noreferrer" style={{color:'#a8792f',fontWeight:650}}>{label} <ExternalLink size={13}/></a>:label}</li>;
  })}</ul>;
 }
-export default function VerifiedGuideReader({guideId,language,brandDp,onLanguageChange,onClose}:Props){
+export default function VerifiedGuideReader({guideId,language,brandDp,thumbnailUrl,onLanguageChange,onClose}:Props){
  const hi=language==='hi';
  const [access,setAccess]=useState<any>(null);
  const [busy,setBusy]=useState(true);
