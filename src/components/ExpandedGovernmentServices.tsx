@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Search, ShieldCheck, Fingerprint, CreditCard, CarFront, Wheat, HeartPulse, Landmark, FileText, MoreHorizontal, PlayCircle, MapPin, ExternalLink, ChevronDown, X } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { ArrowRight, Search, ShieldCheck, Fingerprint, CreditCard, CarFront, Wheat, HeartPulse, Landmark, FileText, MoreHorizontal, PlayCircle, MapPin, ExternalLink, ChevronDown, X, CheckCircle2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteMedia } from '../context/SiteMediaContext';
 
@@ -189,6 +190,10 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
  const [copyStatus,setCopyStatus] = useState('');
  const [activeGuide,setActiveGuide] = useState<string|null>(null);
  const [activeGuideMode,setActiveGuideMode] = useState<'about'|'full'>('about');
+ const [guideModalClosing,setGuideModalClosing] = useState(false);
+ const guideModalCloseTimer = useRef<ReturnType<typeof setTimeout>|null>(null);
+ const openGuide=(id:string,mode:'about'|'full')=>{if(guideModalCloseTimer.current)clearTimeout(guideModalCloseTimer.current);setGuideModalClosing(false);setActiveGuideMode(mode);setActiveGuide(id);};
+ const closeGuide=()=>{if(!activeGuide||guideModalClosing)return;setGuideModalClosing(true);guideModalCloseTimer.current=setTimeout(()=>{setActiveGuide(null);setGuideModalClosing(false);guideModalCloseTimer.current=null;},260);};
  const [visibleGuideCount,setVisibleGuideCount] = useState(12);
  const guideNextBatchRef = useRef<HTMLElement>(null);
  useEffect(()=>{if(visibleGuideCount>12)guideNextBatchRef.current?.scrollIntoView({behavior:'smooth',block:'start'});},[visibleGuideCount]);
@@ -199,7 +204,8 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
   cards.forEach(card=>observer.observe(card));
   return()=>observer.disconnect();
  },[visibleGuideCount]);
- useEffect(()=>{if(!activeGuide)return;const previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';const closeOnEscape=(event:KeyboardEvent)=>{if(event.key==='Escape')setActiveGuide(null)};document.addEventListener('keydown',closeOnEscape);return()=>{document.body.style.overflow=previousOverflow;document.removeEventListener('keydown',closeOnEscape)}},[activeGuide]);
+ useEffect(()=>{if(!activeGuide)return;const previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';const closeOnEscape=(event:KeyboardEvent)=>{if(event.key==='Escape')closeGuide()};document.addEventListener('keydown',closeOnEscape);return()=>{document.body.style.overflow=previousOverflow;document.removeEventListener('keydown',closeOnEscape)}},[activeGuide,guideModalClosing]);
+ useEffect(()=>()=>{if(guideModalCloseTimer.current)clearTimeout(guideModalCloseTimer.current);},[]);
  const searchAreaRef = useRef<HTMLDivElement>(null);
  useEffect(()=>{
   const targets=Array.from(document.querySelectorAll<HTMLElement>('[data-government-reveal]'));
@@ -237,6 +243,14 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
  return <section id="quick-aadhaar-pan" className="government-services-section relative isolate mx-auto w-full max-w-7xl overflow-visible px-4 py-5 sm:px-6 lg:px-8" aria-label="Expanded Government Services">
   <style>{String.raw`
    @keyframes gov-connect-flow { 0%{background-position:0% 50%;opacity:.35} 50%{opacity:.8} 100%{background-position:200% 50%;opacity:.35} }
+   @keyframes government-arrow-drift { 0%,100%{transform:translateX(0)} 50%{transform:translateX(4px)} }
+   .government-arrow-motion{animation:government-arrow-drift 2.1s ease-in-out infinite}
+   .government-guide-backdrop{opacity:0;transition:opacity 260ms cubic-bezier(.2,.75,.25,1)}
+   .government-guide-backdrop.is-open{opacity:1}
+   .government-guide-dialog{opacity:0;transform:translate3d(0,18px,0) scale(.975);transition:opacity 280ms cubic-bezier(.2,.75,.25,1),transform 320ms cubic-bezier(.2,.75,.25,1)}
+   .government-guide-dialog.is-open{opacity:1;transform:translate3d(0,0,0) scale(1)}
+   .government-guide-dialog-content{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+   @media(prefers-reduced-motion:reduce){.government-arrow-motion{animation:none}.government-guide-backdrop,.government-guide-dialog{transition:none}}
    .government-reveal{opacity:0;transform:translate3d(0,24px,0);transition:opacity 900ms cubic-bezier(.2,.75,.25,1),transform 900ms cubic-bezier(.2,.75,.25,1)}
    .government-reveal.is-visible{opacity:1;transform:translate3d(0,0,0)}
    .government-guide-reveal{opacity:0;transform:translate3d(0,22px,0);transition:opacity 850ms cubic-bezier(.2,.75,.25,1),transform 850ms cubic-bezier(.2,.75,.25,1)}
@@ -301,9 +315,10 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
        </div>
        <div className="p-3">
         <h3 className="line-clamp-2 min-h-10 text-xs font-extrabold leading-5 text-white">{isHindi?(content?.hindiTitle||service.hindi):(content?.title||service.title)}</h3>
+        <p className="mt-2 flex items-start gap-1.5 text-[10px] leading-5 text-slate-300"><CheckCircle2 size={12} className="mt-1 shrink-0 text-amber-300"/><span className="line-clamp-2">{isHindi?(content?.hindiDescription||service.note||'जरूरी जानकारी, दस्तावेज़ और आवेदन के अगले चरण जानें।'):(content?.description||service.note||'Quick overview of documents, eligibility and the next application steps.')}</span></p>
         <div className="mt-3 flex flex-wrap gap-2">
-         <button type="button" onClick={()=>{setActiveGuide(service.id);setActiveGuideMode('about')}} className="rounded-lg border border-[#d8bd72]/60 bg-white/5 px-3 py-2 text-[10px] font-bold text-[#f0d88e] hover:bg-[#d8bd72]/15">{isHindi?'About / जानकारी':'About'}</button>
-         <button type="button" onClick={()=>{setActiveGuide(service.id);setActiveGuideMode('full')}} className="rounded-lg bg-gradient-to-r from-[#d8bd72] to-[#f1dda0] px-3 py-2 text-[10px] font-black text-[#10264d]">{isHindi?'पूरी गाइड पढ़ें':'Read Guide'} <ArrowRight size={12} className="ml-1 inline"/></button>
+         <button type="button" onClick={()=>openGuide(service.id,'about')} className="rounded-lg border border-cyan-300/45 bg-cyan-400/10 px-3 py-2 text-[10px] font-bold text-cyan-100 transition duration-300 hover:border-cyan-200 hover:bg-cyan-300/20">{isHindi?'About / जानकारी':'About'}</button>
+         <button type="button" onClick={()=>openGuide(service.id,'full')} className="rounded-lg border border-rose-300/40 bg-gradient-to-r from-[#8f1745] to-[#bd3457] px-3 py-2 text-[10px] font-black text-white shadow-sm transition duration-300 hover:from-[#a51b50] hover:to-[#d13d63]">{isHindi?'पूरी गाइड पढ़ें':'Read Guide'} <ArrowRight size={12} className="government-arrow-motion ml-1 inline"/></button>
         </div>
        </div>
       </article>;
@@ -326,11 +341,11 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
         'Complete payment only through the existing checkout when the selected service is enabled.',
         'Upload the requested documents and follow the existing application / receipt instructions.'
        ];
-       return <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#020817]/80 p-3 backdrop-blur-sm sm:p-6" onMouseDown={event=>{if(event.target===event.currentTarget)setActiveGuide(null);}}>
-        <section role="dialog" aria-modal="true" aria-labelledby="government-guide-modal-title" className="relative max-h-[88dvh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[#d8bd72]/70 bg-gradient-to-br from-[#0a1a32] via-[#101e37] to-[#281426] p-4 shadow-2xl sm:p-6">
+       return createPortal(<div className={["government-guide-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-[#020817]/85 p-3 backdrop-blur-md sm:p-6",guideModalClosing?"":"is-open"].join(" ")} onMouseDown={event=>{if(event.target===event.currentTarget)closeGuide();}}>
+        <section role="dialog" aria-modal="true" aria-labelledby="government-guide-modal-title" className={["government-guide-dialog government-guide-dialog-content relative max-h-[88dvh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[#d8bd72]/70 bg-gradient-to-br from-[#0a1a32] via-[#101e37] to-[#281426] p-4 shadow-[0_28px_90px_rgba(0,0,0,.65)] sm:p-6",guideModalClosing?"":"is-open"].join(" ")}>
          <div className="sticky top-0 z-10 -mx-4 -mt-4 mb-4 flex items-start justify-between gap-3 border-b border-white/15 bg-[#0a1a32]/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:-mt-6 sm:px-6">
           <div><p className="text-[9px] font-black tracking-[.14em] text-[#f0d88e]">{activeGuideMode==='about'?(isHindi?'सेवा के बारे में':'ABOUT THIS SERVICE'):(isHindi?'पूरी सेवा गाइड':'FULL SERVICE GUIDE')}</p><h3 id="government-guide-modal-title" className="mt-1 text-base font-black text-white sm:text-lg">{isHindi?(content?.hindiTitle||service.hindi):(content?.title||service.title)}</h3></div>
-          <button type="button" autoFocus onClick={()=>setActiveGuide(null)} aria-label={isHindi?'बंद करें':'Close guide'} className="shrink-0 rounded-full border border-white/25 p-2 text-white hover:border-[#f0d88e]"><X size={18}/></button>
+          <button type="button" autoFocus onClick={closeGuide} aria-label={isHindi?'बंद करें':'Close guide'} className="shrink-0 rounded-full border border-white/25 p-2 text-white hover:border-[#f0d88e]"><X size={18}/></button>
          </div>
          <p className="whitespace-pre-line text-xs leading-6 text-slate-300">{isHindi?(content?.hindiDescription||service.note||'इस सेवा की पात्रता और स्थानीय नियमों की पुष्टि आवेदन से पहले करें।'):(content?.description||service.note||'Confirm eligibility and local rules before applying.')}</p>
          {activeGuideMode==='full'&&<>
@@ -341,13 +356,13 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
          </>}
          {service.note&&<p className="mt-4 rounded-lg border border-white/10 bg-white/5 p-3 text-[10px] leading-5 text-slate-300">{service.note}</p>}
          <div className="mt-5 flex flex-wrap gap-2">
-          {activeGuideMode==='about'&&<button type="button" onClick={()=>setActiveGuideMode('full')} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#d8bd72] to-[#f1dda0] px-4 py-2.5 text-xs font-black text-[#10264d]">{isHindi?'पूरी गाइड पढ़ें':'Read Full Guide'} <ArrowRight size={14}/></button>}
+          {activeGuideMode==='about'&&<button type="button" onClick={()=>setActiveGuideMode('full')} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#d8bd72] to-[#f1dda0] px-4 py-2.5 text-xs font-black text-[#10264d]">{isHindi?'पूरी गाइड पढ़ें':'Read Full Guide'} <ArrowRight size={14} className="government-arrow-motion"/></button>}
           {service.serviceId&&!service.pending&&<button type="button" onClick={()=>startService(service)} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#d8bd72] to-[#f1dda0] px-4 py-2.5 text-xs font-black text-[#10264d]">{isHindi?'Tanshu Online से आवेदन करें':'Apply Through Tanshu Online'} <ArrowRight size={14}/></button>}
           {service.officialUrl&&<a href={service.officialUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-white">{isHindi?'सरकारी पोर्टल देखें':'View Official Portal'} <ExternalLink size={14}/></a>}
           {(!service.serviceId||service.pending)&&<span className="self-center text-[10px] text-amber-200">{isHindi?'Tanshu आवेदन सुविधा की पुष्टि बाकी है; गलत भुगतान नहीं खुलेगा।':'Tanshu application mapping is not verified yet; payment remains unavailable.'}</span>}
          </div>
         </section>
-       </div>;
+       </div>,document.body);
      })()}
    </section>
 
