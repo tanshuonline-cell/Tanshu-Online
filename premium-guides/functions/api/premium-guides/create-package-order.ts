@@ -52,6 +52,38 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
   if(packageType==='bundle'&&(hasWritten||hasVideo||await hasEntitlement(env.DB,phone,guideId,'audio')))return json({success:false,error:'You already own part of this guide. Choose the applicable upgrade instead.'},409,origin);
   if(packageType==='written_to_video'&&(!hasWritten||hasVideo))return json({success:false,error:'This upgrade is available only after Written Guide purchase and before Video access is owned.'},409,origin);
   if(packageType==='video_to_written'&&(!hasVideo||hasWritten))return json({success:false,error:'This upgrade is available only after Video purchase and before Written + Audio access is owned.'},409,origin);
+  // Reuse an existing Cashfree order for this buyer/guide before creating a new charge.
+  // This catches successful payments whose browser return or local verification was interrupted.
+  const normalizedName=customerName.toLocaleLowerCase('en-IN');
+  const {results:priorOrders}=await env.DB.prepare(`SELECT order_id,cf_order_id,amount_paise,package_type,payment_session_id,customer_name
+    FROM premium_guide_package_orders
+    WHERE customer_phone=? AND guide_id=? AND package_type=?
+      AND order_status IN ('PENDING','FAILED','USER_DROPPED')
+      AND (lower(trim(coalesce(customer_name,'')))=? OR customer_name IS NULL OR trim(customer_name)='')
+    ORDER BY created_at DESC LIMIT 10`).bind(phone,guideId,packageType,normalizedName).all();
+  for(const priorOrder of priorOrders||[]){
+   let priorCashfree:any,priorAttempts:any;
+   try{[priorCashfree,priorAttempts]=await Promise.all([cashfreeFetch(env,'/orders/'+encodeURIComponent(String(priorOrder.order_id))),cashfreeFetch(env,'/orders/'+encodeURIComponent(String(priorOrder.order_id)+'/payments'))]);}
+   catch{return json({success:false,code:'EXISTING_ORDER_VERIFY_FAILED',error:'A previous payment attempt exists but its status could not be confirmed. Use Restore or contact support before paying again.'},409,origin);}
+   const cfStatus=String(priorCashfree.order_status||'').toUpperCase();
+   const priorSuccess=(Array.isArray(priorAttempts)?priorAttempts:[]).find((p:any)=>String(p.payment_status||'').toUpperCase()==='SUCCESS'&&Math.round(Number(p.payment_amount)*100)===Number(priorOrder.amount_paise)&&String(p.payment_currency||'INR').toUpperCase()==='INR');
+   if(cfStatus==='PAID'){
+    if(!priorSuccess||!priorSuccess.cf_payment_id)return json({success:false,code:'PAYMENT_REVIEW_REQUIRED',orderId:String(priorOrder.order_id),error:'Cashfree reports this earlier order as paid. Do not pay again; use Restore or contact support while the payment reference is checked.'},409,origin);
+    const paymentId=String(priorSuccess.cf_payment_id);const entitlements=PREMIUM_GUIDE_PRICING[packageType].entitlements;const writes:any[]=[
+     env.DB.prepare("UPDATE premium_guide_package_orders SET order_status='PAID',cf_payment_id=?,payment_method=?,raw_verification_json=?,updated_at=CURRENT_TIMESTAMP WHERE order_id=?")
+      .bind(paymentId,String(priorSuccess.payment_group||priorSuccess.payment_method||'Cashfree'),JSON.stringify({order_status:cfStatus,cf_payment_id:paymentId,payment_status:priorSuccess.payment_status}),String(priorOrder.order_id))
+    ];
+    for(const entitlement of entitlements)writes.push(env.DB.prepare(`INSERT INTO premium_guide_entitlements (id,customer_phone,customer_email,guide_id,entitlement,source_order_id,is_revoked)
+      VALUES(?,?,?,?,?,?,0) ON CONFLICT(source_order_id,entitlement) DO NOTHING`).bind(crypto.randomUUID(),phone,email||null,guideId,entitlement,String(priorOrder.order_id)));
+    await env.DB.batch(writes);
+    return json({success:false,code:'ALREADY_PAID',orderId:String(priorOrder.order_id),error:'A previous payment is already successful. Restore access; do not pay again.'},409,origin);
+   }
+   if(['EXPIRED','TERMINATED'].includes(cfStatus)){
+    await env.DB.prepare("UPDATE premium_guide_package_orders SET order_status='EXPIRED',updated_at=CURRENT_TIMESTAMP WHERE order_id=?").bind(String(priorOrder.order_id)).run();
+    continue;
+   }
+   if(priorOrder.payment_session_id)return json({success:true,orderId:String(priorOrder.order_id),paymentSessionId:String(priorOrder.payment_session_id),amount:Number(priorOrder.amount_paise)/100,currency:'INR',environment:environment.toLowerCase(),packageType,resumedExisting:true},200,origin);
+  }
   const orderId='PGP_'+crypto.randomUUID().replace(/-/g,'').toUpperCase();
   const amountPaise=price.amountPaise;
   const customerDetails:any={customer_id:'pg_'+phone,customer_phone:phone,customer_name:customerName};if(email)customerDetails.customer_email=email;
