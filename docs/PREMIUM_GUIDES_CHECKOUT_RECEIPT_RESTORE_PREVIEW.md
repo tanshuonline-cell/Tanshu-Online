@@ -6,7 +6,7 @@ Branch: `feature/premium-guides-customer-checkout-recovery-preview-2026-12-28`
 - Checkout collects buyer full name and 10-digit mobile; email remains optional.
 - Both Terms and Conditions and Refund Policy require separate, affirmative, unticked-by-default acceptance.
 - The package order stores buyer name, phone, optional email, policy versions and acceptance timestamps.
-- Cashfree remains the payment authority. The browser does not grant access based on a client-side success message.
+- Cashfree remains the payment authority. The browser does not grant access based on a client-side success message. The API fails closed before creating a Cashfree order if Preview migration 0033 is missing.
 - Successful verification returns a receipt payload containing TANSHU order reference, Cashfree order/payment references, buyer, guide, amount, method and payment timestamp.
 - The buyer can print the receipt or use the browser print dialog's Save as PDF option, then Continue to open the purchased guide.
 - Restore UI asks buyer name and mobile, then requires an SMS OTP before disclosing purchase attempts. Paid orders are reverified against Cashfree and entitlements are reissued idempotently. Pending/failed attempts can resume the existing Cashfree payment session instead of automatically creating a second order.
