@@ -36,7 +36,8 @@ export default function PremiumGuidesShelf({language}:{language:'hi'|'en'}){
  const [restoreEmail,setRestoreEmail]=useState('');
  const [restoreOtp,setRestoreOtp]=useState('');
  const [otpSent,setOtpSent]=useState(false);
- const [restoreOrders,setRestoreOrders]=useState<RestoreOrder[]>([]);\n const [restoreEnvironment,setRestoreEnvironment]=useState<'sandbox'|'production'>('sandbox');
+ const [restoreOrders,setRestoreOrders]=useState<RestoreOrder[]>([]);
+ const [restoreEnvironment,setRestoreEnvironment]=useState<'sandbox'|'production'>('sandbox');
  const [restoreNotice,setRestoreNotice]=useState('');
  const [receipt,setReceipt]=useState<Receipt|null>(null);
  const saveAccess=(guideId:string,token:string,guideSlug?:string)=>{localStorage.setItem(tokenKey(guideId),token);if(guideSlug)localStorage.setItem(tokenKey(guideSlug),token);};
