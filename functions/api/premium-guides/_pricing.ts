@@ -2,10 +2,10 @@
 // Amounts are INR paise. Video-related checkout remains disabled until real lessons are published.
 export const PREMIUM_GUIDE_PRICING = {
   written_audio: { amountPaise: 4900, entitlements: ['written', 'audio'] as const },
-  video: { amountPaise: 9900, entitlements: ['video'] as const, requiresPublishedVideo: true },
-  bundle: { amountPaise: 12900, entitlements: ['written', 'audio', 'video'] as const, requiresPublishedVideo: true },
-  written_to_video: { amountPaise: 8000, entitlements: ['video'] as const, requiresPublishedVideo: true, requiresExisting: ['written'] as const },
-  video_to_written: { amountPaise: 3000, entitlements: ['written', 'audio'] as const, requiresPublishedVideo: true, requiresExisting: ['video'] as const },
+  video: { amountPaise: 24900, entitlements: ['video'] as const, requiresPublishedVideo: true },
+  bundle: { amountPaise: 19900, entitlements: ['written', 'audio', 'video'] as const, requiresPublishedVideo: true },
+  written_to_video: { amountPaise: 15000, entitlements: ['video'] as const, requiresPublishedVideo: true, requiresExisting: ['written'] as const },
+  video_to_written: { amountPaise: 4900, entitlements: ['written', 'audio'] as const, requiresPublishedVideo: true, requiresExisting: ['video'] as const },
 } as const;
 
 export type PremiumGuidePackageType = keyof typeof PREMIUM_GUIDE_PRICING;
