@@ -46,7 +46,30 @@ export const HomepagePremiumGuidesSection: React.FC = () => {
 
         <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/50 bg-rose-950/70 px-3 py-1 text-[10px] font-extrabold tracking-[.16em] text-amber-200 shadow-sm"><BookOpenCheck size={14}/> TANSHU ONLINE • PREMIUM GUIDES</div>
         <div className="mt-4 grid gap-6 lg:grid-cols-[1.1fr_.9fr] lg:items-end">
-          <div>
+          <div className="min-w-0">
+            <div className="relative mb-5 aspect-[16/5] min-h-[112px] w-full max-w-3xl overflow-hidden rounded-2xl border border-amber-300/35 bg-gradient-to-br from-[#182d50] via-[#13213d] to-[#3b173b] shadow-[0_18px_42px_-24px_rgba(0,0,0,.8)] sm:mb-6 sm:aspect-[16/4.6]">
+              {(() => {
+                const videoUrl = media['homepage.premium-guides']?.videoUrl?.trim() || '';
+                const videoPath = videoUrl.split('?')[0].toLowerCase();
+                const validVideo = videoUrl.startsWith('https://') && (videoPath.endsWith('.mp4') || videoPath.endsWith('.webm'));
+                if (validVideo) return <video key={videoUrl} src={videoUrl} autoPlay muted loop playsInline preload="metadata" aria-label={hi ? 'दस्तावेज़ों का डेमो वीडियो' : 'Document showcase video'} className="absolute inset-0 h-full w-full object-cover"/>;
+                if (media['homepage.premium-guides']?.imageUrl) return <img src={media['homepage.premium-guides'].imageUrl} alt={hi ? 'आधार, PAN और प्रमाणपत्र के नमूना दस्तावेज़' : 'Sample Aadhaar, PAN and certificate documents'} loading="lazy" className="absolute inset-0 h-full w-full object-cover"/>;
+                return <div className="absolute inset-0 flex items-center justify-center gap-2 px-3 sm:gap-4 sm:px-6">
+                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_20%,rgba(218,180,91,.2),transparent_45%),radial-gradient(ellipse_at_85%_80%,rgba(190,24,93,.22),transparent_48%)]"/>
+                  <div className="relative z-10 w-[28%] max-w-[150px] -rotate-6 rounded-lg border border-amber-200/80 bg-[#fffaf0] p-2 shadow-xl sm:p-3">
+                    <div className="text-[7px] font-black tracking-wider text-rose-900 sm:text-[9px]">INDIA · SAMPLE</div><div className="mt-2 flex items-center gap-2"><div className="h-7 w-7 rounded-full bg-gradient-to-br from-amber-200 to-rose-200 sm:h-10 sm:w-10"/><div className="min-w-0 flex-1 space-y-1"><div className="h-1.5 w-full rounded bg-slate-400/70"/><div className="h-1.5 w-3/4 rounded bg-slate-300"/></div></div><div className="mt-2 h-1.5 w-full rounded bg-slate-300"/><div className="mt-1 h-1.5 w-2/3 rounded bg-slate-300"/><div className="mt-2 text-center text-[8px] font-black text-rose-900 sm:text-[10px]">AADHAAR · DEMO</div>
+                  </div>
+                  <div className="relative z-10 w-[28%] max-w-[150px] rotate-3 rounded-lg border border-sky-200 bg-gradient-to-br from-[#f1fbff] to-[#dbeafe] p-2 shadow-xl sm:p-3">
+                    <div className="text-[7px] font-black tracking-wider text-sky-900 sm:text-[9px]">INCOME TAX DEPT.</div><div className="mt-2 flex items-center gap-2"><div className="grid h-7 w-7 place-items-center rounded bg-sky-200 text-[8px] font-black text-sky-900 sm:h-10 sm:w-10 sm:text-xs">PAN</div><div className="min-w-0 flex-1 space-y-1"><div className="h-1.5 w-full rounded bg-sky-800/40"/><div className="h-1.5 w-2/3 rounded bg-sky-800/20"/></div></div><div className="mt-2 text-center text-[8px] font-black text-sky-900 sm:text-[10px]">PAN CARD · DEMO</div>
+                  </div>
+                  <div className="relative z-10 w-[28%] max-w-[150px] -rotate-2 rounded-lg border border-emerald-200 bg-[#f4fff8] p-2 shadow-xl sm:p-3">
+                    <div className="text-[7px] font-black tracking-wider text-emerald-900 sm:text-[9px]">REGISTRATION RECORD</div><div className="mt-2 flex items-center gap-2"><div className="grid h-7 w-7 place-items-center rounded bg-emerald-100 text-emerald-800 sm:h-10 sm:w-10 sm:text-xs">CERT</div><div className="min-w-0 flex-1 space-y-1"><div className="h-1.5 w-full rounded bg-emerald-800/30"/><div className="h-1.5 w-3/4 rounded bg-emerald-800/20"/></div></div><div className="mt-2 text-center text-[8px] font-black text-emerald-900 sm:text-[10px]">BIRTH CERT. · DEMO</div>
+                  </div>
+                  <span className="absolute bottom-2 left-2 rounded-full border border-amber-200/30 bg-slate-950/65 px-2 py-1 text-[7px] font-bold tracking-wider text-amber-100 sm:bottom-3 sm:left-4 sm:text-[9px]">ILLUSTRATIVE SAMPLES · NO REAL PERSONAL DATA</span>
+                </div>;
+              })()}
+              {media['homepage.premium-guides']?.videoUrl && <span className="absolute right-2 top-2 rounded-full border border-white/20 bg-slate-950/65 px-2 py-1 text-[8px] font-bold text-white">VIDEO · MUTED</span>}
+            </div>
             <h2 id="premium-guides-home-title" className="max-w-3xl text-2xl font-black leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl">{hi ? 'आधार और जरूरी दस्तावेज़ों में सुधार की सही प्रक्रिया सीखें' : 'Learn the right process for Aadhaar and important document updates'}</h2>
             <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-100/90 sm:text-base">{hi ? 'DOB, नाम, सरनेम या पिता के नाम में सुधार करवाना है? अपनी स्थिति के अनुसार प्रक्रिया, जरूरी प्रमाण और अगले कदम को आसान भाषा में समझें।' : 'Need to correct your date of birth, name, surname or father’s name? Understand the process, supporting proof and next steps for your situation in simple language.'}</p>
             <p className="mt-2 max-w-3xl text-xs leading-6 text-slate-300">{hi ? 'पहली बार सुधार हो या दोबारा अनुरोध और लिमिट की समस्या — गाइड में लागू आधिकारिक नियमों और उपलब्ध विकल्पों को समझाया जाएगा।' : 'Whether it is a first-time correction, a repeat request or an update-limit issue, guides explain the applicable official rules and available options.'}</p>
