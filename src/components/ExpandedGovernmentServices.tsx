@@ -305,7 +305,13 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
        if(!service)return null;
        const content=(media['homepage.government-services-guides']?.items||[]).find((item:any)=>item.id===service.id);
        const documents=Array.isArray((content as any)?.[isHindi?'hindiDocuments':'documents'])?(content as any)[isHindi?'hindiDocuments':'documents']:checklist(service);
-       const steps=Array.isArray((content as any)?.[isHindi?'hindiSteps':'steps'])?(content as any)[isHindi?'hindiSteps':'steps']||[];
+       const steps=Array.isArray((content as any)?.[isHindi?'hindiSteps':'steps'])?(content as any)[isHindi?'hindiSteps':'steps']:[
+        'Select the exact service and check eligibility, State / district rules and the required documents.',
+        'Choose Continue with Tanshu Online only when this service has a verified Tanshu service mapping.',
+        'Complete the existing Tanshu customer form, accept the displayed terms and review the service details.',
+        'Complete payment only through the existing checkout when the selected service is enabled.',
+        'Upload the requested documents and follow the existing application / receipt instructions.'
+       ];
        return <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#020817]/80 p-3 backdrop-blur-sm sm:p-6" onMouseDown={event=>{if(event.target===event.currentTarget)setActiveGuide(null);}}>
         <section role="dialog" aria-modal="true" aria-labelledby="government-guide-modal-title" className="relative max-h-[88dvh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[#d8bd72]/70 bg-gradient-to-br from-[#0a1a32] via-[#101e37] to-[#281426] p-4 shadow-2xl sm:p-6">
          <div className="sticky top-0 z-10 -mx-4 -mt-4 mb-4 flex items-start justify-between gap-3 border-b border-white/15 bg-[#0a1a32]/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:-mt-6 sm:px-6">
