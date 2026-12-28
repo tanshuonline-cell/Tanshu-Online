@@ -69,11 +69,29 @@ export const BusinessServicesShowcase: React.FC = () => {
   const [playingTutorial, setPlayingTutorial] = useState<string>('');
   useEffect(() => { const openShortcut = (event: Event) => { const id = (event as CustomEvent<{id?: ServiceId}>).detail?.id; if (id && ['website','mobile','webapp','software','design'].includes(id)) setSelectedId(id); }; window.addEventListener('tanshu:open-business-service', openShortcut); return () => window.removeEventListener('tanshu:open-business-service', openShortcut); }, []);
   useEffect(() => { const returnHome = (event: Event) => { const section = (event as CustomEvent<{section?: string}>).detail?.section; setActiveDemo(null); setSelectedId(null); setVideoEditingDemoOpen(false); setSelectedAppIdea(null); setPlayingTutorial(''); window.history.replaceState({}, '', '/'); window.requestAnimationFrame(() => { if (section) document.getElementById(section)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); else window.scrollTo({ top: 0, behavior: 'instant' }); }); }; window.addEventListener('tanshu:business-demo-home', returnHome); return () => window.removeEventListener('tanshu:business-demo-home', returnHome); }, []);
+  useEffect(() => {
+    const nodes=Array.from(document.querySelectorAll<HTMLElement>('[data-business-reveal]'));
+    if(!nodes.length) return;
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) { nodes.forEach(node=>node.classList.add('is-revealed')); return; }
+    const observer=new IntersectionObserver((entries)=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-revealed');observer.unobserve(entry.target);}}),{threshold:0.12,rootMargin:'0px 0px -35px 0px'});
+    nodes.forEach(node=>observer.observe(node));
+    return ()=>observer.disconnect();
+  }, []);
   useEffect(() => { const lockPageScroll = Boolean(selectedId || activeDemo || videoEditingDemoOpen || selectedAppIdea || playingTutorial); if (!lockPageScroll) return; const previousBodyOverflow = document.body.style.overflow; const previousHtmlOverflow = document.documentElement.style.overflow; document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden'; return () => { document.body.style.overflow = previousBodyOverflow; document.documentElement.style.overflow = previousHtmlOverflow; }; }, [selectedId, activeDemo, videoEditingDemoOpen, selectedAppIdea, playingTutorial]);
   const selected = useMemo(() => services.find((service) => service.id === selectedId) || null, [selectedId]);
+  const configuredAppItems = media['business-app-solutions']?.items;
+  const appDisplayIdeas: AppIdea[] = configuredAppItems?.length
+    ? configuredAppItems.filter((item:any)=>item.enabled!==false && item.title).map((item:any)=>({...defaultAppIdeas.find((idea)=>idea.id===item.id),...item,icon:defaultAppIdeas.find((idea)=>idea.id===item.id)?.icon || <Code2 size={22}/>,examples:defaultAppIdeas.find((idea)=>idea.id===item.id)?.examples || ['Custom feature planning','User-friendly design','Admin and support options'],hiExamples:defaultAppIdeas.find((idea)=>idea.id===item.id)?.hiExamples || ['जरूरत के अनुसार फीचर','यूज़र-फ्रेंडली डिजाइन','एडमिन और सपोर्ट विकल्प']}))
+    : defaultAppIdeas.filter((idea)=>idea.enabled!==false);
+
   const hi = isHindi;
 
   return (
+    <style>{`
+      .business-reveal{opacity:0;transform:translateY(18px);transition:opacity .72s ease,transform .72s cubic-bezier(.2,.7,.2,1)}
+      .business-reveal.is-revealed{opacity:1;transform:translateY(0)}
+      @media(prefers-reduced-motion:reduce){.business-reveal{opacity:1;transform:none;transition:none}}
+    `}</style>
     <section id="business-services" className="relative mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-8" aria-labelledby="business-services-title">
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-3xl">
@@ -107,7 +125,7 @@ export const BusinessServicesShowcase: React.FC = () => {
           <div className="p-4"><h3 className="min-h-[48px] text-base font-extrabold leading-6 text-slate-900">{hi ? (media['showcase.video-editing']?.hindiTitle || 'वीडियो एडिटिंग सेवाएँ') : (media['showcase.video-editing']?.title || 'Video Editing Services')}</h3><p className="mt-2 min-h-[60px] text-xs leading-5 text-slate-600">{hi ? (media['showcase.video-editing']?.hindiDescription || 'YouTube, Reels, बिज़नेस वीडियो और ट्यूटोरियल एडिटिंग — WhatsApp पर अपनी जरूरत बताएं।') : (media['showcase.video-editing']?.description || 'Editing for YouTube, Reels, business promos and tutorials. Tell us what you need on WhatsApp.')}</p><div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3"><span className="text-[11px] font-extrabold text-amber-800">{hi ? 'कोटेशन के लिए संपर्क करें' : 'Quote on request'}</span><span className="inline-flex items-center gap-1 text-xs font-bold text-slate-900">{hi ? 'विवरण' : 'Explore'} <ArrowRight className="tanshu-cta-arrow" size={14}/></span></div></div>
         </button>
       </div>
-      <section aria-labelledby="custom-app-ideas-title" className="mt-8 overflow-hidden rounded-[28px] border border-[#d9c58a] bg-gradient-to-br from-[#0d1b32] via-[#18233d] to-[#281a34] p-4 text-white shadow-[0_18px_55px_rgba(16,24,40,.18)] sm:p-6">
+      <section aria-labelledby="custom-app-ideas-title" data-business-reveal className="business-reveal mt-8 overflow-hidden rounded-[28px] border border-[#d9c58a] bg-gradient-to-br from-[#0d1b32] via-[#18233d] to-[#281a34] p-4 text-white shadow-[0_18px_55px_rgba(16,24,40,.18)] sm:p-6">
         <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-amber-300/10 px-3 py-1 text-[9px] font-black tracking-[.18em] text-amber-200"><Sparkles size={13}/> DIGITAL PRODUCT STUDIO · TANSHU ONLINE</span>
@@ -131,7 +149,7 @@ export const BusinessServicesShowcase: React.FC = () => {
               const embedUrl = /^https:\/\/(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)/i.test(videoUrl)
                 ? 'https://www.youtube-nocookie.com/embed/' + (videoUrl.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/)?.[1] || '') + '?autoplay=1&rel=0'
                 : videoUrl;
-              return <article key={fallback.id} className="group overflow-hidden rounded-2xl border border-white/15 bg-white/[.07] shadow-lg transition duration-500 hover:-translate-y-1 hover:border-amber-300/60 hover:shadow-2xl">
+              return <article key={fallback.id} data-business-reveal className="business-reveal group overflow-hidden rounded-2xl border border-white/15 bg-white/[.07] shadow-lg transition duration-500 hover:-translate-y-1 hover:border-amber-300/60 hover:shadow-2xl">
                 <div className="relative aspect-video overflow-hidden bg-slate-900">
                   {isPlaying && videoUrl ? <iframe src={embedUrl} title={title} className="absolute inset-0 h-full w-full" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen/> : <img src={poster} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105"/>}
                   {!isPlaying && <button type="button" disabled={!videoUrl} onClick={()=>setPlayingTutorial(fallback.id)} aria-label={hi ? 'ट्यूटोरियल चलाएँ' : 'Play tutorial'} className="absolute inset-0 grid place-items-center bg-slate-950/15 transition hover:bg-slate-950/30 disabled:cursor-default"><span className="grid h-12 w-12 place-items-center rounded-full border border-white/80 bg-white/90 text-slate-950 shadow-xl transition duration-300 group-hover:scale-110"><Video size={21}/></span></button>}
@@ -155,13 +173,12 @@ export const BusinessServicesShowcase: React.FC = () => {
           <p className="max-w-xl text-[10px] leading-5 text-slate-400">{hi ? 'हर पोस्टर खोलें, फीचर देखें और सीधे WhatsApp पर अपनी जरूरत बताएं।' : 'Explore each visual concept, review possible features and enquire directly on WhatsApp.'}</p>
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {defaultAppIdeas.filter((idea)=>idea.enabled!==false).map((idea) => {
-            const saved = (media['business-app-solutions']?.items || []).find((item:any)=>item.id===idea.id) || {};
-            const poster = saved.imageUrl || idea.posterUrl || idea.posterUrl;
-            const title = hi ? (saved.hindiTitle || idea.hiTitle) : (saved.title || idea.title);
-            const description = hi ? (saved.hindiDescription || idea.hiDescription) : (saved.description || idea.description);
-            const currentIdea = {...idea,...saved};
-            return <article key={idea.id} className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/15 bg-white text-slate-900 shadow-lg transition duration-500 hover:-translate-y-1 hover:border-amber-300 hover:shadow-2xl">
+          {appDisplayIdeas.map((idea) => {
+            const poster = idea.imageUrl || idea.posterUrl || 'https://images.unsplash.com/photo-1551650975-87deedd944c3?w=900&q=82';
+            const title = hi ? (idea.hindiTitle || idea.hiTitle) : (idea.title || idea.hiTitle);
+            const description = hi ? (idea.hindiDescription || idea.hiDescription) : (idea.description || idea.hiDescription);
+            const currentIdea = {...idea,examples:idea.examples||['Custom feature planning','User-friendly design','Admin and support options'],hiExamples:idea.hiExamples||['जरूरत के अनुसार फीचर','यूज़र-फ्रेंडली डिजाइन','एडमिन और सपोर्ट विकल्प']};
+            return <article key={idea.id} data-business-reveal className="business-reveal group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/15 bg-white text-slate-900 shadow-lg transition duration-500 hover:-translate-y-1 hover:border-amber-300 hover:shadow-2xl">
               <div className="relative aspect-[16/9] overflow-hidden bg-slate-200">
                 <img src={poster} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105"/>
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/10 to-transparent"/>
