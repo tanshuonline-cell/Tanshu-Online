@@ -83,7 +83,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
     await env.DB.prepare("UPDATE premium_guide_package_orders SET order_status='EXPIRED',updated_at=CURRENT_TIMESTAMP WHERE order_id=?").bind(String(priorOrder.order_id)).run();
     continue;
    }
-   if(priorOrder.payment_session_id)return json({success:true,orderId:String(priorOrder.order_id),paymentSessionId:String(priorOrder.payment_session_id),amount:Number(priorOrder.amount_paise)/100,currency:'INR',environment:environment.toLowerCase(),packageType,resumedExisting:true},200,origin);
+   if(priorOrder.payment_session_id){await env.DB.prepare("UPDATE premium_guide_package_orders SET customer_name=COALESCE(NULLIF(customer_name,''),?),customer_email=COALESCE(customer_email,?),terms_accepted_at=COALESCE(terms_accepted_at,CURRENT_TIMESTAMP),terms_policy_version=COALESCE(terms_policy_version,?),refund_policy_accepted_at=COALESCE(refund_policy_accepted_at,CURRENT_TIMESTAMP),refund_policy_version=COALESCE(refund_policy_version,?),updated_at=CURRENT_TIMESTAMP WHERE order_id=? AND order_status<>'PAID'").bind(customerName,email||null,'premium-guide-terms-2026-12-28-v1','premium-guide-refund-2026-12-28-v1',String(priorOrder.order_id)).run();return json({success:true,orderId:String(priorOrder.order_id),paymentSessionId:String(priorOrder.payment_session_id),amount:Number(priorOrder.amount_paise)/100,currency:'INR',environment:environment.toLowerCase(),packageType,resumedExisting:true},200,origin);}
   }
   const orderId='PGP_'+crypto.randomUUID().replace(/-/g,'').toUpperCase();
   const amountPaise=price.amountPaise;
