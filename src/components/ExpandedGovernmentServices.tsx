@@ -187,6 +187,8 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
  const [showResults,setShowResults] = useState(false);
  const [copyStatus,setCopyStatus] = useState('');
  const [activeGuide,setActiveGuide] = useState<string|null>(null);
+ const guideDetailRef = useRef<HTMLDivElement>(null);
+ useEffect(()=>{if(activeGuide)guideDetailRef.current?.scrollIntoView({behavior:'smooth',block:'nearest'});},[activeGuide]);
  const searchAreaRef = useRef<HTMLDivElement>(null);
  useEffect(()=>{
   const targets=Array.from(document.querySelectorAll<HTMLElement>('[data-government-reveal]'));
@@ -300,7 +302,7 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
        'Complete payment only through the existing checkout when the selected service is enabled.',
        'Upload the requested documents and follow the existing application / receipt instructions.'
       ];
-      return <div className="mt-5 rounded-2xl border border-[#d8bd72]/60 bg-[#061329]/95 p-4 sm:p-5">
+      return <div ref={guideDetailRef} className="mt-5 rounded-2xl border border-[#d8bd72]/60 bg-[#061329]/95 p-4 sm:p-5">
        <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[9px] font-black tracking-[.14em] text-[#f0d88e]">{isHindi?'सेवा की पूरी जानकारी':'SERVICE GUIDE'}</p><h3 className="mt-1 text-lg font-black text-white">{isHindi?(content?.hindiTitle||service.hindi):(content?.title||service.title)}</h3></div><button type="button" onClick={()=>setActiveGuide(null)} className="rounded-lg border border-white/20 px-3 py-1.5 text-[10px] font-bold text-white">{isHindi?'बंद करें':'Close'}</button></div>
        <p className="mt-3 whitespace-pre-line text-xs leading-6 text-slate-300">{isHindi?(content?.hindiDescription||service.note||'इस सेवा की पात्रता और स्थानीय नियमों की पुष्टि आवेदन से पहले करें।'):(content?.description||service.note||'Confirm eligibility and local rules before applying.')}</p>
        <h4 className="mt-4 text-xs font-extrabold text-[#f0d88e]">{isHindi?'जरूरी दस्तावेज़':'Required documents'}</h4>
