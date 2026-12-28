@@ -1,0 +1,68 @@
+import { cashfreeConfigured, cashfreeEnvironment, cashfreeFetch, type CashfreeEnv } from '../csp/_cashfree';
+import { PREMIUM_GUIDE_PRICING, type PremiumGuidePackageType } from './_pricing';
+
+interface Env extends CashfreeEnv { DB?: any; }
+const json=(data:unknown,status=200,origin='')=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store',...(origin?{'Access-Control-Allow-Origin':origin,'Vary':'Origin'}:{})}});
+function allowedOrigin(origin:string){return /^https:\/\/([a-z0-9-]+\.)?(tanshu-premium-guides|tanshu-online)\.pages\.dev$/i.test(origin)||origin==='https://tanshuonline.com'||origin==='https://www.tanshuonline.com';}
+export async function onRequestOptions({request}:{request:Request}){const origin=request.headers.get('Origin')||'';if(!allowedOrigin(origin))return new Response(null,{status:403});return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'600','Vary':'Origin'}});}
+
+async function hasEntitlement(db:any,phone:string,guideId:string,entitlement:'written'|'audio'|'video'){
+ const current=await db.prepare('SELECT id FROM premium_guide_entitlements WHERE customer_phone=? AND guide_id=? AND entitlement=? AND is_revoked=0 LIMIT 1').bind(phone,guideId,entitlement).first();
+ if(current)return true;
+ const legacyType=entitlement==='written'?'blog':entitlement==='video'?'video':null;
+ if(!legacyType)return false;
+ const legacy=await db.prepare('SELECT a.id FROM premium_guide_access a JOIN premium_guide_orders o ON o.order_id=a.order_id WHERE a.customer_phone=? AND a.guide_id=? AND a.content_type=? AND a.is_revoked=0 AND o.order_status=? LIMIT 1').bind(phone,guideId,legacyType,'PAID').first();
+ return Boolean(legacy);
+}
+async function hasPublishedVideo(db:any,guideId:string){
+ try{const row=await db.prepare('SELECT COUNT(*) AS total FROM premium_guide_video_lessons WHERE guide_id=? AND is_published=1').bind(guideId).first();return Number(row?.total||0)>0;}
+ catch{return false;}
+}
+export async function onRequestPost({request,env}:{request:Request;env:Env}):Promise<Response>{
+ const origin=request.headers.get('Origin')||'';
+ if(!allowedOrigin(origin))return json({success:false,error:'Origin not allowed.'},403);
+ if(!env.DB)return json({success:false,error:'Premium Guides database is unavailable.'},503,origin);
+ const environment=cashfreeEnvironment(env);
+ if(!cashfreeConfigured(env)||!environment)return json({success:false,error:'Cashfree credentials or branch-matched environment are not configured. Checkout is disabled.'},503,origin);
+ try{
+  const body=await request.json() as any;
+  const guideLookup=String(body.guideId||'').trim();
+  const packageType=String(body.packageType||'') as PremiumGuidePackageType;
+  const phone=String(body.customerPhone||'').replace(/\D/g,'').slice(-10);
+  const email=String(body.customerEmail||'').trim().slice(0,254);
+  if(!guideLookup||!(packageType in PREMIUM_GUIDE_PRICING)||phone.length!==10)return json({success:false,error:'A valid guide, package and 10-digit mobile number are required.'},400,origin);
+  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({success:false,error:'Enter a valid email address or leave it blank.'},400,origin);
+  const guide=await env.DB.prepare('SELECT id,title,is_published,blog_enabled,blog_access_mode,audio_enabled,audio_source_url,video_enabled,video_access_mode FROM premium_guides WHERE id=? OR slug=? LIMIT 1').bind(guideLookup,guideLookup).first();
+  if(!guide||Number(guide.is_published)!==1)return json({success:false,error:'This guide is not currently available in the Preview catalogue. Publish its guide record before checkout.'},404,origin);
+  const guideId=String(guide.id);
+  const price=PREMIUM_GUIDE_PRICING[packageType];
+  if(packageType==='written_audio'){
+   if(Number(guide.blog_enabled)!==1||guide.blog_access_mode!=='paid')return json({success:false,error:'Written guide checkout is not configured.'},409,origin);
+   if(Number(guide.audio_enabled)!==1||!guide.audio_source_url)return json({success:false,error:'Audio is not ready yet. Checkout is paused until written guide and audio are both available.'},409,origin);
+  }else{
+   const videoReady=Number(guide.video_enabled)===1&&guide.video_access_mode==='paid'&&await hasPublishedVideo(env.DB,guideId);
+   if(!videoReady)return json({success:false,error:'Video lessons are coming soon. Video, bundle and upgrade checkout remain locked until real lessons are published.'},409,origin);
+  }
+  const hasWritten=await hasEntitlement(env.DB,phone,guideId,'written');
+  const hasVideo=await hasEntitlement(env.DB,phone,guideId,'video');
+  if(packageType==='written_audio'&&(hasWritten||await hasEntitlement(env.DB,phone,guideId,'audio')))return json({success:false,error:'Written + Audio is already owned. Use the video upgrade when it becomes available.'},409,origin);
+  if(packageType==='video'&&hasVideo)return json({success:false,error:'Video access is already owned.'},409,origin);
+  if(packageType==='bundle'&&(hasWritten||hasVideo||await hasEntitlement(env.DB,phone,guideId,'audio')))return json({success:false,error:'You already own part of this guide. Choose the applicable upgrade instead.'},409,origin);
+  if(packageType==='written_to_video'&&(!hasWritten||hasVideo))return json({success:false,error:'This upgrade is available only after Written + Audio purchase and before Video access is owned.'},409,origin);
+  if(packageType==='video_to_written'&&(!hasVideo||hasWritten))return json({success:false,error:'This upgrade is available only after Video purchase and before Written + Audio access is owned.'},409,origin);
+  const orderId='PGP_'+crypto.randomUUID().replace(/-/g,'').toUpperCase();
+  const amountPaise=price.amountPaise;
+  const customerDetails:any={customer_id:'pg_'+phone,customer_phone:phone};if(email)customerDetails.customer_email=email;
+  const cf=await cashfreeFetch(env,'/orders',{method:'POST',body:JSON.stringify({
+   order_id:orderId,order_amount:amountPaise/100,order_currency:'INR',customer_details:customerDetails,
+   order_note:('Premium Guide '+packageType+' - '+String(guide.title)).slice(0,250),
+   order_meta:{return_url:origin+'/?pg_package_order_id={order_id}'}
+  })});
+  if(String(cf.order_id||'')!==orderId||!cf.payment_session_id)throw new Error('Cashfree did not return the expected order and payment session.');
+  await env.DB.prepare(`INSERT INTO premium_guide_package_orders
+   (order_id,cf_order_id,guide_id,package_type,amount_paise,currency,customer_phone,customer_email,payment_session_id,order_status)
+   VALUES(?,?,?, ?,?,'INR',?,?,?,'PENDING')`)
+   .bind(orderId,String(cf.cf_order_id||cf.order_id),guideId,packageType,amountPaise,phone,email||null,String(cf.payment_session_id)).run();
+  return json({success:true,orderId,paymentSessionId:String(cf.payment_session_id),amount:amountPaise/100,currency:'INR',environment:environment.toLowerCase(),packageType},200,origin);
+ }catch(error){return json({success:false,error:error instanceof Error?error.message:'Unable to create package order.'},500,origin);}
+}
