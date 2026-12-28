@@ -245,6 +245,7 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
    @keyframes gov-connect-flow { 0%{background-position:0% 50%;opacity:.35} 50%{opacity:.8} 100%{background-position:200% 50%;opacity:.35} }
    @keyframes government-arrow-drift { 0%,100%{transform:translateX(0)} 50%{transform:translateX(4px)} }
    .government-arrow-motion{animation:government-arrow-drift 2.1s ease-in-out infinite}
+   .government-services-section svg.lucide-arrow-right,.government-guide-backdrop svg.lucide-arrow-right{animation:government-arrow-drift 2.1s ease-in-out infinite}
    .government-guide-backdrop{opacity:0;transition:opacity 260ms cubic-bezier(.2,.75,.25,1)}
    .government-guide-backdrop.is-open{opacity:1}
    .government-guide-dialog{opacity:0;transform:translate3d(0,18px,0) scale(.975);transition:opacity 280ms cubic-bezier(.2,.75,.25,1),transform 320ms cubic-bezier(.2,.75,.25,1)}
