@@ -395,7 +395,7 @@ export const MediaStudio: React.FC = () => {
             <input className={field} value={topic.title||''} onChange={e=>patchTopic(topic.id,{title:e.target.value})} placeholder="Topic title (English)"/>
             <input className={field} value={topic.hindiTitle||''} onChange={e=>patchTopic(topic.id,{hindiTitle:e.target.value})} placeholder="विषय का नाम (Hindi)"/>
             <label className="block rounded-lg border border-slate-700 bg-slate-950 p-2 text-center text-[10px] font-bold text-amber-200">9:16 फोटो चुनें<input type="file" accept="image/jpeg,image/png,image/webp" disabled={Boolean(busyKey)} onChange={e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value='';void uploadShowcaseImage(topic.id,file);}} className="sr-only"/></label>
-            <input className={field} type="url" value={topic.videoUrl||''} onChange={e=>patchTopic(topic.id,{videoUrl:e.target.value})} placeholder="https://.../video.mp4"/>
+            <input className={field} type="url" value={topic.videoUrl||''} onChange={e=>patchTopic(topic.id,{videoUrl:e.target.value})} placeholder="HTTPS MP4/WebM, YouTube or Drive video URL"/>
             <p className="text-[9px] leading-4 text-slate-500">Direct HTTPS MP4/WebM link · वीडियो वैकल्पिक</p>
             <button type="button" disabled={Boolean(busyKey)} onClick={()=>setTopics(topics.filter(item=>item.id!==topic.id))} className="rounded-md border border-rose-800 px-2 py-1 text-[9px] font-bold text-rose-300">यह विषय हटाएँ</button>
           </article>)}</div>
@@ -405,7 +405,7 @@ export const MediaStudio: React.FC = () => {
       })()}
     </section>
     <section className="space-y-3 rounded-2xl border border-amber-500/60 bg-slate-950/70 p-4">
-      <header><h3 className="text-sm font-extrabold text-amber-200">Government Services · Three Video Slots</h3><p className="mt-1 text-[10px] leading-5 text-slate-300">Expanded Government Services section के तीन अलग 9:16 वीडियो स्लॉट। हर स्लॉट का title, Hindi title, thumbnail और optional direct HTTPS MP4/WebM URL अलग से सेट करें। यह मौजूदा Quick Government Services या Document &amp; Learning Showcase की media key से अलग है।</p></header>
+      <header><h3 className="text-sm font-extrabold text-amber-200">Government Services · Three Video Slots</h3><p className="mt-1 text-[10px] leading-5 text-slate-300">Expanded Government Services section के तीन अलग 9:16 वीडियो स्लॉट। हर स्लॉट का title, Hindi title, thumbnail और optional HTTPS MP4/WebM, YouTube या Google Drive video URL अलग से सेट करें। यह मौजूदा Quick Government Services या Document &amp; Learning Showcase की media key से अलग है।</p></header>
       {(() => {
         const key='homepage.expanded-government-services';
         const current=valueFor(key);
@@ -415,7 +415,7 @@ export const MediaStudio: React.FC = () => {
           {id:'scheme-guide',title:'Scheme & Card Guide',hindiTitle:'योजना और कार्ड गाइड',enabled:true}
         ];
         const patch=(id:string,changes:any)=>update(key,{topics:topics.map((topic:any)=>topic.id===id?{...topic,...changes}:topic)});
-        const valid=(url:string)=>!url||(/^https:\/\//i.test(url)&&(/\.mp4(\?|$)/i.test(url)||/\.webm(\?|$)/i.test(url)));
+        const valid=(value:string)=>{if(!value)return true;try{const url=new URL(value);if(url.protocol!=='https:')return false;const host=url.hostname.toLowerCase();if(['youtube.com','www.youtube.com','m.youtube.com','youtu.be'].includes(host))return Boolean(url.searchParams.get('v')||url.pathname.split('/').filter(Boolean).length);if(host==='drive.google.com')return /^\/file\/d\/[^/]+/.test(url.pathname);return /\.(mp4|webm)$/i.test(url.pathname);}catch{return false;}};
         return <div className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-3">{topics.map((topic:any,index:number)=><article key={topic.id} className="space-y-2 rounded-xl border border-slate-700 bg-slate-900 p-3">
             <div className="flex items-center justify-between gap-2"><span className="text-[10px] font-bold text-amber-300">VIDEO {index+1} · 9:16</span><label className="flex items-center gap-1 text-[9px] text-slate-300"><input type="checkbox" checked={topic.enabled!==false} onChange={e=>patch(topic.id,{enabled:e.target.checked})}/> दिखाएँ</label></div>
@@ -424,7 +424,7 @@ export const MediaStudio: React.FC = () => {
             <input className={field} value={topic.hindiTitle||''} onChange={e=>patch(topic.id,{hindiTitle:e.target.value})} placeholder="शीर्षक (Hindi)"/>
             <label className="block rounded-lg border border-slate-700 bg-slate-950 p-2 text-center text-[10px] font-bold text-amber-200">9:16 Thumbnail Upload<input type="file" accept="image/jpeg,image/png,image/webp" disabled={Boolean(busyKey)} onChange={e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value='';void uploadShowcaseImage(topic.id,file,key,'government-services-video');}} className="sr-only"/></label>
             <input className={field} type="url" value={topic.videoUrl||''} onChange={e=>patch(topic.id,{videoUrl:e.target.value})} placeholder="https://.../video.mp4"/>
-            <p className="text-[9px] leading-4 text-slate-500">Optional direct HTTPS MP4/WebM · वीडियो URL खाली हो तो Coming Soon</p>
+            <p className="text-[9px] leading-4 text-slate-500">HTTPS MP4/WebM · YouTube · Google Drive · खाली हो तो Coming Soon</p>
           </article>)}</div>
           <div className="flex flex-wrap gap-2"><button type="button" disabled={Boolean(busyKey)||topics.length!==3||topics.some((topic:any)=>!topic.title?.trim()||!valid(topic.videoUrl||''))} onClick={()=>save(key,'draft')} className="rounded-md bg-blue-700 px-3 py-2 text-[10px] font-bold text-white disabled:opacity-40">Save Preview</button><button type="button" disabled={Boolean(busyKey)||topics.length!==3||topics.some((topic:any)=>!topic.title?.trim()||!valid(topic.videoUrl||''))} onClick={()=>save(key,'publish')} className="rounded-md bg-emerald-700 px-3 py-2 text-[10px] font-bold text-white disabled:opacity-40">Go Live</button><button type="button" onClick={openWebsitePreview} className="rounded-md border border-amber-400 px-3 py-2 text-[10px] font-bold text-amber-200">Preview on Website ↗</button></div>
           <p className="text-[9px] leading-4 text-slate-500">Exactly three slots are maintained in this first release. Save Preview first; do not publish before the homepage preview is tested.</p>
