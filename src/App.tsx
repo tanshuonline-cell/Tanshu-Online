@@ -7,6 +7,7 @@ import { Hero } from './components/Hero';
 import { HomepageCustomSections } from './components/HomepageCustomSections';
 import { BusinessServicesShowcase } from './features/business-services/BusinessServicesShowcase';
 import QuickAadhaarPanServices from './components/QuickAadhaarPanServices';
+import ExpandedGovernmentServices from './components/ExpandedGovernmentServices';
 import { HomepageFeatureHighlights, HomepageServiceShortcuts, HomepageIntroOverview } from './components/HomepageServiceShortcuts';
 import { HomepagePremiumGuidesSection } from './components/HomepagePremiumGuidesSection';
 import { HomepageOpeningExperience } from './components/HomepageOpeningExperience';
@@ -678,6 +679,9 @@ function AppContent() {
           onOpenCatalog={() => navigateTo('videos', '/videos')}
           onSelectVideo={navigateToVideoDetail}
         />
+
+        {/* New expanded government services directory. Existing Quick Aadhaar/PAN component and its payment handlers remain unchanged below. */}
+        <ExpandedGovernmentServices onContinue={openQuickGovernmentServiceFlow} />
 
         {/* Editorial overview begins with Digital Services & Tools; the original nine-image Core Services section remains immediately below it. */}
         <HomepageIntroOverview onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} onOpenQuickGovernmentServices={() => document.getElementById('quick-aadhaar-pan')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
