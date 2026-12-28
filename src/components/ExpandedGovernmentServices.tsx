@@ -80,6 +80,44 @@ const SERVICES: Service[] = [
 
 const VERIFIED_CERT_STATES = ['Bihar','Uttar Pradesh','Chhattisgarh','Jharkhand','Odisha','Tamil Nadu','Andhra Pradesh'];
 const VERIFIED_RATION_STATES = ['Bihar','Jharkhand','West Bengal','Rajasthan'];
+const STATE_SERVICE_PORTALS:Record<string,string> = {
+ 'Andhra Pradesh':'https://vswsonline.ap.gov.in/',
+ 'Arunachal Pradesh':'https://eservice.arunachal.gov.in/',
+ 'Assam':'https://sewasetu.assam.gov.in/',
+ 'Bihar':'https://serviceonline.bihar.gov.in/',
+ 'Chhattisgarh':'https://edistrict.cgstate.gov.in/',
+ 'Goa':'https://goaonline.gov.in/',
+ 'Gujarat':'https://digitalgujarat.gov.in/',
+ 'Haryana':'https://saralharyana.gov.in/',
+ 'Himachal Pradesh':'https://edistrict.hp.gov.in/',
+ 'Jharkhand':'https://jharsewa.jharkhand.gov.in/',
+ 'Karnataka':'https://sevasindhu.karnataka.gov.in/',
+ 'Kerala':'https://services.kerala.gov.in/',
+ 'Madhya Pradesh':'https://services.mp.gov.in/',
+ 'Maharashtra':'https://aaplesarkar.mahaonline.gov.in/',
+ 'Manipur':'https://uspmanipur.mn.gov.in/',
+ 'Meghalaya':'https://meghalayaone.gov.in/',
+ 'Mizoram':'https://web.umang.gov.in/landing/services',
+ 'Nagaland':'https://edistrict.nagaland.gov.in/',
+ 'Odisha':'https://odishaone.gov.in/',
+ 'Punjab':'https://connect.punjab.gov.in/',
+ 'Rajasthan':'https://emitra.rajasthan.gov.in/',
+ 'Sikkim':'https://sso.sikkim.gov.in/',
+ 'Tamil Nadu':'https://tnesevai.tn.gov.in/',
+ 'Telangana':'https://ts.meeseva.telangana.gov.in/',
+ 'Tripura':'https://edistrict.tripura.gov.in/',
+ 'Uttar Pradesh':'https://edistrict.up.gov.in/',
+ 'Uttarakhand':'https://eservices.uk.gov.in/',
+ 'West Bengal':'https://edistrict.wb.gov.in/',
+ 'Andaman & Nicobar Islands':'https://anieseva.andaman.gov.in/',
+ 'Chandigarh':'https://eservices.chd.gov.in/',
+ 'Dadra & Nagar Haveli and Daman & Diu':'https://swp.dddgov.in/',
+ 'Delhi':'https://edistrict.delhi.gov.in/',
+ 'Jammu & Kashmir':'https://eunnat.jk.gov.in/',
+ 'Ladakh':'https://esewa.ladakh.gov.in/',
+ 'Lakshadweep':'https://web.umang.gov.in/landing/services',
+ 'Puducherry':'https://edistrict.py.gov.in/'
+};
 
 const TABS: {id:Group;label:string;hindi:string;icon:React.ElementType}[] = [
  {id:'all',label:'All',hindi:'सभी',icon:FileText},{id:'aadhaar',label:'Aadhaar',hindi:'आधार',icon:Fingerprint},{id:'pan',label:'PAN',hindi:'पैन',icon:CreditCard},{id:'driving',label:'Driving Licence',hindi:'ड्राइविंग लाइसेंस',icon:CarFront},{id:'ration',label:'Ration Card',hindi:'राशन कार्ड',icon:Wheat},{id:'state',label:'State Certificates',hindi:'राज्य प्रमाणपत्र',icon:MapPin},{id:'ayushman',label:'Ayushman',hindi:'आयुष्मान',icon:HeartPulse},{id:'schemes',label:'Govt Schemes',hindi:'सरकारी योजनाएं',icon:Landmark},{id:'more',label:'More',hindi:'अन्य',icon:MoreHorizontal}
@@ -115,11 +153,15 @@ const VIDEO_SLOTS = [
 
 function pendingStateServices(group:'state'|'ration', state:string):Service[] {
  if(state==='All States / UTs') return [];
- if(group==='state' && !VERIFIED_CERT_STATES.includes(state)) return [
-  {id:'pending-'+state+'-caste',group:'state',state,title:state+' — Caste / Community Certificate',hindi:state+' — जाति / समुदाय प्रमाण पत्र',keywords:['caste','community','जाति'],pending:true,note:'इस राज्य/UT के वर्तमान आधिकारिक पोर्टल और Tanshu फॉर्म/शुल्क की पुष्टि बाकी है। अभी भुगतान सक्षम नहीं है।'},
-  {id:'pending-'+state+'-income',group:'state',state,title:state+' — Income Certificate',hindi:state+' — आय प्रमाण पत्र',keywords:['income','आय'],pending:true,note:'इस राज्य/UT के वर्तमान आधिकारिक पोर्टल और Tanshu फॉर्म/शुल्क की पुष्टि बाकी है। अभी भुगतान सक्षम नहीं है।'},
-  {id:'pending-'+state+'-residence',group:'state',state,title:state+' — Residence / Domicile Certificate',hindi:state+' — निवास / मूल निवास प्रमाण पत्र',keywords:['residence','domicile','निवास'],pending:true,note:'इस राज्य/UT के वर्तमान आधिकारिक पोर्टल और Tanshu फॉर्म/शुल्क की पुष्टि बाकी है। अभी भुगतान सक्षम नहीं है।'}
- ];
+ if(group==='state' && !VERIFIED_CERT_STATES.includes(state)) {
+  const officialUrl=STATE_SERVICE_PORTALS[state]||'https://web.umang.gov.in/landing/services';
+  const note=state+' के आधिकारिक service portal पर जिले/श्रेणी के अनुसार Caste, Income और Residence services की उपलब्धता जाँचें। Tanshu का matching form और fee अभी verify नहीं है, इसलिए भुगतान बंद है।';
+  return [
+   {id:'pending-'+state+'-caste',group:'state',state,title:state+' — Caste / Community Certificate',hindi:state+' — जाति / समुदाय प्रमाण पत्र',keywords:['caste','community','जाति'],officialUrl,pending:true,note},
+   {id:'pending-'+state+'-income',group:'state',state,title:state+' — Income Certificate',hindi:state+' — आय प्रमाण पत्र',keywords:['income','आय'],officialUrl,pending:true,note},
+   {id:'pending-'+state+'-residence',group:'state',state,title:state+' — Residence / Domicile Certificate',hindi:state+' — निवास / मूल निवास प्रमाण पत्र',keywords:['residence','domicile','निवास'],officialUrl,pending:true,note}
+  ];
+ }
  if(group==='ration' && !VERIFIED_RATION_STATES.includes(state)) return [
   {id:'pending-'+state+'-ration',group:'ration',state,title:state+' — Ration Card Services',hindi:state+' — राशन कार्ड सेवाएँ',keywords:['ration','राशन','passbook','print'],officialUrl:'https://www.nfsa.gov.in/portal/State_Food_Portals',pending:true,note:'NFSA की सरकारी State/UT Food Portal सूची से अपना राज्य चुनें। Tanshu payment route की पुष्टि बाकी है।'}
  ];
