@@ -63,7 +63,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
     ORDER BY created_at DESC LIMIT 10`).bind(phone,guideId,packageType,normalizedName).all();
   for(const priorOrder of priorOrders||[]){
    let priorCashfree:any,priorAttempts:any;
-   try{[priorCashfree,priorAttempts]=await Promise.all([cashfreeFetch(env,'/orders/'+encodeURIComponent(String(priorOrder.order_id))),cashfreeFetch(env,'/orders/'+encodeURIComponent(String(priorOrder.order_id)+'/payments'))]);}
+   try{[priorCashfree,priorAttempts]=await Promise.all([cashfreeFetch(env,'/orders/'+encodeURIComponent(String(priorOrder.order_id))),cashfreeFetch(env,'/orders/'+encodeURIComponent(String(priorOrder.order_id))+'/payments')]);}
    catch{return json({success:false,code:'EXISTING_ORDER_VERIFY_FAILED',error:'A previous payment attempt exists but its status could not be confirmed. Use Restore or contact support before paying again.'},409,origin);}
    const cfStatus=String(priorCashfree.order_status||'').toUpperCase();
    const priorSuccess=(Array.isArray(priorAttempts)?priorAttempts:[]).find((p:any)=>String(p.payment_status||'').toUpperCase()==='SUCCESS'&&Math.round(Number(p.payment_amount)*100)===Number(priorOrder.amount_paise)&&String(p.payment_currency||'INR').toUpperCase()==='INR');

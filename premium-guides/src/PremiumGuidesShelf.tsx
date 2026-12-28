@@ -70,7 +70,7 @@ export default function PremiumGuidesShelf({language}:{language:'hi'|'en'}){
   try{
    const response=await fetch(API+'/api/premium-guides/create-package-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guideId:chosen.slug||chosen.id,packageType:'written_audio',customerName:buyer,customerPhone:mobile,customerEmail:email.trim(),termsAccepted,termsPolicyVersion:TERMS_VERSION,refundPolicyAccepted:refundAccepted,refundPolicyVersion:REFUND_VERSION})});
    const responseText=await response.text();let result:any=null;try{result=responseText?JSON.parse(responseText):null;}catch{throw new Error('Checkout API returned an invalid response (HTTP '+response.status+').');}
-   if(!result||!response.ok||!result.success)throw new Error(result?.error||('Checkout API returned an empty response (HTTP '+response.status+').'));
+   if(!result||!response.ok||!result.success){if(['ALREADY_PAID','PAYMENT_REVIEW_REQUIRED','EXISTING_ORDER_VERIFY_FAILED'].includes(String(result?.code||''))){setChosen(null);setRestoreOpen(true);setRestoreName(buyer);setRestorePhone(mobile);setOtpSent(false);setRestoreOrders([]);setRestoreNotice(result.error||'A previous payment attempt needs recovery. Verify your mobile to continue.');setBusy(false);return;}throw new Error(result?.error||('Checkout API returned an empty response (HTTP '+response.status+').'));}
    sessionStorage.setItem('pg_package_phone_'+result.orderId,mobile);sessionStorage.setItem('pg_package_name_'+result.orderId,buyer);
    await openCashfree(result.paymentSessionId,result.environment);
   }catch(e){setNotice(e instanceof Error?e.message:'Checkout failed.');setBusy(false);}
