@@ -35,3 +35,6 @@ The policy text is specific to an informational digital guide, not the Digital S
 3. Deploy Preview; test sandbox payment, receipt print/PDF, continue/open guide, restore of paid order, pending session resume, failed attempt, legacy order recovery and OTP rate limits.
 4. Confirm the complete Aadhaar DOB reader and locked video panel remain intact.
 5. No production migration, secret changes, payment mode changes, merge to main or production deployment is authorized by this branch.
+
+
+Latest Preview source revision: `60f140e09dfd9c5ff35047d69ee949c9b50edf43`. The Preview D1 migration and SMS provider configuration remain pending; the deployment must not be treated as functionally ready until both are completed and the full end-to-end test list above passes.
