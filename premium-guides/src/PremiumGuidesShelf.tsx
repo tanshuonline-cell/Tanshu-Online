@@ -113,7 +113,7 @@ export default function PremiumGuidesShelf({apiBase,language}:{apiBase:string;la
  const continueGuide=async(purchase:Receipt)=>{
   const routeId=canonicalGuideRoute(purchase.guideSlug,purchase.guideId,purchase.guideTitle);
   if(!['aadhaar-dob','aadhaar-name'].includes(routeId)){setContinueError(hi?'इस खरीदारी से जुड़ी गाइड पहचान नहीं हो सकी। सहायता से संपर्क करें।':'The guide linked to this purchase could not be identified. Please contact support.');return;}
-  const mobile=String(purchase.customerPhone||'').replace(/\\D/g,'').slice(-10);
+  const mobile=String(purchase.customerPhone||'').replace(/\D/g,'').slice(-10);
   if(!apiBase||mobile.length!==10||!purchase.orderId){setContinueError(hi?'पुराने भुगतान की पुष्टि के लिए Order ID और रजिस्टर्ड मोबाइल उपलब्ध नहीं हैं। सहायता से संपर्क करें।':'Order ID or registered mobile is unavailable for payment re-verification. Contact support.');return;}
   setContinueBusy(true);setContinueError('');
   try{
