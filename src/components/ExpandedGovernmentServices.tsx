@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Search, ShieldCheck, Fingerprint, CreditCard, CarFront, Wheat, HeartPulse, Landmark, FileText, MoreHorizontal, PlayCircle, MapPin, ExternalLink } from 'lucide-react';
+import { ArrowRight, Search, ShieldCheck, Fingerprint, CreditCard, CarFront, Wheat, HeartPulse, Landmark, FileText, MoreHorizontal, PlayCircle, MapPin, ExternalLink, ChevronDown, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteMedia } from '../context/SiteMediaContext';
 
@@ -32,7 +32,8 @@ const SERVICES: Service[] = [
  {id:'dl-renew',group:'driving',title:'Driving Licence Renewal',hindi:'ड्राइविंग लाइसेंस नवीनीकरण',keywords:['renew','renewal','नवीनीकरण'],officialUrl:'https://sarathi.parivahan.gov.in/',note:'Renewal rules, fees and in-person steps depend on the State/RTO and licence status.'},
  {id:'dl-duplicate',group:'driving',title:'Duplicate / Lost Driving Licence',hindi:'डुप्लीकेट / खोया ड्राइविंग लाइसेंस',keywords:['duplicate','lost','डुप्लीकेट'],officialUrl:'https://sarathi.parivahan.gov.in/',note:'Choose the issuing State/UT and check the available duplicate service.'},
  {id:'dl-correction',group:'driving',title:'Driving Licence Name / Address Correction',hindi:'ड्राइविंग लाइसेंस नाम / पता सुधार',keywords:['correction','name','address','सुधार'],officialUrl:'https://sarathi.parivahan.gov.in/',note:'Available services and document verification vary by State/RTO.'},
- {id:'ration-new-bihar',group:'ration',title:'Bihar — New Ration Card / Member Add-Remove',hindi:'बिहार — नया राशन कार्ड / सदस्य जोड़ें-हटाएं',keywords:['bihar','new ration','member add','member remove','बिहार'],state:'Bihar',officialUrl:'https://ar.smartpds.nic.in/login',note:'Bihar has moved new-card, split, member add/remove and related operations to Smart PDS 2.0. Legacy RCMS/FPSMS paths are not used.'},
+ {id:'ration-apply-bihar',group:'ration',title:'Bihar — Apply for a New Ration Card',hindi:'बिहार — नया राशन कार्ड आवेदन करें',keywords:['bihar','new ration card apply','apply ration card','नया राशन कार्ड आवेदन','बिहार'],state:'Bihar',officialUrl:'https://ar.smartpds.nic.in/login',note:'Apply through the Bihar Government Smart PDS 2.0 Citizen Login. The official Bihar district portal lists new ration-card applications on Smart PDS 2.0. Complete Aadhaar OTP authentication only on the official government website.'},
+ {id:'ration-new-bihar',group:'ration',title:'Bihar — Add / Remove Family Member or Split Ration Card',hindi:'बिहार — राशन कार्ड में सदस्य जोड़ें / हटाएं या परिवार विभाजन',keywords:['bihar','member add','member remove','family split','बिहार सदस्य जोड़ें','नाम हटाएं'],state:'Bihar',officialUrl:'https://ar.smartpds.nic.in/login',note:'Use Bihar Government Smart PDS 2.0 for member addition/removal and family/card split services. Legacy RCMS/FPSMS paths are not used.'},
  {id:'ration-print-bihar',group:'ration',title:'Bihar — Ration Card Passbook / RC Print',hindi:'बिहार — राशन कार्ड पासबुक / RC प्रिंट',keywords:['bihar','passbook','rc print','बिहार'],state:'Bihar',officialUrl:'https://epos.bihar.gov.in/',note:'Open the official Bihar ePOS / PDS portal and confirm the currently available print/download option. Do not assume the retired RCMS path.'},
  {id:'ration-jharkhand',group:'ration',title:'Jharkhand — Ration Card / Aahar / RC Print',hindi:'झारखंड — राशन कार्ड / आहार / RC प्रिंट',keywords:['jharkhand','aahar','ration','passbook','rc print','झारखंड'],state:'Jharkhand',officialUrl:'https://aahar.jharkhand.gov.in/',note:'Jharkhand Food Department links Aahar and PDS portals. Confirm the exact card/print service shown after opening.'},
  {id:'ration-wb',group:'ration',title:'West Bengal — Ration Card Application / Update',hindi:'पश्चिम बंगाल — राशन कार्ड आवेदन / अपडेट',keywords:['west bengal','wb ration','ration card','पश्चिम बंगाल'],state:'West Bengal',serviceId:'state-ration-card',officialUrl:'https://food.wb.gov.in/food/PDS/index.html',note:'Tanshu assistance flow is currently configured for West Bengal; final eligibility and service availability are checked in the official portal.'},
@@ -187,8 +188,11 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
  const [showResults,setShowResults] = useState(false);
  const [copyStatus,setCopyStatus] = useState('');
  const [activeGuide,setActiveGuide] = useState<string|null>(null);
- const guideDetailRef = useRef<HTMLDivElement>(null);
- useEffect(()=>{if(activeGuide)guideDetailRef.current?.scrollIntoView({behavior:'smooth',block:'nearest'});},[activeGuide]);
+ const [activeGuideMode,setActiveGuideMode] = useState<'about'|'full'>('about');
+ const [visibleGuideCount,setVisibleGuideCount] = useState(12);
+ const guideNextBatchRef = useRef<HTMLElement>(null);
+ useEffect(()=>{if(visibleGuideCount>12)guideNextBatchRef.current?.scrollIntoView({behavior:'smooth',block:'start'});},[visibleGuideCount]);
+ useEffect(()=>{if(!activeGuide)return;const previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';const closeOnEscape=(event:KeyboardEvent)=>{if(event.key==='Escape')setActiveGuide(null)};document.addEventListener('keydown',closeOnEscape);return()=>{document.body.style.overflow=previousOverflow;document.removeEventListener('keydown',closeOnEscape)}},[activeGuide]);
  const searchAreaRef = useRef<HTMLDivElement>(null);
  useEffect(()=>{
   const targets=Array.from(document.querySelectorAll<HTMLElement>('[data-government-reveal]'));
@@ -219,6 +223,7 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
   onContinue?.(url);
  };
  const backdrop=media['quick-government.background'];
+ const visibleGuides=GOVERNMENT_GUIDE_CATALOG.slice(0,visibleGuideCount);
  const quickEntryUrl=typeof window!=='undefined'?`${window.location.origin}/#quick-aadhaar-pan`:'https://tanshu-online.pages.dev/#quick-aadhaar-pan';
  const qrImageUrl=`https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&data=${encodeURIComponent(quickEntryUrl)}`;
  const checklist=(service:Service)=> service.group==='aadhaar'?['Aadhaar details and registered mobile access (never share OTP or full Aadhaar number with an operator)','UIDAI-accepted supporting document for the selected update, if required','For mobile/photo/biometric updates, visit an authorised Aadhaar centre']:service.group==='pan'?['Existing PAN card or PAN allotment details','Aadhaar and supporting proof for the selected correction, where applicable','Recent photo/signature only when the selected PAN form requires it']:service.group==='driving'?['Existing Learner Licence / Driving Licence details, as applicable','Age and address proof accepted by the selected State/RTO','Medical certificate, photograph or test documents only where the official route asks']:service.group==='ration'?['Aadhaar and identity details of eligible family members, as required by the State','Current address/residence and existing ration-card details, if any','Income/category and family details or supporting proof required by the State portal']:service.group==='state'?['Applicant identity proof accepted by the selected State portal','State-specific self-declaration / affidavit and residence proof, where required','Caste / income / land / family / previous-level certificate evidence as applicable']:service.group==='ayushman'?['Beneficiary/family details for official eligibility search','Aadhaar or other identity document accepted for beneficiary verification','Complete e-KYC personally on the authorised NHA portal']:service.group==='schemes'?['Identity and mobile details required by the official scheme','Scheme-specific eligibility proof (income, land, category, work or student records as applicable)','Bank or other supporting details only on the official portal']:['Identity and contact details required by the relevant authority','Original supporting records for the selected application','State / department-specific documents shown on the official portal'];
@@ -265,17 +270,17 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
    </div>
    <div className="relative z-10 mt-4 flex flex-wrap items-center justify-end gap-3 border-t border-white/15 pt-4"><div className="flex items-center gap-2 rounded-2xl border border-[#e4cf91] bg-gradient-to-br from-white to-[#f5f7fc] p-2.5 shadow-[0_10px_28px_rgba(2,12,30,.22)]"><img src={qrImageUrl} alt="TANSHU ONLINE quick government service QR code" width="64" height="64" loading="lazy" referrerPolicy="no-referrer" className="h-16 w-16 rounded-md"/><div className="max-w-[130px]"><strong className="block text-[10px] leading-4 font-extrabold text-[#10264d]">{isHindi?'ग्राहक के लिए QR':'Customer QR'}</strong><a href={qrImageUrl} target="_blank" rel="noreferrer" className="mt-1 block text-[10px] font-extrabold text-[#8f1d35] underline">{isHindi?'QR खोलें / सेव करें':'Open / save QR'}</a><button type="button" onClick={()=>{void navigator.clipboard.writeText(quickEntryUrl).then(()=>setCopyStatus(isHindi?'लिंक कॉपी हुआ':'Link copied')).catch(()=>setCopyStatus(isHindi?'कॉपी नहीं हुआ':'Copy unavailable'))}} className="mt-1 text-[10px] font-bold text-[#334766] underline">{copyStatus||(isHindi?'लिंक कॉपी करें':'Copy link')}</button></div></div></div>
 
-   <section id="government-services-guide" className="relative z-10 mt-8 rounded-[22px] border border-[#d8bd72]/65 bg-gradient-to-br from-[#0a1a32]/95 via-[#101e37]/95 to-[#281426]/95 p-4 shadow-[0_18px_48px_rgba(0,0,0,.3)] sm:p-6" aria-label="Government Services Guide">
+   <section id="government-services-guide" className="relative left-1/2 z-20 mt-8 w-screen max-w-none -translate-x-1/2 rounded-none border-y border-[#d8bd72]/65 bg-gradient-to-br from-[#0a1a32] via-[#101e37] to-[#281426] px-4 py-7 shadow-[0_18px_48px_rgba(0,0,0,.3)] sm:px-6 sm:py-9 lg:px-10" aria-label="Government Services Guide">
     <div className="mx-auto max-w-4xl text-center">
      <span className="inline-flex rounded-full border border-[#d8bd72]/50 bg-[#d8bd72]/10 px-3 py-1 text-[9px] font-black tracking-[.16em] text-[#f0d88e]">{isHindi?'TANSHU ONLINE · सरकारी सेवा गाइड':'TANSHU ONLINE · GOVERNMENT SERVICE GUIDES'}</span>
      <h2 className="mt-3 text-2xl font-black text-white sm:text-3xl">{isHindi?'सरकारी सेवा गाइड':'Government Services Guide'}</h2>
      <p className="mx-auto mt-2 max-w-3xl text-xs leading-6 text-slate-300">{isHindi?'हर सेवा के बारे में जानें—जरूरी दस्तावेज़, आवेदन की तैयारी और Tanshu Online से आवेदन करने के चरण।':'Understand each service before applying: required documents, preparation and the steps to request assistance through Tanshu Online.'}</p>
     </div>
-    <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-     {GOVERNMENT_GUIDE_CATALOG.map(service=>{
+    <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+     {visibleGuides.map((service,index)=>{
       const content=(media['homepage.government-services-guides']?.items||[]).find((item:any)=>item.id===service.id);
       const poster=media['government-guide:'+service.id]?.imageUrl;
-      return <article key={service.id} className="group overflow-hidden rounded-2xl border border-[#d8bd72]/30 bg-[#0b1426]/90 shadow-lg transition duration-300 hover:-translate-y-0.5 hover:border-[#d8bd72]/75">
+      return <article ref={index===visibleGuideCount-12?guideNextBatchRef:undefined} key={service.id} className="group min-w-0 overflow-hidden rounded-2xl border border-[#d8bd72]/30 bg-[#0b1426]/90 shadow-lg transition duration-500 ease-[cubic-bezier(.2,.75,.25,1)] hover:-translate-y-0.5 hover:border-[#d8bd72]/75">
        <div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-[#182a45] via-[#31203b] to-[#4b2630]">
         {poster?<img src={poster} alt={content?.title||service.title} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"/>:<div className="flex h-full flex-col items-center justify-center gap-2 p-3 text-center text-[#e8d49a]"><FileText size={24}/><span className="text-[10px] font-bold">{content?.title||service.title}</span><span className="text-[8px] text-slate-300">{isHindi?(content?.hindiTitle||service.hindi):(content?.title||service.title)}</span></div>}
         <span className="absolute bottom-2 left-2 rounded-full border border-white/30 bg-slate-950/80 px-2 py-1 text-[8px] font-bold text-white">{service.state||TABS.find(t=>t.id===service.group)?.label||'Government Service'}</span>
@@ -283,40 +288,47 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
        <div className="p-3">
         <h3 className="line-clamp-2 min-h-10 text-xs font-extrabold leading-5 text-white">{isHindi?(content?.hindiTitle||service.hindi):(content?.title||service.title)}</h3>
         <div className="mt-3 flex flex-wrap gap-2">
-         <button type="button" onClick={()=>setActiveGuide(activeGuide===service.id?null:service.id)} className="rounded-lg border border-[#d8bd72]/60 bg-white/5 px-3 py-2 text-[10px] font-bold text-[#f0d88e] hover:bg-[#d8bd72]/15">{isHindi?'About / जानकारी':'About'}</button>
-         <button type="button" onClick={()=>setActiveGuide(activeGuide===service.id?null:service.id)} className="rounded-lg bg-gradient-to-r from-[#d8bd72] to-[#f1dda0] px-3 py-2 text-[10px] font-black text-[#10264d]">{isHindi?'पूरी गाइड पढ़ें':'Read Guide'} <ArrowRight size={12} className="ml-1 inline"/></button>
+         <button type="button" onClick={()=>{setActiveGuide(service.id);setActiveGuideMode('about')}} className="rounded-lg border border-[#d8bd72]/60 bg-white/5 px-3 py-2 text-[10px] font-bold text-[#f0d88e] hover:bg-[#d8bd72]/15">{isHindi?'About / जानकारी':'About'}</button>
+         <button type="button" onClick={()=>{setActiveGuide(service.id);setActiveGuideMode('full')}} className="rounded-lg bg-gradient-to-r from-[#d8bd72] to-[#f1dda0] px-3 py-2 text-[10px] font-black text-[#10264d]">{isHindi?'पूरी गाइड पढ़ें':'Read Guide'} <ArrowRight size={12} className="ml-1 inline"/></button>
         </div>
        </div>
       </article>;
      })}
     </div>
-    {activeGuide&&(()=>{
-      const service=GOVERNMENT_GUIDE_CATALOG.find(item=>item.id===activeGuide);
-      if(!service)return null;
-      const content=(media['homepage.government-services-guides']?.items||[]).find((item:any)=>item.id===service.id);
-      const documents=Array.isArray((content as any)?.[isHindi?'hindiDocuments':'documents'])?(content as any)[isHindi?'hindiDocuments':'documents']:checklist(service);
-      const steps=Array.isArray((content as any)?.[isHindi?'hindiSteps':'steps'])?(content as any)[isHindi?'hindiSteps':'steps']:[
-       'Select the exact service and check eligibility, State / district rules and the required documents.',
-       'Choose Continue with Tanshu Online only when this service has a verified Tanshu service mapping.',
-       'Complete the existing Tanshu customer form, accept the displayed terms and review the service details.',
-       'Complete payment only through the existing checkout when the selected service is enabled.',
-       'Upload the requested documents and follow the existing application / receipt instructions.'
-      ];
-      return <div ref={guideDetailRef} className="mt-5 rounded-2xl border border-[#d8bd72]/60 bg-[#061329]/95 p-4 sm:p-5">
-       <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[9px] font-black tracking-[.14em] text-[#f0d88e]">{isHindi?'सेवा की पूरी जानकारी':'SERVICE GUIDE'}</p><h3 className="mt-1 text-lg font-black text-white">{isHindi?(content?.hindiTitle||service.hindi):(content?.title||service.title)}</h3></div><button type="button" onClick={()=>setActiveGuide(null)} className="rounded-lg border border-white/20 px-3 py-1.5 text-[10px] font-bold text-white">{isHindi?'बंद करें':'Close'}</button></div>
-       <p className="mt-3 whitespace-pre-line text-xs leading-6 text-slate-300">{isHindi?(content?.hindiDescription||service.note||'इस सेवा की पात्रता और स्थानीय नियमों की पुष्टि आवेदन से पहले करें।'):(content?.description||service.note||'Confirm eligibility and local rules before applying.')}</p>
-       <h4 className="mt-4 text-xs font-extrabold text-[#f0d88e]">{isHindi?'जरूरी दस्तावेज़':'Required documents'}</h4>
-       <ul className="mt-2 list-disc space-y-1 pl-5 text-[11px] leading-5 text-slate-200">{documents.map((item:string,index:number)=><li key={index}>{item}</li>)}</ul>
-       <h4 className="mt-4 text-xs font-extrabold text-[#f0d88e]">{isHindi?'Tanshu Online से आवेदन करने के चरण':'How to apply through Tanshu Online'}</h4>
-       <ol className="mt-2 list-decimal space-y-1 pl-5 text-[11px] leading-5 text-slate-200">{steps.map((item:string,index:number)=><li key={index}>{item}</li>)}</ol>
-       {service.note&&<p className="mt-3 rounded-lg border border-white/10 bg-white/5 p-3 text-[10px] leading-5 text-slate-300">{service.note}</p>}
-       <div className="mt-4 flex flex-wrap gap-2">
-        {service.serviceId&&!service.pending&&<button type="button" onClick={()=>startService(service)} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#d8bd72] to-[#f1dda0] px-4 py-2.5 text-xs font-black text-[#10264d]">{isHindi?'Tanshu Online से आवेदन करें':'Apply Through Tanshu Online'} <ArrowRight size={14}/></button>}
-        {service.officialUrl&&<a href={service.officialUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-white">{isHindi?'सरकारी पोर्टल देखें':'View Official Portal'} <ExternalLink size={14}/></a>}
-        {(!service.serviceId||service.pending)&&<span className="self-center text-[10px] text-amber-200">{isHindi?'Tanshu आवेदन सुविधा की पुष्टि बाकी है; गलत भुगतान नहीं खुलेगा।':'Tanshu application mapping is not verified yet; payment remains unavailable.'}</span>}
-       </div>
-      </div>;
-    })()}
+{visibleGuideCount<GOVERNMENT_GUIDE_CATALOG.length&&<div className="mt-6 flex flex-col items-center gap-2">
+      <p className="text-[10px] text-slate-400">{isHindi?'दिखाई गई सेवाएँ: ':'Showing '}{visibleGuideCount} / {GOVERNMENT_GUIDE_CATALOG.length}</p>
+      <button type="button" onClick={()=>setVisibleGuideCount(count=>Math.min(count+12,GOVERNMENT_GUIDE_CATALOG.length))} className="inline-flex items-center gap-2 rounded-full border border-[#d8bd72]/70 bg-gradient-to-r from-[#d8bd72] to-[#f1dda0] px-6 py-3 text-xs font-black text-[#10264d] shadow-lg transition duration-500 hover:-translate-y-0.5 hover:shadow-xl">{isHindi?'और सेवाएँ देखें':'More Government Services'} <ChevronDown size={16}/></button>
+     </div>}
+     {visibleGuideCount>12&&<div className="mt-3 flex justify-center"><button type="button" onClick={()=>{setVisibleGuideCount(12);document.getElementById('government-services-guide')?.scrollIntoView({behavior:'smooth',block:'start'});}} className="rounded-lg border border-white/20 px-4 py-2 text-[10px] font-bold text-slate-200 hover:border-[#d8bd72]">{isHindi?'कम दिखाएँ':'Show Less'}</button></div>}
+     {activeGuide&&(()=>{
+       const service=GOVERNMENT_GUIDE_CATALOG.find(item=>item.id===activeGuide);
+       if(!service)return null;
+       const content=(media['homepage.government-services-guides']?.items||[]).find((item:any)=>item.id===service.id);
+       const documents=Array.isArray((content as any)?.[isHindi?'hindiDocuments':'documents'])?(content as any)[isHindi?'hindiDocuments':'documents']:checklist(service);
+       const steps=Array.isArray((content as any)?.[isHindi?'hindiSteps':'steps'])?(content as any)[isHindi?'hindiSteps':'steps']||[];
+       return <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#020817]/80 p-3 backdrop-blur-sm sm:p-6" onMouseDown={event=>{if(event.target===event.currentTarget)setActiveGuide(null);}}>
+        <section role="dialog" aria-modal="true" aria-labelledby="government-guide-modal-title" className="relative max-h-[88dvh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[#d8bd72]/70 bg-gradient-to-br from-[#0a1a32] via-[#101e37] to-[#281426] p-4 shadow-2xl sm:p-6">
+         <div className="sticky top-0 z-10 -mx-4 -mt-4 mb-4 flex items-start justify-between gap-3 border-b border-white/15 bg-[#0a1a32]/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:-mt-6 sm:px-6">
+          <div><p className="text-[9px] font-black tracking-[.14em] text-[#f0d88e]">{activeGuideMode==='about'?(isHindi?'सेवा के बारे में':'ABOUT THIS SERVICE'):(isHindi?'पूरी सेवा गाइड':'FULL SERVICE GUIDE')}</p><h3 id="government-guide-modal-title" className="mt-1 text-base font-black text-white sm:text-lg">{isHindi?(content?.hindiTitle||service.hindi):(content?.title||service.title)}</h3></div>
+          <button type="button" autoFocus onClick={()=>setActiveGuide(null)} aria-label={isHindi?'बंद करें':'Close guide'} className="shrink-0 rounded-full border border-white/25 p-2 text-white hover:border-[#f0d88e]"><X size={18}/></button>
+         </div>
+         <p className="whitespace-pre-line text-xs leading-6 text-slate-300">{isHindi?(content?.hindiDescription||service.note||'इस सेवा की पात्रता और स्थानीय नियमों की पुष्टि आवेदन से पहले करें।'):(content?.description||service.note||'Confirm eligibility and local rules before applying.')}</p>
+         {activeGuideMode==='full'&&<>
+          <h4 className="mt-5 text-xs font-extrabold text-[#f0d88e]">{isHindi?'जरूरी दस्तावेज़':'Required documents'}</h4>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-[11px] leading-5 text-slate-200">{documents.map((item:string,index:number)=><li key={index}>{item}</li>)}</ul>
+          <h4 className="mt-5 text-xs font-extrabold text-[#f0d88e]">{isHindi?'Tanshu Online से आवेदन करने के चरण':'How to apply through Tanshu Online'}</h4>
+          <ol className="mt-2 list-decimal space-y-1 pl-5 text-[11px] leading-5 text-slate-200">{steps.map((item:string,index:number)=><li key={index}>{item}</li>)}</ol>
+         </>}
+         {service.note&&<p className="mt-4 rounded-lg border border-white/10 bg-white/5 p-3 text-[10px] leading-5 text-slate-300">{service.note}</p>}
+         <div className="mt-5 flex flex-wrap gap-2">
+          {activeGuideMode==='about'&&<button type="button" onClick={()=>setActiveGuideMode('full')} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#d8bd72] to-[#f1dda0] px-4 py-2.5 text-xs font-black text-[#10264d]">{isHindi?'पूरी गाइड पढ़ें':'Read Full Guide'} <ArrowRight size={14}/></button>}
+          {service.serviceId&&!service.pending&&<button type="button" onClick={()=>startService(service)} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#d8bd72] to-[#f1dda0] px-4 py-2.5 text-xs font-black text-[#10264d]">{isHindi?'Tanshu Online से आवेदन करें':'Apply Through Tanshu Online'} <ArrowRight size={14}/></button>}
+          {service.officialUrl&&<a href={service.officialUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-white">{isHindi?'सरकारी पोर्टल देखें':'View Official Portal'} <ExternalLink size={14}/></a>}
+          {(!service.serviceId||service.pending)&&<span className="self-center text-[10px] text-amber-200">{isHindi?'Tanshu आवेदन सुविधा की पुष्टि बाकी है; गलत भुगतान नहीं खुलेगा।':'Tanshu application mapping is not verified yet; payment remains unavailable.'}</span>}
+         </div>
+        </section>
+       </div>;
+     })()}
    </section>
 
    <p className="mt-5 border-t border-white/15 pt-3 text-[10px] leading-5 text-slate-400">{isHindi?'महत्वपूर्ण: सरकारी पोर्टल की पात्रता, दस्तावेज़, शुल्क और उपलब्धता राज्य/सेवा के अनुसार अलग हो सकती है। OTP, पासवर्ड, UPI PIN या पूरा आधार नंबर यहाँ साझा न करें।':'Important: government eligibility, documents, fees and availability vary by service and State/UT. Never share OTPs, passwords, UPI PINs or full Aadhaar numbers here.'}</p>
