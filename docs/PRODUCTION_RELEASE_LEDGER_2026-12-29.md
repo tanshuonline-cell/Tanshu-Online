@@ -238,3 +238,11 @@ Latest design-correction commits:
 - Changed files: `src/components/ExpandedGovernmentServices.tsx` and this ledger only. No Video Learning Center code, Schemes, Restore/Resume, payment provider, Cashfree, Digital Seva internals, login, WhatsApp, or database logic was changed.
 - Code commit: `f36cd2a84c764a336142a9805036a4c9b34907e7`.
 - Validation: CI and a new Cloudflare Preview for this exact commit are pending. Owner must verify both top Aadhaar search entries open the existing customer payment popup, the Guide CTA still opens its same form, and text hover/selection is legible. PR #192 remains draft/unmerged; Production remains untouched and no merge/deploy is authorized.
+
+
+## 2026-12-29 — Government service search interaction follow-up
+- Root interaction hardening in `src/components/ExpandedGovernmentServices.tsx`: raised the search region stacking level so the dropdown is not covered by adjacent homepage layers; stopped pointer-down propagation inside the search region/result list so the document-level outside-click handler cannot dismiss the list before a result click; made result clicks prevent/stop propagation and invoke the existing mapped-service handoff before closing the dropdown.
+- Preserved the existing service mappings, `startService` / `onContinue` route, Quick Government Services customer form, payment flow, and official-portal behavior for unmapped services. No backend, database, migration, fee, or payment logic changes.
+- Hover/focus highlight classes remain on result rows; this change restores reliable pointer targeting and keeps the existing amber hover/focus treatment.
+- Verification status: source change committed; CI and Cloudflare Preview/manual browser checks pending. Do not treat as fully verified until Aadhaar Address, Aadhaar HoF, Bihar Residence, West Bengal Ration Card, and an official-portal-only result are tested on the exact Preview build.
+- PR #192 remains draft/open; production untouched.
