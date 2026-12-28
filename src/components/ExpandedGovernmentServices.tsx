@@ -192,6 +192,13 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
  const [visibleGuideCount,setVisibleGuideCount] = useState(12);
  const guideNextBatchRef = useRef<HTMLElement>(null);
  useEffect(()=>{if(visibleGuideCount>12)guideNextBatchRef.current?.scrollIntoView({behavior:'smooth',block:'start'});},[visibleGuideCount]);
+ useEffect(()=>{
+  const cards=Array.from(document.querySelectorAll<HTMLElement>('[data-government-guide-reveal]'));
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)){cards.forEach(card=>card.classList.add('is-visible'));return;}
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}}),{threshold:0.12,rootMargin:'0px 0px -6% 0px'});
+  cards.forEach(card=>observer.observe(card));
+  return()=>observer.disconnect();
+ },[visibleGuideCount]);
  useEffect(()=>{if(!activeGuide)return;const previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';const closeOnEscape=(event:KeyboardEvent)=>{if(event.key==='Escape')setActiveGuide(null)};document.addEventListener('keydown',closeOnEscape);return()=>{document.body.style.overflow=previousOverflow;document.removeEventListener('keydown',closeOnEscape)}},[activeGuide]);
  const searchAreaRef = useRef<HTMLDivElement>(null);
  useEffect(()=>{
@@ -232,11 +239,13 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
    @keyframes gov-connect-flow { 0%{background-position:0% 50%;opacity:.35} 50%{opacity:.8} 100%{background-position:200% 50%;opacity:.35} }
    .government-reveal{opacity:0;transform:translate3d(0,24px,0);transition:opacity 900ms cubic-bezier(.2,.75,.25,1),transform 900ms cubic-bezier(.2,.75,.25,1)}
    .government-reveal.is-visible{opacity:1;transform:translate3d(0,0,0)}
+   .government-guide-reveal{opacity:0;transform:translate3d(0,22px,0);transition:opacity 850ms cubic-bezier(.2,.75,.25,1),transform 850ms cubic-bezier(.2,.75,.25,1)}
+   .government-guide-reveal.is-visible{opacity:1;transform:translate3d(0,0,0)}
    .government-video-track{position:relative;isolation:isolate}
    .government-video-track:before{content:'';position:absolute;z-index:-1;left:8%;right:8%;top:50%;height:2px;background:linear-gradient(90deg,transparent,#d8bd72,#fff0b8,#9d3155,#d8bd72,transparent);background-size:200% 100%;animation:gov-connect-flow 9s ease-in-out infinite}
    .government-premium-art{position:absolute;z-index:0;inset:0 0 auto;height:570px;pointer-events:none;overflow:hidden;border-radius:28px;background:radial-gradient(ellipse at 12% 20%,rgba(183,133,35,.19),transparent 34%),radial-gradient(ellipse at 88% 24%,rgba(157,49,85,.24),transparent 36%),radial-gradient(ellipse at 52% 78%,rgba(119,42,76,.13),transparent 42%),repeating-linear-gradient(132deg,transparent 0 34px,rgba(216,189,114,.055) 35px,transparent 37px 74px),repeating-linear-gradient(42deg,transparent 0 58px,rgba(191,71,104,.045) 59px,transparent 61px 112px);mask-image:linear-gradient(to bottom,#000 0%,#000 68%,transparent 100%)}
    .government-premium-art:after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 18%,rgba(216,189,114,.08) 18.2%,transparent 18.6% 72%,rgba(157,49,85,.09) 72.2%,transparent 72.7%);opacity:.9}
-   @media(prefers-reduced-motion:reduce){.government-reveal{opacity:1;transform:none;transition:none}.government-video-track:before{animation:none}}
+   @media(prefers-reduced-motion:reduce){.government-reveal,.government-guide-reveal{opacity:1;transform:none;transition:none}.government-video-track:before{animation:none}}
   `}</style>
   <div className="relative isolate overflow-visible rounded-[28px] border border-[#d8bd72]/80 bg-[radial-gradient(ellipse_at_12%_0%,rgba(49,91,151,.55),transparent_42%),radial-gradient(ellipse_at_100%_100%,rgba(143,29,53,.34),transparent_38%),linear-gradient(135deg,#07172f_0%,#10284c_52%,#091a34_100%)] p-4 shadow-[0_26px_65px_-24px_rgba(5,17,38,.72)] ring-1 ring-[#f5e6b7]/40 sm:p-6">{backdrop?.imageUrl&&<div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[28px]"><img src={backdrop.imageUrl} alt="" className="h-full w-full object-cover" style={{opacity:0.48}}/><div className="absolute inset-0 bg-gradient-to-r from-[#07172f]/55 via-[#10284c]/35 to-[#091a34]/50"/></div>}<div aria-hidden="true" className="government-premium-art"/>
   <div data-government-reveal className="government-reveal relative z-10 mx-auto max-w-4xl text-center">
@@ -270,17 +279,21 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
    </div>
    <div className="relative z-10 mt-4 flex flex-wrap items-center justify-end gap-3 border-t border-white/15 pt-4"><div className="flex items-center gap-2 rounded-2xl border border-[#e4cf91] bg-gradient-to-br from-white to-[#f5f7fc] p-2.5 shadow-[0_10px_28px_rgba(2,12,30,.22)]"><img src={qrImageUrl} alt="TANSHU ONLINE quick government service QR code" width="64" height="64" loading="lazy" referrerPolicy="no-referrer" className="h-16 w-16 rounded-md"/><div className="max-w-[130px]"><strong className="block text-[10px] leading-4 font-extrabold text-[#10264d]">{isHindi?'ग्राहक के लिए QR':'Customer QR'}</strong><a href={qrImageUrl} target="_blank" rel="noreferrer" className="mt-1 block text-[10px] font-extrabold text-[#8f1d35] underline">{isHindi?'QR खोलें / सेव करें':'Open / save QR'}</a><button type="button" onClick={()=>{void navigator.clipboard.writeText(quickEntryUrl).then(()=>setCopyStatus(isHindi?'लिंक कॉपी हुआ':'Link copied')).catch(()=>setCopyStatus(isHindi?'कॉपी नहीं हुआ':'Copy unavailable'))}} className="mt-1 text-[10px] font-bold text-[#334766] underline">{copyStatus||(isHindi?'लिंक कॉपी करें':'Copy link')}</button></div></div></div>
 
-   <section id="government-services-guide" className="relative left-1/2 z-20 mt-8 w-screen max-w-none -translate-x-1/2 rounded-none border-y border-[#d8bd72]/65 bg-gradient-to-br from-[#0a1a32] via-[#101e37] to-[#281426] px-4 py-7 shadow-[0_18px_48px_rgba(0,0,0,.3)] sm:px-6 sm:py-9 lg:px-10" aria-label="Government Services Guide">
-    <div className="mx-auto max-w-4xl text-center">
+   <p className="mt-5 border-t border-white/15 pt-3 text-[10px] leading-5 text-slate-400">{isHindi?'महत्वपूर्ण: सरकारी पोर्टल की पात्रता, दस्तावेज़, शुल्क और उपलब्धता राज्य/सेवा के अनुसार अलग हो सकती है। OTP, पासवर्ड, UPI PIN या पूरा आधार नंबर यहाँ साझा न करें।':'Important: government eligibility, documents, fees and availability vary by service and State/UT. Never share OTPs, passwords, UPI PINs or full Aadhaar numbers here.'}</p>
+  </div>
+
+   <section id="government-services-guide" className="relative left-1/2 z-20 mt-10 w-screen max-w-none -translate-x-1/2 overflow-hidden border-y border-[#b98b42]/70 bg-[#090b12] px-4 py-7 shadow-[0_22px_60px_rgba(0,0,0,.48)] sm:mt-12 sm:px-6 sm:py-9 lg:px-10" style={{backgroundImage:'radial-gradient(ellipse at 8% 12%,rgba(157,36,54,.25),transparent 34%),radial-gradient(ellipse at 92% 88%,rgba(196,145,42,.18),transparent 38%),repeating-linear-gradient(0deg,transparent 0 35px,rgba(214,177,92,.055) 36px,transparent 37px 72px),repeating-linear-gradient(90deg,transparent 0 35px,rgba(174,54,68,.05) 36px,transparent 37px 72px),linear-gradient(135deg,#090b12 0%,#151019 52%,#090d13 100%)'}} aria-label="Government Services Guide">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-70" style={{backgroundImage:'linear-gradient(135deg,transparent 0 18%,rgba(196,145,42,.12) 18.15%,transparent 18.5% 76%,rgba(157,36,54,.14) 76.2%,transparent 76.6%),linear-gradient(45deg,transparent 0 48%,rgba(255,255,255,.035) 48.1%,transparent 48.4%)'}}/>
+    <div className="relative z-10 mx-auto max-w-4xl text-center">
      <span className="inline-flex rounded-full border border-[#d8bd72]/50 bg-[#d8bd72]/10 px-3 py-1 text-[9px] font-black tracking-[.16em] text-[#f0d88e]">{isHindi?'TANSHU ONLINE · सरकारी सेवा गाइड':'TANSHU ONLINE · GOVERNMENT SERVICE GUIDES'}</span>
      <h2 className="mt-3 text-2xl font-black text-white sm:text-3xl">{isHindi?'सरकारी सेवा गाइड':'Government Services Guide'}</h2>
      <p className="mx-auto mt-2 max-w-3xl text-xs leading-6 text-slate-300">{isHindi?'हर सेवा के बारे में जानें—जरूरी दस्तावेज़, आवेदन की तैयारी और Tanshu Online से आवेदन करने के चरण।':'Understand each service before applying: required documents, preparation and the steps to request assistance through Tanshu Online.'}</p>
     </div>
-    <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="relative z-10 mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
      {visibleGuides.map((service,index)=>{
       const content=(media['homepage.government-services-guides']?.items||[]).find((item:any)=>item.id===service.id);
       const poster=media['government-guide:'+service.id]?.imageUrl;
-      return <article ref={index===visibleGuideCount-12?guideNextBatchRef:undefined} key={service.id} className="group min-w-0 overflow-hidden rounded-2xl border border-[#d8bd72]/30 bg-[#0b1426]/90 shadow-lg transition duration-500 ease-[cubic-bezier(.2,.75,.25,1)] hover:-translate-y-0.5 hover:border-[#d8bd72]/75">
+      return <article ref={index===visibleGuideCount-12?guideNextBatchRef:undefined} key={service.id} data-government-guide-reveal className="government-guide-reveal group min-w-0 overflow-hidden rounded-2xl border border-[#b98b42]/35 bg-[#0c0d13]/95 shadow-[0_14px_36px_rgba(0,0,0,.42)] transition duration-500 ease-[cubic-bezier(.2,.75,.25,1)] hover:-translate-y-1 hover:border-[#d8bd72]/80">
        <div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-[#182a45] via-[#31203b] to-[#4b2630]">
         {poster?<img src={poster} alt={content?.title||service.title} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"/>:<div className="flex h-full flex-col items-center justify-center gap-2 p-3 text-center text-[#e8d49a]"><FileText size={24}/><span className="text-[10px] font-bold">{content?.title||service.title}</span><span className="text-[8px] text-slate-300">{isHindi?(content?.hindiTitle||service.hindi):(content?.title||service.title)}</span></div>}
         <span className="absolute bottom-2 left-2 rounded-full border border-white/30 bg-slate-950/80 px-2 py-1 text-[8px] font-bold text-white">{service.state||TABS.find(t=>t.id===service.group)?.label||'Government Service'}</span>
