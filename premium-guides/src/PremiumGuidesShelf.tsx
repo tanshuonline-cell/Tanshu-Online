@@ -120,7 +120,7 @@ export default function PremiumGuidesShelf({apiBase,language}:{apiBase:string;la
    const response=await fetch(apiBase+'/api/premium-guides/verify-package-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:purchase.orderId,customerPhone:mobile})});
    const result=await response.json();
    if(!response.ok||!result.success||!result.isPaid||!result.accessToken)throw new Error(result.error|| (hi?'भुगतान की दोबारा पुष्टि नहीं हो सकी। गाइड अभी नहीं खोली गई।':'Payment could not be re-verified. The guide was not opened.'));
-   saveAccess(result.guideId,result.accessToken,result.guideSlug,result.receipt?.guideTitle||purchase.guideTitle);
+   saveAccess(routeId,result.accessToken,result.guideSlug||purchase.guideSlug,result.receipt?.guideTitle||purchase.guideTitle);
    rememberLegacyOrder(purchase.orderId,mobile);
    setReceipt(null);setRestoreOpen(false);setChosen(null);
    const target='#guide/'+routeId;
