@@ -134,6 +134,12 @@ export const VideoLearningCenter: React.FC<Props> = ({
                     >
                       {displayTitle}
                     </h3>
+                    {(video.aboutEn || video.description) && (
+                      <p className="mt-2 text-[10px] leading-relaxed text-slate-600 line-clamp-3">
+                        <span className="mr-1 font-bold text-sky-600">▣ ABOUT THIS VIDEO</span>
+                        {video.aboutEn || video.description}
+                      </p>
+                    )}
                   </div>
 
                   {/* Paid video action */}
