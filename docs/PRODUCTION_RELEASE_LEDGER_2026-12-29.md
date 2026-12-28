@@ -144,3 +144,11 @@ Latest design-correction commits:
 - Final guide UI refinement after the first implementation: when a customer opens a guide card, the expanded detail panel scrolls smoothly into view. The detail panel uses the currently selected Hindi/English document checklist and application steps.
 - Latest code head after this refinement: e862ad972339184256a91a7ac77fac8ab85e38f9.
 - No GitHub Actions workflow run or commit status was returned for this exact head at the time of this check; build/type-check is therefore not yet confirmed.
+
+
+## Preview-only white-screen correction — 2026-12-29
+- Root cause identified in `src/App.tsx`: the homepage-wide section reveal observer required `threshold: 0.06`. The newly expanded Government Services Guide made its containing homepage section exceptionally tall, so the required visible fraction could not reliably be reached; the parent section could remain at `opacity: 0`, making the content below appear blank.
+- Corrected the homepage reveal observer to `threshold: 0`, so any intersection can reveal tall homepage sections while retaining the existing `rootMargin`, animation, and reduced-motion behavior.
+- Fix commit: `7cce996856c9043e54e517faa937ca8e92b35139` on `feature/expanded-government-services-preview-2026-12-29`.
+- Scope: only the homepage reveal threshold changed. Video Learning Center catalogue, video sources, Cashfree, checkout, Digital Seva, customer access, and existing government-service payment flows were not edited by this correction.
+- Validation: pending CI and a fresh Cloudflare Preview visual check, especially scrolling from Video Learning Center through the Government Services and all subsequent homepage sections. No Production deployment or merge authorized.
