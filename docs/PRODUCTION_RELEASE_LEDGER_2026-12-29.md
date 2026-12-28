@@ -159,3 +159,12 @@ Latest design-correction commits:
 - Changed only this component's reveal observer to `threshold: 0` with `rootMargin: '0px'`, so the tall target is revealed as soon as it intersects the viewport. No service catalogue, content, card, media, checkout, payment, Digital Seva, login, WhatsApp or database code was changed in this correction.
 - Code commit: `5598f435b5134889a4009264a109422c5441ea64` on the existing PR #192 preview branch.
 - This is a source-based root-cause correction; visual confirmation is still pending. Run the existing CI/build and wait for the exact commit's Cloudflare Preview deployment before asking the owner to recheck. PR #192 remains draft/unmerged; Production remains untouched.
+
+
+## Government Services Guide UX and Bihar ration-card correction — Preview only
+- Expanded the Government Services Guide section to break out to the full viewport width instead of inheriting the narrower max-width panel, removing the large side gutters for this section while leaving the preceding Quick Government Services panel and three video slots in place.
+- Guide directory now initially shows 12 entries, with a More Government Services control that reveals the next 12 and smoothly scrolls to the new batch; Show Less returns to the initial set and smoothly returns to the section.
+- About and Read Guide now open a dedicated accessible modal overlay instead of expanding a long inline panel. About shows the service overview and can switch to the full guide; Read Guide opens the documents and steps. Escape and backdrop click close the modal, and background page scrolling is locked while it is open.
+- Bihar ration services now have a separate explicit “Apply for a New Ration Card” entry alongside the existing member add/remove/family split and RC print entries. The new-application entry opens Bihar Government Smart PDS 2.0; no unverified Tanshu checkout mapping or payment CTA was invented. Official Bihar district portal confirms new ration card applications and member operations through Smart PDS 2.0: https://sheikhpura.nic.in/service/online-civil-supply-pds-shop-tracking/ .
+- Code commits: `2309f09` (layout, modal, pagination and Bihar service split), `f72f3a9` (preserve default guide steps in modal).
+- Validation pending: fresh CI/build, exact-head Cloudflare Preview deployment, and owner visual confirmation. No Production deployment, merge, payment flow, database, login or WhatsApp changes.
