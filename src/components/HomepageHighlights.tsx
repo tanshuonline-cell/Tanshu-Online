@@ -44,12 +44,12 @@ const highlights: HighlightItem[] = [
   },
   {
     icon: PlayCircle,
-    valueEn: 'Learn & Grow',
-    valueHi: 'सीखें और आगे बढ़ें',
-    titleEn: 'Video Learning',
-    titleHi: 'वीडियो लर्निंग',
-    detailEn: 'Practical video guides for digital skills',
-    detailHi: 'डिजिटल कौशल के लिए उपयोगी वीडियो गाइड',
+    valueEn: 'Written Guides',
+    valueHi: 'लिखित गाइड',
+    titleEn: 'Written Guides & Learning',
+    titleHi: 'लिखित गाइड और सीखना',
+    detailEn: 'Written guides are available; audio may be added later.',
+    detailHi: 'लिखित गाइड उपलब्ध हैं; ऑडियो भविष्य में जोड़ा जा सकता है।',
   },
   {
     icon: UsersRound,
