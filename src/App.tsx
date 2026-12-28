@@ -30,6 +30,7 @@ import { VideoDetailPage } from './components/video/VideoDetailPage';
 import { VideoPaymentReceipt, VideoPaymentReceiptData } from './components/video/VideoPaymentReceipt';
 import DigitalSevaPage from './features/digital-seva/DigitalSevaPage';
 import DigitalSevaAdminPage from './features/digital-seva/DigitalSevaAdminPage';
+import PremiumGuidesRoute from './features/premium-guides/PremiumGuidesRoute';
 import { AdminLogin } from './components/admin/AdminLogin';
 import { AdminDashboard } from './components/admin/AdminDashboard';
 import { CustomerAuthModal } from './components/auth/CustomerAuthModal';
@@ -144,6 +145,7 @@ function AppContent() {
     const siteUrl = 'https://tanshu-online.pages.dev';
     const pathname = window.location.pathname;
     if (LEGAL_PAGE_PATHS.includes(pathname)) return;
+    const isPremiumGuides = pathname === '/premium-guides';
     const isVideoCatalog = pathname === '/videos';
     const isAcademy = pathname === '/academy';
     const isVideoDetail = pathname.startsWith('/video/');
@@ -156,7 +158,9 @@ function AppContent() {
          LATEST_VIDEOS.find((item) => item.id === pathname.replace('/video/', '')))
       : null;
 
-    const title = isDigitalSeva
+    const title = isPremiumGuides
+      ? 'TANSHU ONLINE Premium Guides | Aadhaar & Document Guidance'
+      : isDigitalSeva
       ? 'Digital Seva Center | TANSHU ONLINE'
       : isAcademy
         ? 'सीखो और कमाओ | Online Courses & Digital Skills Academy | TANSHU ONLINE'
@@ -165,7 +169,9 @@ function AppContent() {
         : video
         ? `${video.title} | TANSHU ONLINE`
         : cscToolkitTitles[pathname] || 'TANSHU ONLINE | CSC & Cyber Cafe Tools, Digital Seva & Photo Studio';
-    const description = isDigitalSeva
+    const description = isPremiumGuides
+      ? 'TANSHU ONLINE Premium Guides: detailed Hindi and English written guidance for Aadhaar DOB, name, surname and important document updates.'
+      : isDigitalSeva
       ? 'TANSHU ONLINE Digital Seva Center: explore government service assistance, document services and PDF tools.'
       : isAcademy
         ? 'सीखो और कमाओ: YouTube channel creation, video creation, KineMaster, CapCut, AI website, app and software learning courses.'
@@ -501,6 +507,11 @@ function AppContent() {
   // Dedicated legal and transparency pages; homepage and tool routes remain unchanged.
   if (LEGAL_PAGE_PATHS.includes(window.location.pathname)) {
     return <LegalInformationPage />;
+  }
+
+  // Premium Guides now opens as a first-party Tanshu Online route, using the existing guide source and same-origin catalogue API.
+  if (window.location.pathname === '/premium-guides') {
+    return <PremiumGuidesRoute />;
   }
 
   // ISOLATED DIGITAL SEVA ADMIN — separate route; uses the existing signed superadmin session.
