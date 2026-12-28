@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Search, ShieldCheck, Fingerprint, CreditCard, CarFront, Wheat, HeartPulse, Landmark, FileText, MoreHorizontal, PlayCircle, MapPin, ExternalLink } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteMedia } from '../context/SiteMediaContext';
@@ -67,6 +67,7 @@ const SERVICES: Service[] = [
  {id:'epfo',group:'schemes',title:'EPFO UAN / PF Passbook / Claim Status',hindi:'EPFO UAN / PF पासबुक / क्लेम स्थिति',keywords:['uan','pf','epfo','provident fund'],officialUrl:'https://passbook.epfindia.gov.in/MemberPassBook/login',note:'EPFO credentials and member authentication are entered only by the member on the official portal.'},
  {id:'voter',group:'more',title:'Voter ID — New / Correction / Shift / e-EPIC',hindi:'वोटर ID — नया / सुधार / स्थानांतरण / e-EPIC',keywords:['voter','epic','मतदाता'],officialUrl:'https://voters.eci.gov.in/',note:'Use Form 6 for new registration, Form 8 for correction/shift/replacement, and Form 7 for deletion.'},
  {id:'passport',group:'more',title:'Passport — Fresh / Re-issue / Correction',hindi:'पासपोर्ट — नया / री-इश्यू / सुधार',keywords:['passport','पासपोर्ट'],officialUrl:'https://www.passportindia.gov.in/psp/Apply',note:'Official fee and PSK/POPSK appointment are separate; applicant must attend the appointment.'},
+ {id:'birth-death',group:'more',title:'Birth / Death Certificate — Civil Registration',hindi:'जन्म / मृत्यु प्रमाण पत्र — सिविल रजिस्ट्रेशन',keywords:['birth','death','janam','mrityu','जन्म','मृत्यु'],officialUrl:'https://dc.crsorgi.gov.in/crs/home',note:'The central CRS portal is enabled for selected States/UTs; elsewhere apply through the local Registrar/municipal or state portal. Registration and correction routes differ.'},
  {id:'resume',group:'more',title:'Professional Resume / CV / Biodata Preparation',hindi:'प्रोफेशनल रिज्यूमे / CV / बायोडाटा बनवाएं',keywords:['resume','cv','biodata','बायोडाटा'],action:'center',note:'Digital document-preparation assistance. Fee and deliverables are confirmed before payment; no invented qualifications or experience.'},
  {id:'complex-form',group:'more',title:'Difficult Government Form / High-effort Certificate Assistance',hindi:'कठिन सरकारी फॉर्म / अधिक मेहनत वाले प्रमाणपत्र में सहायता',keywords:['form filling','complex form','sdo','dm','फॉर्म भरना'],serviceId:'state-certificate-complex',note:'State, district, exact form and official route must be verified before any payment.'}
 ];
@@ -104,6 +105,13 @@ export default function ExpandedGovernmentServices({ onContinue }: {onContinue?:
  const [search,setSearch] = useState('');
  const [state,setState] = useState('All States / UTs');
  const [selected,setSelected] = useState<Service|null>(null);
+ useEffect(()=>{
+  const targets=Array.from(document.querySelectorAll<HTMLElement>('[data-government-reveal]'));
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)){targets.forEach(el=>el.classList.add('is-visible'));return;}
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}}),{threshold:0.12,rootMargin:'0px 0px -4% 0px'});
+  targets.forEach(el=>observer.observe(el));
+  return()=>observer.disconnect();
+ },[]);
  const showcase = media['homepage.expanded-government-services'];
  const videos = showcase?.topics || [];
  const results = useMemo(()=>{
@@ -124,27 +132,35 @@ export default function ExpandedGovernmentServices({ onContinue }: {onContinue?:
   const url='/?quickService='+encodeURIComponent(service.serviceId)+(service.taskKey?'&quickTask='+encodeURIComponent(service.taskKey):'')+'&quickTaskLabel='+encodeURIComponent((isHindi?service.hindi:service.title)+(service.state?' · '+service.state:''));
   onContinue?.(url);
  };
- return <section id="expanded-government-services" className="relative isolate mx-auto w-full max-w-7xl overflow-hidden px-4 py-10 sm:px-6 lg:px-8" aria-label="Expanded Government Services">
+ return <section id="expanded-government-services" className="government-services-section relative isolate mx-auto w-full max-w-7xl overflow-hidden px-4 py-10 sm:px-6 lg:px-8" aria-label="Expanded Government Services">
+  <style>{String.raw`
+   @keyframes gov-connect-flow { 0%{background-position:0% 50%;opacity:.35} 50%{opacity:.8} 100%{background-position:200% 50%;opacity:.35} }
+   .government-reveal{opacity:0;transform:translate3d(0,24px,0);transition:opacity 900ms cubic-bezier(.2,.75,.25,1),transform 900ms cubic-bezier(.2,.75,.25,1)}
+   .government-reveal.is-visible{opacity:1;transform:translate3d(0,0,0)}
+   .government-video-track{position:relative;isolation:isolate}
+   .government-video-track:before{content:'';position:absolute;z-index:-1;left:8%;right:8%;top:50%;height:2px;background:linear-gradient(90deg,transparent,#d8bd72,#fff0b8,#9d3155,#d8bd72,transparent);background-size:200% 100%;animation:gov-connect-flow 9s ease-in-out infinite}
+   @media(prefers-reduced-motion:reduce){.government-reveal{opacity:1;transform:none;transition:none}.government-video-track:before{animation:none}}
+  `}</style>
   <div className="pointer-events-none absolute inset-0 -z-10 rounded-[32px] bg-[radial-gradient(ellipse_at_10%_10%,rgba(216,189,114,.13),transparent_40%),radial-gradient(ellipse_at_90%_90%,rgba(143,29,53,.10),transparent_42%)]"/>
-  <div className="mx-auto max-w-4xl text-center">
+  <div data-government-reveal className="government-reveal mx-auto max-w-4xl text-center">
    <span className="inline-flex items-center gap-2 rounded-full border border-[#d8bd72]/60 bg-[#0b1d38] px-4 py-1.5 text-[10px] font-black tracking-[.18em] text-[#f0d88e]"><ShieldCheck size={13}/> {isHindi?'भारत की प्रमुख सरकारी सेवाएँ':'GOVERNMENT SERVICES · INDIA'}</span>
    <h2 className="mt-4 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">{isHindi?'सरकारी सेवाएँ और योजनाएँ — एक ही जगह':'Government Services & Schemes — All in One Place'}</h2>
    <p className="mx-auto mt-3 max-w-3xl text-sm leading-6 text-slate-600">{isHindi?'आधार, PAN, ड्राइविंग लाइसेंस, राशन कार्ड, आयुष्मान और राज्यवार प्रमाणपत्र खोजें। पहले सेवा चुनें; सरकारी पात्रता और सत्यापित प्रक्रिया के अनुसार आगे बढ़ें।':'Find Aadhaar, PAN, Driving Licence, Ration Card, Ayushman and state-wise certificates. Choose a service first; continue through a verified official route and eligibility check.'}</p>
   </div>
-  <div className="mx-auto mt-8 grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-3">
-   {VIDEO_SLOTS.map((slot,i)=>{const item=videos.find((v:any)=>v.id===slot.id);return <article key={slot.id} className="group overflow-hidden rounded-2xl border border-[#d8bd72]/50 bg-[#0b1d38] shadow-[0_14px_34px_rgba(15,23,42,.12)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(15,23,42,.18)]">
-    <div className="relative aspect-[9/16] max-h-56 overflow-hidden bg-gradient-to-br from-[#102b50] via-[#142744] to-[#421b32]">
+  <div data-government-reveal className="government-reveal government-video-track mx-auto mt-8 grid max-w-5xl grid-cols-1 items-center gap-4 sm:grid-cols-3">
+   {VIDEO_SLOTS.map((slot,i)=>{const item=videos.find((v:any)=>v.id===slot.id);return <article key={slot.id} className="group mx-auto w-full max-w-[220px] overflow-hidden rounded-2xl border border-[#d8bd72]/50 bg-[#0b1d38] shadow-[0_14px_34px_rgba(15,23,42,.12)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(15,23,42,.18)]">
+    <div className="relative aspect-[9/16] w-full overflow-hidden bg-gradient-to-br from-[#102b50] via-[#142744] to-[#421b32]">
      {item?.enabled!==false&&item?.videoUrl?<video src={item.videoUrl} controls playsInline preload="metadata" poster={item.imageUrl||undefined} className="h-full w-full object-cover"/>:item?.enabled!==false&&item?.imageUrl?<img src={item.imageUrl} alt={item.title||slot.title} className="h-full w-full object-cover"/>:<div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-5 text-center text-white"><div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#f0d88e]/60 bg-white/10 text-[#f0d88e]"><PlayCircle size={30}/></div><span className="text-[10px] font-black tracking-[.2em] text-[#f0d88e]">VIDEO {i+1} · COMING SOON</span><strong className="text-lg font-extrabold">{isHindi?slot.hindi:slot.title}</strong></div>}
      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#07172f] to-transparent p-3"><p className="text-xs font-bold text-white">{isHindi?(item?.hindiTitle||slot.hindi):(item?.title||slot.title)}</p><p className="mt-1 text-[10px] text-slate-200">{slot.caption}</p></div>
     </div>
    </article>})}
   </div>
-  <div className="mx-auto mt-9 max-w-6xl rounded-[26px] border border-[#d8bd72]/60 bg-gradient-to-br from-[#07172f] via-[#10284c] to-[#0b1d38] p-4 shadow-[0_24px_58px_rgba(7,23,47,.20)] sm:p-6">
+  <div data-government-reveal className="government-reveal mx-auto mt-9 max-w-6xl rounded-[26px] border border-[#d8bd72]/60 bg-gradient-to-br from-[#07172f] via-[#10284c] to-[#0b1d38] p-4 shadow-[0_24px_58px_rgba(7,23,47,.20)] sm:p-6">
    <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
     <div><p className="text-[10px] font-black tracking-[.18em] text-[#e7c978]">{isHindi?'सेवा डायरेक्टरी':'SERVICE DIRECTORY'}</p><h3 className="mt-1 text-xl font-black text-white sm:text-2xl">{isHindi?'अपनी सरकारी सेवा खोजें':'Find Your Government Service'}</h3><p className="mt-1 text-xs text-slate-300">{isHindi?'श्रेणी चुनें या सेवा का नाम लिखें।':'Choose a category or search by service name.'}</p></div>
     <div className="relative w-full lg:max-w-md"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"/><input value={search} onChange={e=>{setSearch(e.target.value);setSelected(null)}} placeholder={isHindi?'सेवा खोजें — जैसे आयुष्मान, बिहार राशन कार्ड…':'Search e.g. Ayushman, Bihar Ration Card…'} className="h-11 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-4 text-sm text-slate-900 outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-100"/></div>
    </div>
-   <div className="mt-5 flex flex-wrap gap-2">{TABS.map(tab=>{const Icon=tab.icon;return <button key={tab.id} type="button" onClick={()=>selectTab(tab.id)} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[11px] font-bold transition ${activeGroup===tab.id?'bg-gradient-to-r from-[#d8bd72] to-[#f1dda0] text-[#10264d] shadow-md':'border border-white/20 bg-white/10 text-slate-100 hover:border-[#d8bd72]'}`}><Icon size={13}/>{isHindi?tab.hindi:tab.label}</button>})}</div>
+   <div className="mt-5 flex flex-wrap gap-2">{TABS.map(tab=>{const Icon=tab.icon;return <button key={tab.id} type="button" onClick={()=>selectTab(tab.id)} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[11px] font-bold transition ${activeGroup===tab.id?'bg-gradient-to-r from-[#d8bd72] to-[#f1dda0] text-[#10264d] shadow-md':tab.id==='ayushman'?'border border-[#f0d88e]/70 bg-[#f0d88e]/15 text-[#fff0b8] shadow-[0_0_18px_rgba(240,216,142,.12)]':'border border-white/20 bg-white/10 text-slate-100 hover:border-[#d8bd72]'}`}><Icon size={13}/>{isHindi?tab.hindi:tab.label}</button>})}</div>
    {(activeGroup==='state'||activeGroup==='ration')&&<div className="mt-4 flex flex-wrap items-center gap-2"><label className="text-xs font-bold text-[#f0d88e]">{isHindi?'राज्य / केंद्र शासित प्रदेश':'State / UT'}:</label><select value={state} onChange={e=>{setState(e.target.value);setSelected(null)}} className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-900">{STATES.map(s=><option key={s} value={s}>{s}</option>)}</select></div>}
    <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
     {results.map(service=><button key={service.id} type="button" onClick={()=>setSelected(service)} className={`flex min-h-[76px] items-start justify-between gap-3 rounded-xl border px-3 py-3 text-left transition hover:-translate-y-0.5 hover:border-[#d8bd72] hover:bg-white/10 ${selected?.id===service.id?'border-[#f0d88e] bg-white/15':'border-white/15 bg-white/[.045]'}`}><span className="min-w-0"><strong className="block text-xs font-extrabold text-white">{isHindi?service.hindi:service.title}</strong><span className="mt-1 block text-[10px] text-slate-300">{service.state||TABS.find(t=>t.id===service.group)?.label}{service.pending?' · '+(isHindi?'पुष्टि बाकी':'Verification pending'):''}</span></span><ArrowRight size={15} className="mt-1 shrink-0 text-[#f0d88e]"/></button>)}
