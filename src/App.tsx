@@ -73,7 +73,7 @@ function AppContent() {
         entry.target.classList.add('is-page-visible');
         observer.unobserve(entry.target);
       }
-    }), { threshold: 0.06, rootMargin: '0px 0px -6% 0px' });
+    }), { threshold: 0, rootMargin: '0px 0px -6% 0px' });
     sections.forEach(section => observer.observe(section));
     return () => {
       observer.disconnect();
