@@ -28,7 +28,10 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
   const body=await request.json() as any;
   const guideLookup=String(body.guideId||'').trim();
   const packageType=String(body.packageType||'') as PremiumGuidePackageType;
-  const customerName=String(body.customerName||'').trim().replace(/\s+/g,' ').slice(0,120);\n  const phone=String(body.customerPhone||'').replace(/\D/g,'').slice(-10);\n  const termsAccepted=body.termsAccepted===true&&String(body.termsPolicyVersion||'')==='premium-guide-terms-2026-12-28-v1';\n  const refundAccepted=body.refundPolicyAccepted===true&&String(body.refundPolicyVersion||'')==='premium-guide-refund-2026-12-28-v1';
+  const customerName=String(body.customerName||'').trim().replace(/\s+/g,' ').slice(0,120);
+  const phone=String(body.customerPhone||'').replace(/\D/g,'').slice(-10);
+  const termsAccepted=body.termsAccepted===true&&String(body.termsPolicyVersion||'')==='premium-guide-terms-2026-12-28-v1';
+  const refundAccepted=body.refundPolicyAccepted===true&&String(body.refundPolicyVersion||'')==='premium-guide-refund-2026-12-28-v1';
   const email=String(body.customerEmail||'').trim().slice(0,254);
   if(!guideLookup||!(packageType in PREMIUM_GUIDE_PRICING)||!customerName||phone.length!==10||!termsAccepted||!refundAccepted)return json({success:false,error:'Enter your name and 10-digit mobile number, and accept both the Terms and Refund Policy.'},400,origin);
   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({success:false,error:'Enter a valid email address or leave it blank.'},400,origin);
