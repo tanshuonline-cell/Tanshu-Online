@@ -79,6 +79,26 @@ const TABS: {id:Group;label:string;hindi:string;icon:React.ElementType}[] = [
  {id:'all',label:'All',hindi:'सभी',icon:FileText},{id:'aadhaar',label:'Aadhaar',hindi:'आधार',icon:Fingerprint},{id:'pan',label:'PAN',hindi:'पैन',icon:CreditCard},{id:'driving',label:'Driving Licence',hindi:'ड्राइविंग लाइसेंस',icon:CarFront},{id:'ration',label:'Ration Card',hindi:'राशन कार्ड',icon:Wheat},{id:'state',label:'State Certificates',hindi:'राज्य प्रमाणपत्र',icon:MapPin},{id:'ayushman',label:'Ayushman',hindi:'आयुष्मान',icon:HeartPulse},{id:'schemes',label:'Govt Schemes',hindi:'सरकारी योजनाएं',icon:Landmark},{id:'more',label:'More',hindi:'अन्य',icon:MoreHorizontal}
 ];
 
+function getGovernmentVideoEmbed(value:string):string|null {
+ try {
+  const url=new URL(value);
+  if(url.protocol!=='https:') return null;
+  if(['youtube.com','www.youtube.com','m.youtube.com'].includes(url.hostname)){
+   const id=url.searchParams.get('v')||(url.pathname.startsWith('/embed/')?url.pathname.split('/')[2]:'');
+   return id?'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id):null;
+  }
+  if(url.hostname==='youtu.be'){
+   const id=url.pathname.split('/').filter(Boolean)[0];
+   return id?'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id):null;
+  }
+  if(url.hostname==='drive.google.com'){
+   const match=url.pathname.match(/\\/file\\/d\\/([^/]+)/);
+   return match?'https://drive.google.com/file/d/'+encodeURIComponent(match[1])+'/preview':null;
+  }
+ } catch { return null; }
+ return null;
+}
+
 const VIDEO_SLOTS = [
  {id:'documents',title:'Document Checklist',hindi:'जरूरी दस्तावेज़',caption:'सरकारी सेवा के लिए कौन-कौन से कागज़ चाहिए?'},
  {id:'how-to-apply',title:'Step-by-Step Apply',hindi:'आवेदन कैसे करें',caption:'फॉर्म भरने और आवेदन करने की आसान प्रक्रिया।'},
@@ -150,7 +170,7 @@ export default function ExpandedGovernmentServices({ onContinue }: {onContinue?:
   <div data-government-reveal className="government-reveal government-video-track mx-auto mt-8 grid max-w-5xl grid-cols-1 items-center gap-4 sm:grid-cols-3">
    {VIDEO_SLOTS.map((slot,i)=>{const item=videos.find((v:any)=>v.id===slot.id);return <article key={slot.id} className="group mx-auto w-full max-w-[220px] overflow-hidden rounded-2xl border border-[#d8bd72]/50 bg-[#0b1d38] shadow-[0_14px_34px_rgba(15,23,42,.12)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(15,23,42,.18)]">
     <div className="relative aspect-[9/16] w-full overflow-hidden bg-gradient-to-br from-[#102b50] via-[#142744] to-[#421b32]">
-     {item?.enabled!==false&&item?.videoUrl?<video src={item.videoUrl} controls playsInline preload="metadata" poster={item.imageUrl||undefined} className="h-full w-full object-cover"/>:item?.enabled!==false&&item?.imageUrl?<img src={item.imageUrl} alt={item.title||slot.title} className="h-full w-full object-cover"/>:<div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-5 text-center text-white"><div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#f0d88e]/60 bg-white/10 text-[#f0d88e]"><PlayCircle size={30}/></div><span className="text-[10px] font-black tracking-[.2em] text-[#f0d88e]">VIDEO {i+1} · COMING SOON</span><strong className="text-lg font-extrabold">{isHindi?slot.hindi:slot.title}</strong></div>}
+     {item?.enabled!==false&&item?.videoUrl&&/\\.(mp4|webm)(\\?|$)/i.test(item.videoUrl)?<video src={item.videoUrl} controls playsInline preload="metadata" poster={item.imageUrl||undefined} className="h-full w-full object-cover"/>:item?.enabled!==false&&item?.videoUrl&&getGovernmentVideoEmbed(item.videoUrl)?<iframe src={getGovernmentVideoEmbed(item.videoUrl)||undefined} title={item.title||slot.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen loading="lazy" className="h-full w-full border-0"/>:item?.enabled!==false&&item?.imageUrl?<img src={item.imageUrl} alt={item.title||slot.title} className="h-full w-full object-cover"/>:<div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-5 text-center text-white"><div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#f0d88e]/60 bg-white/10 text-[#f0d88e]"><PlayCircle size={30}/></div><span className="text-[10px] font-black tracking-[.2em] text-[#f0d88e]">VIDEO {i+1} · COMING SOON</span><strong className="text-lg font-extrabold">{isHindi?slot.hindi:slot.title}</strong></div>}
      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#07172f] to-transparent p-3"><p className="text-xs font-bold text-white">{isHindi?(item?.hindiTitle||slot.hindi):(item?.title||slot.title)}</p><p className="mt-1 text-[10px] text-slate-200">{slot.caption}</p></div>
     </div>
    </article>})}
