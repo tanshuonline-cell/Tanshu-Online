@@ -1,5 +1,5 @@
 -- 0033_premium_guides_customer_receipts_restore.sql
--- Preview-only extension for buyer identity, affirmative policy consent and secure restore OTP.
+-- Preview-only extension for buyer identity, affirmative policy consent and secure purchase recovery (current Recovery Code flow; dormant OTP groundwork).
 -- Apply ONLY to the dedicated Premium Guides PREVIEW D1 database after review.
 -- No legacy Digital Seva or Video Learning Center tables are changed.
 ALTER TABLE premium_guide_package_orders ADD COLUMN customer_name TEXT;
