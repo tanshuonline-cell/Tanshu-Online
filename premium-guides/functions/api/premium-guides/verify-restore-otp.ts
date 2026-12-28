@@ -1,5 +1,5 @@
-import { hmac, safeEqual } from '../../csp/_auth';
-import { cashfreeEnvironment, type CashfreeEnv } from '../../csp/_cashfree';
+import { hmac, safeEqual } from '../csp/_auth';
+import { cashfreeEnvironment, type CashfreeEnv } from '../csp/_cashfree';
 interface Env extends CashfreeEnv { DB?:any; PG_RESTORE_OTP_SECRET?:string; }
 const allowed=(o:string)=>/^https:\/\/([a-z0-9-]+\.)?(tanshu-premium-guides|tanshu-online)\.pages\.dev$/i.test(o)||o==='https://tanshuonline.com'||o==='https://www.tanshuonline.com';
 const out=(d:unknown,s=200,o='')=>new Response(JSON.stringify(d),{status:s,headers:{'Content-Type':'application/json','Cache-Control':'no-store, private',...(o?{'Access-Control-Allow-Origin':o,'Vary':'Origin'}:{})}});
