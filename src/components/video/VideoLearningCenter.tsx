@@ -62,7 +62,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
     }, { threshold: 0.12, rootMargin: '0px 0px -4% 0px' });
     targets.forEach(target => observer.observe(target));
     return () => observer.disconnect();
-  }, []);
+  }, [introVideo?.isActive, introVideo?.youtubeUrl]);
   // Show all active premium masterclasses from the live catalog.
   // The approved ₹39 Aadhaar video and the three existing paid thumbnail cards remain intact.
   // Free guides remain stored but are not shown in this premium section.
