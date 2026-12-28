@@ -1,5 +1,5 @@
 import React from 'react';
-import { MonitorSmartphone, Smartphone, Code2, Video, Palette, GraduationCap, ArrowRight, Gem, Wrench, Laptop, BookOpen, Landmark, Sparkles, BriefcaseBusiness, FileText, Compass, ShieldCheck, ClipboardCheck, Volume2, Route, Check, CheckCheck } from 'lucide-react';
+import { MonitorSmartphone, Smartphone, Code2, Video, Palette, GraduationCap, ArrowRight, Gem, Wrench, Laptop, BookOpen, Landmark, Sparkles, BriefcaseBusiness, FileText, Compass, ShieldCheck, ClipboardCheck, Route, Check, CheckCheck } from 'lucide-react';
 import cscCyberCafeImage from '../assets/images/cyber_services_center_1793209558824.jpg';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteMedia } from '../context/SiteMediaContext';
@@ -142,7 +142,7 @@ export const HomepageFeatureHighlights: React.FC = () => {
   { id:'official', icon:<ShieldCheck size={19}/>, title:'Official Portals', hi:'आधिकारिक पोर्टल', detail:'Useful official links and references.', hiDetail:'ज़रूरी आधिकारिक लिंक और संदर्भ।', check:'Verified source direction', hiCheck:'सही स्रोत की जानकारी' },
   { id:'documents', icon:<ClipboardCheck size={19}/>, title:'Document Checklist', hi:'दस्तावेज़ चेकलिस्ट', detail:'Know common requirements first.', hiDetail:'ज़रूरी दस्तावेज़ पहले जानें।', check:'Prepare before you start', hiCheck:'शुरू करने से पहले तैयारी' },
   { id:'steps', icon:<Route size={19}/>, title:'Clear Next Steps', hi:'आगे के साफ़ कदम', detail:'Understand the process step by step.', hiDetail:'प्रक्रिया को आसान चरणों में समझें।', check:'Practical guidance', hiCheck:'काम की आसान जानकारी' },
-  { id:'read-listen', icon:<Volume2 size={19}/>, title:'Read, Listen & Learn', hi:'पढ़ें, सुनें और सीखें', detail:'Guides and audio where available.', hiDetail:'गाइड और जहाँ उपलब्ध हो ऑडियो।', check:'Flexible learning formats', hiCheck:'सीखने के अलग-अलग तरीके' },
+  { id:'read-listen', icon:<BookOpen size={19}/>, title:'Written Guides & Learning', hi:'लिखित गाइड्स से सीखें', detail:'Written guides; audio may be added later.', hiDetail:'लिखित गाइड उपलब्ध हैं; ऑडियो भविष्य में जोड़ा जा सकता है।', check:'Written learning resources', hiCheck:'लिखित सीखने की सामग्री' },
   { id:'csc-tools', icon:<Wrench size={19}/>, title:'Smart CSC Tools', hi:'स्मार्ट CSC टूल्स', detail:'Digital tools for CSC & cyber cafes.', hiDetail:'CSC और साइबर कैफे के डिजिटल टूल।', check:'Useful work utilities', hiCheck:'काम के उपयोगी टूल' },
   { id:'photo-studio', icon:<Sparkles size={19}/>, title:'Photo & PVC Makers', hi:'फोटो और PVC मेकर', detail:'Passport photo and PVC card tools.', hiDetail:'पासपोर्ट फोटो और PVC कार्ड टूल।', check:'Instant photo workflows', hiCheck:'तुरंत फोटो बनाने के विकल्प' },
   { id:'premium-guides', icon:<Laptop size={19}/>, title:'Premium Guides', hi:'प्रीमियम गाइड्स', detail:'Understand Aadhaar and document topics.', hiDetail:'आधार और दस्तावेज़ की आसान गाइड।', check:'Practical written guidance', hiCheck:'आसान लिखित जानकारी' },
