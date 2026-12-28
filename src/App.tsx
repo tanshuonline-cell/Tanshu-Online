@@ -6,7 +6,6 @@ import { CscToolkitSeoPage } from './components/CscToolkitSeoPage';
 import { Hero } from './components/Hero';
 import { HomepageCustomSections } from './components/HomepageCustomSections';
 import { BusinessServicesShowcase } from './features/business-services/BusinessServicesShowcase';
-import QuickAadhaarPanServices from './components/QuickAadhaarPanServices';
 import ExpandedGovernmentServices from './components/ExpandedGovernmentServices';
 import { HomepageFeatureHighlights, HomepageServiceShortcuts, HomepageIntroOverview } from './components/HomepageServiceShortcuts';
 import { HomepagePremiumGuidesSection } from './components/HomepagePremiumGuidesSection';
@@ -681,14 +680,11 @@ function AppContent() {
         />
 
         {/* New expanded government services directory. Existing Quick Aadhaar/PAN component and its payment handlers remain unchanged below. */}
-        <ExpandedGovernmentServices onContinue={openQuickGovernmentServiceFlow} />
+        <ExpandedGovernmentServices onContinue={openQuickGovernmentServiceFlow} onRestore={() => setRestoreFlowOpen(true)} />
 
         {/* Editorial overview begins with Digital Services & Tools; the original nine-image Core Services section remains immediately below it. */}
         <HomepageIntroOverview onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} onOpenQuickGovernmentServices={() => document.getElementById('quick-aadhaar-pan')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
         <HomepageServiceShortcuts onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} />
-
-        {/* Existing Aadhaar & PAN search, QR and Continue flow stays directly below services. */}
-        <QuickAadhaarPanServices onContinue={openQuickGovernmentServiceFlow} onRestore={() => setRestoreFlowOpen(true)} />
 
         {/* Premium Guides is intentionally placed between Quick Government Services and Digital Seva Center. */}
         <HomepagePremiumGuidesSection />
