@@ -28,9 +28,9 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
   const body=await request.json() as any;
   const guideLookup=String(body.guideId||'').trim();
   const packageType=String(body.packageType||'') as PremiumGuidePackageType;
-  const phone=String(body.customerPhone||'').replace(/\D/g,'').slice(-10);
+  const customerName=String(body.customerName||'').trim().replace(/\s+/g,' ').slice(0,120);\n  const phone=String(body.customerPhone||'').replace(/\D/g,'').slice(-10);\n  const termsAccepted=body.termsAccepted===true&&String(body.termsPolicyVersion||'')==='premium-guide-terms-2026-12-28-v1';\n  const refundAccepted=body.refundPolicyAccepted===true&&String(body.refundPolicyVersion||'')==='premium-guide-refund-2026-12-28-v1';
   const email=String(body.customerEmail||'').trim().slice(0,254);
-  if(!guideLookup||!(packageType in PREMIUM_GUIDE_PRICING)||phone.length!==10)return json({success:false,error:'A valid guide, package and 10-digit mobile number are required.'},400,origin);
+  if(!guideLookup||!(packageType in PREMIUM_GUIDE_PRICING)||!customerName||phone.length!==10||!termsAccepted||!refundAccepted)return json({success:false,error:'Enter your name and 10-digit mobile number, and accept both the Terms and Refund Policy.'},400,origin);
   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({success:false,error:'Enter a valid email address or leave it blank.'},400,origin);
   const guide=await env.DB.prepare('SELECT id,title,is_published,blog_enabled,blog_access_mode,video_enabled,video_access_mode FROM premium_guides WHERE id=? OR slug=? LIMIT 1').bind(guideLookup,guideLookup).first();
   if(!guide||Number(guide.is_published)!==1)return json({success:false,error:'This guide is not currently available in the Preview catalogue. Publish its guide record before checkout.'},404,origin);
@@ -51,7 +51,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
   if(packageType==='video_to_written'&&(!hasVideo||hasWritten))return json({success:false,error:'This upgrade is available only after Video purchase and before Written + Audio access is owned.'},409,origin);
   const orderId='PGP_'+crypto.randomUUID().replace(/-/g,'').toUpperCase();
   const amountPaise=price.amountPaise;
-  const customerDetails:any={customer_id:'pg_'+phone,customer_phone:phone};if(email)customerDetails.customer_email=email;
+  const customerDetails:any={customer_id:'pg_'+phone,customer_phone:phone,customer_name:customerName};if(email)customerDetails.customer_email=email;
   const cf=await cashfreeFetch(env,'/orders',{method:'POST',body:JSON.stringify({
    order_id:orderId,order_amount:amountPaise/100,order_currency:'INR',customer_details:customerDetails,
    order_note:('Premium Guide '+packageType+' - '+String(guide.title)).slice(0,250),
