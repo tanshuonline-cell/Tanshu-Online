@@ -221,7 +221,7 @@ export const MediaStudio: React.FC = () => {
       const response=await fetch('/api/homepage-image-upload',{method:'POST',credentials:'include',body:form});
       const data=await response.json().catch(()=>({}));
       if(!response.ok||!data.success||typeof data.url!=='string') throw new Error(data.error||'Thumbnail upload failed.');
-      const current=valueFor(key); const topics=[...(current.topics||[])].map(topic=>topic.id===topicId?{...topic,imageUrl:data.url}:topic);
+      const current=valueFor(key); const defaults=mediaKey==='homepage.expanded-government-services'?[{id:'documents',title:'Document Checklist',hindiTitle:'जरूरी दस्तावेज़',enabled:true},{id:'how-to-apply',title:'Step-by-Step Apply',hindiTitle:'आवेदन कैसे करें',enabled:true},{id:'scheme-guide',title:'Scheme & Card Guide',hindiTitle:'योजना और कार्ड गाइड',enabled:true}]:[]; const topics=[...(current.topics||defaults)].map(topic=>topic.id===topicId?{...topic,imageUrl:data.url}:topic);
       update(key,{topics}); setStatus('✓ Thumbnail upload हो गई। अब Save Preview दबाएँ।');
     } catch(error) { setStatus(error instanceof Error?error.message:'Thumbnail upload failed.'); }
     finally { setBusyKey(''); }
