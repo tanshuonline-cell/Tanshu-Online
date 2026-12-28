@@ -246,3 +246,11 @@ Latest design-correction commits:
 - Hover/focus highlight classes remain on result rows; this change restores reliable pointer targeting and keeps the existing amber hover/focus treatment.
 - Verification status: source change committed; CI and Cloudflare Preview/manual browser checks pending. Do not treat as fully verified until Aadhaar Address, Aadhaar HoF, Bihar Residence, West Bengal Ration Card, and an official-portal-only result are tested on the exact Preview build.
 - PR #192 remains draft/open; production untouched.
+
+
+## 2026-12-29 — Restore the proven two-step service selection flow
+- Root cause identified from repository history: the working implementation at commit `3a86a35` selected a search result with `setSelected(service)`, showing the selected-service panel and its explicit “Continue with Tanshu” action. Commit `f36cd2a` changed mapped search results to call `startService(service)` immediately and bypassed that established selection/Continue step. This was a regression from the previous interaction, not merely an Aadhaar mapping issue.
+- Restored the prior result-row behavior in `ExpandedGovernmentServices.tsx`: selecting any result now sets the selected service and displays the existing action panel; mapped services proceed only when the user clicks “Continue with Tanshu”, and official-portal-only services retain their official portal action. Removed the extra pointerdown propagation interception added in the prior attempt; kept the current stacking-level adjustment and the existing hover/focus amber row highlight.
+- Existing deep-link mappings and Digital Seva payment/customer form code were not changed. No backend, database, migration, fee, or payment changes.
+- Verification: source diff confirms the search handler now matches the previously working two-step behavior from `3a86a35`. CI/Cloudflare Preview and browser interaction tests remain pending. Required checks: Aadhaar Address, Aadhaar HoF, PAN Name, PAN Father, PAN DOB, Bihar Residence, West Bengal Ration Card, and Official Portal-only result.
+- PR #192 remains draft/open; production untouched.
