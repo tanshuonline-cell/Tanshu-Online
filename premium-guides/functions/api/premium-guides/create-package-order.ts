@@ -78,7 +78,8 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
     await env.DB.batch(writes);
     return json({success:false,code:'ALREADY_PAID',orderId:String(priorOrder.order_id),error:'A previous payment is already successful. Restore access; do not pay again.'},409,origin);
    }
-   if(String(priorOrder.order_status)==='PAID'&&cfStatus!=='PAID')return json({success:false,code:'PAYMENT_REVIEW_REQUIRED',orderId:String(priorOrder.order_id),error:'A previous order is recorded as paid but Cashfree status needs review. Do not pay again; contact support or use Restore.'},409,origin);\n   if(['EXPIRED','TERMINATED'].includes(cfStatus)){
+   if(String(priorOrder.order_status)==='PAID'&&cfStatus!=='PAID')return json({success:false,code:'PAYMENT_REVIEW_REQUIRED',orderId:String(priorOrder.order_id),error:'A previous order is recorded as paid but Cashfree status needs review. Do not pay again; contact support or use Restore.'},409,origin);
+   if(['EXPIRED','TERMINATED'].includes(cfStatus)){
     await env.DB.prepare("UPDATE premium_guide_package_orders SET order_status='EXPIRED',updated_at=CURRENT_TIMESTAMP WHERE order_id=?").bind(String(priorOrder.order_id)).run();
     continue;
    }
