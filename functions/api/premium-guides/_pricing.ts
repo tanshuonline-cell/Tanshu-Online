@@ -1,7 +1,8 @@
 // Single source of truth for Premium Guides package pricing.
 // Amounts are INR paise. Video-related checkout remains disabled until real lessons are published.
 export const PREMIUM_GUIDE_PRICING = {
-  written_audio: { amountPaise: 4900, entitlements: ['written', 'audio'] as const },
+  // Legacy package key retained for existing frontend/order compatibility; new ₹49 purchases unlock Written only.
+  written_audio: { amountPaise: 4900, entitlements: ['written'] as const },
   video: { amountPaise: 24900, entitlements: ['video'] as const, requiresPublishedVideo: true },
   bundle: { amountPaise: 19900, entitlements: ['written', 'audio', 'video'] as const, requiresPublishedVideo: true },
   written_to_video: { amountPaise: 15000, entitlements: ['video'] as const, requiresPublishedVideo: true, requiresExisting: ['written'] as const },
