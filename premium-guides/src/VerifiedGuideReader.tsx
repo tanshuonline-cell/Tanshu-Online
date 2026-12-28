@@ -81,12 +81,14 @@ export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,th
      const saved=localStorage.getItem(accessKey(key));
      if(saved&&!candidateMap.has(saved))candidateMap.set(saved,{token:saved,key,claim:safeDecode(saved)});
     }
-    // Inspect all package-token keys too. Never expose their values or decoded private claims.
-    for(let i=0;i<localStorage.length;i++){
-     const key=localStorage.key(i)||'';
-     if(!key.startsWith('pg_package_access_'))continue;
-     const saved=localStorage.getItem(key)||'';
-     if(saved&&!candidateMap.has(saved))candidateMap.set(saved,{token:saved,key:key.slice('pg_package_access_'.length),claim:safeDecode(saved)});
+    // Check both persistent and same-tab storage. Never expose token values or private claims.
+    for(const storage of [localStorage,sessionStorage]){
+     for(let i=0;i<storage.length;i++){
+      const key=storage.key(i)||'';
+      if(!key.startsWith('pg_package_access_'))continue;
+      const saved=storage.getItem(key)||'';
+      if(saved&&!candidateMap.has(saved))candidateMap.set(saved,{token:saved,key:key.slice('pg_package_access_'.length),claim:safeDecode(saved)});
+     }
     }
    }catch{
     if(live){setAccess(null);setDiagnostic('LOCAL_STORAGE_OR_CATALOGUE_CHECK_FAILED');setError(hi?'ब्राउज़र की सुरक्षित खरीद जानकारी पढ़ी नहीं जा सकी।':'Could not inspect saved purchase access.');setBusy(false);}return;
