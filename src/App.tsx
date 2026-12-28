@@ -678,9 +678,10 @@ function AppContent() {
         {/* Existing Aadhaar & PAN search, QR and Continue flow stays directly below services. */}
         <QuickAadhaarPanServices onContinue={openQuickGovernmentServiceFlow} onRestore={() => setRestoreFlowOpen(true)} />
 
-        <HomepageCustomSections />
+        {/* Premium Guides is intentionally placed between Quick Government Services and Digital Seva Center. */}
+        <HomepagePremiumGuidesSection />
 
-        {/* Digital Seva entry card: immediately above Ready-to-Use Tools & Studios */}
+        {/* Digital Seva entry card: immediately below Premium Guides */}
         <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8" aria-label="Digital Seva Center">
           <style>{`
             @property --digital-seva-angle {
@@ -741,8 +742,7 @@ function AppContent() {
           </div>
         </section>
 
-        {/* Premium Guides education section: directly below Digital Seva and above Build Your Business. */}
-        <HomepagePremiumGuidesSection />
+        <HomepageCustomSections />
 
         {/* Restored business services showcase: exact historical position between Digital Seva and CSC Toolkit. */}
         <BusinessServicesShowcase />

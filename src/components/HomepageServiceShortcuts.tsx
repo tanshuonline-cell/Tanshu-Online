@@ -4,9 +4,7 @@ import cscCyberCafeImage from '../assets/images/cyber_services_center_1793209558
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteMedia } from '../context/SiteMediaContext';
 
-const PREMIUM_GUIDES_URL = typeof window !== 'undefined' && window.location.hostname.endsWith('.tanshu-online.pages.dev')
-  ? 'https://release-premium-guides-media.tanshu-premium-guides.pages.dev/?mediaApiBase=https%3A%2F%2Frelease-premium-guides-media.tanshu-online.pages.dev'
-  : 'https://tanshu-premium-guides.pages.dev';
+const PREMIUM_GUIDES_URL = '/premium-guides';
 
 type Shortcut = { id:string; title:string; hindi:string; subtitle:string; hiSubtitle:string; details?:string[]; hiDetails?:string[]; image:string; tone:string; icon:React.ReactNode };
 const items: Shortcut[] = [
@@ -18,6 +16,7 @@ const items: Shortcut[] = [
  {id:'video-learning',title:'Video Learning Center',hindi:'वीडियो लर्निंग सेंटर',subtitle:'Learn with practical tutorials',hiSubtitle:'प्रैक्टिकल वीडियो से सीखें',image:'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=900&q=85',tone:'from-teal-100 to-cyan-200',icon:<GraduationCap size={22}/>},
  {id:'academy',title:'Learn & Earn Academy',hindi:'सीखो और कमाओ',subtitle:'YouTube • Editing • AI & Digital Skills',hiSubtitle:'YouTube • एडिटिंग • AI और डिजिटल स्किल्स',image:'/images/academy-presenters.jpg',tone:'from-indigo-100 via-violet-100 to-cyan-100',icon:<GraduationCap size={22}/>},
  {id:'csc-tools',title:'Explore CSC Tools',hindi:'CSC टूल्स देखें',subtitle:'Digital tools for CSC & cyber cafes',hiSubtitle:'CSC और साइबर कैफे के उपयोगी डिजिटल टूल्स',image:cscCyberCafeImage,tone:'from-orange-100 via-amber-100 to-yellow-200',icon:<Wrench size={22}/>},
+ {id:'custom-apps',title:'Custom Apps & Software',hindi:'कस्टम ऐप और सॉफ्टवेयर',subtitle:'Gaming • Audio • Invoice • Resume • More',hiSubtitle:'गेमिंग • ऑडियो • इनवॉइस • रिज्यूमे • और भी',image:'https://images.unsplash.com/photo-1551650975-87deedd944c3?w=900&q=85',tone:'from-cyan-100 via-blue-100 to-indigo-200',icon:<Code2 size={22}/>},
  {id:'premium-guides',title:'Tanshu Online Premium Guides',hindi:'तंसू ऑनलाइन प्रीमियम गाइड्स',subtitle:'',hiSubtitle:'',details:['Aadhaar name: First, Middle & Surname corrections','Date of Birth (DOB) updates','Mobile Number updates',"Father’s Name / C/O corrections",'Name & DOB limit-exceeded guidance','PAN, Birth Certificate & more document guides'],hiDetails:['आधार नाम: First, Middle और Surname में सुधार','जन्मतिथि (DOB) अपडेट','मोबाइल नंबर अपडेट',"Father’s Name / C/O में सुधार",'Name और DOB की लिमिट पूरी होने पर जानकारी','PAN, Birth Certificate और अन्य दस्तावेज़ गाइड'],image:'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200&q=85',tone:'from-[#7b1838] via-[#9a3152] to-[#3b071b]',icon:<Laptop size={22}/>},
 ];
 
@@ -37,6 +36,7 @@ export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; 
   if(id==='video-learning'){onOpenVideoLearning();return;}
   if(id==='academy'){onOpenAcademy();return;}
   if(id==='video-editing'){document.getElementById('video-editing-services')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
+  if(id==='custom-apps'){document.getElementById('custom-app-ideas-title')?.scrollIntoView({behavior:'smooth',block:'start'});return;}
   window.dispatchEvent(new CustomEvent('tanshu:open-business-service',{detail:{id}}));
   document.getElementById('business-services')?.scrollIntoView({behavior:'smooth',block:'start'});
  };
