@@ -92,8 +92,9 @@ function getGovernmentVideoEmbed(value:string):string|null {
    return id?'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id):null;
   }
   if(url.hostname==='drive.google.com'){
-   const match=url.pathname.match(/\\/file\\/d\\/([^/]+)/);
-   return match?'https://drive.google.com/file/d/'+encodeURIComponent(match[1])+'/preview':null;
+   const segments=url.pathname.split('/').filter(Boolean);
+   const id=segments[0]==='file'&&segments[1]==='d'?segments[2]:'';
+   return id?'https://drive.google.com/file/d/'+encodeURIComponent(id)+'/preview':null;
   }
  } catch { return null; }
  return null;
