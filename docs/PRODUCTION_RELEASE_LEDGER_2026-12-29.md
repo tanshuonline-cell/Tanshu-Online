@@ -61,8 +61,9 @@ These PRs were independently rechecked on 2026-12-29 and were open/not merged at
 
 ## Current validation state
 - PR #192 is draft/open and not merged.
-- The dedicated preview workflow is configured. First run failed at setup-node because the repository has no npm lockfile; the cache setting was removed. The next TypeScript run then reported 8 diagnostics in pre-existing files outside this feature: 4 in `functions/api/premium-guides/create-package-order.ts` (in the base Premium Guides code) and 4 in `src/features/business-services/BusinessServicesShowcase.tsx` (introduced by stacked PR #190). It reported no diagnostics in `ExpandedGovernmentServices.tsx`, `MediaStudio.tsx` or `App.tsx`. These unrelated Premium Guides payment and Digital Product Studio files have not been changed here. The workflow was adjusted so the Vite production build runs even when the repo-wide typecheck fails; check the build step separately and keep the known typecheck failures on the consolidated release blocker list.
-- No verified Cloudflare Preview URL has been recorded yet.
+- The dedicated preview workflow is configured. First run failed at setup-node because the repository has no npm lockfile; the cache setting was removed. The next TypeScript run then reported 11 diagnostics in pre-existing files outside this feature: 4 in `functions/api/premium-guides/create-package-order.ts` (in the base Premium Guides code) and 4 in `src/features/business-services/BusinessServicesShowcase.tsx` (introduced by stacked PR #190). It reported no diagnostics in `ExpandedGovernmentServices.tsx`, `MediaStudio.tsx` or `App.tsx`. These unrelated Premium Guides payment and Digital Product Studio files have not been changed here. The workflow was adjusted so the Vite production build runs even when the repo-wide typecheck fails; check the build step separately and keep the known typecheck failures on the consolidated release blocker list.
+- Cloudflare bot confirmed a successful Preview deployment for commit `403ad79` at https://919e1a40.tanshu-online.pages.dev; stable branch preview URL reported as https://feature-expanded-government.tanshu-online.pages.dev. The current branch head is newer than that confirmed deployment, so recheck the bot deployment comment before visual testing against the very latest commit.
+- Live visual/browser inspection remains pending; no manual payment or Go Live actions have been performed.
 - Do not treat this branch or any listed PR as Production-ready until the final release gate is complete.
 
 
@@ -72,6 +73,8 @@ These PRs were independently rechecked on 2026-12-29 and were open/not merged at
 - Added the required Bihar and Jharkhand ration card passbook/RC-print entries as official-portal-only pending exact service confirmation; no false payment mapping.
 - Added Ayushman as a visually highlighted category and separated PMAY Rural and Urban.
 - Added Birth/Death certificate official CRS route with a note that CRS coverage is not uniform across all States/UTs.
+- Added Aadhaar mobile-number update and photo/fingerprint/iris updates as centre-visit services (UIDAI official route only; no false online-only claim).
+- Added One Nation One Ration Card portability and social pension (old-age/widow/disability) routes; social-pension note reflects the 2026 programme renaming and State/UT implementation differences.
 - Video cards are true 9:16 vertical slots. Scroll reveal uses IntersectionObserver with reduced-motion support and a subtle connecting-line animation.
 - Media Studio supports each slot's own English/Hindi title, thumbnail, visibility and HTTPS video URL. Accepted video sources: direct MP4/WebM, YouTube (including Shorts) and Google Drive file links. YouTube embeds use youtube-nocookie; Drive uses its preview endpoint.
 - Dedicated workflow: `.github/workflows/government-services-preview-ci.yml` runs TypeScript check and Vite build. Initial run failed before dependency installation because setup-node npm cache required a lockfile that this repository does not contain; cache setting was removed. A new run is being checked.
