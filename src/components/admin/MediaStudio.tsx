@@ -234,8 +234,8 @@ export const MediaStudio: React.FC = () => {
       const data=await response.json().catch(()=>({}));
       if(!response.ok||!data.success||typeof data.url!=='string') throw new Error(data.error||'Image upload failed.');
       const current=valueFor(key);
-      if(kind==='poster') update(key,{items:(current.items||[]).map((item:any)=>item.id===id?{...item,imageUrl:data.url}:item)});
-      else update(key,{videos:(current.videos||[]).map((item:any)=>item.id===id?{...item,imageUrl:data.url}:item)});
+      if(kind==='poster') { const baseItems=current.items?.length?current.items:defaultAppIdeas.map((idea:any)=>({id:idea.id,title:idea.title,hindiTitle:idea.hiTitle,description:idea.description,hindiDescription:idea.hiDescription,enabled:true})); update(key,{items:baseItems.map((item:any)=>item.id===id?{...item,imageUrl:data.url}:item)}); }
+      else { const baseVideos=current.videos?.length?current.videos:[{id:'app-tutorial-1',title:'App Idea to Working Product',hindiTitle:'ऐप आइडिया से प्रोडक्ट तक'},{id:'app-tutorial-2',title:'Plan Features & User Experience',hindiTitle:'फीचर और यूज़र अनुभव समझें'},{id:'app-tutorial-3',title:'Launch Your Digital Business',hindiTitle:'अपना डिजिटल बिज़नेस शुरू करें'}]; update(key,{videos:baseVideos.map((item:any)=>item.id===id?{...item,imageUrl:data.url}:item)}); }
       setStatus('✓ फोटो अपलोड हो गई। अब Save Preview दबाएँ।');
     } catch(error) { setStatus(error instanceof Error?error.message:'Image upload failed.'); }
     finally { setBusyKey(''); }
