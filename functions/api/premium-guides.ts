@@ -1,6 +1,6 @@
 // Public, read-only Premium Guides catalogue.
 // Paid blog bodies and paid video playback URLs are never returned by this endpoint.
-interface Env { DB?: any; ADMIN_SECRET_TOKEN?: string; }
+interface Env { PREMIUM_GUIDES_DB?: any; ADMIN_SECRET_TOKEN?: string; }
 // Keep paid video courses unavailable until the real customer-ready lessons are approved.
 const VIDEO_COURSES_AVAILABLE = false;
 // Only the admin-supplied thumbnail image is exposed while the course is disabled.
@@ -35,7 +35,8 @@ function headersFor(request: Request): Record<string,string> {
 }
 export async function onRequestGet({ request, env }: { request: Request; env: Env }): Promise<Response> {
   const headers = headersFor(request);
-  if (!env.DB) return new Response(JSON.stringify({ success:false, error:'Premium Guides catalogue is temporarily unavailable.' }), { status:503, headers });
+  const db = env.PREMIUM_GUIDES_DB;
+  if (!db) return new Response(JSON.stringify({ success:false, error:'Premium Guides catalogue is temporarily unavailable. Preview D1 binding PREMIUM_GUIDES_DB is unavailable.' }), { status:503, headers });
   try {
     const url = new URL(request.url);
     const previewRequested = url.searchParams.get('preview') === '1';
@@ -43,7 +44,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
     const guideThumbnails: Record<string,string> = {};
     let brandDp: string | null = null;
     try {
-      const { results: mediaRows } = await env.DB.prepare(
+      const { results: mediaRows } = await db.prepare(
         "SELECT asset_key, draft_json, published_json FROM site_media_assets WHERE asset_key LIKE 'premium-guide:%'"
       ).all();
       for (const mediaRow of mediaRows || []) {
@@ -61,7 +62,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
         } catch { /* Ignore one malformed media row; keep other published assets available. */ }
       }
     } catch { /* Keep the public catalogue available if optional media storage is unavailable. */ }
-    const { results } = await env.DB.prepare(`SELECT id, slug, title, description, homepage_featured,
+    const { results } = await db.prepare(`SELECT id, slug, title, description, homepage_featured,
       blog_enabled, blog_access_mode, blog_price_paise, blog_content_json,
       video_enabled, video_access_mode, video_price_paise, video_title, video_description,
       video_source_type, video_source_url, video_thumbnail_url, updated_at
