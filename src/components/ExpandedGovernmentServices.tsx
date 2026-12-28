@@ -66,7 +66,7 @@ export default function ExpandedGovernmentServices({ onContinue }: {onContinue?:
  const [state,setState] = useState('All States / UTs');
  const [selected,setSelected] = useState<Service|null>(null);
  const showcase = media['homepage.expanded-government-services'];
- const videos = showcase?.videos || [];
+ const videos = showcase?.topics || [];
  const results = useMemo(()=>SERVICES.filter(s=>(activeGroup==='all'||s.group===activeGroup))
    .filter(s=>state==='All States / UTs'||!s.state||s.state===state)
    .filter(s=>{const q=search.trim().toLocaleLowerCase();return !q||[s.title,s.hindi,s.state||'',...s.keywords].some(v=>v.toLocaleLowerCase().includes(q));}),[activeGroup,search,state]);
@@ -80,9 +80,9 @@ export default function ExpandedGovernmentServices({ onContinue }: {onContinue?:
    <p className="mx-auto mt-3 max-w-3xl text-sm leading-6 text-slate-600">{isHindi?'आधार, PAN, ड्राइविंग लाइसेंस, राशन कार्ड, आयुष्मान और राज्यवार प्रमाणपत्र खोजें। पहले सेवा चुनें; आधिकारिक उपलब्धता और पात्रता के अनुसार आगे बढ़ें।':'Find Aadhaar, PAN, Driving Licence, Ration Card, Ayushman and state-wise certificates. Choose a service first; the next step depends on verified official availability and eligibility.'}</p>
   </div>
   <div className="mx-auto mt-8 grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-3">
-   {VIDEO_SLOTS.map((slot,i)=>{const item=videos.find(v=>v.id===slot.id);return <article key={slot.id} className="group overflow-hidden rounded-2xl border border-[#d8bd72]/50 bg-[#0b1d38] shadow-[0_14px_34px_rgba(15,23,42,.12)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(15,23,42,.18)]">
+   {VIDEO_SLOTS.map((slot,i)=>{const item=videos.find((v:any)=>v.id===slot.id);return <article key={slot.id} className="group overflow-hidden rounded-2xl border border-[#d8bd72]/50 bg-[#0b1d38] shadow-[0_14px_34px_rgba(15,23,42,.12)] transition duration-500 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(15,23,42,.18)]">
     <div className="relative aspect-[9/16] max-h-56 overflow-hidden bg-gradient-to-br from-[#102b50] via-[#142744] to-[#421b32]">
-     {item?.imageUrl?<img src={item.imageUrl} alt={item.title||slot.title} className="h-full w-full object-cover"/>:<div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-5 text-center text-white"><div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#f0d88e]/60 bg-white/10 text-[#f0d88e]"><PlayCircle size={30}/></div><span className="text-[10px] font-black tracking-[.2em] text-[#f0d88e]">VIDEO {i+1} · COMING SOON</span><strong className="text-lg font-extrabold">{isHindi?slot.hindi:slot.title}</strong></div>}
+     {item?.enabled!==false&&item?.imageUrl?<img src={item.imageUrl} alt={item.title||slot.title} className="h-full w-full object-cover"/>:<div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-5 text-center text-white"><div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#f0d88e]/60 bg-white/10 text-[#f0d88e]"><PlayCircle size={30}/></div><span className="text-[10px] font-black tracking-[.2em] text-[#f0d88e]">VIDEO {i+1} · COMING SOON</span><strong className="text-lg font-extrabold">{isHindi?slot.hindi:slot.title}</strong></div>}
      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#07172f] to-transparent p-3"><p className="text-xs font-bold text-white">{isHindi?(item?.hindiTitle||slot.hindi):(item?.title||slot.title)}</p><p className="mt-1 text-[10px] text-slate-200">{slot.caption}</p></div>
     </div>
    </article>})}
