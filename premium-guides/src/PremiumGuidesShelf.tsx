@@ -49,7 +49,8 @@ export default function PremiumGuidesShelf({language}:{language:'hi'|'en'}){
   setBusy(true);setNotice('');
   try{
    const response=await fetch(API+'/api/premium-guides/create-package-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guideId:chosen.slug||chosen.id,packageType:'written_audio',customerPhone:mobile,customerEmail:email.trim()})});
-   const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||'Checkout could not start.');
+   const responseText=await response.text();let result:any=null;try{result=responseText?JSON.parse(responseText):null;}catch{throw new Error('Checkout API returned an invalid response (HTTP '+response.status+'). Please check the Preview Pages Function logs.');}
+   if(!result||!response.ok||!result.success)throw new Error(result?.error||('Checkout API returned an empty response (HTTP '+response.status+'). Please check Preview configuration and Pages Function logs.'));
    sessionStorage.setItem('pg_package_phone_'+result.orderId,mobile);
    const w=window as unknown as {Cashfree?: (options:{mode:'sandbox'|'production'})=>{checkout:(options:{paymentSessionId:string;redirectTarget:string})=>Promise<any>}};
    if(!w.Cashfree){await new Promise<void>((resolve,reject)=>{const script=document.createElement('script');script.src='https://sdk.cashfree.com/js/v3/cashfree.js';script.async=true;script.onload=()=>resolve();script.onerror=()=>reject(new Error('Cashfree SDK failed to load.'));document.head.appendChild(script);});}
