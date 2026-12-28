@@ -111,13 +111,6 @@ export const VideoLearningCenter: React.FC<Props> = ({
                     <span>{video.duration}</span>
                   </div>
 
-                  {/* Premium Badge (Top Left) */}
-                  <div className="absolute top-1.5 left-1.5 z-10">
-                    <div className="px-2 py-0.5 bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 rounded text-[9px] font-black uppercase tracking-wider flex items-center gap-1 shadow-2xs">
-                      <Lock className="w-2.5 h-2.5" />
-                      <span>{isHindi ? 'प्रीमियम' : 'PREMIUM'} • ₹{price}</span>
-                    </div>
-                  </div>
                 </div>
 
                 {/* Card Content & Details */}
