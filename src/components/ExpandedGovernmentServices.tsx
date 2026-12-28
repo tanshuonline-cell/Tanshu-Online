@@ -281,6 +281,7 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
 
    <p className="mt-5 border-t border-white/15 pt-3 text-[10px] leading-5 text-slate-400">{isHindi?'महत्वपूर्ण: सरकारी पोर्टल की पात्रता, दस्तावेज़, शुल्क और उपलब्धता राज्य/सेवा के अनुसार अलग हो सकती है। OTP, पासवर्ड, UPI PIN या पूरा आधार नंबर यहाँ साझा न करें।':'Important: government eligibility, documents, fees and availability vary by service and State/UT. Never share OTPs, passwords, UPI PINs or full Aadhaar numbers here.'}</p>
   </div>
+ </div>
 
    <section id="government-services-guide" className="relative left-1/2 z-20 mt-10 w-screen max-w-none -translate-x-1/2 overflow-hidden border-y border-[#b98b42]/70 bg-[#090b12] px-4 py-7 shadow-[0_22px_60px_rgba(0,0,0,.48)] sm:mt-12 sm:px-6 sm:py-9 lg:px-10" style={{backgroundImage:'radial-gradient(ellipse at 8% 12%,rgba(157,36,54,.25),transparent 34%),radial-gradient(ellipse at 92% 88%,rgba(196,145,42,.18),transparent 38%),repeating-linear-gradient(0deg,transparent 0 35px,rgba(214,177,92,.055) 36px,transparent 37px 72px),repeating-linear-gradient(90deg,transparent 0 35px,rgba(174,54,68,.05) 36px,transparent 37px 72px),linear-gradient(135deg,#090b12 0%,#151019 52%,#090d13 100%)'}} aria-label="Government Services Guide">
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-70" style={{backgroundImage:'linear-gradient(135deg,transparent 0 18%,rgba(196,145,42,.12) 18.15%,transparent 18.5% 76%,rgba(157,36,54,.14) 76.2%,transparent 76.6%),linear-gradient(45deg,transparent 0 48%,rgba(255,255,255,.035) 48.1%,transparent 48.4%)'}}/>
@@ -350,7 +351,5 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
      })()}
    </section>
 
-   <p className="mt-5 border-t border-white/15 pt-3 text-[10px] leading-5 text-slate-400">{isHindi?'महत्वपूर्ण: सरकारी पोर्टल की पात्रता, दस्तावेज़, शुल्क और उपलब्धता राज्य/सेवा के अनुसार अलग हो सकती है। OTP, पासवर्ड, UPI PIN या पूरा आधार नंबर यहाँ साझा न करें।':'Important: government eligibility, documents, fees and availability vary by service and State/UT. Never share OTPs, passwords, UPI PINs or full Aadhaar numbers here.'}</p>
-  </div>
- </div></section>;
+ </section>;
 }
