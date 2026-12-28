@@ -53,16 +53,19 @@ export default function VerifiedGuideReader({guideId,language,brandDp,thumbnailU
  useEffect(()=>{
   let live=true;
   (async()=>{
-   setBusy(true);setError('');
-   const token=localStorage.getItem(accessKey(guideId))||'';
-   if(!token){if(live){setAccess(null);setBusy(false);}return;}
+   setBusy(true);setError('');setDiagnostic('CHECKING_ACCESS');
+   let token='';
+   try{token=localStorage.getItem(accessKey(guideId))||'';}catch{
+    if(live){setAccess(null);setDiagnostic('LOCAL_STORAGE_UNAVAILABLE');setError(hi?'ब्राउज़र स्टोरेज पढ़ा नहीं जा सका।':'Browser storage could not be read.');setBusy(false);}return;
+   }
+   if(!token){if(live){setAccess(null);setDiagnostic('TOKEN_MISSING · KEY='+accessKey(guideId));setBusy(false);}return;}
    try{
-    if(!apiBase)throw new Error(hi?'Preview API अभी configure नहीं है।':'Preview API is not configured yet.');
+    if(!apiBase){if(live)setDiagnostic('API_BASE_MISSING');throw new Error(hi?'Preview API अभी configure नहीं है।':'Preview API is not configured yet.');}
     const response=await fetch(apiBase+'/api/premium-guides/package-access',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({guideId})});
-    const result=await response.json();
-    if(!response.ok||!result.success)throw new Error(result.error||'Purchased access could not be loaded.');
-    if(live)setAccess(result);
-   }catch(e){if(live){setAccess(null);if(!diagnostic||diagnostic==='CHECKING_ACCESS')setDiagnostic('API_UNREACHABLE_OR_CORS · NETWORK_REQUEST_FAILED');setError(e instanceof Error?e.message:'Unable to load purchased guide.');}}
+    let result:any={};try{result=await response.json();}catch{}
+    if(!response.ok||!result.success){if(live)setDiagnostic(diagnosticFor(response.status,String(result.error||'')));throw new Error(result.error||'Purchased access could not be loaded.');}
+    if(live){setAccess(result);setDiagnostic('ACCESS_GRANTED');}
+   }catch(e){if(live){setAccess(null);setDiagnostic(current=>current==='CHECKING_ACCESS'?'API_UNREACHABLE_OR_CORS · NETWORK_REQUEST_FAILED':current);setError(e instanceof Error?e.message:'Unable to load purchased guide.');}}
    finally{if(live)setBusy(false);}
   })();
   return()=>{live=false;};
