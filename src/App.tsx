@@ -671,7 +671,15 @@ function AppContent() {
         <HomepageFeatureHighlights />
         <div aria-hidden="true" className="h-px w-full bg-gradient-to-r from-transparent via-white to-transparent" />
 
-        {/* Editorial overview explains the full Tanshu Online offering; the original nine-image Core Services section remains immediately below it. */}
+        {/* Video Learning Center moved here: directly above Digital Services & Tools. Keep the same five catalog entries, thumbnails and verified purchase callbacks. */}
+        <VideoLearningCenter
+          introVideo={freeIntroVideo}
+          videos={catalogVideos}
+          onOpenCatalog={() => navigateTo('videos', '/videos')}
+          onSelectVideo={navigateToVideoDetail}
+        />
+
+        {/* Editorial overview begins with Digital Services & Tools; the original nine-image Core Services section remains immediately below it. */}
         <HomepageIntroOverview onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} onOpenQuickGovernmentServices={() => document.getElementById('quick-aadhaar-pan')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
         <HomepageServiceShortcuts onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} />
 
@@ -756,15 +764,6 @@ function AppContent() {
         {/* Membership follows the complete dynamic CSC & Cyber Cafe Toolkit. */}
         <MembershipPlansSection />
 
-
-
-        {/* 2. Video Learning Center (Placed immediately below CategoryNavigationSection and immediately above Future Tools) */}
-        <VideoLearningCenter
-          introVideo={freeIntroVideo}
-          videos={catalogVideos}
-          onOpenCatalog={() => navigateTo('videos', '/videos')}
-          onSelectVideo={navigateToVideoDetail}
-        />
 
         {/* Latest Videos & Tutorials Hub */}
         <LatestVideos
