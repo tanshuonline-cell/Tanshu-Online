@@ -31,7 +31,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
   const packageType=String(body.packageType||'') as PremiumGuidePackageType;
   const phone=String(body.customerPhone||'').replace(/\D/g,'').slice(-10);
   const email=String(body.customerEmail||'').trim().slice(0,254);
-  if(!guideLookup||!(packageType in PREMIUM_GUIDE_PRICING)||phone.length!==10)return json({success:false,error:'A valid guide, package and 10-digit mobile number are required.'},400,origin);
+  if(!guideLookup||packageType!=='written_audio'||phone.length!==10)return json({success:false,error:'Only the ₹49 Written Guide package is currently available. Video and bundle purchases remain locked.'},400,origin);
   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({success:false,error:'Enter a valid email address or leave it blank.'},400,origin);
   const guide=await db.prepare('SELECT id,title,is_published,blog_enabled,blog_access_mode,audio_enabled,audio_source_url,video_enabled,video_access_mode FROM premium_guides WHERE id=? OR slug=? LIMIT 1').bind(guideLookup,guideLookup).first();
   if(!guide||Number(guide.is_published)!==1)return json({success:false,error:'This guide is not currently available in the Preview catalogue. Publish its guide record before checkout.'},404,origin);
