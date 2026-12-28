@@ -179,21 +179,6 @@ export const BusinessServicesShowcase: React.FC = () => {
           })}
         </div>
       </section>
- className="mt-10 overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-[#f8fbff] via-white to-[#fff8e8] p-4 shadow-sm sm:p-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[10px] font-extrabold tracking-[.16em] text-amber-900"><Sparkles size={13}/> {hi ? 'CUSTOM APP & SOFTWARE IDEAS' : 'CUSTOM APP & SOFTWARE IDEAS'}</span>
-            <h3 id="custom-app-ideas-title" className="mt-3 text-xl font-black tracking-tight text-slate-950 sm:text-2xl">{hi ? 'अपनी पसंद का ऐप या सॉफ्टवेयर बनवाएँ' : 'Build the App or Software You Have in Mind'}</h3>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">{hi ? 'गेमिंग, ऑडियो, बिलिंग, रिज्यूमे, कैलकुलेटर, फूड, ट्रैवल या कोई नया आइडिया — विकल्प देखें और सीधे WhatsApp पर अपनी जरूरत बताएं।' : 'Gaming, audio, billing, resume, calculator, food, travel or a fresh idea — explore the possibilities and tell us what you need on WhatsApp.'}</p>
-          </div>
-          <span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-[10px] font-extrabold text-emerald-800">{hi ? 'सीधे WhatsApp पर पूछताछ' : 'DIRECT WHATSAPP ENQUIRY'}</span>
-        </div>
-div>
-        <div className="mt-5 flex flex-col items-start justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center">
-          <div><p className="text-sm font-extrabold text-slate-900">{hi ? 'आपका आइडिया अलग है?' : 'Have an idea that is not listed?'}</p><p className="mt-1 text-xs leading-5 text-slate-600">{hi ? 'ऐप का नाम, उसका काम और जरूरी फीचर बताइए — पहले चर्चा होगी, फिर जरूरत के अनुसार कोटेशन।' : 'Tell us what the app should do and which features matter. We will discuss the scope before sharing a quotation.'}</p></div>
-          <a href={whatsappUrl(hi ? 'Custom app idea not listed' : 'Custom app idea not listed')} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-xs font-extrabold text-white hover:bg-emerald-800"><MessageCircle size={15}/> {hi ? 'WhatsApp पर आइडिया भेजें' : 'Send your idea on WhatsApp'}</a>
-        </div>
-      </section>
 
       {videoEditingDemoOpen && <div className="fixed inset-0 z-[10050] overflow-y-auto overscroll-contain bg-[#0d1020]" role="dialog" aria-modal="true" aria-label={hi ? 'वीडियो एडिटिंग सेवाओं का डेमो' : 'Video editing services demo'}><button type="button" onClick={() => setVideoEditingDemoOpen(false)} className="fixed right-4 top-4 z-[10060] inline-flex items-center gap-2 rounded-full bg-white px-4 py-3 text-xs font-black text-slate-950 shadow-2xl transition hover:bg-amber-300"><X size={16}/> {hi ? 'डेमो बंद करें' : 'Close Demo'}</button><VideoEditingServices /></div>}
 
