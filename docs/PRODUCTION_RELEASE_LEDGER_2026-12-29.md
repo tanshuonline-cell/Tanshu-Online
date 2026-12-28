@@ -273,3 +273,16 @@ Latest design-correction commits:
 - State/service mapping safeguards remain: Bihar ration-card entries and Jharkhand ration-card entry are official-portal-only because no verified Tanshu payment mapping exists for those exact routes; Jharkhand state certificate entries and Bihar RTPS certificate entries retain their existing mapped service IDs. Do not invent or enable a payment mapping for a portal-only service.
 - Scope is limited to `src/components/ExpandedGovernmentServices.tsx` plus this ledger. No change to service catalog, Digital Seva forms, payment callbacks, Cashfree, D1/SQL, WhatsApp, Restore/Resume, Video Learning Center or Premium Guides.
 - PR #192 remains draft/open. Production remains untouched. The new code requires a fresh GitHub workflow result and an exact Cloudflare Preview deployment plus manual browser testing; no visual/manual test is claimed.
+
+
+## 2026-12-29 Direct Quick Government Services search handoff + scroll correction
+- User confirmed the Government Services Guide → “Apply Through Tanshu Online” → existing customer form path works, while the Quick Government Services search path still fails. The Guide flow must remain untouched.
+- Source inspection found two concrete causes in `ExpandedGovernmentServices.tsx`:
+  1. Search-result click only set `selected` and closed suggestions; it did not invoke `startService`. The Continue button was placed separately in the QR footer, requiring another scroll/action and explaining why a result click did not reach the customer form.
+  2. A `useEffect` called `selectedPanelRef.current.scrollIntoView()` after selection. This programmatically scrolled the whole page to the selected panel, matching the reported page-jump/scroll confusion.
+- Commit `9484459` changes mapped, non-pending services (and the Digital Seva center action) so clicking the suggestion immediately calls the existing `startService` function. This calls the same `onContinue` callback used by the Guide cards, which opens the existing `DigitalSevaPage` customer form overlay. No new form, payment flow, service mapping, or backend was introduced.
+- For entries without a verified Tanshu `serviceId` (including official-portal-only and pending items), selection remains informational and does not invent a Tanshu payment route.
+- Removed the forced `scrollIntoView` effect so selecting a result no longer jumps the page to a lower panel.
+- Made the suggestion list use a bounded viewport height, explicit vertical overflow, overscroll containment and wheel-capture handling so the suggestions area itself owns wheel scrolling when its content exceeds the visible height.
+- No changes to Government Services Guide cards, modal, Guide CTA, its working handoff, Digital Seva form implementation, payment callbacks, Cashfree, D1/SQL, WhatsApp, Restore/Resume, Video Learning Center, or Premium Guides.
+- PR #192 remains draft/open; Production remains untouched. Fresh CI and Cloudflare Preview/manual tests are required; no success is claimed until verified.
