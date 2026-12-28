@@ -26,14 +26,15 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
  if(!cashfreeConfigured(env)||!environment)return json({success:false,error:'Cashfree credentials or branch-matched environment are not configured. Checkout is disabled.'},503,origin);
  try{
   const body=await request.json() as any;
-  const guideId=String(body.guideId||'').trim();
+  const guideLookup=String(body.guideId||'').trim();
   const packageType=String(body.packageType||'') as PremiumGuidePackageType;
   const phone=String(body.customerPhone||'').replace(/\D/g,'').slice(-10);
   const email=String(body.customerEmail||'').trim().slice(0,254);
-  if(!guideId||!(packageType in PREMIUM_GUIDE_PRICING)||phone.length!==10)return json({success:false,error:'A valid guide, package and 10-digit mobile number are required.'},400,origin);
+  if(!guideLookup||!(packageType in PREMIUM_GUIDE_PRICING)||phone.length!==10)return json({success:false,error:'A valid guide, package and 10-digit mobile number are required.'},400,origin);
   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({success:false,error:'Enter a valid email address or leave it blank.'},400,origin);
-  const guide=await env.DB.prepare('SELECT id,title,is_published,blog_enabled,blog_access_mode,audio_enabled,audio_source_url,video_enabled,video_access_mode FROM premium_guides WHERE id=? LIMIT 1').bind(guideId).first();
-  if(!guide||Number(guide.is_published)!==1)return json({success:false,error:'This guide is not currently available.'},404,origin);
+  const guide=await env.DB.prepare('SELECT id,title,is_published,blog_enabled,blog_access_mode,audio_enabled,audio_source_url,video_enabled,video_access_mode FROM premium_guides WHERE id=? OR slug=? LIMIT 1').bind(guideLookup,guideLookup).first();
+  if(!guide||Number(guide.is_published)!==1)return json({success:false,error:'This guide is not currently available in the Preview catalogue. Publish its guide record before checkout.'},404,origin);
+  const guideId=String(guide.id);
   const price=PREMIUM_GUIDE_PRICING[packageType];
   if(packageType==='written_audio'){
    if(Number(guide.blog_enabled)!==1||guide.blog_access_mode!=='paid')return json({success:false,error:'Written guide checkout is not configured.'},409,origin);
