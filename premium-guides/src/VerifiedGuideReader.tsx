@@ -58,7 +58,7 @@ export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,th
     }catch{return null;}
    };
    const routeFor=(...values:string[])=>{
-    const raw=values.filter(Boolean).join(' ').trim().toLowerCase().replace(/[_\\s]+/g,'-');
+    const raw=values.filter(Boolean).join(' ').trim().toLowerCase().replace(/[_\s]+/g,'-');
     if(raw.includes('aadhaar')&&(raw.includes('dob')||raw.includes('date-of-birth')||raw.includes('birth-date')))return 'aadhaar-dob';
     if(raw.includes('aadhaar')&&(raw.includes('name')||raw.includes('surname')))return 'aadhaar-name';
     return '';
