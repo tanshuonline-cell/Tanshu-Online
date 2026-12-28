@@ -61,6 +61,9 @@ function AppContent() {
     const main = document.querySelector('main');
     if (!main) return;
     const sections = Array.from(main.querySelectorAll<HTMLElement>(':scope > *:not(:first-child):not([aria-hidden="true"])')).filter(section => !section.matches('#business-services'));
+    // Keep Video Learning Center in the same slow, premium scroll-reveal sequence even when nested inside a homepage wrapper.
+    const videoLearningSection = main.querySelector<HTMLElement>('#video-learning-center');
+    if (videoLearningSection && !sections.includes(videoLearningSection)) sections.push(videoLearningSection);
     if (!sections.length) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
     const style = document.createElement('style');
