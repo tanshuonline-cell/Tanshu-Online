@@ -108,3 +108,21 @@ These PRs were independently rechecked on 2026-12-29 and were open/not merged at
 - ABHA: https://abha.abdm.gov.in/
 - Civil Registration System: https://dc.crsorgi.gov.in/crs/home
 
+## 2026-12-29 — Quick Government Services legacy-design correction (Preview only)
+
+Owner clarified that the new Government Services list must use the established Quick Government Services interaction and visual design, not a long inline service grid. The following correction is now committed on the PR #192 preview branch:
+
+- Reused the existing dark navy / gold / red Quick Government Services panel styling and existing Media Studio `quick-government.background` image setting. No new image-management mechanism or database setting was added.
+- Replaced the long inline results grid with the legacy-style dropdown interaction: All and each category opens a slow-motion, scrollable list; search filters the list; category tabs stay on one horizontally scrollable row on narrow screens.
+- Preserved the three Government Services 9:16 video slots and their existing Media Studio settings.
+- Made the new directory the single Quick Government Services panel directly after Video Learning Center. The former lower duplicate QuickAadhaarPanServices render is no longer mounted; the original component source remains untouched.
+- Restored the visible Restore / Resume Form action through the existing App state callback and kept the quick-entry QR / copy-link feature.
+- Service selection shows a document-preparation checklist, application guidance, official portal link, and Continue with Tanshu only when the service has an existing allowlisted payment mapping.
+- No edits to DigitalSevaPage, DigitalSevaApplicationForm, serviceCatalog, Cashfree callbacks, D1/database/SQL/migrations, login or WhatsApp flows.
+
+Latest design-correction commits:
+- `650e838`, `6952c12`, `be5f985`, `3263ef1`, `b207ee0`, `da2a79a`, `16ae75d`.
+- Latest branch head at ledger update: `16ae75dee9fdb83db4d4dda143f59f8c18189edb`.
+- Previous CI run #32 is not validation for these newer changes. Re-run CI/build and confirm a fresh Cloudflare Preview deployment before manual browser inspection.
+- Manual visual inspection is still pending. Check desktop/mobile layout, background image, category popup opening/scroll/search, State/UT filter, selected-service details, Continue routes, QR, and Restore / Resume Form. Do not submit a real payment or change production settings.
+- PR #192 remains draft and unmerged; PRs #190/#191/#192 must not be merged or deployed to Production without explicit owner approval.
