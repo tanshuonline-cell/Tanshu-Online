@@ -62,9 +62,9 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
   })});
   if(String(cf.order_id||'')!==orderId||!cf.payment_session_id)throw new Error('Cashfree did not return the expected order and payment session.');
   await env.DB.prepare(`INSERT INTO premium_guide_package_orders
-   (order_id,cf_order_id,guide_id,package_type,amount_paise,currency,customer_phone,customer_email,payment_session_id,order_status)
-   VALUES(?,?,?, ?,?,'INR',?,?,?,'PENDING')`)
-   .bind(orderId,String(cf.cf_order_id||cf.order_id),guideId,packageType,amountPaise,phone,email||null,String(cf.payment_session_id)).run();
+   (order_id,cf_order_id,guide_id,package_type,amount_paise,currency,customer_name,customer_phone,customer_email,payment_session_id,order_status,terms_accepted_at,terms_policy_version,refund_policy_accepted_at,refund_policy_version)
+   VALUES(?,?,?, ?,?,'INR',?,?,?,?,'PENDING',CURRENT_TIMESTAMP,?,?,CURRENT_TIMESTAMP,?)`)
+   .bind(orderId,String(cf.cf_order_id||cf.order_id),guideId,packageType,amountPaise,customerName,phone,email||null,String(cf.payment_session_id),'premium-guide-terms-2026-12-28-v1','premium-guide-refund-2026-12-28-v1').run();
   return json({success:true,orderId,paymentSessionId:String(cf.payment_session_id),amount:amountPaise/100,currency:'INR',environment:environment.toLowerCase(),packageType},200,origin);
  }catch(error){return json({success:false,error:error instanceof Error?error.message:'Unable to create package order.'},500,origin);}
 }
