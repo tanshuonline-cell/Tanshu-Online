@@ -32,7 +32,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
   const packageType=String(body.packageType||'') as PremiumGuidePackageType;
   const customerName=String(body.customerName||'').trim().replace(/\s+/g,' ').slice(0,120);
   const phone=String(body.customerPhone||'').replace(/\D/g,'').slice(-10);
-  const termsAccepted=body.termsAccepted===true&&String(body.termsPolicyVersion||'')==='premium-guide-terms-2026-12-28-v1';
+  const termsAccepted=body.termsAccepted===true&&String(body.termsPolicyVersion||'')==='premium-guide-terms-2026-12-28-v2';
   const refundAccepted=body.refundPolicyAccepted===true&&String(body.refundPolicyVersion||'')==='premium-guide-refund-2026-12-28-v1';
   const email=String(body.customerEmail||'').trim().slice(0,254);
   if(!guideLookup||!(packageType in PREMIUM_GUIDE_PRICING)||!customerName||phone.length!==10||!termsAccepted||!refundAccepted)return json({success:false,error:'Enter your name and 10-digit mobile number, and accept both the Terms and Refund Policy.'},400,origin);
@@ -85,7 +85,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
     await env.DB.prepare("UPDATE premium_guide_package_orders SET order_status='EXPIRED',updated_at=CURRENT_TIMESTAMP WHERE order_id=?").bind(String(priorOrder.order_id)).run();
     continue;
    }
-   if(priorOrder.payment_session_id){await env.DB.prepare("UPDATE premium_guide_package_orders SET customer_name=COALESCE(NULLIF(customer_name,''),?),customer_email=COALESCE(customer_email,?),terms_accepted_at=COALESCE(terms_accepted_at,CURRENT_TIMESTAMP),terms_policy_version=COALESCE(terms_policy_version,?),refund_policy_accepted_at=COALESCE(refund_policy_accepted_at,CURRENT_TIMESTAMP),refund_policy_version=COALESCE(refund_policy_version,?),updated_at=CURRENT_TIMESTAMP WHERE order_id=? AND order_status<>'PAID'").bind(customerName,email||null,'premium-guide-terms-2026-12-28-v1','premium-guide-refund-2026-12-28-v1',String(priorOrder.order_id)).run();return json({success:true,orderId:String(priorOrder.order_id),paymentSessionId:String(priorOrder.payment_session_id),amount:Number(priorOrder.amount_paise)/100,currency:'INR',environment:environment.toLowerCase(),packageType,resumedExisting:true},200,origin);}
+   if(priorOrder.payment_session_id){await env.DB.prepare("UPDATE premium_guide_package_orders SET customer_name=COALESCE(NULLIF(customer_name,''),?),customer_email=COALESCE(customer_email,?),terms_accepted_at=COALESCE(terms_accepted_at,CURRENT_TIMESTAMP),terms_policy_version=COALESCE(terms_policy_version,?),refund_policy_accepted_at=COALESCE(refund_policy_accepted_at,CURRENT_TIMESTAMP),refund_policy_version=COALESCE(refund_policy_version,?),updated_at=CURRENT_TIMESTAMP WHERE order_id=? AND order_status<>'PAID'").bind(customerName,email||null,'premium-guide-terms-2026-12-28-v2','premium-guide-refund-2026-12-28-v1',String(priorOrder.order_id)).run();return json({success:true,orderId:String(priorOrder.order_id),paymentSessionId:String(priorOrder.payment_session_id),amount:Number(priorOrder.amount_paise)/100,currency:'INR',environment:environment.toLowerCase(),packageType,resumedExisting:true},200,origin);}
   }
   const orderId='PGP_'+crypto.randomUUID().replace(/-/g,'').toUpperCase();
   const amountPaise=price.amountPaise;
@@ -99,7 +99,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
   await env.DB.prepare(`INSERT INTO premium_guide_package_orders
    (order_id,cf_order_id,guide_id,package_type,amount_paise,currency,customer_name,customer_phone,customer_email,payment_session_id,order_status,terms_accepted_at,terms_policy_version,refund_policy_accepted_at,refund_policy_version)
    VALUES(?,?,?, ?,?,'INR',?,?,?,?,'PENDING',CURRENT_TIMESTAMP,?,CURRENT_TIMESTAMP,?)`)
-   .bind(orderId,String(cf.cf_order_id||cf.order_id),guideId,packageType,amountPaise,customerName,phone,email||null,String(cf.payment_session_id),'premium-guide-terms-2026-12-28-v1','premium-guide-refund-2026-12-28-v1').run();
+   .bind(orderId,String(cf.cf_order_id||cf.order_id),guideId,packageType,amountPaise,customerName,phone,email||null,String(cf.payment_session_id),'premium-guide-terms-2026-12-28-v2','premium-guide-refund-2026-12-28-v1').run();
   return json({success:true,orderId,paymentSessionId:String(cf.payment_session_id),amount:amountPaise/100,currency:'INR',environment:environment.toLowerCase(),packageType},200,origin);
  }catch(error){return json({success:false,error:error instanceof Error?error.message:'Unable to create package order.'},500,origin);}
 }
