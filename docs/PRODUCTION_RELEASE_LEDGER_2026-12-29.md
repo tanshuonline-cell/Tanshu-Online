@@ -140,3 +140,7 @@ Latest design-correction commits:
 - Existing Quick Government Services, Cashfree, payment callbacks, Digital Seva application form, document upload, receipts, restore/resume, WhatsApp and login code paths were not intentionally changed by this guide addition.
 - Current code commits: c3eba4b, 8612eae, f5e00fa, ccf7d47, 171ced7, 1475816, 036326a.
 - Validation remains pending: confirm a fresh GitHub Actions run/build and Cloudflare Preview deployment for exact head 036326af9ce50e6387e7f508dfa661692e73eed2, then inspect desktop/mobile guide cards, poster upload/save/preview, bilingual details, all catalogue entries and verified Tanshu continuation. Do not publish guide content or deploy to Production before Preview testing and explicit owner approval.
+
+- Final guide UI refinement after the first implementation: when a customer opens a guide card, the expanded detail panel scrolls smoothly into view. The detail panel uses the currently selected Hindi/English document checklist and application steps.
+- Latest code head after this refinement: e862ad972339184256a91a7ac77fac8ab85e38f9.
+- No GitHub Actions workflow run or commit status was returned for this exact head at the time of this check; build/type-check is therefore not yet confirmed.
