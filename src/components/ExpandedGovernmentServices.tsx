@@ -84,7 +84,7 @@ function getGovernmentVideoEmbed(value:string):string|null {
   const url=new URL(value);
   if(url.protocol!=='https:') return null;
   if(['youtube.com','www.youtube.com','m.youtube.com'].includes(url.hostname)){
-   const id=url.searchParams.get('v')||(url.pathname.startsWith('/embed/')?url.pathname.split('/')[2]:'');
+   const parts=url.pathname.split('/').filter(Boolean);\n   const id=url.searchParams.get('v')||((parts[0]==='embed'||parts[0]==='shorts')?parts[1]:'');
    return id?'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id):null;
   }
   if(url.hostname==='youtu.be'){
