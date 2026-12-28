@@ -10,7 +10,13 @@ export const HomepagePremiumGuidesSection: React.FC = () => {
   const { media } = useSiteMedia();
   const hi = isHindi;
   const [playingTopic, setPlayingTopic] = useState<string>('');
-  const showcaseTopics = (media['homepage.document-learning-showcase']?.topics || []).filter((topic:any) => topic && topic.enabled !== false && topic.title && topic.id).slice(0, 12);
+  const defaultShowcaseTopics = [
+    { id:'aadhaar-update', title:'Aadhaar Update', hindiTitle:'आधार अपडेट', enabled:true },
+    { id:'pan-card-update', title:'PAN Card Update', hindiTitle:'पैन कार्ड अपडेट', enabled:true },
+    { id:'birth-certificate-update', title:'Birth Certificate Update', hindiTitle:'जन्म प्रमाणपत्र अपडेट', enabled:true }
+  ];
+  const configuredShowcaseTopics = media['homepage.document-learning-showcase']?.topics;
+  const showcaseTopics = (Array.isArray(configuredShowcaseTopics) ? configuredShowcaseTopics : defaultShowcaseTopics).filter((topic:any) => topic && topic.enabled !== false && topic.title && topic.id).slice(0, 12);
   const topics = [
     { icon: <CalendarDays size={22}/>, title: 'Date of Birth (DOB) Correction', hindi: 'जन्मतिथि (DOB) में सुधार', desc: 'See when a DOB entry may be corrected, which date-of-birth proofs are relevant, how to avoid date-format or document mismatches, and what changes when DOB has already been updated once.', hiDesc: 'जन्मतिथि में गलती, सही DOB प्रमाण, तारीख/फॉर्मेट की गड़बड़ी और पहले एक बार DOB अपडेट हो चुका हो तो आगे क्या विकल्प हैं—समझें।', tone: 'from-amber-50 to-orange-100', ink: 'text-amber-900' },
     { icon: <UserRoundPen size={22}/>, title: 'Name & Surname Correction', hindi: 'नाम और सरनेम में सुधार', desc: 'Explore first, middle and surname spelling corrections, missing or added surname, name-order differences and full-name changes—plus the proof appropriate to each case.', hiDesc: 'First/Middle Name की स्पेलिंग, सरनेम जोड़ना या सुधारना, नाम का क्रम और पूरा नाम बदलने जैसे मामलों में कौन-सा प्रमाण काम आ सकता है—जानें।', tone: 'from-sky-50 to-blue-100', ink: 'text-blue-900' },
