@@ -47,7 +47,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
   }
   const hasWritten=await hasEntitlement(env.DB,phone,guideId,'written');
   const hasVideo=await hasEntitlement(env.DB,phone,guideId,'video');
-  if(packageType==='written_audio'&&hasWritten)return json({success:false,error:'Written Guide is already owned. Use the video upgrade when it becomes available.'},409,origin);
+  if(packageType==='written_audio'&&hasWritten)return json({success:false,code:'ALREADY_OWNED',error:'Written Guide is already owned. Restore your previous purchase instead of paying again.'},409,origin);
   if(packageType==='video'&&hasVideo)return json({success:false,error:'Video access is already owned.'},409,origin);
   if(packageType==='bundle'&&(hasWritten||hasVideo||await hasEntitlement(env.DB,phone,guideId,'audio')))return json({success:false,error:'You already own part of this guide. Choose the applicable upgrade instead.'},409,origin);
   if(packageType==='written_to_video'&&(!hasWritten||hasVideo))return json({success:false,error:'This upgrade is available only after Written Guide purchase and before Video access is owned.'},409,origin);
@@ -55,10 +55,10 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
   // Reuse an existing Cashfree order for this buyer/guide before creating a new charge.
   // This catches successful payments whose browser return or local verification was interrupted.
   const normalizedName=customerName.toLocaleLowerCase('en-IN');
-  const {results:priorOrders}=await env.DB.prepare(`SELECT order_id,cf_order_id,amount_paise,package_type,payment_session_id,customer_name
+  const {results:priorOrders}=await env.DB.prepare(`SELECT order_id,cf_order_id,amount_paise,package_type,payment_session_id,customer_name,order_status
     FROM premium_guide_package_orders
     WHERE customer_phone=? AND guide_id=? AND package_type=?
-      AND order_status IN ('PENDING','FAILED','USER_DROPPED')
+      AND order_status IN ('PENDING','FAILED','USER_DROPPED','PAID')
       AND (lower(trim(coalesce(customer_name,'')))=? OR customer_name IS NULL OR trim(customer_name)='')
     ORDER BY created_at DESC LIMIT 10`).bind(phone,guideId,packageType,normalizedName).all();
   for(const priorOrder of priorOrders||[]){
@@ -78,7 +78,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
     await env.DB.batch(writes);
     return json({success:false,code:'ALREADY_PAID',orderId:String(priorOrder.order_id),error:'A previous payment is already successful. Restore access; do not pay again.'},409,origin);
    }
-   if(['EXPIRED','TERMINATED'].includes(cfStatus)){
+   if(String(priorOrder.order_status)==='PAID'&&cfStatus!=='PAID')return json({success:false,code:'PAYMENT_REVIEW_REQUIRED',orderId:String(priorOrder.order_id),error:'A previous order is recorded as paid but Cashfree status needs review. Do not pay again; contact support or use Restore.'},409,origin);\n   if(['EXPIRED','TERMINATED'].includes(cfStatus)){
     await env.DB.prepare("UPDATE premium_guide_package_orders SET order_status='EXPIRED',updated_at=CURRENT_TIMESTAMP WHERE order_id=?").bind(String(priorOrder.order_id)).run();
     continue;
    }
