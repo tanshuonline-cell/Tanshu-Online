@@ -8,7 +8,7 @@ type GuideData = {
 type Props={guide:GuideData;language:'hi'|'en';brandDp?:string|null;thumbnailUrl?:string|null;onLanguageChange:()=>void;onClose:()=>void};
 export default function GenericGuideDetail({guide,language,brandDp,thumbnailUrl,onLanguageChange,onClose}:Props){
  const hi=language==='hi';
- const [mode,setMode]=useState<'read'|'audio'|'video'>('video');
+ const [mode,setMode]=useState<'read'|'audio'|'video'>('read');
  const [speaking,setSpeaking]=useState(false);
  const videoThumbnail=thumbnailUrl||null;
  const summary=hi?guide.descriptionHindi:guide.description;
