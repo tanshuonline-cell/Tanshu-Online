@@ -425,6 +425,7 @@ export default function AadhaarDobGuide({ language, brandDp, thumbnailUrl, onLan
                 </select>
                 <label htmlFor="dob-birth-district">{hi?'जिला / शहर / जन्म-स्थान (यदि पता हो)':'District / city / place of birth (if known)'}</label>
                 <input id="dob-birth-district" type="text" value={birthDistrict} onChange={event=>setBirthDistrict(event.target.value)} placeholder={hi?'जैसे: लखनऊ, पटना, जयपुर…':'e.g. Lucknow, Patna, Jaipur…'}/>
+                <p className="reader-section-intro">{hi?'जिला/शहर का नाम संबंधित Registrar को सही जन्म-स्थान और वर्ष का रिकॉर्ड खोजने में बताने के लिए है। यह अभी अपने-आप district-specific portal या कार्यालय नहीं चुनता।':'Use the district/city name when asking the Registrar to search the correct place and year. This field does not automatically select a district-specific portal or office.'}</p>
               </div>
               {selectedBirthRegion&&<>
                 <div className="dob-state-result">
