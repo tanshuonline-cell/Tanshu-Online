@@ -1,5 +1,5 @@
 import React from 'react';
-import { Lock, Clock, ArrowRight, GraduationCap } from 'lucide-react';
+import { Lock, Clock, ArrowRight, GraduationCap, Play } from 'lucide-react';
 import { VideoGuide } from '../../types';
 import { FreeIntroVideoCard } from './FreeIntroVideoCard';
 import { LATEST_VIDEOS } from '../../data/videosData';
@@ -30,21 +30,22 @@ export const VideoLearningCenter: React.FC<Props> = ({
   );
 
   return (
-    <section id="video-learning-center" className="py-10 bg-slate-50 border-b border-slate-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="video-learning-center" className="relative isolate overflow-hidden border-y border-amber-300/25 bg-gradient-to-br from-[#080f25] via-[#121c3b] to-[#24143d] py-10 sm:py-14">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60"><div className="absolute -left-24 top-0 h-72 w-72 rounded-full bg-cyan-500/10 blur-3xl"/><div className="absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-fuchsia-500/10 blur-3xl"/></div>
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-blue-700 mb-1 flex items-center gap-1.5">
-              <GraduationCap className="w-3.5 h-3.5 text-blue-600" />
+            <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-1 flex items-center gap-1.5">
+              <GraduationCap className="w-3.5 h-3.5 text-amber-300" />
               <span>{t('vlc.kicker', 'Practical Training & CSC Masterclasses')}</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
               {t('vlc.title', 'Video Learning Center')}
             </h2>
           </div>
           <div className="flex items-center gap-3">
-            <p className="text-xs text-slate-500 hidden md:block max-w-sm">
+            <p className="text-xs sm:text-sm text-slate-300 hidden md:block max-w-sm">
               {t(
                 'vlc.desc',
                 'Step-by-step video masterclasses and quick guides for daily cyber cafe operations and government portals.'
@@ -52,7 +53,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
             </p>
             <button
               onClick={onOpenCatalog}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 hover:text-blue-900 bg-white border border-slate-200 hover:border-blue-300 px-3 py-1.5 rounded-lg shadow-2xs hover:shadow-xs hover:-translate-y-0.5 transition-all cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-100 hover:text-white bg-white/10 border border-amber-300/40 hover:border-amber-200 hover:bg-white/15 px-3.5 py-2 rounded-xl shadow-lg hover:shadow-amber-900/30 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer shrink-0"
             >
               <span>{t('vlc.viewAll', 'View All Videos')}</span>
               <ArrowRight className="w-3.5 h-3.5 tanshu-cta-arrow" />
@@ -71,10 +72,10 @@ export const VideoLearningCenter: React.FC<Props> = ({
 .future-tool-glow:hover, .video39-active-glow:hover { box-shadow: 0 0 0 1px rgba(103,232,249,.28), 0 0 30px rgba(34,211,238,.28), 0 0 44px rgba(192,132,252,.18); }
 @media (prefers-reduced-motion: reduce) { .future-tool-glow::before, .video39-active-glow::before, .future-tool-glow::after, .video39-active-glow::after { animation: none; } }
       `}</style>
-        {introVideo?.isActive && introVideo?.youtubeUrl && <div className="mb-5 flex justify-center"><FreeIntroVideoCard video={introVideo} /></div>}
+        {introVideo?.isActive && introVideo?.youtubeUrl && <div className="mb-6 flex justify-center rounded-2xl border border-amber-300/30 bg-white/[.06] p-2.5 shadow-2xl shadow-black/20 sm:p-4"><FreeIntroVideoCard video={introVideo} /></div>}
 
         {/* Responsive Grid: 4 cards on desktop (lg:grid-cols-4), 3 on tablet (md:grid-cols-3), 2 on mobile (grid-cols-2) */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 items-stretch gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
           {displayedVideos.map((video) => {
             const price = video.price || 99;
             const originalPrice = (video as any).originalPrice || (video.id === 'video_1793562264012' ? 49 : video.id === 'video_1793570249064' ? 299 : video.id === 'video_1793569224346' ? 399 : null);
@@ -85,7 +86,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
             return (
               <div
                 key={video.id}
-                className={`group bg-white rounded-xl border border-slate-200 hover:border-blue-400 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden ${isActive39Video ? "video39-active-glow" : ""}`}
+                className={`group relative flex flex-col overflow-hidden rounded-2xl border border-amber-200/70 bg-gradient-to-b from-white to-slate-50 shadow-lg shadow-black/15 transition-all duration-500 ease-out hover:-translate-y-1.5 hover:border-amber-400 hover:shadow-2xl hover:shadow-amber-950/25 ${isActive39Video ? "video39-active-glow" : ""}`}
               >
                 {/* Compact Thumbnail Container (No preview playback before payment) */}
                 <div
@@ -101,7 +102,8 @@ export const VideoLearningCenter: React.FC<Props> = ({
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     loading="lazy"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-black/20" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/5 to-black/25" />
+                  <div className="pointer-events-none absolute inset-0 grid place-items-center"><span className="grid h-10 w-10 place-items-center rounded-full border border-white/70 bg-slate-950/65 text-white shadow-xl backdrop-blur-sm transition duration-300 group-hover:scale-110 group-hover:border-amber-200 group-hover:bg-amber-400 group-hover:text-slate-950 sm:h-12 sm:w-12"><Play className="ml-0.5 h-4 w-4 fill-current sm:h-5 sm:w-5"/></span></div>
 
                   {/* Duration Badge (Bottom Right) */}
                   <div className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 bg-black/80 rounded text-[10px] font-mono font-medium text-white flex items-center gap-1">
@@ -153,7 +155,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                         {!isActive39Video && <span className="text-[10px] font-semibold text-slate-500">{isHindi ? (video.level === 'Beginner' ? 'शुरुआती' : video.level === 'Advanced' ? 'उन्नत' : 'मध्यम') : (video.level || 'Intermediate')}</span>}
                       </div>
                       {discountPercent > 0 && <div className="text-[9px] text-rose-600 font-bold text-center">{isHindi ? 'सीमित समय का ऑफर' : 'LIMITED TIME OFFER'}</div>}
-                      <button type="button" onClick={() => onSelectVideo(video)} className="w-full max-w-[170px] py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-2xs hover:shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                      <button type="button" onClick={() => onSelectVideo(video)} className="w-full max-w-[180px] py-2.5 px-3 bg-gradient-to-r from-[#8f1d37] via-[#a92b43] to-[#bd842b] hover:from-[#a52240] hover:via-[#bd334d] hover:to-[#d49a3e] text-white text-xs font-extrabold rounded-xl shadow-md hover:shadow-lg hover:shadow-rose-950/20 transition-all duration-300 flex items-center justify-center gap-1.5 cursor-pointer">
                         <Lock className="w-3 h-3 text-amber-300" />
                         <span>{isHindi ? 'विवरण / खरीदें' : 'Buy Now / Details'}</span>
                       </button>
@@ -169,7 +171,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
         <div className="mt-4 text-center sm:hidden">
           <button
             onClick={onOpenCatalog}
-            className="w-full py-2 bg-white border border-slate-300 text-xs font-bold text-blue-700 rounded-lg shadow-2xs flex items-center justify-center gap-1 hover:bg-slate-50 transition-colors"
+            className="w-full py-2.5 bg-white/10 border border-amber-300/40 text-xs font-bold text-amber-100 rounded-xl shadow-lg flex items-center justify-center gap-1 hover:bg-white/15 hover:border-amber-200 transition-all"
           >
             <span>{isHindi ? 'सभी वीडियो देखें' : 'View All Videos'}</span>
             <ArrowRight className="w-3.5 h-3.5 tanshu-cta-arrow" />
