@@ -286,3 +286,11 @@ Latest design-correction commits:
 - Made the suggestion list use a bounded viewport height, explicit vertical overflow, overscroll containment and wheel-capture handling so the suggestions area itself owns wheel scrolling when its content exceeds the visible height.
 - No changes to Government Services Guide cards, modal, Guide CTA, its working handoff, Digital Seva form implementation, payment callbacks, Cashfree, D1/SQL, WhatsApp, Restore/Resume, Video Learning Center, or Premium Guides.
 - PR #192 remains draft/open; Production remains untouched. Fresh CI and Cloudflare Preview/manual tests are required; no success is claimed until verified.
+
+
+## 2026-12-29 — Remove duplicate official-portal actions in selected service details
+- Removed the two redundant official-portal links from the selected-service information panel in `ExpandedGovernmentServices`.
+- Kept the single official-portal action in the lower action row beside the Customer QR area for services without a Tanshu application mapping.
+- No Guide content, service mappings, payment flow, customer form, QR destination, or backend/database behavior changed.
+- Code commit: `e517576589d23774bb1335a5e0be966f2daacc79`.
+- Verification: exact source-string check confirmed both duplicate detail actions were removed and one lower official-portal link remains in the component. Visual/browser verification and CI are still pending.
