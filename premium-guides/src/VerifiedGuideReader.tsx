@@ -51,7 +51,6 @@ export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,on
    };
    let matchedGuide:any=null;
    const candidateMap=new Map<string,{token:string;key:string;claim:any}>();
-   let catalogueStatus='NOT_CHECKED';
    try{
     if(apiBase){
      const catalogueResponse=await fetch(apiBase+'/api/premium-guides',{cache:'no-store'});
@@ -59,9 +58,8 @@ export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,on
       const catalogue=await catalogueResponse.json();
       const rows=Array.isArray(catalogue?.guides)?catalogue.guides:[];
       matchedGuide=rows.find((row:any)=>routeFor(row.slug||'',row.id||'',row.title||'')===guideId||String(row.slug||'')===guideId)||null;
-      catalogueStatus=matchedGuide?'MATCHED_GUIDE':'GUIDE_NOT_IN_CATALOGUE';
-     }else catalogueStatus='CATALOGUE_HTTP_'+catalogueResponse.status;
-    }else catalogueStatus='API_BASE_MISSING';
+     }
+    }
     const preferredKeys=[guideId,matchedGuide?.id,matchedGuide?.slug,matchedGuide?routeFor(matchedGuide.slug||'',matchedGuide.id||'',matchedGuide.title||''):null].filter(Boolean).map(String);
     for(const key of preferredKeys){
      const saved=localStorage.getItem(accessKey(key));
@@ -89,7 +87,6 @@ export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,on
    if(!apiBase){
     if(live){setAccess(null);setError(hi?'गाइड सेवा अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद Restore करें।':'Guide service is temporarily unavailable. Please try Restore again.');setBusy(false);}return;
    }
-   let lastFailure='';
    for(let i=0;i<ordered.length;i++){
     const candidate=ordered[i];
     try{
@@ -102,8 +99,7 @@ export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,on
       }
       return;
      }
-     lastFailure=hi?'सर्वर ने गाइड एक्सेस की पुष्टि नहीं की।':'The server did not confirm guide access.';
-    }catch{lastFailure=hi?'नेटवर्क कनेक्शन में समस्या है।':'A network connection error occurred.';}
+    }catch{}
    }
    if(live){
     setAccess(null);
