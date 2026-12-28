@@ -189,3 +189,5 @@ Latest design-correction commits:
 - Commits: `7bd4e3f6221f72900dca43783e809d8f5180593e`, `dcfa96273ae2536b0271d9637a66abe1d4d24a7a`.
 - Validation: code committed to the Preview branch only. A workflow run for the latest commit was not yet returned by GitHub at ledger update; inspect TypeScript and Vite build before asking owner to test. Prior stacked-branch diagnostics remain known in Premium Guides and Digital Product Studio; do not attribute those to this component without fresh logs.
 - No Production merge/deploy, SQL, D1/schema/migration, payment/Cashfree, customer application, QR, Restore/Resume, login, WhatsApp or Video Learning Center flow changes were intended.
+
+- Follow-up motion refinement: modal entry now activates on the next animation frame so the initial closed-to-open fade/scale transition is actually observable; commit `1de4d26d37e63c5a84eabe5d862299d1dc485d0b`.
