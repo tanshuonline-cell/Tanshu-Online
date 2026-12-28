@@ -292,8 +292,8 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
       const service=GOVERNMENT_GUIDE_CATALOG.find(item=>item.id===activeGuide);
       if(!service)return null;
       const content=(media['homepage.government-services-guides']?.items||[]).find((item:any)=>item.id===service.id);
-      const documents=Array.isArray((content as any)?.documents)?(content as any).documents:checklist(service);
-      const steps=Array.isArray((content as any)?.steps)?(content as any).steps:[
+      const documents=Array.isArray((content as any)?.[isHindi?'hindiDocuments':'documents'])?(content as any)[isHindi?'hindiDocuments':'documents']:checklist(service);
+      const steps=Array.isArray((content as any)?.[isHindi?'hindiSteps':'steps'])?(content as any)[isHindi?'hindiSteps':'steps']:[
        'Select the exact service and check eligibility, State / district rules and the required documents.',
        'Choose Continue with Tanshu Online only when this service has a verified Tanshu service mapping.',
        'Complete the existing Tanshu customer form, accept the displayed terms and review the service details.',
