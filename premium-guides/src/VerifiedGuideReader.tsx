@@ -60,14 +60,28 @@ export default function VerifiedGuideReader({guideId,language,brandDp,onLanguage
  if(!access?.success)return <main style={{minHeight:'70vh',background:'#f7f5f0',padding:'36px 18px',color:'#172638'}}>
   <div style={{maxWidth:900,margin:'0 auto'}}>
    <button onClick={onClose} style={{border:0,background:'transparent',color:'#536171',cursor:'pointer',display:'flex',gap:8,alignItems:'center'}}><ArrowLeft size={17}/>{hi?'सभी गाइड':'All guides'}</button>
-   <section style={{...card,marginTop:24,background:'linear-gradient(135deg,#fff 0%,#f5eddf 100%)'}}>
-    <div style={{display:'flex',alignItems:'center',gap:12}}>{brandDp&&<img src={brandDp} alt="" style={{width:42,height:42,objectFit:'contain',borderRadius:10}}/>}<span style={{fontSize:11,letterSpacing:2,color:'#9a743b',fontWeight:800}}>TANSHU ONLINE · PREMIUM GUIDE</span></div>
-    <h1 style={{fontSize:'clamp(28px,5vw,42px)',margin:'22px 0 10px'}}>{title}</h1>
-    <p style={{color:'#596777',lineHeight:1.8}}>{hi?'पूरी लिखित गाइड और सुनने योग्य ऑडियो verified payment के बाद खुलेंगे। वीडियो अभी Coming Soon है।':'The complete written guide and listenable audio unlock after verified payment. Video remains Coming Soon.'}</p>
-    <div style={{display:'flex',flexWrap:'wrap',gap:10,margin:'20px 0'}}><span style={{padding:'8px 12px',borderRadius:99,background:'#f4e8d2',fontWeight:750}}>Written + Audio · ₹49</span><span style={{padding:'8px 12px',borderRadius:99,background:'#eef0f2',color:'#687582'}}>Video · Coming Soon</span></div>
-    {error&&<p role="alert" style={{color:'#a13b2f'}}>{error}</p>}
-    <button onClick={buy} style={{border:0,borderRadius:10,padding:'13px 20px',background:'#d6a84f',color:'#172638',fontWeight:800,cursor:'pointer'}}>{hi?'₹49 में Written + Audio खरीदें':'Get Written + Audio for ₹49'}</button>
-    <p style={{fontSize:12,color:'#71808a',marginTop:14}}><LockKeyhole size={13} style={{verticalAlign:'middle',marginRight:5}}/>{hi?'Cashfree भुगतान server पर verify होने के बाद ही access मिलेगा।':'Access is granted only after server-side Cashfree verification.'}</p>
+   <section style={{...card,marginTop:24,padding:0,overflow:'hidden',border:'1px solid #b98a37',background:'#10151c',color:'#fff',boxShadow:'0 24px 70px #10151c25'}}>
+    <div style={{padding:'22px 24px',background:'linear-gradient(112deg,#171b22 0%,#3a1718 58%,#8c4a19 100%)',borderBottom:'1px solid #b98a374d'}}>
+     <div style={{display:'flex',alignItems:'center',gap:12}}>{brandDp&&<img src={brandDp} alt="" style={{width:42,height:42,objectFit:'contain',borderRadius:10}}/>}<span style={{fontSize:11,letterSpacing:2,color:'#f2c76d',fontWeight:900}}>TANSHU ONLINE · PREMIUM GUIDES</span><span style={{marginLeft:'auto',fontSize:10,fontWeight:900,letterSpacing:1,color:'#171b22',background:'#f1c65e',padding:'6px 9px',borderRadius:99}}>{hi?'लिखित + ऑडियो':'WRITTEN + AUDIO'}</span></div>
+     <h1 style={{fontSize:'clamp(27px,5vw,42px)',lineHeight:1.15,margin:'22px 0 9px',color:'#fff'}}>{title}</h1>
+     <p style={{color:'#f0e4d2',lineHeight:1.8,margin:0}}>{hi?'यह गाइड अभी पढ़ने और सुनने के लिए उपलब्ध है। भुगतान सत्यापित होते ही पूरी लिखित गाइड और ऑडियो का एक्सेस मिलेगा।':'The written guide is available now. Complete written content and audio unlock only after payment is verified.'}</p>
+    </div>
+    <div style={{padding:'22px 24px'}}>
+     <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:10,marginBottom:18}}>
+      <div style={{padding:15,borderRadius:13,border:'1px solid #b98a3766',background:'linear-gradient(145deg,#2b251b,#171b20)'}}><small style={{display:'block',color:'#d7b66d',fontWeight:800,letterSpacing:1}}>{hi?'आज का एक्सेस':'AVAILABLE NOW'}</small><strong style={{display:'block',fontSize:30,color:'#ffe09a',margin:'5px 0'}}>₹49</strong><b style={{color:'#fff',fontSize:13}}>{hi?'लिखित गाइड + ऑडियो':'Written Guide + Audio'}</b><p style={{fontSize:11,color:'#c5cbd1',lineHeight:1.7,marginBottom:0}}>{hi?'पूरी गाइड, केस के अनुसार निर्देश, दस्तावेज़ चेकलिस्ट और सुनने योग्य ऑडियो।':'Complete guide, case-based steps, document checklist and listenable audio.'}</p></div>
+      <div style={{padding:15,borderRadius:13,border:'1px solid #ffffff20',background:'#1a2028'}}><small style={{display:'block',color:'#e5bd6b',fontWeight:800,letterSpacing:1}}>{hi?'भविष्य में':'COMING LATER'}</small><strong style={{display:'block',fontSize:25,color:'#fff',margin:'8px 0'}}>₹99</strong><b style={{color:'#fff',fontSize:13}}>{hi?'वीडियो कोर्स':'Video course'}</b><p style={{fontSize:11,color:'#c5cbd1',lineHeight:1.7,marginBottom:0}}>{hi?'वीडियो अभी उपलब्ध नहीं है। प्रकाशित होने पर अलग से खरीदा जा सकेगा।':'Video is not available yet. It can be purchased separately after publication.'}</p><span style={{display:'inline-block',marginTop:9,padding:'5px 9px',borderRadius:99,background:'#3a2524',color:'#ffcf83',fontSize:10,fontWeight:900}}>COMING SOON · LOCKED</span></div>
+     </div>
+     <div style={{padding:'14px 16px',borderRadius:12,background:'#1c232c',border:'1px solid #ffffff16',marginBottom:18}}>
+      <b style={{color:'#f4d17f',fontSize:12}}>{hi?'आगे की कीमत साफ-साफ':'FUTURE PRICING — CLEAR BREAKDOWN'}</b>
+      <div style={{display:'flex',justifyContent:'space-between',gap:10,marginTop:10,color:'#e6e8eb',fontSize:12}}><span>{hi?'अलग-अलग खरीदने पर':'If purchased separately'}</span><b>₹49 + ₹99 = ₹148</b></div>
+      <div style={{display:'flex',justifyContent:'space-between',gap:10,marginTop:8,color:'#e6e8eb',fontSize:12}}><span>{hi?'भविष्य का Complete Bundle':'Future Complete Bundle'}</span><b style={{color:'#ffe09a'}}>₹129</b></div>
+      <div style={{display:'flex',justifyContent:'space-between',gap:10,marginTop:8,paddingTop:9,borderTop:'1px solid #ffffff20',color:'#f3c86b',fontSize:12}}><span>{hi?'Bundle में संभावित बचत':'Potential bundle saving'}</span><b>₹19</b></div>
+      <p style={{fontSize:10,color:'#aeb8c2',lineHeight:1.6,margin:'9px 0 0'}}>{hi?'Bundle और वीडियो की खरीदारी वास्तविक वीडियो प्रकाशित होने के बाद ही खुलेगी। अभी ₹49 में केवल Written + Audio मिलेगा।':'Bundle and video checkout stay locked until real lessons are published. Today’s ₹49 purchase includes Written + Audio only.'}</p>
+     </div>
+     {error&&<p role="alert" style={{color:'#ffb2a8',background:'#4a2020',padding:11,borderRadius:9}}>{error}</p>}
+     <button onClick={buy} style={{width:'100%',border:'1px solid #f6d477',borderRadius:12,padding:'15px 20px',background:'linear-gradient(100deg,#a92d24 0%,#d18a22 58%,#f1c75e 100%)',color:'#17191d',fontWeight:950,fontSize:15,letterSpacing:.3,cursor:'pointer',boxShadow:'0 10px 28px #b46c2b40'}}>{hi?'अभी ₹49 में खरीदें · BUY NOW':'BUY NOW · PAY ₹49'}</button>
+     <p style={{fontSize:11,color:'#c3cbd3',lineHeight:1.7,margin:'13px 0 0',textAlign:'center'}}><LockKeyhole size={13} style={{verticalAlign:'middle',marginRight:5,color:'#e9c56e'}}/>{hi?'Cashfree सुरक्षित भुगतान · Gmail sign-in नहीं · भुगतान की server-side पुष्टि के बाद ही एक्सेस':'Secure Cashfree checkout · No Gmail sign-in · Access only after server-side payment verification'}</p>
+    </div>
    </section>
   </div>
  </main>;
