@@ -61,8 +61,8 @@ These PRs were independently rechecked on 2026-12-29 and were open/not merged at
 
 ## Current validation state
 - PR #192 is draft/open and not merged.
-- The dedicated preview workflow is configured. First run failed at setup-node because the repository has no npm lockfile; the cache setting was removed. The next TypeScript run then reported 11 diagnostics in pre-existing files outside this feature: 4 in `functions/api/premium-guides/create-package-order.ts` (in the base Premium Guides code) and 4 in `src/features/business-services/BusinessServicesShowcase.tsx` (introduced by stacked PR #190). It reported no diagnostics in `ExpandedGovernmentServices.tsx`, `MediaStudio.tsx` or `App.tsx`. These unrelated Premium Guides payment and Digital Product Studio files have not been changed here. The workflow was adjusted so the Vite production build runs even when the repo-wide typecheck fails; check the build step separately and keep the known typecheck failures on the consolidated release blocker list.
-- Cloudflare bot confirmed a successful Preview deployment for commit `403ad79` at https://919e1a40.tanshu-online.pages.dev; stable branch preview URL reported as https://feature-expanded-government.tanshu-online.pages.dev. The current branch head is newer than that confirmed deployment, so recheck the bot deployment comment before visual testing against the very latest commit.
+- The dedicated preview workflow is configured. First run failed at setup-node because the repository has no npm lockfile; the cache setting was removed. The next TypeScript run then reported 11 diagnostics in pre-existing files outside this feature: 4 in `functions/api/premium-guides/create-package-order.ts` (in the base Premium Guides code) and 7 in `src/features/business-services/BusinessServicesShowcase.tsx` (introduced by stacked PR #190). It reported no diagnostics in `ExpandedGovernmentServices.tsx`, `MediaStudio.tsx` or `App.tsx`. These unrelated Premium Guides payment and Digital Product Studio files have not been changed here. The workflow was adjusted so the Vite production build runs even when the repo-wide typecheck fails; check the build step separately and keep the known typecheck failures on the consolidated release blocker list.
+- Cloudflare bot confirmed a successful Preview deployment for commit `5f03233` at https://8069b4b5.tanshu-online.pages.dev; stable branch preview URL reported as https://feature-expanded-government.tanshu-online.pages.dev. The current branch head is newer than that confirmed deployment, so recheck the bot deployment comment before visual testing against the very latest commit.
 - Live visual/browser inspection remains pending; no manual payment or Go Live actions have been performed.
 - Do not treat this branch or any listed PR as Production-ready until the final release gate is complete.
 
@@ -70,18 +70,22 @@ These PRs were independently rechecked on 2026-12-29 and were open/not merged at
 ## 2026-12-29 follow-up work — official routing and safeguards
 - Expanded the new directory with official portal actions for Aadhaar, Sarathi, Bihar Smart PDS 2.0/ePOS, Jharkhand Aahar/PDS, NFSA State Food Portals, Bihar ServicePlus RTPS, UP eDistrict, Chhattisgarh eDistrict, Jharsewa, Odisha eDistrict, Tamil Nadu e-Sevai, AP Seva, NHA Ayushman beneficiary, PM-KISAN, PMAY-G, PMAY-U, NSP, e-Shram, EPFO, ECI Voters' Services, Passport Seva, ABHA and Civil Registration System.
 - Added state-filter behavior: State Certificates and Ration Card categories display verified entries for the selected state, or clearly marked payment-disabled pending entries for other States/UTs. Selecting All displays the complete verified directory list.
+- Added official portal mapping for all 36 States/UTs. 34 use the unified service portal URLs listed in DARPG's NeSDA Nov-2025 report; Mizoram and Lakshadweep use the official UMANG aggregator because the report identifies no single unified portal for them. A portal link is not treated as proof that every certificate is available in every district.
 - Added the required Bihar and Jharkhand ration card passbook/RC-print entries as official-portal-only pending exact service confirmation; no false payment mapping.
 - Added Ayushman as a visually highlighted category and separated PMAY Rural and Urban.
 - Added Birth/Death certificate official CRS route with a note that CRS coverage is not uniform across all States/UTs.
 - Added Aadhaar mobile-number update and photo/fingerprint/iris updates as centre-visit services (UIDAI official route only; no false online-only claim).
-- Added One Nation One Ration Card portability and social pension (old-age/widow/disability) routes; social-pension note reflects the 2026 programme renaming and State/UT implementation differences.
+- Added One Nation One Ration Card portability, PM Samajik Sahayata Yojana (formerly NSAP; old-age/widow/disability pension) and DigiLocker issued-document access.
+- Added Aadhaar mobile-number and photo/fingerprint/iris updates as centre-visit-only services; no online-only claim or Tanshu payment route is presented.
 - Video cards are true 9:16 vertical slots. Scroll reveal uses IntersectionObserver with reduced-motion support and a subtle connecting-line animation.
 - Media Studio supports each slot's own English/Hindi title, thumbnail, visibility and HTTPS video URL. Accepted video sources: direct MP4/WebM, YouTube (including Shorts) and Google Drive file links. YouTube embeds use youtube-nocookie; Drive uses its preview endpoint.
-- Dedicated workflow: `.github/workflows/government-services-preview-ci.yml` runs TypeScript check and Vite build. Initial run failed before dependency installation because setup-node npm cache required a lockfile that this repository does not contain; cache setting was removed. A new run is being checked.
+- Dedicated workflow: `.github/workflows/government-services-preview-ci.yml` runs TypeScript check and Vite build. Initial run failed before dependency installation because setup-node npm cache required a lockfile that this repository does not contain; cache setting was removed. Completed run #30 on commit `109c64d` shows TypeScript check failure with 11 diagnostics but Vite production build success. New run #32 is queued for the latest code commit; verify its result before final approval.
 - Existing QuickAadhaarPanServices.tsx, DigitalSevaPage.tsx, DigitalSevaApplicationForm.tsx, serviceCatalog.ts, Cashfree/payment handlers, D1/database and Production settings remain untouched by this follow-up.
 
 ## Official source references used for route verification
 - UMANG trending/State services: https://web.umang.gov.in/
+- DARPG NeSDA Nov-2025 official unified State/UT portal directory: https://www.darpg.gov.in/static/uploads/2026/03/c62fce573ccc5336e26a26d5f51416ae.pdf
+- PIB official 2026 PM Samajik Sahayata Yojana renaming: https://www.pib.gov.in/PressReleasePage.aspx?PRID=2323266
 - Ayushman beneficiary portal and NHA official guidance: https://beneficiary.nha.gov.in/
 - Sarathi: https://sarathi.parivahan.gov.in/
 - Bihar Smart PDS 2.0: https://ar.smartpds.nic.in/login
