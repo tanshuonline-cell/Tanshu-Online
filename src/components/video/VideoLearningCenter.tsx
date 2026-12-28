@@ -14,7 +14,7 @@ interface Props {
 }
 
 const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description:string }> = ({ side, image, title, description }) => (
-  <article className={`vlc-guide-card group relative mx-auto w-full max-w-[230px] overflow-visible rounded-[1.15rem] border border-cyan-300/45 bg-gradient-to-br from-[#101b3b] via-[#11152e] to-[#29142f] p-2.5 shadow-[0_12px_32px_rgba(0,0,0,.35)] transition-all duration-500 hover:-translate-y-2 hover:scale-[1.025] hover:border-fuchsia-300/80 hover:shadow-[0_16px_38px_rgba(34,211,238,.2)] sm:max-w-none ${side==='left'?'sm:rotate-[-2deg]':'sm:rotate-[2deg]'}`}>
+  <article className={`vlc-guide-card group relative mx-auto w-full max-w-[230px] overflow-visible rounded-[1.15rem] border border-cyan-300/45 bg-gradient-to-br from-[#101b3b] via-[#11152e] to-[#29142f] p-2.5 shadow-[0_12px_32px_rgba(0,0,0,.35)] transition-all duration-500 hover:-translate-y-2 hover:scale-[1.025] hover:border-fuchsia-300/80 hover:shadow-[0_16px_38px_rgba(34,211,238,.2)] ${side==='left'?'sm:rotate-[-2deg]':'sm:rotate-[2deg]'}`}>
     <div aria-hidden="true" className="pointer-events-none absolute -inset-2 -z-10 rounded-[1.35rem] border border-cyan-300/20 opacity-70 transition duration-500 group-hover:border-fuchsia-300/50 group-hover:shadow-[0_0_22px_rgba(34,211,238,.22)]" />
     <div className="relative aspect-[5/4] overflow-hidden rounded-xl border border-white/15 bg-gradient-to-br from-blue-950 via-slate-900 to-fuchsia-950">
       {image ? <img src={image} alt={title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"/> : <div className="grid h-full place-items-center text-cyan-100/70"><span className="text-4xl">{side==='left'?'▤':'✦'}</span></div>}
@@ -25,10 +25,10 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:stri
       <h3 className="line-clamp-2 text-[11px] font-extrabold leading-snug text-white sm:text-xs">{title}</h3>
       <p className="mt-1 line-clamp-2 text-[9px] leading-relaxed text-slate-300 sm:text-[10px]">{description}</p>
       <div className="mt-2 flex items-center justify-between gap-2">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-cyan-200/90">Explore guide</span>
+        <span className="text-[8px] font-bold uppercase tracking-wider text-cyan-200/90">COMING SOON</span>
         <span className="grid h-6 w-6 place-items-center rounded-full border border-cyan-200/50 bg-cyan-300/10 text-sm text-cyan-100 transition-all duration-300 group-hover:translate-x-1 group-hover:border-fuchsia-200 group-hover:bg-fuchsia-300/20">↗</span>
       </div>
-      <span className="pointer-events-none absolute -top-8 left-1/2 z-20 -translate-x-1/2 translate-y-1 rounded-lg border border-cyan-200/30 bg-slate-950 px-2.5 py-1.5 text-[9px] font-bold text-white opacity-0 shadow-xl transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">पूरी जानकारी देखें</span>
+      <span className="pointer-events-none absolute -top-8 left-1/2 z-20 -translate-x-1/2 translate-y-1 rounded-lg border border-cyan-200/30 bg-slate-950 px-2.5 py-1.5 text-[9px] font-bold text-white opacity-0 shadow-xl transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">गाइड जल्द उपलब्ध होगी</span>
     </div>
   </article>
 );
