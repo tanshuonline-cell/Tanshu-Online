@@ -340,3 +340,6 @@ Latest design-correction commits:
 - Reuse existing site-media draft/publish and authenticated image-upload endpoints; no SQL, D1, payment/backend or storage-bucket changes are intended. Media Studio JSON parsing is hardened against malformed auxiliary responses.
 - Acceptance pending: CI/build, Cloudflare Preview, owner visual test, Admin thumbnail upload/save/refresh, no-white-screen verification, Digital Seva/Restore tests and desktop/mobile regression.
 - No Go Live, merge or Production deployment without explicit owner approval.
+
+
+- CI trigger correction: the inherited dedicated workflow initially had path filters but did not include this child branch in its push list or PR #193's target branch in its pull_request list, so no run was created on first PR open. Both branch filters have now been extended for this Preview child branch; verify a new Actions run appears before accepting CI status.
