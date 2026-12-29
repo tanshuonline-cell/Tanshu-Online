@@ -423,3 +423,37 @@ Latest design-correction commits:
 - No payment, checkout, Digital Seva, Academy, video-source, database, SQL, migration, storage or production settings were changed.
 - Preview-only follow-up stacked on PR #194 head. CI, Cloudflare Preview deployment and owner desktop/mobile visual verification remain pending; no production merge or deployment is authorized.
 - CI trigger correction for this follow-up: added its push branch and PR #194 base branch to the dedicated preview workflow filters so the new homepage component change is eligible to trigger the check.
+
+## Production readiness gate — cumulative stack PR #190–#195 (2026-12-29)
+
+**Release state: NOT READY / PREVIEW ONLY. No production merge or deployment authorized.**
+
+### Release-chain integrity
+- Current cumulative stack: PR #190 → #191 → #192 → #193 → #194 → #195. All six are open Draft PRs. Preserve the dependency chain; do not merge any child PR independently or skip an ancestor.
+- Current latest child head: `ef289e9a068fabbb2d191ae55bc6975af9f0c6a6` (PR #195). PR #195 is based on PR #194 head `e078f81c6f4c44dd85a54d91ce3a039cc33e2246`.
+- No production deployment, Production D1 write, migration, secret change, Cashfree configuration change, or live payment test is authorized as part of this preparation.
+
+### Payment and revenue protection — hard gate
+- User confirms customers are actively making real payments on the live website. Treat current production checkout, payment verification/webhooks, order records, receipts, customer purchase/access entitlements, restore/recovery, pricing and earning/revenue records as critical live systems.
+- Do not change Cashfree configuration/secrets, payment API endpoints, webhook/verification logic, order schemas/statuses, D1 records, prices, taxes, refund rules, customer identity gates, membership activation, Academy purchase rules, Video Learning Center purchase/unlock/restore, Premium Guides purchase/access/receipt, or Digital Seva payment flow unless the owner gives a separate, explicit instruction after review.
+- No payment backend/API, D1 schema, migration or secret files appear in the changed-file lists of PRs #190–#195. This is only a file-scope observation, not proof that all payment-adjacent customer journeys are safe: PR #193 changes the Academy page's URL-query handoff so a course/action query can open the existing checkout popup; PR #191/#192 move and visually refine Video Learning Center; PR #194 changes Membership card spacing; PR #192 changes the Expanded Government Services customer-facing component. These must receive end-to-end regression checks against the existing production behavior.
+- Await the owner's separate payment-related instructions before making any payment changes. Do not perform real-money test transactions during Preview validation without a specifically approved test plan and safe test mode.
+
+### Existing live functionality inventory to preserve and regression-test
+- Homepage/header/footer, language switching, customer login/access, admin access and Media Studio controls.
+- Existing nine-image Core Services area, Quick Aadhaar/PAN search and Continue workflow, Digital Seva Center, service-specific selection, customer details/consent, payment, document upload, application form/submission, incomplete-payment recovery and restore.
+- Existing government-service catalogue and routes; every Tanshu-fulfilled service must continue through its existing Quick Government Services customer workflow, not be redirected to an external portal as the primary fulfilment path.
+- CSC & Cyber Cafe Toolkit: all seven existing tools, IDs, images, settings, Open Studio/Open Tool actions and protected access.
+- Membership Basic / Advanced / Premium: plan names, prices, durations, included tools, membership access rules and purchase/activation behavior.
+- Video Learning Center: free intro, paid catalog, Cashfree handoff, payment verification, unlock, playback, receipt and restore; no Gmail sign-in gate should be introduced into its checkout.
+- Digital Academy: existing course IDs, prices/MRP/discount/tax calculation, Gmail ownership/mobile entry requirements as currently implemented, Cashfree handoff, payment verification, 365-day access, published lessons, purchased-course library and restore.
+- Premium Guides: first-party `/premium-guides` routes, package pricing, payment, receipts, purchased guide access and recovery.
+- Existing WhatsApp/contact, search, floating customer access, Business Services, Digital Product Studio, document tools, academy and all admin-managed content/media settings.
+- AdSense/policy pages, FAQ discoverability, SEO metadata, canonical links, robots/sitemap and the currently verified Pages/custom-domain setup.
+
+### Current validation evidence and blockers
+- Latest observed GitHub Actions run for the cumulative PR #195 head: run `52459267149`. Dependency installation passed; TypeScript check failed on 11 diagnostics in inherited files: 4 in `functions/api/premium-guides/create-package-order.ts` and 7 in `src/features/business-services/BusinessServicesShowcase.tsx`. Vite production build passed. Do not label CI fully green; resolve or formally isolate these diagnostics and rerun on the final cumulative head.
+- Cloudflare Preview for PR #194 head `e078f81c6f4c44dd85a54d91ce3a039cc33e2246` was confirmed at `https://de98f835.tanshu-online.pages.dev`. This does not include PR #195's spacing/connector change. A fresh Cloudflare Preview matching PR #195's exact final head is still required.
+- Desktop/mobile visual review and interactive regression tests remain outstanding for the full cumulative chain. Do not infer success from source inspection or a successful Vite build.
+- Academy course lesson availability depends on published `academy_course_lessons` records; confirm actual published lessons for each advertised paid course in Preview/Admin before release. Do not fabricate lesson records or video sources.
+- Do not merge or deploy until: final cumulative diff review; CI/typecheck/build decision; exact-head Cloudflare Preview; desktop/mobile visual QA; full existing-flow regression; approved payment-specific test plan; and explicit owner release approval are all recorded.
