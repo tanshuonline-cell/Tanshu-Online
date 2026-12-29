@@ -558,7 +558,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
               <span>Premium Guides</span>
             </button>
             <button
-              onClick={() => setActiveTab('media')}
+              onClick={() => { setActiveTab('media'); window.requestAnimationFrame(() => { const main = document.getElementById('admin-main-content'); if (main) main.scrollTo({ top: 0, behavior: 'smooth' }); }); }}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${activeTab === 'media' ? 'bg-violet-700 text-white shadow-sm' : 'text-slate-400 hover:text-white hover:bg-slate-900'}`}
             >
               <ImageIcon className="w-4 h-4" />
@@ -603,7 +603,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 h-[66dvh] md:h-dvh min-h-0 p-4 sm:p-6 lg:p-8 overflow-y-auto overscroll-contain max-w-7xl">
+      <main id="admin-main-content" className="flex-1 min-w-0 w-0 h-[66dvh] md:h-dvh min-h-0 p-4 sm:p-6 lg:p-8 overflow-y-auto overscroll-contain">
         {activeTab === 'homepage' && <HomepageEditor />}
         {activeTab === 'media' && <MediaStudio />}
         {activeTab === 'academy-finance' && <AcademyFinancePreview />}
