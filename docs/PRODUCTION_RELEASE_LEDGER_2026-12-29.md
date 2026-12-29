@@ -422,3 +422,4 @@ Latest design-correction commits:
 - Repositioned the desktop horizontal connector rail to the vertical midpoint of the video cards so the connector is visually exposed through the spaces between cards rather than running near their top edges. The existing mobile vertical connector treatment, animation and reduced-motion behavior remain unchanged.
 - No payment, checkout, Digital Seva, Academy, video-source, database, SQL, migration, storage or production settings were changed.
 - Preview-only follow-up stacked on PR #194 head. CI, Cloudflare Preview deployment and owner desktop/mobile visual verification remain pending; no production merge or deployment is authorized.
+- CI trigger correction for this follow-up: added its push branch and PR #194 base branch to the dedicated preview workflow filters so the new homepage component change is eligible to trigger the check.
