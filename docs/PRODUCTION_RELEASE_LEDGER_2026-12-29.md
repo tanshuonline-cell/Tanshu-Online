@@ -415,3 +415,97 @@ Latest design-correction commits:
 - Kept all seven tool cards themselves white and unchanged: thumbnails, titles, Hindi descriptions, badges, card order, borders, shadows, Open Studio/Open Tool actions, destinations, IDs, handlers, protected access wrappers and settings remain untouched. Desktop four-plus-three alignment and mobile two-column layout remain unchanged.
 - No Membership, About, Academy, Video Learning Center, payment, customer access, D1, SQL, migration, Media Studio or Production configuration changes are included in this refinement.
 - Preview-only. A fresh Preview deployment and owner visual review on desktop/mobile are required. No merge or Production deployment is authorized.
+
+## 2026-12-29 — Homepage overview video spacing and connector alignment (Preview only)
+- Added clear responsive vertical separation between the three-video row and the existing service-card row in Digital Services & Tools, and between the three-video row and the centered Learn and Earn Academy card in Learn & Grow.
+- Kept both three-slot video groups, their stable slot IDs, admin-managed titles/thumbnails/video URLs/visibility, existing card content, links, actions and section order unchanged.
+- Repositioned the desktop horizontal connector rail to the vertical midpoint of the video cards so the connector is visually exposed through the spaces between cards rather than running near their top edges. The existing mobile vertical connector treatment, animation and reduced-motion behavior remain unchanged.
+- No payment, checkout, Digital Seva, Academy, video-source, database, SQL, migration, storage or production settings were changed.
+- Preview-only follow-up stacked on PR #194 head. CI, Cloudflare Preview deployment and owner desktop/mobile visual verification remain pending; no production merge or deployment is authorized.
+- CI trigger correction for this follow-up: added its push branch and PR #194 base branch to the dedicated preview workflow filters so the new homepage component change is eligible to trigger the check.
+
+## Production readiness gate — cumulative stack PR #190–#195 (2026-12-29)
+
+**Release state: NOT READY / PREVIEW ONLY. No production merge or deployment authorized.**
+
+### Release-chain integrity
+- Current cumulative stack: PR #190 → #191 → #192 → #193 → #194 → #195. All six are open Draft PRs. Preserve the dependency chain; do not merge any child PR independently or skip an ancestor.
+- The earlier recorded PR #195 head `ef289e9a068fabbb2d191ae55bc6975af9f0c6a6` was superseded. The latest code/workflow commits checked in this follow-up are `fdfc00f2d59916667a5caf946c4343bf69120943` and `f9f3e871c5ddee4080beaebbf92ea4148708c7e4`; re-fetch the PR head immediately before any release decision. PR #195 remains based on PR #194 head `e078f81c6f4c44dd85a54d91ce3a039cc33e2246`.
+- No production deployment, Production D1 write, migration, secret change, Cashfree configuration change, or live payment test is authorized as part of this preparation.
+
+### Payment and revenue protection — hard gate
+- User confirms customers are actively making real payments on the live website. Treat current production checkout, payment verification/webhooks, order records, receipts, customer purchase/access entitlements, restore/recovery, pricing and earning/revenue records as critical live systems.
+- Do not change Cashfree configuration/secrets, payment API endpoints, webhook/verification logic, order schemas/statuses, D1 records, prices, taxes, refund rules, customer identity gates, membership activation, Academy purchase rules, Video Learning Center purchase/unlock/restore, Premium Guides purchase/access/receipt, or Digital Seva payment flow unless the owner gives a separate, explicit instruction after review.
+- No payment backend/API, D1 schema, migration or secret files appear in the changed-file lists of PRs #190–#195. This is only a file-scope observation, not proof that all payment-adjacent customer journeys are safe: PR #193 changes the Academy page's URL-query handoff so a course/action query can open the existing checkout popup; PR #191/#192 move and visually refine Video Learning Center; PR #194 changes Membership card spacing; PR #192 changes the Expanded Government Services customer-facing component. These must receive end-to-end regression checks against the existing production behavior.
+- Await the owner's separate payment-related instructions before making any payment changes. Do not perform real-money test transactions during Preview validation without a specifically approved test plan and safe test mode.
+
+### Existing live functionality inventory to preserve and regression-test
+- Homepage/header/footer, language switching, customer login/access, admin access and Media Studio controls.
+- Existing nine-image Core Services area, Quick Aadhaar/PAN search and Continue workflow, Digital Seva Center, service-specific selection, customer details/consent, payment, document upload, application form/submission, incomplete-payment recovery and restore.
+- Existing government-service catalogue and routes; every Tanshu-fulfilled service must continue through its existing Quick Government Services customer workflow, not be redirected to an external portal as the primary fulfilment path.
+- CSC & Cyber Cafe Toolkit: all seven existing tools, IDs, images, settings, Open Studio/Open Tool actions and protected access.
+- Membership Basic / Advanced / Premium: plan names, prices, durations, included tools, membership access rules and purchase/activation behavior.
+- Video Learning Center: free intro, paid catalog, Cashfree handoff, payment verification, unlock, playback, receipt and restore; no Gmail sign-in gate should be introduced into its checkout.
+- Digital Academy: existing course IDs, prices/MRP/discount/tax calculation, Gmail ownership/mobile entry requirements as currently implemented, Cashfree handoff, payment verification, 365-day access, published lessons, purchased-course library and restore.
+- Premium Guides: first-party `/premium-guides` routes, package pricing, payment, receipts, purchased guide access and recovery.
+- Existing WhatsApp/contact, search, floating customer access, Business Services, Digital Product Studio, document tools, academy and all admin-managed content/media settings.
+- AdSense/policy pages, FAQ discoverability, SEO metadata, canonical links, robots/sitemap and the currently verified Pages/custom-domain setup.
+
+### Current validation evidence and blockers
+- Latest completed GitHub Actions run inspected in this follow-up: run `52459990184` (PR #195 merge SHA `5e6f407c32cbcbd704b403ba61e1432e5b7d1941`). Dependency installation and Vite production build passed. TypeScript check failed with 11 diagnostics: 4 in `functions/api/premium-guides/create-package-order.ts` and 7 in `src/features/business-services/BusinessServicesShowcase.tsx`. The 7 Digital Product Studio diagnostics were traced to optional configured-media fields and inconsistent `AppIdea` fields; a narrow non-payment type correction was committed as `fdfc00f2d59916667a5caf946c4343bf69120943`. The 4 remaining diagnostics are in the inherited Premium Guides order-creation API, a payment-adjacent file; it was deliberately not edited because the owner has not authorized payment-code changes. The CI workflow was broadened to trigger for all `src/**` and `functions/**` changes on the relevant Preview branches in commit `f9f3e871c5ddee4080beaebbf92ea4148708c7e4`. No new workflow run was returned for these latest commits at the time of this update. Therefore a fresh CI run on the final head is still required; do not label CI green.
+- Cloudflare confirmed a successful Preview for PR #195 commit `01c3ccc1d2a3d1d0ccbbb964d9e7d0c952b20ef2` at `https://32479035.tanshu-online.pages.dev`. This deployment predates the subsequent Digital Product Studio type correction (`fdfc00f...`) and workflow change (`f9f3e87...`); it is not an exact-head Preview for the latest branch state. A fresh Preview matching the final PR #195 head is still required.
+- Desktop/mobile visual review and interactive regression tests remain outstanding for the full cumulative chain. Do not infer success from source inspection or a successful Vite build.
+- Academy course lesson availability depends on published `academy_course_lessons` records; confirm actual published lessons for each advertised paid course in Preview/Admin before release. Do not fabricate lesson records or video sources.
+- Do not merge or deploy until: final cumulative diff review; CI/typecheck/build decision; exact-head Cloudflare Preview; desktop/mobile visual QA; full existing-flow regression; approved payment-specific test plan; and explicit owner release approval are all recorded.
+
+
+## 2026-12-29 — Latest cumulative release recheck (Preview only)
+
+- Re-fetched PR #190–#195. All six remain open, Draft, and unmerged. Their current dependency chain remains #190 → #191 → #192 → #193 → #194 → #195; PR #195 base SHA still matches PR #194 head `e078f81c6f4c44dd85a54d91ce3a039cc33e2246`.
+- Re-fetched changed-file lists for all six PRs. The cumulative file scope includes homepage/app components, AcademyExperience, VideoLearningCenter, ExpandedGovernmentServices, BusinessServicesShowcase, Media Studio/context, membership/tool sections, workflow and ledger. No payment API, Cashfree webhook/verification, D1 schema/migration, secret, or SQL file appears in these six PR changed-file lists. This does not replace customer-journey regression tests.
+- Confirmed Cloudflare's latest available Preview for the then-current PR #195 head `01c3ccc...` deployed successfully at `https://32479035.tanshu-online.pages.dev`. The newer commits below do not yet have a matching deployment.
+- Corrected seven TypeScript errors in the new Digital Product Studio / Business Services component without touching payment code: typed optional AppIdea media fields and safely handled absent configured tutorial records. Commit: `fdfc00f2d59916667a5caf946c4343bf69120943`.
+- Broadened the Preview workflow's push path filter to cover all `src/**` and `functions/**` changes so future source changes in the cumulative stack are not silently excluded. Commit: `f9f3e871c5ddee4080beaebbf92ea4148708c7e4`. A new Actions run was not yet visible for these commits.
+- The four remaining TypeScript errors are in `functions/api/premium-guides/create-package-order.ts`, which is payment-adjacent. No change was made to that endpoint, Cashfree, payment verification, order state, prices, access entitlements, database, secrets or Production configuration. Owner review/instruction is required before touching that file.
+- The last completed build succeeded, but the TypeScript check failed. The current source correction still needs a fresh full CI run.
+- Manual desktop/mobile visual inspection and interactive end-to-end regression remain outstanding. No real-money test was run. No Production action was performed.
+- Release status remains **NOT READY / PREVIEW ONLY**. Required next gates: fresh CI on the exact latest head; fresh Cloudflare Preview matching that exact head; desktop/mobile inspection; Academy lesson publication verification; full regression of all existing customer/payment-adjacent journeys; owner review of the four inherited payment API diagnostics and any separate payment instructions; then explicit Production approval.
+
+## 2026-12-29 — Ancestor-chain and first-party Premium Guides payment audit (critical blocker)
+
+### Full dependency chain
+- The homepage stack is not only PR #190–#195. PR #190 is based on PR #189 head `a8e21b3a83ddf6d8cac43937fd88943bce15ce79`; PR #189 is based on PR #182 head `e1c66d213e5978710e5dce9c9edc238569b20a37`; PR #182 is based on PR #176 head `b447de8137194ee131e4845cee58851d0f308fd5`.
+- The full cumulative parent chain is PR #176 → #182 → #189 → #190 → #191 → #192 → #193 → #194 → #195. PR #176 is based on `main` at `b43895f1eb46ba8d5516afcb4970c8b97f1815fe`. All these PRs are still open Draft and unmerged.
+- PR #176 introduces Premium Guides package pricing/entitlement APIs and migration `0032_premium_guides_packages.sql`, including root `functions/api/premium-guides/*` endpoints and a separate `premium-guides/functions/api/*` set.
+- PR #182 adds migration `0033_premium_guides_customer_receipts_restore.sql` and implements buyer-name/policy consent, Cashfree verification receipt data, Recovery Code and restore/resume in the standalone Premium Guides app/API tree. Its release notes explicitly state migration 0033 was Preview-only and must not be applied to Production without separate approval.
+- PR #189 adds the first-party `/premium-guides` route by importing `premium-guides/src/App` into the main Tanshu Online app. The PR description says payment/checkout and Restore are not enabled by that integration. PR #190 and later inherit this route.
+- PR #180 is a parallel sibling checkout/receipt/restore PR based on PR #176; PR #183 is a sibling fix based on PR #182 for legacy Premium Guides access lookup. Neither is an ancestor of PR #189 or included in the current stack. Do not merge either independently; review and reconcile their changes before release if needed.
+
+### Verified first-party API mismatch — Production blocker
+- The imported Premium Guides shelf uses the current page origin on `tanshu-online.pages.dev` / `tanshuonline.com` as its API base and calls `/api/premium-guides/create-package-order`, `/api/premium-guides/verify-package-payment`, and `/api/premium-guides/verify-restore-otp`.
+- On the cumulative PR #189 branch, root `functions/api/premium-guides/verify-restore-otp.ts` is absent (GitHub returned 404). The Recovery Code verification endpoint exists only under `premium-guides/functions/api/premium-guides/verify-restore-otp.ts`, which is not the API path used by the first-party main-site route.
+- Root `functions/api/premium-guides/verify-package-payment.ts` returns verified access fields but no receipt object or Recovery Code. The richer receipt/Recovery Code implementation is in the standalone `premium-guides/functions/api/premium-guides/verify-package-payment.ts` tree. Therefore the first-party route cannot yet be assumed to deliver the promised branded receipt and Recovery Code restore flow.
+- The first-party UI sends buyer name and separate terms/refund acceptance to the root create-order endpoint, but the inherited root PR #176 endpoint does not persist those fields. The enhanced buyer/policy persistence is implemented only in the standalone PR #182 API tree. This is a mismatch that must be reconciled before any first-party paid checkout is enabled.
+- Root Premium Guides APIs expect the `PREMIUM_GUIDES_DB` binding. The currently recorded Production bindings are `DB` and `DIGITAL_SEVA_DB`; a production `PREMIUM_GUIDES_DB` binding has not been confirmed. Do not add/change bindings or secrets without the owner's explicit payment-specific instruction.
+- Migrations `0032` and `0033` change Premium Guides schema. Migration 0033 is explicitly Preview-only in the PR #182 notes; no Production D1 migration has been authorized or applied in this release preparation.
+- The four TypeScript TS2367 errors in root `functions/api/premium-guides/create-package-order.ts` remain in this payment-adjacent API. Do not edit or suppress them until the owner gives separate payment-specific instructions and approves the exact behavior-preserving fix.
+- The sibling PR #183 contains additional legacy purchase-token/access lookup handling that is not inherited by PR #189. Its compatibility impact must be reviewed against real legacy purchases before enabling first-party restore.
+
+### Required owner decision before Premium Guides Production release
+- The owner previously stated separate payment-related instructions may follow. Wait for those instructions before changing any Premium Guides checkout/API, Cashfree, payment verification, receipt, Recovery Code, restore, D1 binding, migration, secret or price behavior.
+- Until the root-vs-standalone API mismatch, migrations/binding, legacy access compatibility and four type diagnostics are resolved and tested in Preview, do not enable first-party paid checkout, do not apply Production migrations, and do not merge/deploy this stack.
+- The existing Preview at `https://0f60d5d0.tanshu-online.pages.dev` corresponds to PR #195 runtime/workflow commit `f9f3e871c5ddee4080beaebbf92ea4148708c7e4`; later ledger-only commit(s) do not change runtime. This Preview is not evidence that Premium Guides payment/receipt/restore works end-to-end.
+- Release state remains **NOT READY / PAYMENT FLOW BLOCKED / PREVIEW ONLY**.
+
+### Additional ancestor CI / current Preview status
+- PR #176 head `b447de8137194ee131e4845cee58851d0f308fd5` has completed CI runs. The Premium Guides Preview Build workflow succeeded, but the TypeScript workflows failed on the same four TS2367 comparisons in root `functions/api/premium-guides/create-package-order.ts` (lines 49–52). The failures were repeated across the Media Studio, Digital Seva and general Build/Type Check workflows; no fix was applied because this is payment-adjacent code.
+- PR #182 head `e1c66d213e5978710e5dce9c9edc238569b20a37` and PR #189 head `a8e21b3a83ddf6d8cac43937fd88943bce15ce79` have no GitHub Actions runs returned for their exact heads. Their Cloudflare Preview comments show successful deployments for the main site at `https://dd3d6cf7.tanshu-online.pages.dev` (PR #182) and `https://6ccdccc8.tanshu-online.pages.dev` (PR #189). Those previews do not prove first-party purchase/receipt/restore works.
+- The latest current PR #195 branch head is `bbb7f603936eb819edf0c3ad7fb7e82b0d65152d`; this last commit only updates this release ledger. The latest Cloudflare Preview for the runtime/workflow source commit `f9f3e871c5ddee4080beaebbf92ea4148708c7e4` succeeded at `https://0f60d5d0.tanshu-online.pages.dev`. This Preview includes the Digital Product Studio type correction and broadened workflow source filter; it does not validate checkout/restore or substitute for a fresh CI run.
+- No Actions run is currently returned for the latest PR #195 head after the source/workflow commits. The exact latest full typecheck/build result therefore remains unverified. Do not infer that the seven Digital Product Studio diagnostics are fixed until a new CI run confirms it.
+- The first-party Premium Guides payment/receipt/restore mismatch above is a release-blocking issue even if the visual Preview looks correct. The homepage stack is not Production-ready.
+
+## 2026-12-29 — Premium Guides work isolated into a dedicated stacked Preview PR
+
+- To keep the homepage spacing/connector PR #195 scope clean, the new first-party Premium Guides checkout integration is carried in child PR #196, based on PR #195. The implementation branch is `feature/premium-guides-tanshu-online-integration-preview-2026-12-29`.
+- PR #195 retains the homepage/video-spacing work and general Preview CI coverage. Payment-related API and Premium Guides UI changes are not part of PR #195's runtime diff; they are isolated in PR #196 for focused review and Preview validation.
+- This is a branch-scope organization only. No Production changes, D1 writes, migrations, Cashfree mode changes, or secret changes were made.

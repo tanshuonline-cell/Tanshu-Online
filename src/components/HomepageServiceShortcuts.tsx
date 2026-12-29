@@ -313,7 +313,7 @@ export const HomepageIntroOverview: React.FC<{
      </div>
      {group.id==='digital-tools'&&<HomepageVerticalVideoSlots mediaKey="homepage.explore-possible-videos" defaults={OVERVIEW_EXPLORE_VIDEO_DEFAULTS} isHindi={isHindi}/>}
      {group.id==='learn-grow'&&<HomepageVerticalVideoSlots mediaKey="homepage.learn-grow-videos" defaults={OVERVIEW_ACADEMY_VIDEO_DEFAULTS} isHindi={isHindi}/>}
-     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+     <div className="mt-10 grid gap-3 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
       {group.cards.map((card,index)=><article key={card.id} className={'overview-card flex min-h-[250px] flex-col rounded-2xl border border-amber-100/20 bg-gradient-to-br from-[#1b2d4b] via-[#25213f] to-[#421f39] p-4 shadow-[0_16px_35px_-24px_rgba(0,0,0,.9)] sm:p-5 ' + (group.id === 'learn-grow' ? 'w-full max-w-[440px] lg:col-start-2' : 'w-full')} data-overview-card data-side={index%2===0?"left":"right"} style={{transitionDelay:(index*90)+'ms'}}>
        <div className="flex items-center justify-between gap-3"><span className="overview-icon grid h-10 w-10 place-items-center rounded-xl border border-amber-200/40 bg-gradient-to-br from-amber-200/20 to-rose-300/10 text-amber-200 shadow-[0_7px_20px_rgba(245,190,75,.13)]">{card.icon}</span><span className="text-[10px] font-black tracking-[.2em] text-amber-300">{String(index+1).padStart(2,'0')}</span></div>
        <h4 style={{fontFamily:"'Plus Jakarta Sans', 'Mukta', sans-serif",fontWeight:750,letterSpacing:"-.02em"}} className="overview-card-title mt-4 text-base leading-6 text-amber-200 sm:text-lg">{isHindi?card.hindi:card.title}</h4>
@@ -327,7 +327,7 @@ export const HomepageIntroOverview: React.FC<{
   </div>
   <style>{`
    .overview-video-rail { position:relative; isolation:isolate; }
-   .overview-video-rail::before { content:""; position:absolute; z-index:0; left:8%; right:8%; top:19px; height:2px; background:linear-gradient(90deg,transparent,#d9b66d 12%,#f4d995 50%,#d9b66d 88%,transparent); background-size:220% 100%; animation:overview-video-link-flow 4.8s linear infinite; box-shadow:0 0 12px rgba(238,195,104,.38); }
+   .overview-video-rail::before { content:""; position:absolute; z-index:0; left:8%; right:8%; top:50%; transform:translateY(-50%); height:2px; background:linear-gradient(90deg,transparent,#d9b66d 12%,#f4d995 50%,#d9b66d 88%,transparent); background-size:220% 100%; animation:overview-video-link-flow 4.8s linear infinite; box-shadow:0 0 12px rgba(238,195,104,.38); }
    @keyframes overview-video-link-flow { from { background-position:100% 0; } to { background-position:-120% 0; } }
    @media (max-width:639px) { .overview-video-rail::before { left:50%; right:auto; top:1%; bottom:1%; width:2px; height:auto; background:linear-gradient(180deg,transparent,#d9b66d 12%,#f4d995 50%,#d9b66d 88%,transparent); background-size:100% 220%; animation:overview-video-link-flow-vertical 4.8s linear infinite; } }
    @keyframes overview-video-link-flow-vertical { from { background-position:0 100%; } to { background-position:0 -120%; } }
