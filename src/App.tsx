@@ -698,8 +698,11 @@ function AppContent() {
         {/* Preserved Build Your Business for the Digital World showcase and its existing demo flows. */}
         <BusinessServicesShowcase />
 
-        {/* New academy entry immediately above the existing CSC toolkit. */}
+        {/* Free practical video preview sits immediately above the existing Academy entry; Academy thumbnail and Explore All Courses stay untouched. */}
+        <HomepageLearningVideoShowcase variant="free" introVideo={freeIntroVideo} onOpenCourse={(courseId, action = 'about') => navigateTo('academy', '/academy?course=' + encodeURIComponent(courseId) + '&action=' + action)} />
+        {/* Existing Tanshu Online Digital Academy entry and its thumbnail / Explore All Courses remain unchanged. */}
         <AcademyHomePromos placement="primary" onOpen={() => navigateTo('academy', '/academy')} />
+        {/* Four-card paid guide row below Academy: three existing Academy courses plus Call History marked Coming Soon until its own course/checkout is confirmed. */}
         <HomepageLearningVideoShowcase variant="catalog" introVideo={freeIntroVideo} onOpenCourse={(courseId, action = 'about') => navigateTo('academy', '/academy?course=' + encodeURIComponent(courseId) + '&action=' + action)} />
 
         {/* Ready-to-use studios and active tools appear immediately after the hero. */}
