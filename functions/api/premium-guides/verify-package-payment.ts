@@ -11,7 +11,9 @@ async function sendPaymentConfirmationEmail(env:Env,db:any,details:{orderId:stri
  if(!apiKey||!fromEmail)return 'not_configured';
  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(fromEmail)||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(details.email))return 'failed';
  const fromName=String(env.RESEND_FROM_NAME||'Tanshu Online').trim().slice(0,80)||'Tanshu Online';
- const claimed=await db.prepare("INSERT INTO premium_guide_payment_email_log (order_id,recipient_email,status) VALUES (?,?,'SENDING') ON CONFLICT(order_id) DO NOTHING").bind(details.orderId,details.email).run();
+ let claimed:any;
+ try{claimed=await db.prepare("INSERT INTO premium_guide_payment_email_log (order_id,recipient_email,status) VALUES (?,?,'SENDING') ON CONFLICT(order_id) DO NOTHING").bind(details.orderId,details.email).run();}
+ catch{return 'not_configured';}
  if(Number(claimed?.meta?.changes||0)!==1){
   const existing=await db.prepare('SELECT status FROM premium_guide_payment_email_log WHERE order_id=? LIMIT 1').bind(details.orderId).first();
   if(String(existing?.status||'')==='SENT')return 'already_sent';
