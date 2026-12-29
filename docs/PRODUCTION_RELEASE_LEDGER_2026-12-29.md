@@ -327,3 +327,63 @@ Latest design-correction commits:
 - Logged TypeScript failures are outside the Quick Government Services component: functions/api/premium-guides/create-package-order.ts lines 49–52 compare a narrowed written_audio type against video, bundle, written_to_video and video_to_written; src/features/business-services/BusinessServicesShowcase.tsx lines 147–149 read hindiTitle/title/imageUrl/videoUrl from a value inferred as {}; lines 179–181 read imageUrl/hindiTitle/hindiDescription from AppIdea although the type exposes hiTitle/hiDescription and no imageUrl.
 - Do not conceal these failures, skip the TypeScript gate, or casually patch them as part of the Quick Government Services fix. During cumulative PR #190/#191/#192 reconciliation, identify the owning approved changes and correct each type issue in its proper scope, then rerun full CI. The owner-approved Quick Government Services UI Preview result remains recorded separately from CI status.
 - Production remains blocked until TypeScript check and production build pass on the final cumulative release head.
+
+
+## 2026-12-29 follow-up — Explore What's Possible and Learn & Grow homepage layout (Preview only)
+- Child branch `feature/homepage-explore-learn-video-slots-2026-12-29` is based on the current PR #192 head, preserving the previous Expanded Government Services work in the dependency chain.
+- Explore What's Possible: exactly two independently managed 9:16 portrait video slots above Digital Services & Tools. Admin controls include title, Hindi title, thumbnail upload, video URL and visibility.
+- Digital Services & Tools: rename Explore CSC Tools to CSC Smart Tools; retain Sarkari Talk; add Digital Seva Center as the third card. Restore / Resume Form remains available as a secondary action on that card.
+- Learn & Grow: retain the heading and only the Learn and Earn Academy card, with two Admin-managed 9:16 portrait video slots above it.
+- Remove the homepage Our Core Services strip and Build Your Business group inside Explore What's Possible. Preserve the separate Build Your Business for the Digital World / Digital Product Studio showcase and its demos.
+- Remove only the lower duplicate homepage Digital Seva entry panel. Digital Seva route, form, payment, uploads, receipts and Restore/Resume implementation remain unchanged; Restore / Resume moves to the overview card.
+- Preserve Premium Guides, Document & Learning Showcase, Government Services Guide, Video Learning Center, Build Your Business for the Digital World, Build the Digital Product You Imagine, Tanshu Online Digital Academy, CSC & Cyber Cafe Toolkit, Membership and all later sections.
+- Reuse existing site-media draft/publish and authenticated image-upload endpoints; no SQL, D1, payment/backend or storage-bucket changes are intended. Media Studio JSON parsing is hardened against malformed auxiliary responses.
+- Acceptance pending: CI/build, Cloudflare Preview, owner visual test, Admin thumbnail upload/save/refresh, no-white-screen verification, Digital Seva/Restore tests and desktop/mobile regression.
+- No Go Live, merge or Production deployment without explicit owner approval.
+
+
+- CI trigger correction: the inherited dedicated workflow initially had path filters but did not include this child branch in its push list or PR #193's target branch in its pull_request list, so no run was created on first PR open. Both branch filters have now been extended for this Preview child branch; verify a new Actions run appears before accepting CI status.
+
+
+- CI verification on code head `7ac9a89633dc71eae6fc0536f00513f9c0ed31e5`, run [52415870710](https://github.com/tanshuonline-cell/Tanshu-Online/actions/runs/52415870710): dependencies installed and Vite production build passed. TypeScript check remains failed only on the already-recorded unrelated Premium Guides and BusinessServicesShowcase type errors; the transient App `media` reference introduced during section removal was restored in this code head and no longer appears in the TypeScript error list. No new TypeScript errors were reported in the new overview or Media Studio code.
+- The earlier run [52415757067](https://github.com/tanshuonline-cell/Tanshu-Online/actions/runs/52415757067) also confirmed Vite production build success and exposed the temporary App media-hook removal; that was corrected before the run above.
+- Cloudflare Preview visual/browser and Admin image-upload/Save Preview/refresh tests have not been independently performed. Keep the Preview acceptance gate open; do not claim the white-screen issue is resolved until the owner tests photo save on the actual Preview site.
+
+
+## 2026-12-29 follow-up — Three connected video slots in Explore What’s Possible and Learn & Grow (Preview only)
+- Owner approved the follow-up layout change after confirming the scope: increase both homepage video groups from two to three independent 9:16 slots.
+- Explore What’s Possible video titles: CSC Smart Tools, Sarkari Talk, and Digital Seva Center. The three slots use a connected graphic rail with animated line treatment and spacing; existing Digital Services & Tools service cards remain below with breathing room.
+- Learn & Grow also has three independent 9:16 video slots with a connected graphic rail; the Learn and Earn Academy card is centered beneath the video row with clear spacing.
+- Media Studio controls are expanded to three slots per group and merge existing saved slot settings by stable IDs so existing first and second slot settings are retained while the third slot is added. No media publish action is taken.
+- Premium Guides and Document & Learning Showcase are outside the intended change scope and must remain unchanged. This is Preview-only; CI and Cloudflare Preview visual verification remain pending. Production remains untouched.
+
+## 2026-12-29 — Premium video preview and Academy-linked video catalogue (Preview branch only)
+- Added a compact premium video preview in the Learn & Grow group, immediately above the existing Learn and Earn Academy card. It reuses the existing active Free Intro Video where available and presents the three Academy course cards for Mobile Security, Jio Usage Statement and College Guide, and WhatsApp Security.
+- Added a separate full-width video catalogue immediately after the existing primary Academy promo and before ReadyToUseTools / CSC & Cyber Cafe Toolkits. It contains the existing Free Intro Video, the three paid Academy course entries, and the fourth Call History Delete Permanently – Real Guide card marked Coming Soon.
+- The three paid cards route to existing Academy course IDs and existing Academy About / Buy Now UI. Buy Now opens the existing Academy course checkout path (/api/academy/create-order, existing Cashfree SDK handoff, existing payment verification and 365-day course access). No new payment implementation was added.
+- Updated the Jio course display title to the owner-corrected wording “Jio Usage Statement and College Guide”; the course ID and existing configured Academy price remain unchanged.
+- The Call History Coming Soon description explicitly distinguishes local phone call-history deletion from telecom-provider records and does not claim that deleting a phone log erases carrier records.
+- Payment-related API files, Cashfree handlers, Academy order creation/verification endpoints, D1/SQL, database schemas, payment-order records and customer access records were not changed. Existing Video Learning Center checkout and unlock handlers were not changed.
+- Source-level checks confirmed the teaser and full catalogue placements, Academy route query handling, Jio title, and absence of malformed JSX in the edited homepage source. CI, Cloudflare Preview deployment, responsive visual checks, course About/Buy Now handoff, and real payment/access regression tests remain pending. Do not claim those tests passed.
+- This remains Preview-only. No production merge or deployment is authorized.
+
+- Additional readiness limitation: the Academy lesson API and migrations show that lesson playback depends on separately published rows in academy_course_lessons. The current GitHub source inspection cannot read the production D1 lesson rows, and the public API endpoint was not accessible to the web inspection tool in this session. Therefore, do not claim the three courses have published/playable lessons until each course is checked in Preview/Admin and a published lesson is confirmed. This UI work does not create or fabricate lesson records or YouTube sources.
+
+
+### 2026-12-29 — Homepage video layout correction (Preview branch only)
+- Removed the newly added paid-video teaser from the existing Learn & Grow group. The original Learn & Grow video slots and the Learn and Earn Academy card remain in their prior positions and structure.
+- Moved the Free Intro Video into its own visual section immediately above the existing Tanshu Online Digital Academy / Learn & Earn Academy entry. The existing Academy promo thumbnail and Explore All Courses control were not changed.
+- Kept the separate “Learn with Practical Video Guides” row immediately below the Academy entry, with exactly four visible cards: the three existing Academy courses (Mobile Security, Jio Usage Statement and College Guide, WhatsApp Security) plus Call History Delete Permanently – Real Guide.
+- The Call History course was checked against the Academy course definitions in source: no dedicated course ID, configured checkout mapping, or separate purchase path was found. It therefore remains Coming Soon; its card now has a video icon and visible but disabled About / Buy Now controls so no non-existent checkout can be triggered.
+- The three existing paid courses continue to use the same Academy course IDs and existing About / Buy Now routing. No payment, Cashfree, order, access, D1, SQL, or migration code was changed.
+- Source-level placement/content checks were repeated after the correction. Build/CI, live Preview deployment, visual/responsive review, actual lesson publication, checkout handoff, and payment/access regression tests are still pending. This remains Preview-only; production is untouched.
+
+
+## 2026-12-29 — Free video pair, animated catalogue rails and course return navigation (Preview only)
+- Kept the existing premium Free Practical Videos section background, gradients, glow accents and overall card treatment; expanded the section to show two video cards with the owner-approved second title “Start Learning & Growing with Tanshu Online”.
+- The second card reuses an already configured Academy intro video source for `mobile-security` when one exists. If that source is not configured, it displays the approved title and an explicit source-not-configured message; no video URL or content is fabricated. Admin Media Studio can configure the existing Academy intro source.
+- Added a subtle animated emerald/cyan/violet divider between the two free cards and premium animated rail/glint treatment visible in the gaps between the four existing paid-guide cards. Responsive orientation adapts on narrow screens, and all new rail animations respect `prefers-reduced-motion: reduce`.
+- Added a “Close · Back to Guides” action to the Academy course details view. It returns directly to the homepage “Learn with Practical Video Guides” section; the existing “Back to All Courses” action and Academy exploration remain available. Both About and Buy Now continue using the existing course IDs and checkout path.
+- No course IDs, prices, payment APIs, Cashfree handlers, D1/SQL, migrations, lesson records, or production settings were changed. Preview-only; build, visual review and owner testing remain required. Production remains untouched.
+
+- Source guard refinement: the second free-video player is rendered only when the configured Academy intro URL resolves to a valid YouTube video ID supported by the existing FreeIntroVideoCard. Other/missing URL formats retain the clearly labelled source-not-configured placeholder rather than rendering an empty player.
