@@ -637,3 +637,25 @@ Latest design-correction commits:
 - Browser-based visual and interactive regression is still blocked. The installed website-qa skill requires the TinyFish browser automation tool with skill="website-qa", but the connected run_web_automation tool's accepted skill enum does not include website-qa; the call is rejected before a browser session starts. Earlier wallet inspection also reported insufficient balance (-$0.20), and no browser session was created. Do not claim desktop/mobile visual QA passed; do not bypass the required QA workflow or top up automatically.
 - Desktop/mobile visual layout, Admin media save/refresh, interactive navigation, public reader opening, and no-payment customer journeys remain pending. Payment/restore end-to-end is not tested; do not create any order unless a matching Cashfree Sandbox configuration is confirmed and the owner separately approves the test.
 - No Production merge/deployment, Production D1/SQL/migration, secret/configuration change, or payment write was performed. Email remains intentionally deferred because RESEND_FROM_EMAIL is absent. Release remains NOT READY until rendered desktop/mobile and interactive Preview regression are completed and the owner performs the final Preview acceptance test.
+
+
+## 2026-12-29 consolidated release candidate PR #202
+
+This section supersedes earlier validation snapshots above for the consolidated candidate.
+
+- Consolidated candidate PR: https://github.com/tanshuonline-cell/Tanshu-Online/pull/202
+- Branch: `release/premium-guides-homepage-2026-12-29`
+- Candidate code commit validated: `baf349e65d0c8e7b4018b7d71a2d891ed0426279`
+- Base: `main` at `b43895f1eb46ba8d5516afcb4970c8b97f1815fe`
+- Includes the dependency chain #176 → #182 → #189 → #190 → #191 → #192 → #193 → #194 → #195 → #196 → #197 → #198 → #199 → #200 → #201.
+- PR #175 remains excluded. Payment email remains disabled until a verified sending domain and sender address are configured.
+- Exact-head GitHub Actions on candidate code commit `baf349e` all passed:
+  - Build and Type Check — success (TypeScript + Vite production build).
+  - Media Studio Preview Type Check — success (TypeScript + Vite production build).
+  - Digital Seva Preview Build and Type Check — success (TypeScript + Vite production build).
+  - Premium Guides Preview Build — success (isolated app TypeScript + Vite production build).
+- The first Premium Guides run exposed one unused `BookOpen` import in `premium-guides/src/PremiumGuidesShelf.tsx`; it was removed on the release branch. The four checks above passed on the resulting exact code commit.
+- PR #201 Admin 9:16 upload Preview was manually tested and confirmed by the owner. The consolidated PR's separate Cloudflare Preview deployment URL and full desktop/mobile smoke tests are still unverified; do not infer them from GitHub CI.
+- Migration review: `0032` and `0033` target the dedicated Premium Guides catalogue DB; `0034` and `0035` target the main Tanshu Online DB. Preview schema changes were previously applied to Preview only. Production application state for these migrations and the Production `PREMIUM_GUIDES_DB` binding remain unverified. Production `DB` is known to be the main Tanshu Online database, but that alone is insufficient for Premium Guides, whose API requires both `DB` and `PREMIUM_GUIDES_DB`.
+- No Production merge, deployment, migration, SQL, binding/secret update, Cashfree live call, payment/order write, or customer-data operation has been performed.
+- Next gates: confirm the consolidated Cloudflare Preview URL and perform desktop/mobile customer-flow regression; verify Production D1 binding targets and current migration state with a backup/rollback plan; complete Sandbox checkout/verification/receipt/guide-specific access/restore checks. Only then consider Production merge and deployment.
