@@ -23,19 +23,15 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:stri
     </div>
     <div className="px-1 pb-1 pt-2">
       <h3 className="line-clamp-2 text-[11px] font-extrabold leading-snug text-white sm:text-xs">{title}</h3>
-      <p className="mt-1 line-clamp-2 text-[9px] leading-relaxed text-slate-300 sm:text-[10px]">{description}</p>
+      <p className={`mt-1 ${highlights?.length ? 'line-clamp-1 text-[8px] sm:text-[9px]' : 'line-clamp-2 text-[9px] sm:text-[10px]'} leading-relaxed text-slate-300`}>{description}</p>
       {highlights?.length ? (
-        <div className="mt-2.5 rounded-lg border border-amber-200/35 bg-slate-950/55 p-2">
-          <div className="mb-1.5 flex items-center justify-between gap-1">
-            <span className="text-[7px] font-black tracking-[.12em] text-amber-200">3 GUIDES INSIDE</span>
-            <span className="rounded-full bg-rose-400/15 px-1.5 py-0.5 text-[7px] font-black text-rose-200">SAMPLE PREVIEW</span>
-          </div>
-          <div className="flex flex-wrap gap-1">
+        <div className="mt-1.5 rounded-md border border-amber-200/30 bg-slate-950/45 px-1.5 py-1.5">
+          <div className="flex items-center justify-center gap-1 whitespace-nowrap">
             {highlights.map((item, index) => (
-              <span key={item} className={`rounded-full border px-1.5 py-1 text-[8px] font-extrabold leading-none ${index===0?'border-cyan-200/35 bg-cyan-300/10 text-cyan-100':index===1?'border-amber-200/35 bg-amber-300/10 text-amber-100':'border-fuchsia-200/35 bg-fuchsia-300/10 text-fuchsia-100'}`}>{item}</span>
+              <span key={item} className={`shrink-0 rounded-full border px-1.5 py-1 text-[7px] font-extrabold leading-none tracking-tight ${index===0?'border-cyan-200/35 bg-cyan-300/10 text-cyan-100':index===1?'border-amber-200/35 bg-amber-300/10 text-amber-100':'border-fuchsia-200/35 bg-fuchsia-300/10 text-fuchsia-100'}`}>{item}</span>
             ))}
           </div>
-          <p className="mt-1.5 text-[7px] leading-snug text-slate-300">Real document formats · Sample previews</p>
+          <p className="mt-1 text-center whitespace-nowrap text-[6.5px] leading-none text-slate-300">Real document samples · Complete supporting-document checklist</p>
         </div>
       ) : null}
       <div className="mt-3 flex items-center justify-between gap-2">
@@ -163,7 +159,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                 side="left"
                 image={media['vlc-guide:documents']?.imageUrl}
                 title={isHindi ? (media['vlc-guide:documents']?.hindiTitle || 'All Document List') : (media['vlc-guide:documents']?.title || 'All Document List')}
-                description={isHindi ? (media['vlc-guide:documents']?.hindiDescription || 'असली दस्तावेज़ों के नमूने और supporting documents की पूरी चेकलिस्ट') : (media['vlc-guide:documents']?.description || 'Real document samples and a complete supporting-document checklist')}
+                description={isHindi ? 'एड्रेस, पिता का नाम और C/O अपडेट' : 'Address, Father Name & C/O Update'}
                 highlights={isHindi ? ['एड्रेस अपडेट', 'पिता का नाम', 'C/O अपडेट'] : ['Address Update', 'Father Name', 'C/O Update']}
                 actionLabel={isHindi ? 'अभी खोलें' : 'OPEN NOW'}
                 onClick={() => { window.history.pushState({}, '', '/document-library' + window.location.search); window.dispatchEvent(new PopStateEvent('popstate')); }}
