@@ -6,8 +6,11 @@ const out=(d:unknown,s=200,o='')=>new Response(JSON.stringify(d),{status:s,heade
 export async function onRequestOptions({request}:{request:Request}){const o=request.headers.get('Origin')||'';if(!allowed(o))return new Response(null,{status:403});return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':o,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'600','Vary':'Origin'}});}
 export async function onRequestPost({request,env}:{request:Request;env:Env}){
  const origin=request.headers.get('Origin')||'';if(!allowed(origin))return out({success:false,error:'Origin not allowed.'},403,origin);
+ const db=env.PREMIUM_GUIDES_DB;
  const secret=String(env.ADMIN_SECRET_TOKEN||'');
  if(!db||!secret||secret.includes('YOUR_'))return out({success:false,error:'Secure recovery is not configured.'},503,origin);
+ try{await db.prepare('SELECT customer_name,terms_policy_version,refund_policy_version FROM premium_guide_package_orders LIMIT 1').first();}
+ catch{return out({success:false,code:'PREVIEW_MIGRATION_REQUIRED',error:'Premium Guides Preview database migration 0033 is required before recovery.'},503,origin);}
  try{
   const body=await request.json() as any;
   const name=String(body.customerName||'').trim().replace(/\s+/g,' ').slice(0,120);
