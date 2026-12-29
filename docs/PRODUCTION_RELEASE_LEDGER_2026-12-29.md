@@ -368,3 +368,12 @@ Latest design-correction commits:
 - This remains Preview-only. No production merge or deployment is authorized.
 
 - Additional readiness limitation: the Academy lesson API and migrations show that lesson playback depends on separately published rows in academy_course_lessons. The current GitHub source inspection cannot read the production D1 lesson rows, and the public API endpoint was not accessible to the web inspection tool in this session. Therefore, do not claim the three courses have published/playable lessons until each course is checked in Preview/Admin and a published lesson is confirmed. This UI work does not create or fabricate lesson records or YouTube sources.
+
+
+### 2026-12-29 — Homepage video layout correction (Preview branch only)
+- Removed the newly added paid-video teaser from the existing Learn & Grow group. The original Learn & Grow video slots and the Learn and Earn Academy card remain in their prior positions and structure.
+- Moved the Free Intro Video into its own visual section immediately above the existing Tanshu Online Digital Academy / Learn & Earn Academy entry. The existing Academy promo thumbnail and Explore All Courses control were not changed.
+- Kept the separate “Learn with Practical Video Guides” row immediately below the Academy entry, with exactly four visible cards: the three existing Academy courses (Mobile Security, Jio Usage Statement and College Guide, WhatsApp Security) plus Call History Delete Permanently – Real Guide.
+- The Call History course was checked against the Academy course definitions in source: no dedicated course ID, configured checkout mapping, or separate purchase path was found. It therefore remains Coming Soon; its card now has a video icon and visible but disabled About / Buy Now controls so no non-existent checkout can be triggered.
+- The three existing paid courses continue to use the same Academy course IDs and existing About / Buy Now routing. No payment, Cashfree, order, access, D1, SQL, or migration code was changed.
+- Source-level placement/content checks were repeated after the correction. Build/CI, live Preview deployment, visual/responsive review, actual lesson publication, checkout handoff, and payment/access regression tests are still pending. This remains Preview-only; production is untouched.
