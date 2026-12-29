@@ -220,15 +220,18 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/60 to-black/40 flex flex-col items-center justify-center p-6 text-center">
-                    <div className="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center mb-3 backdrop-blur-xs">
-                      <Lock className="w-6 h-6" />
+                    <div className="w-12 h-12 rounded-full bg-amber-400/20 border border-amber-300/70 text-amber-200 flex items-center justify-center mb-3 shadow-[0_0_24px_rgba(251,191,36,.22)] backdrop-blur-xs">
+                      <Play className="w-5 h-5 fill-current ml-0.5" />
                     </div>
-                    <div className="text-base font-extrabold text-white mb-1">
+                    <div className="text-[15px] sm:text-base font-black uppercase tracking-wide text-amber-200 mb-2 drop-shadow-md">
                       Full Premium Masterclass
                     </div>
-                    <p className="text-xs text-slate-300 max-w-sm mb-4 leading-relaxed">
-                      Complete Full HD practical training, step-by-step portal filing, and download files. Zero preview clips — unlock verified access below.
+                    <p className="text-xs sm:text-sm font-semibold text-white max-w-sm mb-4 leading-relaxed drop-shadow-md">
+                      Complete Full HD Practical Training • Step-by-Step Portal Filing • Download Files
                     </p>
+                    <div className="mb-3 rounded-full border border-amber-200/35 bg-slate-950/55 px-3 py-1 text-[9px] font-extrabold uppercase tracking-[.16em] text-amber-100">
+                      Unlock to Play • Verified Access
+                    </div>
                     {originalPrice && discountPercent > 0 && (
                       <div className="mb-3 flex flex-wrap items-center justify-center gap-2 text-xs">
                         <span className="font-black text-amber-300">₹{price}</span>
