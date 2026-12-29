@@ -61,6 +61,8 @@ function AppContent() {
       const requestedPath = (event as CustomEvent<{ path?: string }>).detail?.path;
       if (requestedPath && requestedPath.startsWith('/') && !requestedPath.startsWith('//')) {
         window.history.pushState({}, '', requestedPath);
+        // A new first-party page must always start at its own top, not inherit the homepage's scroll offset.
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       }
       setClientRoutePath(window.location.pathname);
     };
