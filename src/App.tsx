@@ -700,7 +700,7 @@ function AppContent() {
 
         {/* New academy entry immediately above the existing CSC toolkit. */}
         <AcademyHomePromos placement="primary" onOpen={() => navigateTo('academy', '/academy')} />
-        <HomepageLearningVideoShowcase variant="catalog" introVideo={freeIntroVideo} isHindi={false} onOpenCourse={(courseId, action = 'about') => navigateTo('academy', '/academy?course=' + encodeURIComponent(courseId) + '&action=' + action)} />
+        <HomepageLearningVideoShowcase variant="catalog" introVideo={freeIntroVideo} onOpenCourse={(courseId, action = 'about') => navigateTo('academy', '/academy?course=' + encodeURIComponent(courseId) + '&action=' + action)} />
 
         {/* Ready-to-use studios and active tools appear immediately after the hero. */}
         <ReadyToUseTools onOpenTool={handleOpenTool} />
