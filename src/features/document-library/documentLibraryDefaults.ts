@@ -245,6 +245,7 @@ B. केवल सरकारी/ऑफिशियल दिखने के 
     hindiDescription: 'UIDAI List IV में विदेशी नागरिकों के लिए अलग श्रेणियाँ हैं; इन्हें भारतीय निवासी के सामान्य PoA विकल्प न समझें। (1) OCI cardholder: वैध foreign passport के साथ OCI card PoI/PDB के लिए सूचीबद्ध है, direct PoA नहीं; पते के लिए List IV में लागू address-document श्रेणी का PoA दें। (2) नेपाल/भूटान के नागरिक: सूची में दिया passport या समान पते वाले निर्धारित दो दस्तावेज़ (citizenship certificate, voter ID या सीमित अवधि वाला Mission photo ID) उनकी विशेष श्रेणी के प्रमाण हैं; तालिका में ये अपने-आप direct PoA नहीं हैं। लागू PoA के लिए ऊपर दी गई address-document सूची भी लागू होती है। (3) अफगानिस्तान, बांग्लादेश और पाकिस्तान के निर्धारित अल्पसंख्यक समुदायों के पात्र Long-Term Visa धारक: valid LTV सूची में है; PoA के लिए लागू address-document नियम भी देखें। (4) अन्य विदेशी नागरिक: valid visa के साथ foreign passport direct PoA नहीं है। (5) वैध FRRO/FRO Registration Certificate या Residential Permit विदेशी नागरिकों के लिए PoA है, लेकिन OCI, LTV और नेपाल/भूटान श्रेणियों के लिए नहीं। आवेदन से पहले अपना immigration status, सही category और List IV की notes जरूर जाँचें।',
     officialUrl: UIDAI_POA_PDF
   },
+  {
     id: 'poa-father-name-preserve',
     title: '22. Will My Father’s Name Remain When I Update My Address?',
     hindiTitle: '22. Address Update करने पर पिता का नाम रहेगा या हट जाएगा?',
