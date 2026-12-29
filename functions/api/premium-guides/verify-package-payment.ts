@@ -9,7 +9,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
  const origin=request.headers.get('Origin')||'';
  if(!allowedOrigin(origin))return reply({success:false,error:'Origin not allowed.'},403,origin);
  const db=env.PREMIUM_GUIDES_DB;
- if(!db)return reply({success:false,error:'Premium Guides database is unavailable. Preview D1 binding PREMIUM_GUIDES_DB is unavailable.'},503,origin);
+ if(!db)return reply({success:false,error:'Premium Guides database is unavailable.'},503,origin);
  const secret=String(env.ADMIN_SECRET_TOKEN||'');
  if(!secret||secret.includes('YOUR_'))return reply({success:false,error:'Secure access-token signing is not configured.'},503,origin);
  if(!cashfreeConfigured(env)||!cashfreeEnvironment(env))return reply({success:false,error:'Cashfree credentials or branch-matched environment are not configured. Verification is disabled.'},503,origin);
@@ -17,10 +17,12 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
   const body=await request.json() as any;
   const orderId=String(body.orderId||'').trim();
   const phone=String(body.customerPhone||'').replace(/\D/g,'').slice(-10);
+  const customerName=String(body.customerName||'').trim().replace(/\s+/g,' ').slice(0,120);
   if(!/^PGP_[A-F0-9]{32}$/.test(orderId)||phone.length!==10)return reply({success:false,error:'A valid package order reference and registered 10-digit mobile number are required.'},400,origin);
-  const local=await db.prepare('SELECT order_id,cf_order_id,guide_id,package_type,amount_paise,customer_phone,customer_email,order_status FROM premium_guide_package_orders WHERE order_id=? LIMIT 1').bind(orderId).first();
+  const local=await db.prepare('SELECT order_id,cf_order_id,guide_id,package_type,amount_paise,customer_name,customer_phone,customer_email,order_status,created_at,updated_at,cf_payment_id,terms_accepted_at,refund_policy_accepted_at FROM premium_guide_package_orders WHERE order_id=? LIMIT 1').bind(orderId).first();
   if(!local)return reply({success:false,error:'Package order not found.'},404,origin);
   if(String(local.customer_phone)!==phone)return reply({success:false,error:'The mobile number does not match this payment order.'},403,origin);
+  if(customerName&&local.customer_name&&String(local.customer_name).trim().toLocaleLowerCase('en-IN')!==customerName.toLocaleLowerCase('en-IN'))return reply({success:false,error:'The buyer name does not match this payment order.'},403,origin);
   const packageType=String(local.package_type) as PremiumGuidePackageType;
   if(!(packageType in PREMIUM_GUIDE_PRICING)||Number(local.amount_paise)!==PREMIUM_GUIDE_PRICING[packageType].amountPaise)return reply({success:false,error:'Saved package price does not match the approved price list.'},409,origin);
   const [cfOrder,attempts]=await Promise.all([cashfreeFetch(env,'/orders/'+encodeURIComponent(orderId)),cashfreeFetch(env,'/orders/'+encodeURIComponent(orderId)+'/payments')]);
@@ -53,6 +55,10 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
   const guideSlug=String(guideRow?.slug||'');
   const payload=btoa(JSON.stringify({orderId,guideId:String(local.guide_id),phone,entitlements:packageEntitlements,exp:Date.now()+30*24*60*60*1000}));
   const accessToken=payload+'.'+await hmac(payload,secret);
-  return reply({success:true,isPaid:true,orderId,accessToken,packageType,guideId:local.guide_id,guideSlug,entitlements:packageEntitlements,message:'Cashfree payment verified. Package access granted.'},200,origin);
+  const guide=await db.prepare('SELECT title FROM premium_guides WHERE id=? LIMIT 1').bind(String(local.guide_id)).first();
+  const verifiedBuyerName=String(local.customer_name||customerName||'').trim().replace(/\s+/g,' ');
+  const recoveryCode=verifiedBuyerName.length>=2?(await hmac('pg-restore-v1:'+phone+':'+verifiedBuyerName.toLocaleLowerCase('en-IN'),secret)).slice(0,16).toUpperCase().match(/.{4}/g)?.join('-')||'':'';
+  const receipt={recoveryCode,orderId,cfOrderId:String(local.cf_order_id||orderId),cfPaymentId,customerName:verifiedBuyerName,customerPhone:phone,customerEmail:String(local.customer_email||''),guideId:String(local.guide_id),guideSlug,guideTitle:String(guide?.title||guideSlug),packageType,amount:Number(local.amount_paise)/100,currency:'INR',paymentMethod:String(successful.payment_group||successful.payment_method||'Cashfree'),paidAt:String(successful.payment_completion_time||successful.payment_time||new Date().toISOString()),termsPolicyVersion:String(local.terms_policy_version||''),refundPolicyVersion:String(local.refund_policy_version||''),termsAcceptedAt:String(local.terms_accepted_at||''),refundPolicyAcceptedAt:String(local.refund_policy_accepted_at||'')};
+  return reply({success:true,isPaid:true,orderId,recoveryCode,accessToken,packageType,guideId:local.guide_id,guideSlug,entitlements:packageEntitlements,receipt,message:'Cashfree payment verified. Package access granted.'},200,origin);
  }catch(error){return reply({success:false,error:error instanceof Error?error.message:'Unable to verify package payment.'},500,origin);}
 }
