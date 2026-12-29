@@ -30,6 +30,7 @@ import { VideoPaymentReceipt, VideoPaymentReceiptData } from './components/video
 import DigitalSevaPage from './features/digital-seva/DigitalSevaPage';
 import DigitalSevaAdminPage from './features/digital-seva/DigitalSevaAdminPage';
 import PremiumGuidesRoute from './features/premium-guides/PremiumGuidesRoute';
+import { DocumentLibraryRoute } from './features/document-library/DocumentLibraryRoute';
 import { AdminLogin } from './components/admin/AdminLogin';
 import { AdminDashboard } from './components/admin/AdminDashboard';
 import { CustomerAuthModal } from './components/auth/CustomerAuthModal';
@@ -531,6 +532,11 @@ function AppContent() {
   // Premium Guides now opens as a first-party Tanshu Online route, using the existing guide source and same-origin catalogue API.
   if (clientRoutePath === '/premium-guides') {
     return <PremiumGuidesRoute />;
+  }
+
+  // Isolated customer-facing document guidance library opened from the VLC All Document List card.
+  if (clientRoutePath === '/document-library') {
+    return <DocumentLibraryRoute />;
   }
 
   // ISOLATED DIGITAL SEVA ADMIN — separate route; uses the existing signed superadmin session.
