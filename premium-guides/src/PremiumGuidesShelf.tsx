@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LockKeyhole, X, Printer, BookOpen, RefreshCw } from 'lucide-react';
+import { LockKeyhole, X, Printer, RefreshCw } from 'lucide-react';
 
 type Item={id:string;slug:string;title:string;description:string;blog?:{access:'free'|'paid';price:number}|null;video?:{status?:'coming-soon'|'available'}|null};
 type Receipt={recoveryCode:string;orderId:string;cfOrderId:string;cfPaymentId:string;customerName:string;customerPhone:string;customerEmail:string;guideId:string;guideSlug:string;guideTitle:string;packageType:string;amount:number;currency:string;paymentMethod:string;paidAt:string;termsPolicyVersion:string;refundPolicyVersion:string;termsAcceptedAt:string;refundPolicyAcceptedAt:string};
