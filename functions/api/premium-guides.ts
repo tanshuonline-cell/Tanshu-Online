@@ -64,7 +64,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
         } catch { /* Ignore one malformed media row; keep other published assets available. */ }
       }
     } catch { /* Keep the public catalogue available if optional media storage is unavailable. */ }
-    const { results } = await db.prepare(`SELECT id, slug, title, description, homepage_featured,
+    const { results } = await catalogueDb.prepare(`SELECT id, slug, title, description, homepage_featured,
       blog_enabled, blog_access_mode, blog_price_paise, blog_content_json,
       video_enabled, video_access_mode, video_price_paise, video_title, video_description,
       video_source_type, video_source_url, video_thumbnail_url, updated_at
