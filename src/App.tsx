@@ -7,7 +7,7 @@ import { Hero } from './components/Hero';
 import { HomepageCustomSections } from './components/HomepageCustomSections';
 import { BusinessServicesShowcase } from './features/business-services/BusinessServicesShowcase';
 import ExpandedGovernmentServices from './components/ExpandedGovernmentServices';
-import { HomepageFeatureHighlights, HomepageIntroOverview } from './components/HomepageServiceShortcuts';
+import { HomepageFeatureHighlights, HomepageIntroOverview, HomepageLearningVideoShowcase } from './components/HomepageServiceShortcuts';
 import { HomepagePremiumGuidesSection } from './components/HomepagePremiumGuidesSection';
 import { HomepageOpeningExperience } from './components/HomepageOpeningExperience';
 import { LiveActivityWidget } from './components/LiveActivityWidget';
@@ -686,7 +686,7 @@ function AppContent() {
         <ExpandedGovernmentServices onContinue={openQuickGovernmentServiceFlow} onRestore={() => setRestoreFlowOpen(true)} />
 
         {/* Editorial overview contains Digital Services & Tools and Learn & Grow; the old Core Services strip is intentionally omitted. */}
-        <HomepageIntroOverview onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} onOpenQuickGovernmentServices={() => document.getElementById('quick-aadhaar-pan')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} onRestoreDigitalSeva={() => setRestoreFlowOpen(true)} />
+        <HomepageIntroOverview onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} onOpenAcademyCourse={(courseId, action = 'about') => navigateTo('academy', '/academy?course=' + encodeURIComponent(courseId) + '&action=' + action)} introVideo={freeIntroVideo} onOpenQuickGovernmentServices={() => document.getElementById('quick-aadhaar-pan')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} onRestoreDigitalSeva={() => setRestoreFlowOpen(true)} />
 
         {/* Premium Guides remains immediately below the Explore What's Possible overview. */}
         <HomepagePremiumGuidesSection />
@@ -700,6 +700,7 @@ function AppContent() {
 
         {/* New academy entry immediately above the existing CSC toolkit. */}
         <AcademyHomePromos placement="primary" onOpen={() => navigateTo('academy', '/academy')} />
+        <HomepageLearningVideoShowcase variant="catalog" introVideo={freeIntroVideo} isHindi={false} onOpenCourse={(courseId, action = 'about') => navigateTo('academy', '/academy?course=' + encodeURIComponent(courseId) + '&action=' + action)} />
 
         {/* Ready-to-use studios and active tools appear immediately after the hero. */}
         <ReadyToUseTools onOpenTool={handleOpenTool} />
