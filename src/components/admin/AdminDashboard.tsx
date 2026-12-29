@@ -45,6 +45,17 @@ interface Props {
 
 export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToSite }) => {
   const { media } = useSiteMedia();
+  useEffect(() => {
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+    const previousBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.documentElement.style.overflow = previousHtmlOverflow;
+      document.body.style.overflow = previousBodyOverflow;
+    };
+  }, []);
+
   const [activeTab, setActiveTab] = useState<'overview' | 'manage' | 'add' | 'purchases' | 'csp-customers' | 'homepage' | 'media' | 'academy-finance' | 'contact-access' | 'free-intro' | 'premium-guides'>('overview');
   const [videos, setVideos] = useState<VideoGuide[]>(LATEST_VIDEOS);
   const [purchases, setPurchases] = useState<CustomerPurchaseRecord[]>([]);
@@ -447,7 +458,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
   };
 
   return (
-    <div className="h-dvh min-h-0 overflow-hidden bg-slate-900 text-slate-100 flex flex-col md:flex-row">
+    <div className="fixed inset-0 z-[80] h-dvh w-screen min-h-0 overflow-hidden bg-slate-900 text-slate-100 flex flex-col md:flex-row">
       {/* Toast Notification */}
       {notification && (
         <div
@@ -467,7 +478,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
       )}
 
       {/* Sidebar */}
-      <aside className="w-full h-[34dvh] md:h-dvh md:w-64 bg-slate-950 border-r border-slate-800 flex flex-col justify-between shrink-0 overflow-y-auto overscroll-contain">
+      <aside className="w-full h-[34%] md:h-full md:w-64 min-h-0 bg-slate-950 border-r border-slate-800 flex flex-col justify-between shrink-0 overflow-y-auto overscroll-contain">
         <div>
           {/* Logo / Header */}
           <div className="p-5 border-b border-slate-800">
@@ -603,7 +614,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
       </aside>
 
       {/* Main Content Area */}
-      <main id="admin-main-content" className="flex-1 min-w-0 w-0 h-[66dvh] md:h-dvh min-h-0 p-4 sm:p-6 lg:p-8 overflow-y-auto overscroll-contain">
+      <main id="admin-main-content" className="flex-1 min-w-0 min-h-0 h-[66%] md:h-full p-4 sm:p-6 lg:p-8 overflow-y-auto overscroll-contain">
         {activeTab === 'homepage' && <HomepageEditor />}
         {activeTab === 'media' && <MediaStudio />}
         {activeTab === 'academy-finance' && <AcademyFinancePreview />}
