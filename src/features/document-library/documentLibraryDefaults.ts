@@ -63,10 +63,18 @@ const addressDocuments: DocumentLibrarySample[] = [
     officialUrl: UIDAI_POA_PDF
   },
   {
+    id: 'poa-marriage-certificate',
+    title: '5. Government-Issued Marriage Certificate',
+    hindiTitle: '5. सरकार द्वारा जारी विवाह प्रमाणपत्र',
+    description: 'UIDAI lists a Marriage Certificate with or without photograph issued by the Central or State Government as an accepted document for address update. If the certificate does not contain a photograph, UIDAI requires a supporting Proof of Identity document bearing the applicant’s old name with photograph. Check that the certificate is genuine, issued by the competent government authority and that the address details being requested are supported by the accepted record.',
+    hindiDescription: 'UIDAI की सूची में केंद्र या राज्य सरकार द्वारा जारी फोटो सहित या बिना फोटो वाला Marriage Certificate Aadhaar Update के लिए शामिल है। यदि विवाह प्रमाणपत्र में फोटो नहीं है, तो UIDAI के अनुसार आवेदक के पुराने नाम वाला फोटो सहित supporting Proof of Identity दस्तावेज़ भी जरूरी है। प्रमाणपत्र सक्षम सरकारी प्राधिकरण द्वारा जारी और सत्यापन योग्य होना चाहिए तथा आवेदन में मांगे गए पते के लिए लागू रिकॉर्ड/शर्तें पूरी होनी चाहिए।',
+    officialUrl: UIDAI_POA_PDF
+  },
+  {
     id: 'poa-government-certificates',
     title: '5. Government Certificates and UIDAI Standard Certificate',
     hindiTitle: '5. सरकारी प्रमाणपत्र और UIDAI Standard Certificate',
-    description: 'The current UIDAI update list includes specified documents such as MGNREGA/NREGS Job Card, State Government Domicile Certificate, SC/ST/OBC Certificate issued by Central/State Government, and a Third Gender/Transgender Identity Card or Certificate under the applicable law. It also lists address certificates in UIDAI’s prescribed standard format from only the named eligible authorities (for example, MP/MLA/MLC/Municipal Councillor, specified Gazetted Officers/EPFO officers, Tehsildar/Gazetted Officer Group B, and other listed authorities). Do not use a generic letter or a certificate in a different format as if it were automatically accepted.',
+    description: 'The current UIDAI update list includes specified documents such as MGNREGA/NREGS Job Card, State Government Domicile Certificate, SC/ST/OBC Certificate issued by Central/State Government, and a Third Gender/Transgender Identity Card or Certificate under the applicable law. It also lists address certificates in UIDAI’s prescribed standard format from only the named eligible authorities (for example, MP/MLA/MLC/Municipal Councillor, specified Gazetted Officers/EPFO officers, Tehsildar/Gazetted Officer Group B, District Child Protection Officer (DCPO) with the required Child Care Institution placement order, recognised educational institution (only for its concerned students), Village Panchayat Head/Secretary or equivalent rural authority, and other listed authorities). Do not use a generic letter or a certificate in a different format as if it were automatically accepted.',
     hindiDescription: 'UIDAI की मौजूदा Update सूची में निर्धारित दस्तावेज़ शामिल हैं, जैसे MGNREGA/NREGS Job Card, State Government का Domicile Certificate, केंद्र/राज्य सरकार द्वारा जारी SC/ST/OBC Certificate और लागू कानून के तहत Third Gender/Transgender Identity Card या Certificate। UIDAI के निर्धारित Standard Certificate Format में कुछ खास अधिकृत अधिकारियों द्वारा जारी पता प्रमाण भी सूचीबद्ध हैं—जैसे MP/MLA/MLC/Municipal Councillor, निर्धारित Gazetted Officer/EPFO Officer, Tehsildar/Gazetted Officer Group B तथा सूची में दिए अन्य अधिकारी। कोई सामान्य सादा पत्र या अलग फॉर्मेट वाला प्रमाणपत्र अपने-आप स्वीकार्य न मानें।',
     officialUrl: UIDAI_POA_PDF
   },
