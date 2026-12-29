@@ -1,7 +1,7 @@
 import { cashfreeConfigured, type CashfreeEnv } from './csp/_cashfree';
 // Public, read-only Premium Guides catalogue.
 // Paid blog bodies and paid video playback URLs are never returned by this endpoint.
-interface Env extends CashfreeEnv { PREMIUM_GUIDES_DB?: any; ADMIN_SECRET_TOKEN?: string; }
+interface Env extends CashfreeEnv { DB?: any; PREMIUM_GUIDES_DB?: any; ADMIN_SECRET_TOKEN?: string; }
 // Keep paid video courses unavailable until the real customer-ready lessons are approved.
 const VIDEO_COURSES_AVAILABLE = false;
 // Only the admin-supplied thumbnail image is exposed while the course is disabled.
@@ -36,8 +36,9 @@ function headersFor(request: Request): Record<string,string> {
 }
 export async function onRequestGet({ request, env }: { request: Request; env: Env }): Promise<Response> {
   const headers = headersFor(request);
-  const db = env.PREMIUM_GUIDES_DB;
-  if (!db) return new Response(JSON.stringify({ success:false, error:'Premium Guides catalogue is temporarily unavailable. Preview D1 binding PREMIUM_GUIDES_DB is unavailable.' }), { status:503, headers });
+  const db = env.DB;
+  const catalogueDb = env.PREMIUM_GUIDES_DB;
+  if (!db || !catalogueDb) return new Response(JSON.stringify({ success:false, error:'Premium Guides payment database or catalogue is temporarily unavailable.' }), { status:503, headers });
   try {
     const url = new URL(request.url);
     const previewRequested = url.searchParams.get('preview') === '1';
@@ -45,7 +46,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
     const guideThumbnails: Record<string,string> = {};
     let brandDp: string | null = null;
     try {
-      const { results: mediaRows } = await db.prepare(
+      const { results: mediaRows } = await catalogueDb.prepare(
         "SELECT asset_key, draft_json, published_json FROM site_media_assets WHERE asset_key LIKE 'premium-guide:%'"
       ).all();
       for (const mediaRow of mediaRows || []) {
