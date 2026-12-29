@@ -536,7 +536,7 @@ function AppContent() {
 
   // Isolated customer-facing document guidance library opened from the VLC All Document List card.
   if (clientRoutePath === '/document-library') {
-    return <DocumentLibraryRoute />;
+    return <DocumentLibraryRoute videos={displayVideos} onSelectVideo={(video) => { setClientRoutePath(`/video/${video.id}`); navigateToVideoDetail(video); }} />;
   }
 
   // ISOLATED DIGITAL SEVA ADMIN — separate route; uses the existing signed superadmin session.
