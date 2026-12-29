@@ -1,8 +1,21 @@
 import { useEffect, useState } from 'react';
+import AadhaarDobGuide from './AadhaarDobGuide';
 import { ArrowLeft, BookOpen, ExternalLink, Headphones, LockKeyhole, ShieldCheck } from 'lucide-react';
 
 type Props={guideId:string;apiBase:string;language:'hi'|'en';brandDp?:string|null;thumbnailUrl?:string|null;onLanguageChange:()=>void;onClose:()=>void};
 const accessKey=(id:string)=>'pg_package_access_'+id;
+function diagnosticFor(status:number,error:string):string{
+ const e=String(error||'').toLowerCase();
+ if(status===401)return 'API_REJECTED · HTTP 401 · TOKEN_INVALID_OR_EXPIRED';
+ if(status===403&&e.includes('package order'))return 'API_REJECTED · HTTP 403 · ORDER_NOT_ACTIVE_OR_GUIDE_ID_MISMATCH';
+ if(status===403&&e.includes('entitlement'))return 'API_REJECTED · HTTP 403 · NO_ACTIVE_ENTITLEMENT';
+ if(status===404)return 'API_REJECTED · HTTP 404 · GUIDE_NOT_PUBLISHED_OR_NOT_FOUND';
+ if(status===409)return 'API_REJECTED · HTTP 409 · PURCHASED_CONTENT_NOT_CONFIGURED';
+ if(status===503)return 'API_REJECTED · HTTP 503 · SERVER_CONFIGURATION_OR_CONTENT_UNAVAILABLE';
+ if(status>=500)return 'API_REJECTED · HTTP '+status+' · SERVER_ERROR';
+ return 'API_REJECTED · HTTP '+status+' · ACCESS_DENIED';
+}
+
 function pick(value:any,hi:boolean):string{
  if(Array.isArray(value))return String(value[hi?0:1]??value[0]??'');
  return String(value??'');
@@ -14,11 +27,12 @@ function LinkList({items,hi}:{items:any[];hi:boolean}){
   return <li key={i}>{item.url?<a href={item.url} target="_blank" rel="noreferrer" style={{color:'#a8792f',fontWeight:650}}>{label} <ExternalLink size={13}/></a>:label}</li>;
  })}</ul>;
 }
-export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,onLanguageChange,onClose}:Props){
+export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,thumbnailUrl,onLanguageChange,onClose}:Props){
  const hi=language==='hi';
  const [access,setAccess]=useState<any>(null);
  const [busy,setBusy]=useState(true);
  const [error,setError]=useState('');
+ const [diagnostic,setDiagnostic]=useState('');
  const [selected,setSelected]=useState(0);
  const [region,setRegion]=useState('');
  const [district,setDistrict]=useState('');
@@ -34,82 +48,23 @@ export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,on
  useEffect(()=>{
   let live=true;
   (async()=>{
-   setBusy(true);setError('');
-   const safeDecode=(value:string)=>{
-    try{
-     const raw=value.split('.')[0];
-     const normalized=raw.replace(/-/g,'+').replace(/_/g,'/');
-     const padded=normalized+'='.repeat((4-normalized.length%4)%4);
-     return JSON.parse(atob(padded));
-    }catch{return null;}
-   };
-   const routeFor=(...values:string[])=>{
-    const raw=values.filter(Boolean).join(' ').trim().toLowerCase().replace(/[_\s]+/g,'-');
-    if(raw.includes('aadhaar')&&(raw.includes('dob')||raw.includes('date-of-birth')||raw.includes('birth-date')))return 'aadhaar-dob';
-    if(raw.includes('aadhaar')&&(raw.includes('name')||raw.includes('surname')))return 'aadhaar-name';
-    return '';
-   };
-   let matchedGuide:any=null;
-   const candidateMap=new Map<string,{token:string;key:string;claim:any}>();
+   setBusy(true);setError('');setDiagnostic('CHECKING_ACCESS');
+   let token='';
+   try{token=localStorage.getItem(accessKey(guideId))||'';}catch{
+    if(live){setAccess(null);setDiagnostic('LOCAL_STORAGE_UNAVAILABLE');setError(hi?'ब्राउज़र स्टोरेज पढ़ा नहीं जा सका।':'Browser storage could not be read.');setBusy(false);}return;
+   }
+   if(!token){if(live){setAccess(null);setDiagnostic('TOKEN_MISSING · KEY='+accessKey(guideId));setBusy(false);}return;}
    try{
-    if(apiBase){
-     const catalogueResponse=await fetch(apiBase+'/api/premium-guides',{cache:'no-store'});
-     if(catalogueResponse.ok){
-      const catalogue=await catalogueResponse.json();
-      const rows=Array.isArray(catalogue?.guides)?catalogue.guides:[];
-      matchedGuide=rows.find((row:any)=>routeFor(row.slug||'',row.id||'',row.title||'')===guideId||String(row.slug||'')===guideId)||null;
-     }
-    }
-    const preferredKeys=[guideId,matchedGuide?.id,matchedGuide?.slug,matchedGuide?routeFor(matchedGuide.slug||'',matchedGuide.id||'',matchedGuide.title||''):null].filter(Boolean).map(String);
-    for(const key of preferredKeys){
-     const saved=localStorage.getItem(accessKey(key));
-     if(saved&&!candidateMap.has(saved))candidateMap.set(saved,{token:saved,key,claim:safeDecode(saved)});
-    }
-    // Check both persistent and same-tab storage. Never expose token values or private claims.
-    for(const storage of [localStorage,sessionStorage]){
-     for(let i=0;i<storage.length;i++){
-      const key=storage.key(i)||'';
-      if(!key.startsWith('pg_package_access_'))continue;
-      const saved=storage.getItem(key)||'';
-      if(saved&&!candidateMap.has(saved))candidateMap.set(saved,{token:saved,key:key.slice('pg_package_access_'.length),claim:safeDecode(saved)});
-     }
-    }
-   }catch{
-    if(live){setAccess(null);setError(hi?'खरीदारी का एक्सेस अभी उपलब्ध नहीं है। कृपया Restore से दोबारा कोशिश करें।':'Purchase access is not available yet. Please try Restore again.');setBusy(false);}return;
-   }
-   const candidates=[...candidateMap.values()];
-   if(!candidates.length){
-    if(live){setAccess(null);setBusy(false);}return;
-   }
-   const expectedId=matchedGuide?.id?String(matchedGuide.id):'';
-   const matchingCandidates=candidates.filter(c=>!expectedId||String(c.claim?.guideId||'')===expectedId);
-   const ordered=[...matchingCandidates,...candidates.filter(c=>!matchingCandidates.includes(c))];
-   if(!apiBase){
-    if(live){setAccess(null);setError(hi?'गाइड सेवा अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद Restore करें।':'Guide service is temporarily unavailable. Please try Restore again.');setBusy(false);}return;
-   }
-   for(let i=0;i<ordered.length;i++){
-    const candidate=ordered[i];
-    try{
-     const response=await fetch(apiBase+'/api/premium-guides/package-access',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+candidate.token},body:JSON.stringify({guideId})});
-     let result:any={};try{result=await response.json();}catch{}
-     if(response.ok&&result.success){
-      if(live){
-       setAccess(result);
-       
-      }
-      return;
-     }
-    }catch{}
-   }
-   if(live){
-    setAccess(null);
-    setError(hi?'आपकी खरीदारी का एक्सेस अभी सत्यापित नहीं हो पाया। कृपया Restore से दोबारा कोशिश करें।':'Your purchase access could not be verified yet. Please try Restore again.');
-   }
-  })().catch(()=>{
-   if(live){setAccess(null);setError(hi?'अभी गाइड नहीं खुल सकी। कृपया Restore से दोबारा कोशिश करें।':'The guide could not be opened. Please try Restore again.');}
-  }).finally(()=>{if(live)setBusy(false);});
+    if(!apiBase){if(live)setDiagnostic('API_BASE_MISSING');throw new Error(hi?'Preview API अभी configure नहीं है।':'Preview API is not configured yet.');}
+    const response=await fetch(apiBase+'/api/premium-guides/package-access',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({guideId})});
+    let result:any={};try{result=await response.json();}catch{}
+    if(!response.ok||!result.success){if(live)setDiagnostic(diagnosticFor(response.status,String(result.error||'')));throw new Error(result.error||'Purchased access could not be loaded.');}
+    if(live){setAccess(result);setDiagnostic('ACCESS_GRANTED');}
+   }catch(e){if(live){setAccess(null);setDiagnostic(current=>current==='CHECKING_ACCESS'?'API_UNREACHABLE_OR_CORS · NETWORK_REQUEST_FAILED':current);setError(e instanceof Error?e.message:'Unable to load purchased guide.');}}
+   finally{if(live)setBusy(false);}
+  })();
   return()=>{live=false;};
- },[guideId,hi,apiBase]);
+ },[guideId,hi]);
  const buy=()=>window.dispatchEvent(new CustomEvent('premium-guides:buy-written-audio',{detail:{guideId}}));
  const card={background:'#fff',border:'1px solid #e7dfd1',borderRadius:18,padding:22,boxShadow:'0 12px 32px #12243a0a'};
  if(busy)return <main style={{minHeight:'70vh',display:'grid',placeItems:'center',padding:24,color:'#536171'}}>{hi?'खरीद एक्सेस जाँचा जा रहा है…':'Checking purchase access…'}</main>;
@@ -135,13 +90,14 @@ export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,on
       
       <p style={{fontSize:11,color:'#d2c8b9',lineHeight:1.65,margin:'11px 0 0'}}>{hi?'वीडियो प्रकाशित होने और कीमत की पुष्टि होने तक कोई वीडियो या बंडल खरीद उपलब्ध नहीं है। अभी केवल ₹49 की लिखित गाइड खरीदी जा सकती है।':'Video and bundle purchases will remain unavailable until lessons are published and pricing is confirmed. Only the ₹49 Written Guide can be purchased now.'}</p>
      </div>
-     {error&&<p role="alert" style={{color:'#ffb2a8',background:'#4a2020',padding:11,borderRadius:9}}>{error}</p>}
+     {error&&<p role="alert" style={{color:'#ffb2a8',background:'#4a2020',padding:11,borderRadius:9}}>{error}</p>}<details style={{margin:'12px 0',padding:'10px 12px',border:'1px solid #d6b36b66',borderRadius:9,background:'#211d19',color:'#f3d79b'}}><summary style={{cursor:'pointer',fontSize:11,fontWeight:800}}>{hi?'सुरक्षित तकनीकी जाँच':'Safe access diagnostic'}</summary><code style={{display:'block',marginTop:8,fontSize:11,whiteSpace:'normal',overflowWrap:'anywhere'}}>{diagnostic||'DIAGNOSTIC_NOT_AVAILABLE'}</code><small style={{display:'block',marginTop:6,color:'#d7c9ae',lineHeight:1.5}}>{hi?'इसमें token, मोबाइल, Order ID या निजी जानकारी नहीं दिखाई जाती।':'No token, mobile number, Order ID or personal information is shown.'}</small></details>
      <button onClick={buy} style={{width:'100%',border:'1px solid #f6d477',borderRadius:12,padding:'15px 20px',background:'linear-gradient(100deg,#a92d24 0%,#d18a22 58%,#f1c75e 100%)',color:'#17191d',fontWeight:950,fontSize:15,letterSpacing:.3,cursor:'pointer',boxShadow:'0 10px 28px #b46c2b40'}}>{hi?'अभी ₹49 में खरीदें · BUY NOW':'BUY NOW · PAY ₹49'}</button>
      <p style={{fontSize:11,color:'#c3cbd3',lineHeight:1.7,margin:'13px 0 0',textAlign:'center'}}><LockKeyhole size={13} style={{verticalAlign:'middle',marginRight:5,color:'#e9c56e'}}/>{hi?'Cashfree सुरक्षित भुगतान · Gmail sign-in नहीं · भुगतान की server-side पुष्टि के बाद ही एक्सेस':'Secure Cashfree checkout · No Gmail sign-in · Access only after server-side payment verification'}</p>
     </div>
    </section>
   </div>
  </main>;
+ if(guideId==='aadhaar-dob')return <AadhaarDobGuide language={language} brandDp={brandDp} thumbnailUrl={thumbnailUrl} onLanguageChange={onLanguageChange} onClose={onClose}/>;
  return <main style={{background:'#f7f5f0',minHeight:'100vh',padding:'22px 16px 60px',color:'#172638'}}>
   <div style={{maxWidth:1050,margin:'0 auto'}}>
    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap',marginBottom:18}}>
