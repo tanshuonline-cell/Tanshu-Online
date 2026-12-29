@@ -72,64 +72,64 @@ const addressDocuments: DocumentLibrarySample[] = [
   },
   {
     id: 'poa-government-certificates',
-    title: '5. Government Certificates and UIDAI Standard Certificate',
-    hindiTitle: '5. सरकारी प्रमाणपत्र और UIDAI Standard Certificate',
+    title: '6. Government Certificates and UIDAI Standard Certificate',
+    hindiTitle: '6. सरकारी प्रमाणपत्र और UIDAI Standard Certificate',
     description: 'The current UIDAI update list includes specified documents such as MGNREGA/NREGS Job Card, State Government Domicile Certificate, SC/ST/OBC Certificate issued by Central/State Government, and a Third Gender/Transgender Identity Card or Certificate under the applicable law. It also lists address certificates in UIDAI’s prescribed standard format from only the named eligible authorities (for example, MP/MLA/MLC/Municipal Councillor, specified Gazetted Officers/EPFO officers, Tehsildar/Gazetted Officer Group B, District Child Protection Officer (DCPO) with the required Child Care Institution placement order, recognised educational institution (only for its concerned students), Village Panchayat Head/Secretary or equivalent rural authority, and other listed authorities). Do not use a generic letter or a certificate in a different format as if it were automatically accepted.',
-    hindiDescription: 'UIDAI की मौजूदा Update सूची में निर्धारित दस्तावेज़ शामिल हैं, जैसे MGNREGA/NREGS Job Card, State Government का Domicile Certificate, केंद्र/राज्य सरकार द्वारा जारी SC/ST/OBC Certificate और लागू कानून के तहत Third Gender/Transgender Identity Card या Certificate। UIDAI के निर्धारित Standard Certificate Format में कुछ खास अधिकृत अधिकारियों द्वारा जारी पता प्रमाण भी सूचीबद्ध हैं—जैसे MP/MLA/MLC/Municipal Councillor, निर्धारित Gazetted Officer/EPFO Officer, Tehsildar/Gazetted Officer Group B तथा सूची में दिए अन्य अधिकारी। कोई सामान्य सादा पत्र या अलग फॉर्मेट वाला प्रमाणपत्र अपने-आप स्वीकार्य न मानें।',
+    hindiDescription: 'UIDAI की मौजूदा Update सूची में निर्धारित दस्तावेज़ शामिल हैं, जैसे MGNREGA/NREGS Job Card, State Government का Domicile Certificate, केंद्र/राज्य सरकार द्वारा जारी SC/ST/OBC Certificate और लागू कानून के तहत Third Gender/Transgender Identity Card या Certificate। UIDAI के निर्धारित Standard Certificate Format में कुछ खास अधिकृत अधिकारियों द्वारा जारी पता प्रमाण भी सूचीबद्ध हैं—जैसे MP/MLA/MLC/Municipal Councillor, निर्धारित Gazetted Officer/EPFO Officer, Tehsildar/Gazetted Officer Group B, District Child Protection Officer (DCPO) के निर्धारित प्रमाणपत्र के साथ जरूरी Child Care Institution placement order, संबंधित संस्थान के विद्यार्थियों के लिए संस्थान प्रमुख द्वारा हस्ताक्षरित प्रमाणपत्र, Village Panchayat Head/Secretary या समकक्ष ग्रामीण अधिकारी तथा सूची में दिए अन्य अधिकारी। कोई सामान्य सादा पत्र या अलग फॉर्मेट वाला प्रमाणपत्र अपने-आप स्वीकार्य न मानें।',
     officialUrl: UIDAI_POA_PDF
   },
   {
     id: 'poa-bank-passbook',
-    title: '6. Bank / Post Office Savings Passbook',
-    hindiTitle: '6. बैंक / पोस्ट ऑफिस सेविंग्स पासबुक',
+    title: '7. Bank / Post Office Savings Passbook',
+    hindiTitle: '7. बैंक / पोस्ट ऑफिस सेविंग्स पासबुक',
     description: 'UIDAI lists a passbook issued by a Scheduled Commercial Bank or State Cooperative Bank with the applicant’s name and photograph, cross-stamped with the bank seal and signed by a bank official. A Post Office Savings Account Passbook must carry the stamp and signature of the issuing Post Office official. A plain photocopy, an unstamped printout, or a passbook without the required photo/seal/signature should not be assumed to qualify under this specific category.',
     hindiDescription: 'UIDAI की सूची में Scheduled Commercial Bank या State Cooperative Bank की ऐसी पासबुक शामिल है जिसमें आवेदक का नाम और फोटो हो, फोटो पर बैंक की क्रॉस-स्टैम्प हो तथा बैंक अधिकारी के हस्ताक्षर हों। Post Office Savings Account Passbook पर जारी करने वाले पोस्ट ऑफिस अधिकारी की मुहर और हस्ताक्षर होने चाहिए। केवल साधारण फोटोकॉपी, बिना मुहर वाला प्रिंट या जरूरी फोटो/सील/हस्ताक्षर के बिना पासबुक को इस श्रेणी में स्वीकार्य न मानें।',
     officialUrl: UIDAI_POA_PDF
   },
   {
     id: 'poa-bank-statement',
-    title: '7. Bank / Credit Card / Post Office Account Statement',
-    hindiTitle: '7. बैंक / क्रेडिट कार्ड / पोस्ट ऑफिस अकाउंट स्टेटमेंट',
+    title: '8. Bank / Credit Card / Post Office Account Statement',
+    hindiTitle: '8. बैंक / क्रेडिट कार्ड / पोस्ट ऑफिस अकाउंट स्टेटमेंट',
     description: 'UIDAI lists Bank Account Statement/Credit Card Statement with the issuing bank official’s stamp and signature, and Post Office Savings Account Statement with the issuing Post Office official’s stamp and signature, provided the statement is not older than 3 months. Use a statement showing the applicant’s name and complete address. A screenshot from a mobile banking app or an unsigned/un-stamped statement may not meet the listed condition.',
     hindiDescription: 'UIDAI की सूची में बैंक अधिकारी की मुहर और हस्ताक्षर वाला Bank Account Statement/Credit Card Statement तथा पोस्ट ऑफिस अधिकारी की मुहर और हस्ताक्षर वाला Post Office Savings Account Statement शामिल है। स्टेटमेंट 3 महीने से पुराना नहीं होना चाहिए। उसमें आवेदक का नाम और पूरा पता दिखना चाहिए। मोबाइल बैंकिंग ऐप का स्क्रीनशॉट या बिना हस्ताक्षर/मुहर वाला स्टेटमेंट सूची की शर्त पूरी न कर सकता है।',
     officialUrl: UIDAI_POA_PDF
   },
   {
     id: 'poa-utility-bills',
-    title: '8. Electricity, Water, Telephone, Mobile, Broadband and Gas Bills',
-    hindiTitle: '8. बिजली, पानी, टेलीफोन, मोबाइल, ब्रॉडबैंड और गैस बिल',
+    title: '9. Electricity, Water, Telephone, Mobile, Broadband and Gas Bills',
+    hindiTitle: '9. बिजली, पानी, टेलीफोन, मोबाइल, ब्रॉडबैंड और गैस बिल',
     description: 'UIDAI lists: electricity bill (pre-paid/post-paid), water bill, telephone landline bill, post-paid mobile bill, broadband bill and gas bill. Each of these bills must not be older than 3 months. The bill should show the applicant’s name and the address to be updated. A prepaid mobile recharge receipt, an ordinary payment receipt, a bill in another person’s name, or an old bill is not automatically acceptable. Check the exact bill type and age limit in the latest UIDAI list.',
     hindiDescription: 'UIDAI की सूची में बिजली बिल (Pre-paid/Post-paid), पानी बिल, टेलीफोन लैंडलाइन बिल, Post-paid मोबाइल बिल, ब्रॉडबैंड बिल और गैस बिल शामिल हैं। इन बिलों की तारीख 3 महीने से अधिक पुरानी नहीं होनी चाहिए। बिल में आवेदक का नाम और अपडेट कराया जाने वाला पता होना चाहिए। केवल मोबाइल रिचार्ज रसीद, सामान्य भुगतान रसीद, किसी दूसरे व्यक्ति के नाम का बिल या पुराना बिल अपने-आप मान्य नहीं होता। बिल का प्रकार और समय-सीमा नवीनतम UIDAI सूची से जरूर मिलाएँ।',
     officialUrl: UIDAI_POA_PDF
   },
   {
     id: 'poa-property-rent',
-    title: '9. Property Tax, Sale/Gift Deed and Rent / Lease Agreement',
-    hindiTitle: '9. प्रॉपर्टी टैक्स, सेल/गिफ्ट डीड और रेंट / लीज एग्रीमेंट',
+    title: '10. Property Tax, Sale/Gift Deed and Rent / Lease Agreement',
+    hindiTitle: '10. प्रॉपर्टी टैक्स, सेल/गिफ्ट डीड और रेंट / लीज एग्रीमेंट',
     description: 'UIDAI lists Property Tax Receipt not older than 1 year; a valid sale agreement or gift deed registered with the Registrar Office; and registered or unregistered rent, lease or leave-and-licence agreement. The agreement must be genuine, valid for the relevant period and clearly show the applicant/tenant and the complete premises address. If the document has multiple pages, upload all pages UIDAI asks for, including relevant parties, address, dates and signatures. A handwritten note or informal rent receipt is not the same as the listed agreement.',
     hindiDescription: 'UIDAI की सूची में 1 वर्ष से पुरानी न होने वाली Property Tax Receipt, Registrar Office में Registered Valid Sale Agreement/Gift Deed तथा Registered या Unregistered Rent/Lease/Leave and Licence Agreement शामिल हैं। एग्रीमेंट वास्तविक और संबंधित अवधि के लिए वैध होना चाहिए तथा उसमें आवेदक/किरायेदार और पूरे मकान/परिसर का पता साफ दिखना चाहिए। यदि दस्तावेज़ कई पेज का है, तो UIDAI के निर्देशानुसार सभी जरूरी पेज—पक्षकार, पता, तारीख और हस्ताक्षर वाले पेज—अपलोड करें। हाथ से लिखा नोट या सामान्य किराया रसीद सूची में दिए एग्रीमेंट के समान नहीं है।',
     officialUrl: UIDAI_POA_PDF
   },
   {
     id: 'poa-allotment-insurance',
-    title: '10. Government Accommodation Allotment Letter / Insurance Policy',
-    hindiTitle: '10. सरकारी आवास आवंटन पत्र / इंश्योरेंस पॉलिसी',
+    title: '11. Government Accommodation Allotment Letter / Insurance Policy',
+    hindiTitle: '11. सरकारी आवास आवंटन पत्र / इंश्योरेंस पॉलिसी',
     description: 'UIDAI lists an accommodation allotment letter issued by the Central Government, State Government, PSU, regulatory body or statutory body if it is not older than 1 year. It also lists a Life or Medical Insurance Policy that is valid up to 1 year from the date of issue of the policy. Check that the applicant’s name and the complete address are present and that the issuing authority/category and validity conditions match the UIDAI list.',
     hindiDescription: 'UIDAI की सूची में केंद्र सरकार, राज्य सरकार, PSU, Regulatory Body या Statutory Body द्वारा जारी Accommodation Allotment Letter शामिल है, जो 1 वर्ष से पुराना न हो। Life या Medical Insurance Policy भी सूची में है, यदि पॉलिसी जारी होने की तारीख से 1 वर्ष तक वैध हो। आवेदक का नाम और पूरा पता मौजूद होना चाहिए तथा जारी करने वाली संस्था/दस्तावेज़ की श्रेणी और वैधता UIDAI की शर्तों के अनुरूप होनी चाहिए।',
     officialUrl: UIDAI_POA_PDF
   },
   {
     id: 'poa-special-cases',
-    title: '11. Special Cases: Prisoner Induction Document and Family Address Declaration',
-    hindiTitle: '11. विशेष मामले: Prisoner Induction Document और परिवार के पते की घोषणा',
+    title: '12. Special Cases: Prisoner Induction Document and Family Address Declaration',
+    hindiTitle: '12. विशेष मामले: Prisoner Induction Document और परिवार के पते की घोषणा',
     description: 'UIDAI lists a Prisoner Induction Document issued by a Prison Officer with signature and seal as PoA. Separately, the list includes a self-declaration by an immediate family member certifying the relationship with a person residing at the same address—but this is classified as Proof of Relationship (PoR), not ordinary direct PoA. It is for borrowing an immediate family member’s address and must follow UIDAI’s prescribed format and conditions. Do not present it as a regular address proof in the applicant’s own name; check the separate HoF/family-address route.',
     hindiDescription: 'UIDAI की सूची में Prison Officer द्वारा हस्ताक्षर और मुहर के साथ जारी Prisoner Induction Document को PoA के रूप में शामिल किया गया है। अलग से, उसी पते पर रहने वाले तत्काल परिवार के सदस्य द्वारा संबंध प्रमाणित करने वाला Self-Declaration भी सूची में है—लेकिन इसे सामान्य direct PoA नहीं, बल्कि Proof of Relationship (PoR) माना गया है। यह तत्काल परिवार के सदस्य का पता इस्तेमाल करने के लिए है और UIDAI के निर्धारित फॉर्मेट व शर्तों के अनुसार होना चाहिए। इसे आवेदक के अपने नाम के सामान्य address proof की तरह न दिखाएँ; इसके लिए अलग HoF/Family Address प्रक्रिया देखें।',
     officialUrl: UIDAI_POA_PDF
   },
   {
     id: 'poa-not-accepted',
-    title: '12. Common Documents That Are NOT PoA in the Current Update List',
-    hindiTitle: '12. ऐसे आम दस्तावेज़ जो मौजूदा सूची में PoA नहीं हैं',
+    title: '13. Common Documents That Are NOT PoA in the Current Update List',
+    hindiTitle: '13. ऐसे आम दस्तावेज़ जो मौजूदा सूची में PoA नहीं हैं',
     description: 'A document being a government ID does not automatically make it Proof of Address. In the current UIDAI List IV, Driving Licence, PAN/Gazette notification, CGHS/ECHS/ESIC/Medi-Claim Card, Kisan Photo Passbook and Birth Certificate are not marked as PoA for an ordinary address update. Some may serve another purpose (for example identity or date-of-birth proof), but do not upload them as the sole address proof unless the latest UIDAI list specifically marks them as PoA for your case.',
     hindiDescription: 'किसी दस्तावेज़ का सरकारी ID होना अपने-आप उसे Proof of Address नहीं बनाता। UIDAI की मौजूदा List IV में Driving Licence, PAN/Gazette Notification, CGHS/ECHS/ESIC/Medi-Claim Card, Kisan Photo Passbook और Birth Certificate को सामान्य address update के लिए PoA नहीं माना गया है। इनमें से कुछ दस्तावेज़ किसी दूसरे उद्देश्य—जैसे पहचान या जन्मतिथि प्रमाण—के काम आ सकते हैं, लेकिन जब तक नवीनतम UIDAI सूची आपके मामले में उन्हें PoA न बताए, इन्हें अकेले address proof के रूप में अपलोड न करें।',
     officialUrl: UIDAI_POA_PDF
