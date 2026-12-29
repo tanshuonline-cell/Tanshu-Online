@@ -1,7 +1,7 @@
 import { cashfreeConfigured, cashfreeEnvironment, cashfreeFetch, type CashfreeEnv } from '../csp/_cashfree';
 import { PREMIUM_GUIDE_PRICING, type PremiumGuidePackageType } from './_pricing';
 
-interface Env extends CashfreeEnv { PREMIUM_GUIDES_DB?: any; }
+interface Env extends CashfreeEnv { DB?: any; PREMIUM_GUIDES_DB?: any; }
 const json=(data:unknown,status=200,origin='')=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store',...(origin?{'Access-Control-Allow-Origin':origin,'Vary':'Origin'}:{})}});
 function allowedOrigin(origin:string){return /^https:\/\/([a-z0-9-]+\.)?(tanshu-premium-guides|tanshu-online)\.pages\.dev$/i.test(origin)||origin==='https://tanshuonline.com'||origin==='https://www.tanshuonline.com';}
 export async function onRequestOptions({request}:{request:Request}){const origin=request.headers.get('Origin')||'';if(!allowedOrigin(origin))return new Response(null,{status:403});return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'600','Vary':'Origin'}});}
@@ -12,7 +12,9 @@ async function hasEntitlement(db:any,phone:string,guideId:string,entitlement:'wr
  const legacyType=entitlement==='written'?'blog':entitlement==='video'?'video':null;
  if(!legacyType)return false;
  const legacy=await db.prepare('SELECT a.id FROM premium_guide_access a JOIN premium_guide_orders o ON o.order_id=a.order_id WHERE a.customer_phone=? AND a.guide_id=? AND a.content_type=? AND a.is_revoked=0 AND o.order_status=? LIMIT 1').bind(phone,guideId,legacyType,'PAID').first();
- return Boolean(legacy);
+ if(legacy)return true;
+ const legacyPackage=await db.prepare('SELECT id FROM premium_guide_entitlements WHERE customer_phone=? AND guide_id=? AND entitlement=? AND is_revoked=0 LIMIT 1').bind(phone,guideId,entitlement).first();
+ return Boolean(legacyPackage);
 }
 async function hasPublishedVideo(db:any,guideId:string){
  try{const row=await db.prepare('SELECT COUNT(*) AS total FROM premium_guide_video_lessons WHERE guide_id=? AND is_published=1').bind(guideId).first();return Number(row?.total||0)>0;}
@@ -21,10 +23,11 @@ async function hasPublishedVideo(db:any,guideId:string){
 export async function onRequestPost({request,env}:{request:Request;env:Env}):Promise<Response>{
  const origin=request.headers.get('Origin')||'';
  if(!allowedOrigin(origin))return json({success:false,error:'Origin not allowed.'},403);
- const db=env.PREMIUM_GUIDES_DB;
- if(!db)return json({success:false,error:'Premium Guides database is unavailable.'},503,origin);
+ const db=env.DB;
+ const catalogueDb=env.PREMIUM_GUIDES_DB;
+ if(!db||!catalogueDb)return json({success:false,error:'Main payment database or Premium Guides catalogue is unavailable.'},503,origin);
  try{await db.prepare('SELECT customer_name,terms_policy_version,refund_policy_version FROM premium_guide_package_orders LIMIT 1').first();}
- catch{return json({success:false,code:'PREVIEW_MIGRATION_REQUIRED',error:'Premium Guides Preview database migration 0033 is required before checkout. No Cashfree order was created.'},503,origin);}
+ catch{return json({success:false,code:'MAIN_DB_MIGRATION_REQUIRED',error:'The additive main Tanshu Online Preview database migration 0034 is required before checkout. No Cashfree order was created.'},503,origin);}
  const environment=cashfreeEnvironment(env);
  if(!cashfreeConfigured(env)||!environment)return json({success:false,error:'Cashfree credentials or branch-matched environment are not configured. Checkout is disabled.'},503,origin);
  try{
@@ -38,7 +41,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
   const email=String(body.customerEmail||'').trim().slice(0,254);
   if(!guideLookup||packageType!=='written_audio'||!customerName||phone.length!==10||!termsAccepted||!refundAccepted)return json({success:false,error:'Enter your name and 10-digit mobile number, and accept both the Terms and Refund Policy.'},400,origin);
   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({success:false,error:'Enter a valid email address or leave it blank.'},400,origin);
-  const guide=await db.prepare('SELECT id,title,is_published,blog_enabled,blog_access_mode,blog_price_paise,video_enabled,video_access_mode FROM premium_guides WHERE id=? OR slug=? LIMIT 1').bind(guideLookup,guideLookup).first();
+  const guide=await catalogueDb.prepare('SELECT id,title,is_published,blog_enabled,blog_access_mode,blog_price_paise,video_enabled,video_access_mode FROM premium_guides WHERE id=? OR slug=? LIMIT 1').bind(guideLookup,guideLookup).first();
   if(!guide||Number(guide.is_published)!==1)return json({success:false,error:'This guide is not currently available in the Preview catalogue. Publish its guide record before checkout.'},404,origin);
   const guideId=String(guide.id);
   const price=PREMIUM_GUIDE_PRICING[packageType];
