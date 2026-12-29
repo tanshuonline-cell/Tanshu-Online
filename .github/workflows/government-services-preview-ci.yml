@@ -6,6 +6,7 @@ on:
       - feature/expanded-government-services-preview-2026-12-29
       - feature/homepage-explore-learn-video-slots-2026-12-29
       - feature/csc-cyber-cafe-toolkit-design-2026-12-29
+      - feature/homepage-video-card-spacing-rails-2026-12-29
     paths:
       - 'src/components/ExpandedGovernmentServices.tsx'
       - 'src/components/HomepageServiceShortcuts.tsx'
@@ -25,6 +26,7 @@ on:
     branches:
       - feature/video-learning-center-top-placement-preview-2026-12-29
       - feature/expanded-government-services-preview-2026-12-29
+      - feature/csc-cyber-cafe-toolkit-design-2026-12-29
     paths:
       - 'src/components/ExpandedGovernmentServices.tsx'
       - 'src/components/HomepageServiceShortcuts.tsx'
