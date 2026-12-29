@@ -13,8 +13,8 @@ interface Props {
   introVideo?: any;
 }
 
-const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description:string }> = ({ side, image, title, description }) => (
-  <article className={`vlc-guide-card vlc-guide-card-${side} group relative mx-auto w-full max-w-[200px] overflow-visible rounded-[1.15rem] border border-cyan-300/45 bg-gradient-to-br from-[#101b3b] via-[#11152e] to-[#29142f] p-2 shadow-[0_12px_32px_rgba(0,0,0,.35)] transition-all duration-500 hover:-translate-y-2 hover:scale-[1.025] hover:border-fuchsia-300/80 hover:shadow-[0_16px_38px_rgba(34,211,238,.2)] ${side==='left'?'sm:rotate-[-2deg]':'sm:rotate-[2deg]'}`}>
+const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description:string; onClick?: () => void }> = ({ side, image, title, description, onClick }) => (
+  <button type="button" onClick={onClick} disabled={!onClick} aria-label={title} className={`vlc-guide-card vlc-guide-card-${side} text-left group relative mx-auto w-full max-w-[200px] overflow-visible rounded-[1.15rem] border border-cyan-300/45 bg-gradient-to-br from-[#101b3b] via-[#11152e] to-[#29142f] p-2 shadow-[0_12px_32px_rgba(0,0,0,.35)] transition-all duration-500 hover:-translate-y-2 hover:scale-[1.025] hover:border-fuchsia-300/80 hover:shadow-[0_16px_38px_rgba(34,211,238,.2)] ${side==='left'?'sm:rotate-[-2deg]':'sm:rotate-[2deg]'}`}>
     <div aria-hidden="true" className="pointer-events-none absolute -inset-2 -z-10 rounded-[1.35rem] border border-cyan-300/20 opacity-70 transition duration-500 group-hover:border-fuchsia-300/50 group-hover:shadow-[0_0_22px_rgba(34,211,238,.22)]" />
     <div className="relative aspect-[5/4] overflow-hidden rounded-xl border border-white/15 bg-gradient-to-br from-blue-950 via-slate-900 to-fuchsia-950">
       {image ? <img src={image} alt={title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"/> : <div className="grid h-full place-items-center text-cyan-100/70"><span className="text-4xl">{side==='left'?'▤':'✦'}</span></div>}
@@ -30,7 +30,7 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:stri
       </div>
       <span className="pointer-events-none absolute -top-8 left-1/2 z-20 -translate-x-1/2 translate-y-1 rounded-lg border border-cyan-200/30 bg-slate-950 px-2.5 py-1.5 text-[9px] font-bold text-white opacity-0 shadow-xl transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">गाइड जल्द उपलब्ध होगी</span>
     </div>
-  </article>
+  </button>
 );
 
 export const VideoLearningCenter: React.FC<Props> = ({
@@ -144,6 +144,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                 image={media['vlc-guide:documents']?.imageUrl}
                 title={isHindi ? (media['vlc-guide:documents']?.hindiTitle || 'All Document List') : (media['vlc-guide:documents']?.title || 'All Document List')}
                 description={isHindi ? (media['vlc-guide:documents']?.hindiDescription || 'जरूरी दस्तावेज़ों की पूरी चेकलिस्ट') : (media['vlc-guide:documents']?.description || 'Complete checklist of required documents')}
+                onClick={() => { window.history.pushState({}, '', '/document-library'); window.dispatchEvent(new PopStateEvent('popstate')); }}
               />
               <div data-vlc-video-reveal className="vlc-video-reveal flex justify-center rounded-2xl border border-amber-300/30 bg-white/[.06] p-2.5 shadow-2xl shadow-black/20 sm:p-3">
                 <FreeIntroVideoCard video={introVideo} />
