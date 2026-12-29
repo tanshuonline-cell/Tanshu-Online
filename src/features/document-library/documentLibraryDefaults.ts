@@ -386,6 +386,14 @@ export const DEFAULT_DOCUMENT_TOPICS: DocumentLibraryTopic[] = [
         "officialUrl": "https://uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf"
       },
       {
+        "id": "co-father-alive-no-aadhaar",
+        "title": "5. Father Is Alive but Has Never Enrolled for Aadhaar",
+        "hindiTitle": "5. पिता जीवित हैं, लेकिन उनका Aadhaar कभी बना ही नहीं",
+        "description": "A person without a valid Aadhaar cannot act as HoF for an Aadhaar address update because the HoF route requires a valid Aadhaar and consent/authentication. If the father is alive but has never enrolled, do not enter his name manually as C/o. The applicant can use another eligible living HoF at the same address, or their own valid PoA/UIDAI-prescribed standard Address Certificate. If the father himself needs Aadhaar, he must follow the applicable UIDAI enrolment route separately; only after an Aadhaar is generated and all HoF conditions are met can a later HoF request be considered. Do not confuse the child-specific HoF enrolment rules with an adult’s address-update request.",
+        "hindiDescription": "जिस व्यक्ति का valid Aadhaar नहीं है, वह Aadhaar Address Update में HoF नहीं बन सकता क्योंकि HoF route में valid Aadhaar और consent/authentication जरूरी है। पिता जीवित हैं लेकिन उनका Aadhaar कभी बना ही नहीं, तो उनका नाम C/o में manually न लिखवाएँ। Applicant उसी पते पर किसी अन्य eligible जीवित HoF का रास्ता देख सकता है या अपने नाम का valid PoA/UIDAI-prescribed standard Address Certificate दे सकता है। यदि पिता को स्वयं Aadhaar बनवाना है तो वे अलग से UIDAI की लागू enrolment प्रक्रिया अपनाएँ; Aadhaar बन जाने और बाकी HoF शर्तें पूरी होने के बाद ही आगे HoF request पर विचार हो सकता है। बच्चे की HoF enrolment प्रक्रिया को वयस्क के address-update मामले से न मिलाएँ।",
+        "officialUrl": "https://uidai.gov.in/hi/enrolment-and-update"
+      },
+      {
         "id": "co-father-wrong-name",
         "title": "5. Father Has Aadhaar but His Name Is Incorrect",
         "hindiTitle": "5. पिता का Aadhaar है, लेकिन उसमें नाम गलत है",
