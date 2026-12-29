@@ -166,6 +166,18 @@ function App() {
       window.removeEventListener('popstate',syncGuideRoute);
     };
   },[]);
+  // Open the exact guide after a customer finishes the payment/restore receipt.
+  useEffect(()=>{
+    const openPurchasedGuide=(event:Event)=>{
+      const requested=String((event as CustomEvent<{guideId?:string}>).detail?.guideId||'').trim().toLowerCase();
+      const guideId=requested==='aadhaar-name-surname-correction'?'aadhaar-name':requested;
+      if(guideId!=='aadhaar-dob'&&guideId!=='aadhaar-name')return;
+      setSelectedGuide(guideId);
+      window.location.hash='guide/'+guideId;
+    };
+    window.addEventListener('premium-guides:open-guide',openPurchasedGuide);
+    return()=>window.removeEventListener('premium-guides:open-guide',openPurchasedGuide);
+  },[]);
   const [listening,setListening]=useState(false);
   const [voiceStatus,setVoiceStatus]=useState<'idle'|'listening'|'processing'>('idle');
   const recognitionRef=useRef<SpeechRecognizer|null>(null);
@@ -293,6 +305,7 @@ function App() {
         </section>
       </div>}
     </main>
+    <PremiumGuidesShelf apiBase={guideApiBase} language={language} />
     {mediaPreviewMode&&<div className="premium-media-preview-badge" role="status">PREVIEW MODE · Draft media</div>}
      <footer className="footer" id="about"><div className="footer-brand"><span className="brand-mark">{brandDp?<img src={brandDp} alt="Tanshu Online DP" className="premium-brand-dp"/>:<span>T<span>.</span></span>}</span><span><b>TANSHU ONLINE</b><small>PREMIUM GUIDES</small></span></div><p>{copy.disclaimer}</p><div className="footer-bottom"><span>© {new Date().getFullYear()} Tanshu Online Premium Guides</span><span>Independent information • Official sources first</span></div></footer>
   </div>;

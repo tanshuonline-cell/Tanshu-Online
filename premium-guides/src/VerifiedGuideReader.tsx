@@ -92,14 +92,20 @@ export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,on
    }
    const expectedId=matchedGuide?.id?String(matchedGuide.id):'';
    const matchingCandidates=candidates.filter(c=>!expectedId||String(c.claim?.guideId||'')===expectedId);
-   const ordered=[...matchingCandidates,...candidates.filter(c=>!matchingCandidates.includes(c))];
+   // A valid purchase for a different guide is not an error: this guide is simply still locked.
+   if(candidates.length>0&&matchingCandidates.length===0){
+    if(live){setAccess(null);setError('');}
+    return;
+   }
+   // Never try a token belonging to another guide as a fallback.
+   const ordered=matchingCandidates;
    if(!apiBase){
     if(live){setAccess(null);setError(hi?'गाइड सेवा अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद Restore करें।':'Guide service is temporarily unavailable. Please try Restore again.');setBusy(false);}return;
    }
    for(let i=0;i<ordered.length;i++){
     const candidate=ordered[i];
     try{
-     const response=await fetch(apiBase+'/api/premium-guides/package-access',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+candidate.token},body:JSON.stringify({guideId})});
+     const response=await fetch(apiBase+'/api/premium-guides/package-access',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+candidate.token},body:JSON.stringify({guideId:expectedId||guideId})});
      let result:any={};try{result=await response.json();}catch{}
      if(response.ok&&result.success){
       if(live){
@@ -146,6 +152,7 @@ export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,on
      </div>
      {error&&<p role="alert" style={{color:'#ffb2a8',background:'#4a2020',padding:11,borderRadius:9}}>{error}</p>}
      <button onClick={buy} style={{width:'100%',border:'1px solid #f6d477',borderRadius:12,padding:'15px 20px',background:'linear-gradient(100deg,#a92d24 0%,#d18a22 58%,#f1c75e 100%)',color:'#17191d',fontWeight:950,fontSize:15,letterSpacing:.3,cursor:'pointer',boxShadow:'0 10px 28px #b46c2b40'}}>{hi?'अभी ₹49 में खरीदें · BUY NOW':'BUY NOW · PAY ₹49'}</button>
+     <button type="button" onClick={()=>window.dispatchEvent(new Event('premium-guides:open-restore'))} style={{width:'100%',marginTop:10,border:'1px solid #b98a3766',borderRadius:11,padding:'12px 16px',background:'#202832',color:'#f4d17f',fontWeight:850,fontSize:13,cursor:'pointer'}}>{hi?'पहले खरीद चुके हैं? Restore करें':'Already purchased? Restore access'}</button>
      <p style={{fontSize:11,color:'#c3cbd3',lineHeight:1.7,margin:'13px 0 0',textAlign:'center'}}><LockKeyhole size={13} style={{verticalAlign:'middle',marginRight:5,color:'#e9c56e'}}/>{hi?'Cashfree सुरक्षित भुगतान · Gmail sign-in नहीं · भुगतान की server-side पुष्टि के बाद ही एक्सेस':'Secure Cashfree checkout · No Gmail sign-in · Access only after server-side payment verification'}</p>
     </div>
    </section>
