@@ -53,7 +53,7 @@ export const DocumentLibraryRoute: React.FC = () => {
   const configured = media['vlc.document-library']?.documentTopics;
   const topics = useMemo(() => {
     const saved = Array.isArray(configured) ? configured : [];
-    const merged = DEFAULT_TOPICS.map(base => ({ ...base, ...(saved.find((item: DocumentTopic) => item.id === base.id) || {}) }));
+    const merged = DEFAULT_TOPICS.map(base => { const stored=saved.find((item: DocumentTopic) => item.id === base.id); const storedDocs=Array.isArray(stored?.documents)?stored.documents:[]; const defaultDocs=Array.isArray(base.documents)?base.documents:[]; return { ...base, ...(stored || {}), documents: defaultDocs.map(doc => ({ ...doc, ...(storedDocs.find(item => item.id === doc.id) || {}) })).concat(storedDocs.filter(item => item?.id && !defaultDocs.some(doc => doc.id === item.id))) }; });
     saved.filter((item: DocumentTopic) => item?.id && !merged.some(base => base.id === item.id)).forEach((item: DocumentTopic) => merged.push(item));
     return merged.filter((topic: DocumentTopic) => topic && topic.enabled !== false && topic.id);
   }, [configured]);
