@@ -123,7 +123,7 @@ export const FreeIntroVideoThumbnailMedia: React.FC = () => {
           {status && <p role="status" className={'rounded-md border p-2 text-[10px] leading-4 ' + (error ? 'border-red-800 bg-red-950/40 text-red-200' : 'border-emerald-800 bg-emerald-950/40 text-emerald-200')}>{status}</p>}
         </div>
         <div className="overflow-hidden rounded-lg border border-slate-700 bg-slate-900">
-          {pendingUrl ? <img src={pendingUrl} alt="Free Intro Video thumbnail preview" className="aspect-[9/16] w-full object-contain" /> : <div className="flex aspect-video items-center justify-center text-[10px] text-slate-500">YouTube default thumbnail will be used</div>}
+          {pendingUrl ? <img src={pendingUrl} alt="Free Intro Video thumbnail preview" className="aspect-[9/16] w-full object-contain" /> : <div className="flex aspect-[9/16] items-center justify-center px-3 text-center text-[10px] text-slate-500">YouTube default thumbnail will be used</div>}
           <p className="border-t border-slate-700 px-2 py-1.5 text-[9px] text-slate-400">Thumbnail Preview · 9:16</p>
         </div>
       </div>}
