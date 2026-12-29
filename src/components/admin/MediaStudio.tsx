@@ -10,6 +10,7 @@ import { FreeIntroVideoThumbnailMedia } from './FreeIntroVideoThumbnailMedia';
 import { defaultAppIdeas } from '../../features/business-services/BusinessServicesShowcase';
 import { guides as PREMIUM_GUIDES } from '../../../premium-guides/src/guideCatalog';
 import { GOVERNMENT_GUIDE_CATALOG } from '../ExpandedGovernmentServices';
+import { DEFAULT_DOCUMENT_TOPICS } from '../../features/document-library/documentLibraryDefaults';
 
 type Asset = { key: string; title: string; location: string; category: string; current: string; aspect: string };
 type Value = { documentTopics?: any[]; items?: Array<{id:string;title:string;hindiTitle?:string;description?:string;hindiDescription?:string;imageUrl?:string;enabled?:boolean;documents?:string[];hindiDocuments?:string[];steps?:string[];hindiSteps?:string[];officialUrl?:string;serviceId?:string;taskKey?:string;pending?:boolean}>; videos?: Array<{id:string;title:string;hindiTitle?:string;imageUrl?:string;videoUrl?:string}>; topics?: Array<{ id:string; title:string; hindiTitle?:string; imageUrl?:string; videoUrl?:string; enabled?:boolean }>; imageUrl?: string; imageScale?: number; imageOpacity?: number; title?: string; hindiTitle?: string; description?: string; hindiDescription?: string; videoUrl?: string; coursePrices?: Record<string, number | null>; comboPrices?: Record<string, number | null>; allCoursesPrice?: number | null; courseMrpPrices?: Record<string, number | null>; comboMrpPrices?: Record<string, number | null>; allCoursesMrpPrice?: number | null; offerEndsAt?: string; ratingAverage?: number | null; ratingCount?: number | null };
@@ -376,13 +377,9 @@ export const MediaStudio: React.FC = () => {
 
   const renderDocumentLibraryManager = () => {
     const key = 'vlc.document-library';
-    const defaults = [
-      { id:'address-update', title:'Document-wise Address Update', hindiTitle:'दस्तावेज़ के आधार पर एड्रेस अपडेट', description:'Address update supporting documents and checks.', hindiDescription:'एड्रेस अपडेट के दस्तावेज़ और जरूरी जाँच।', enabled:true, documents:[] },
-      { id:'father-name-update', title:'Document-wise Father Name Update', hindiTitle:'दस्तावेज़ के आधार पर पिता के नाम में सुधार', description:'Guidance for father-name related Aadhaar cases.', hindiDescription:'पिता के नाम से जुड़े Aadhaar मामलों की जानकारी।', enabled:true, documents:[] },
-      { id:'co-update', title:'Document-wise C/O Update', hindiTitle:'दस्तावेज़ के आधार पर C/O अपडेट', description:'Care Of line guidance within Aadhaar address.', hindiDescription:'Aadhaar address में Care Of लाइन की जानकारी।', enabled:true, documents:[] }
-    ];
+    const defaults = DEFAULT_DOCUMENT_TOPICS;
     const current = valueFor(key);
-    const topics:any[] = (Array.isArray(current.documentTopics) && current.documentTopics.length ? current.documentTopics : defaults).map((fallback:any,index:number)=>({...fallback,...((current.documentTopics||[]).find((item:any)=>item.id===fallback.id)||{}),documents:Array.isArray(((current.documentTopics||[]).find((item:any)=>item.id===fallback.id)||fallback).documents)?((current.documentTopics||[]).find((item:any)=>item.id===fallback.id)||fallback).documents:[]}));
+    const topics:any[] = defaults.map((fallback:any)=>{const saved=(current.documentTopics||[]).find((item:any)=>item.id===fallback.id);return {...fallback,...(saved||{}),documents:Array.isArray(saved?.documents)&&saved.documents.length?saved.documents:(fallback.documents||[])};}).concat((current.documentTopics||[]).filter((item:any)=>item?.id&&!defaults.some((fallback:any)=>fallback.id===item.id)));
     const patchTopic = (id:string, changes:any) => update(key,{documentTopics:topics.map(topic=>topic.id===id?{...topic,...changes}:topic)});
     const patchDoc = (topicId:string, docId:string, changes:any) => update(key,{documentTopics:topics.map(topic=>topic.id===topicId?{...topic,documents:(topic.documents||[]).map((doc:any)=>doc.id===docId?{...doc,...changes}:doc)}:topic)});
     const addDoc = (topicId:string) => update(key,{documentTopics:topics.map(topic=>topic.id===topicId?{...topic,documents:[...(topic.documents||[]),{id:'document-'+Date.now(),title:'',hindiTitle:'',description:'',hindiDescription:'',imageUrl:'',officialUrl:''}]}:topic)});
