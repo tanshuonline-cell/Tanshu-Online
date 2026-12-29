@@ -25,13 +25,13 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:stri
       <h3 className="line-clamp-2 text-[11px] font-extrabold leading-snug text-white sm:text-xs">{title}</h3>
       <p className={`mt-1 ${highlights?.length ? 'line-clamp-1 text-[8px] sm:text-[9px]' : 'line-clamp-2 text-[9px] sm:text-[10px]'} leading-relaxed text-slate-300`}>{description}</p>
       {highlights?.length ? (
-        <div className="mt-1.5 rounded-md border border-amber-200/30 bg-slate-950/45 px-1.5 py-1.5">
-          <div className="flex items-center justify-center gap-1 whitespace-nowrap">
+        <div className="mt-1.5 w-full min-w-0 overflow-hidden rounded-md border border-amber-200/30 bg-slate-950/45 px-1.5 py-1.5">
+          <div className="grid w-full min-w-0 grid-cols-3 gap-1">
             {highlights.map((item, index) => (
-              <span key={item} className={`shrink-0 rounded-full border px-1.5 py-1 text-[7px] font-extrabold leading-none tracking-tight ${index===0?'border-cyan-200/35 bg-cyan-300/10 text-cyan-100':index===1?'border-amber-200/35 bg-amber-300/10 text-amber-100':'border-fuchsia-200/35 bg-fuchsia-300/10 text-fuchsia-100'}`}>{item}</span>
+              <span key={item} title={item} className={`block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap rounded-full border px-1 py-1 text-center text-[6.5px] font-extrabold leading-none tracking-tight ${index===0?'border-cyan-200/35 bg-cyan-300/10 text-cyan-100':index===1?'border-amber-200/35 bg-amber-300/10 text-amber-100':'border-fuchsia-200/35 bg-fuchsia-300/10 text-fuchsia-100'}`}>{item}</span>
             ))}
           </div>
-          <p className="mt-1 text-center whitespace-nowrap text-[6.5px] leading-none text-slate-300">Real document samples · Complete supporting-document checklist</p>
+          <p className="mt-1 w-full overflow-hidden text-center text-[6px] leading-tight text-slate-300 line-clamp-1">Real document samples · Complete supporting-document checklist</p>
         </div>
       ) : null}
       <div className="mt-3 flex items-center justify-between gap-2">
