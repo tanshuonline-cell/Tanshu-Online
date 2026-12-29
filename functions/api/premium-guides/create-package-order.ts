@@ -84,7 +84,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
   const cf=await cashfreeFetch(env,'/orders',{method:'POST',body:JSON.stringify({
    order_id:orderId,order_amount:amountPaise/100,order_currency:'INR',customer_details:customerDetails,
    order_note:('Premium Guide '+packageType+' - '+String(guide.title)).slice(0,250),
-   order_meta:{return_url:origin+'/?pg_package_order_id={order_id}'}
+   order_meta:{return_url:origin+'/premium-guides?pg_package_order_id={order_id}'}
   })});
   if(String(cf.order_id||'')!==orderId||!cf.payment_session_id)throw new Error('Cashfree did not return the expected order and payment session.');
   await db.prepare(`INSERT INTO premium_guide_package_orders
