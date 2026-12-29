@@ -54,7 +54,7 @@ export const DocumentLibraryRoute: React.FC = () => {
   const topics = useMemo(() => {
     const saved = Array.isArray(configured) ? configured : [];
     const merged = DEFAULT_TOPICS.map(base => { const stored=saved.find((item: DocumentTopic) => item.id === base.id); const storedDocs=Array.isArray(stored?.documents)?stored.documents:[]; const defaultDocs=Array.isArray(base.documents)?base.documents:[]; return { ...base, ...(stored || {}), documents: defaultDocs.map(doc => ({ ...doc, ...(storedDocs.find(item => item.id === doc.id) || {}) })).concat(storedDocs.filter(item => item?.id && !defaultDocs.some(doc => doc.id === item.id))) }; });
-    saved.filter((item: DocumentTopic) => item?.id && !merged.some(base => base.id === item.id)).forEach((item: DocumentTopic) => merged.push(item));
+    saved.filter((item: DocumentTopic) => item?.id && !merged.some(base => base.id === item.id)).forEach((item: DocumentTopic) => merged.push({ ...item, documents: Array.isArray(item.documents) ? item.documents : [] }));
     return merged.filter((topic: DocumentTopic) => topic && topic.enabled !== false && topic.id);
   }, [configured]);
   const selected = topics.find((topic: DocumentTopic) => topic.id === selectedId) || topics[0] || DEFAULT_TOPICS[0];
