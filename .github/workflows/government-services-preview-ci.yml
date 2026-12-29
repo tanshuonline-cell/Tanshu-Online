@@ -7,6 +7,7 @@ on:
       - feature/homepage-explore-learn-video-slots-2026-12-29
       - feature/csc-cyber-cafe-toolkit-design-2026-12-29
       - feature/homepage-video-card-spacing-rails-2026-12-29
+      - feature/premium-guides-tanshu-online-integration-preview-2026-12-29
     paths:
       - 'src/**'
       - 'functions/**'
@@ -19,17 +20,11 @@ on:
       - feature/video-learning-center-top-placement-preview-2026-12-29
       - feature/expanded-government-services-preview-2026-12-29
       - feature/csc-cyber-cafe-toolkit-design-2026-12-29
+      - feature/homepage-video-card-spacing-rails-2026-12-29
     paths:
-      - 'src/components/ExpandedGovernmentServices.tsx'
-      - 'src/components/HomepageServiceShortcuts.tsx'
-      - 'src/components/ReadyToUseTools.tsx'
-      - 'src/components/MembershipPlansSection.tsx'
-      - 'src/components/AboutSection.tsx'
-      - 'src/components/admin/MediaStudio.tsx'
-      - 'src/App.tsx'
-      - 'src/context/SiteMediaContext.tsx'
-      - 'src/features/digital-seva/**'
-      - 'functions/api/homepage-image-upload.ts'
+      - 'src/**'
+      - 'functions/**'
+      - 'premium-guides/**'
       - 'package.json'
       - 'package-lock.json'
       - 'tsconfig.json'
