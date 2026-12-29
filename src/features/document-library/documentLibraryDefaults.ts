@@ -238,6 +238,13 @@ B. केवल सरकारी/ऑफिशियल दिखने के 
     officialUrl: 'https://uidai.gov.in/en/aadhaar-online-services'
   },
   {
+    id: 'poa-foreign-national-documents',
+    title: '23. Special Documents for OCI / Nepal-Bhutan / LTV / Other Foreign Nationals',
+    hindiTitle: '23. OCI / नेपाल-भूटान / LTV / अन्य विदेशी नागरिकों के विशेष दस्तावेज़',
+    description: 'UIDAI List IV has separate categories for foreign nationals; these are not general PoA shortcuts for Indian residents. (1) OCI cardholders: valid foreign passport with OCI card is listed for PoI/PDB, not direct PoA; use an applicable PoA from the List IV address-document categories. (2) Nepal/Bhutan nationals: the listed passport or the specified two same-address documents (citizenship certificate, voter ID, or limited-validity mission photo ID) are category-specific identity/relationship evidence, not by themselves a direct PoA in the table; applicable PoA documents from the preceding list also apply. (3) Eligible Long-Term Visa holders from the specified minority communities of Afghanistan, Bangladesh and Pakistan: valid LTV is listed, with PoA subject to the applicable address-document rules. (4) Other foreign nationals: valid foreign passport with valid visa is not direct PoA; (5) a valid FRRO/FRO Registration Certificate or Residential Permit is listed as PoA for foreign nationals except OCI, LTV and Nepal/Bhutan categories. Always check current immigration status, exact category and List IV notes before applying.',
+    hindiDescription: 'UIDAI List IV में विदेशी नागरिकों के लिए अलग श्रेणियाँ हैं; इन्हें भारतीय निवासी के सामान्य PoA विकल्प न समझें। (1) OCI cardholder: वैध foreign passport के साथ OCI card PoI/PDB के लिए सूचीबद्ध है, direct PoA नहीं; पते के लिए List IV में लागू address-document श्रेणी का PoA दें। (2) नेपाल/भूटान के नागरिक: सूची में दिया passport या समान पते वाले निर्धारित दो दस्तावेज़ (citizenship certificate, voter ID या सीमित अवधि वाला Mission photo ID) उनकी विशेष श्रेणी के प्रमाण हैं; तालिका में ये अपने-आप direct PoA नहीं हैं। लागू PoA के लिए ऊपर दी गई address-document सूची भी लागू होती है। (3) अफगानिस्तान, बांग्लादेश और पाकिस्तान के निर्धारित अल्पसंख्यक समुदायों के पात्र Long-Term Visa धारक: valid LTV सूची में है; PoA के लिए लागू address-document नियम भी देखें। (4) अन्य विदेशी नागरिक: valid visa के साथ foreign passport direct PoA नहीं है। (5) वैध FRRO/FRO Registration Certificate या Residential Permit विदेशी नागरिकों के लिए PoA है, लेकिन OCI, LTV और नेपाल/भूटान श्रेणियों के लिए नहीं। आवेदन से पहले अपना immigration status, सही category और List IV की notes जरूर जाँचें।',
+    officialUrl: UIDAI_POA_PDF
+  },
     id: 'poa-father-name-preserve',
     title: '22. Will My Father’s Name Remain When I Update My Address?',
     hindiTitle: '22. Address Update करने पर पिता का नाम रहेगा या हट जाएगा?',
@@ -306,7 +313,7 @@ export const DEFAULT_DOCUMENT_TOPICS: DocumentLibraryTopic[] = [
 5. कोई भी दस्तावेज़ देने से पहले उसमें आवेदक और HoF के नाम, रिश्ते का विवरण, जारीकर्ता, वैधता और UIDAI की वर्तमान PoR सूची में उसकी श्रेणी जाँचें। PoR दस्तावेज़ में आवश्यक नाम/रिश्ते की जानकारी न हो तो उसे अपने-आप स्वीकार्य न मानें।\n6. Address matching: यदि चुने गए Proof of Address के Address वाले हिस्से में “Father: Rahul Singh” जैसा विवरण वास्तव में पते के हिस्से के रूप में छपा है, तो दस्तावेज़ और आवेदन में नाम तथा पते की spelling/क्रम ध्यान से मिलाएँ। लेकिन पिता का नाम दस्तावेज़ के अलग Father/Relationship/Personal Details भाग में लिखा होना, उसे अपने-आप Aadhaar के Address में जोड़ने की अनुमति नहीं देता। सामान्य Address Update में relationship prefix या अतिरिक्त नाम अपनी तरफ़ से न जोड़ें; संबंधित UIDAI field और मौजूदा प्रक्रिया के अनुसार ही विवरण भरें। HoF route में UIDAI की लागू प्रक्रिया का पालन करें।
 
 महत्वपूर्ण: यह गाइड सामान्य वयस्क Father/Husband विवरण को अलग से UIDAI-verified field बताने का दावा नहीं करती। यह courier address hint, adult parent/spouse information और HoF address update—इन तीनों के उद्देश्य अलग-अलग समझाती है। C/O Update तीसरा अलग विषय है।`,
-    officialUrl: 'https://www.uidai.gov.in/images/commdoc/valid_documents_list.pdf',
+    officialUrl: 'UIDAI_POA_PDF',
     enabled: true,
     documents: [
       {
@@ -315,7 +322,7 @@ export const DEFAULT_DOCUMENT_TOPICS: DocumentLibraryTopic[] = [
         hindiTitle: '1. वैध भारतीय पासपोर्ट',
         description: 'UIDAI lists a valid Indian Passport as a Proof of Relationship (PoR) option for the applicable HoF route. Use it as PoR only when the document contains the required names and the relationship can be established from the record. A passport is not automatically proof of every family relationship merely because it belongs to a relative. Check the current UIDAI document list and the exact details shown on the passport.',
         hindiDescription: 'UIDAI की वर्तमान सूची में वैध भारतीय पासपोर्ट को लागू HoF प्रक्रिया के लिए Proof of Relationship (PoR) विकल्पों में रखा गया है। इसे PoR के रूप में तभी उपयोग करें जब दस्तावेज़ में जरूरी नाम मौजूद हों और रिकॉर्ड से संबंध स्थापित हो सके। केवल किसी रिश्तेदार का पासपोर्ट होने से हर रिश्ते का प्रमाण अपने-आप नहीं बन जाता। पासपोर्ट में दर्ज विवरण और UIDAI की नवीनतम सूची अवश्य जाँचें।',
-        officialUrl: 'https://www.uidai.gov.in/images/commdoc/valid_documents_list.pdf'
+        officialUrl: 'UIDAI_POA_PDF'
       },
       {
         id: 'por-ration-card',
@@ -323,7 +330,7 @@ export const DEFAULT_DOCUMENT_TOPICS: DocumentLibraryTopic[] = [
         hindiTitle: '2. राशन कार्ड / PDS फोटो कार्ड / ई-राशन कार्ड',
         description: 'UIDAI includes Ration/PDS Photograph Card/e-Ration Card in the PoR column for the applicable HoF route. Check that the applicant’s name and the HoF/family member details required for the relationship are present in the genuine government record. Use the official, verifiable copy. A card that shows only another person’s name, or does not establish the applicant’s relationship, should not be assumed to qualify.',
         hindiDescription: 'UIDAI की लागू HoF सूची में Ration/PDS Photograph Card/e-Ration Card को PoR विकल्प के रूप में शामिल किया गया है। जाँचें कि वास्तविक सरकारी रिकॉर्ड में आवेदक और HoF/परिवार के सदस्य से संबंधित जरूरी नाम मौजूद हैं। आधिकारिक और सत्यापन योग्य कॉपी ही दें। जिस कार्ड में केवल किसी दूसरे व्यक्ति का नाम हो या आवेदक का संबंध स्पष्ट न हो, उसे अपने-आप मान्य न मानें।',
-        officialUrl: 'https://www.uidai.gov.in/images/commdoc/valid_documents_list.pdf'
+        officialUrl: 'UIDAI_POA_PDF'
       },
       {
         id: 'por-birth-certificate',
@@ -331,7 +338,7 @@ export const DEFAULT_DOCUMENT_TOPICS: DocumentLibraryTopic[] = [
         hindiTitle: '3. सरकारी जन्म प्रमाणपत्र',
         description: 'A Birth Certificate issued by the authorised authority under the Registration of Births and Deaths Act is listed as PoR for the applicable HoF route. It is especially relevant where the certificate records the child/applicant and parent details. Check the issuing authority, registration particulars, names and spelling. Do not treat an informal hospital note or an unregistered handwritten paper as the listed Birth Certificate.',
         hindiDescription: 'Registration of Births and Deaths Act के अंतर्गत अधिकृत प्राधिकारी द्वारा जारी Birth Certificate को लागू HoF प्रक्रिया में PoR के रूप में सूचीबद्ध किया गया है। यह विशेष रूप से तब उपयोगी है जब प्रमाणपत्र में बच्चे/आवेदक और माता-पिता के नाम दर्ज हों। जारीकर्ता, रजिस्ट्रेशन विवरण, नाम और spelling जाँचें। सामान्य अस्पताल पर्ची या हाथ से लिखे अपंजीकृत कागज़ को सरकारी Birth Certificate न मानें।',
-        officialUrl: 'https://www.uidai.gov.in/images/commdoc/valid_documents_list.pdf'
+        officialUrl: 'UIDAI_POA_PDF'
       },
       {
         id: 'por-family-entitlement',
@@ -339,7 +346,7 @@ export const DEFAULT_DOCUMENT_TOPICS: DocumentLibraryTopic[] = [
         hindiTitle: '4. केंद्र / राज्य सरकार का परिवार पात्रता दस्तावेज़',
         description: 'UIDAI lists family entitlement documents issued by the Central or State Government as PoR in the applicable HoF route. The exact scheme and document matter. Check that the document is genuine, current, issued by the competent government authority and contains the applicant/HoF details required to establish the relationship. An ordinary private letter or an unrelated benefit card is not automatically included.',
         hindiDescription: 'UIDAI की सूची में केंद्र या राज्य सरकार द्वारा जारी Family Entitlement Document को लागू HoF प्रक्रिया में PoR के रूप में शामिल किया गया है। कौन-सी सरकारी योजना और कौन-सा दस्तावेज़ है, यह महत्वपूर्ण है। दस्तावेज़ वास्तविक, वर्तमान, सक्षम सरकारी प्राधिकरण द्वारा जारी और संबंध स्थापित करने वाले आवेदक/HoF विवरण सहित होना चाहिए। सामान्य निजी पत्र या असंबंधित लाभ कार्ड अपने-आप इस श्रेणी में नहीं आते।',
-        officialUrl: 'https://www.uidai.gov.in/images/commdoc/valid_documents_list.pdf'
+        officialUrl: 'UIDAI_POA_PDF'
       },
       {
         id: 'por-marriage-certificate',
@@ -347,7 +354,7 @@ export const DEFAULT_DOCUMENT_TOPICS: DocumentLibraryTopic[] = [
         hindiTitle: '5. सरकार द्वारा जारी विवाह प्रमाणपत्र',
         description: 'UIDAI lists a Marriage Certificate issued by the Central or State Government as a PoR option for the applicable HoF route. Check that it is issued by the competent government authority and that the names and relationship details relevant to the applicant and HoF are clearly recorded. A wedding invitation, photograph, affidavit from a private party or an informal letter is not the same as a government-issued Marriage Certificate.',
         hindiDescription: 'UIDAI की सूची में केंद्र या राज्य सरकार द्वारा जारी Marriage Certificate को लागू HoF प्रक्रिया में PoR विकल्प के रूप में रखा गया है। प्रमाणपत्र सक्षम सरकारी प्राधिकरण द्वारा जारी हो और आवेदक तथा HoF से संबंधित नाम/रिश्ते का विवरण स्पष्ट हो। शादी का कार्ड, फोटो, निजी व्यक्ति का affidavit या सामान्य पत्र सरकारी Marriage Certificate के समान नहीं है।',
-        officialUrl: 'https://www.uidai.gov.in/images/commdoc/valid_documents_list.pdf'
+        officialUrl: 'UIDAI_POA_PDF'
       },
       {
         id: 'por-pension-documents',
@@ -355,7 +362,7 @@ export const DEFAULT_DOCUMENT_TOPICS: DocumentLibraryTopic[] = [
         hindiTitle: '6. पेंशनर फोटो आईडी / स्वतंत्रता सेनानी फोटो आईडी / PPO',
         description: 'UIDAI lists specified Pensioner Photo Identity Cards, Freedom Fighter Photo Identity Cards and Pension Payment Orders issued by Central/State Government, PSU, regulatory or statutory bodies in the PoR column. Use only the listed category and issuing authorities. Check the names and relationship context shown in the record; an ordinary pension slip or private pension document should not be assumed to qualify.',
         hindiDescription: 'UIDAI की सूची में केंद्र/राज्य सरकार, PSU, Regulatory या Statutory Body द्वारा जारी निर्धारित Pensioner Photo ID, Freedom Fighter Photo ID और Pension Payment Order (PPO) को PoR श्रेणी में शामिल किया गया है। केवल सूची में दी गई सही श्रेणी और जारीकर्ता का दस्तावेज़ उपयोग करें। रिकॉर्ड में दर्ज नाम और संबंध का संदर्भ जाँचें; सामान्य पेंशन पर्ची या निजी पेंशन दस्तावेज़ को अपने-आप मान्य न मानें।',
-        officialUrl: 'https://www.uidai.gov.in/images/commdoc/valid_documents_list.pdf'
+        officialUrl: 'UIDAI_POA_PDF'
       },
       {
         id: 'por-government-photo-certificate',
@@ -363,7 +370,7 @@ export const DEFAULT_DOCUMENT_TOPICS: DocumentLibraryTopic[] = [
         hindiTitle: '7. सरकार द्वारा जारी फोटो पहचान पत्र / प्रमाणपत्र',
         description: 'UIDAI includes specified Central/State Government photo identity cards or photo certificates in the PoR list, with examples such as Bhamashah, Domicile Certificate, Jan-Aadhaar, MGNREGA/NREGS Job Card and Labour Card. The document must belong to an accepted category and show the required applicant/HoF details. Do not assume every domicile, labour or identity card is automatically accepted; verify the exact category in the current list.',
         hindiDescription: 'UIDAI की PoR सूची में केंद्र/राज्य सरकार के कुछ निर्धारित फोटो पहचान पत्र/फोटो प्रमाणपत्र शामिल हैं; उदाहरण के रूप में Bhamashah, Domicile Certificate, Jan-Aadhaar, MGNREGA/NREGS Job Card और Labour Card दिए गए हैं। दस्तावेज़ सही स्वीकृत श्रेणी का हो और उसमें जरूरी आवेदक/HoF विवरण हों। हर Domicile, Labour या Identity Card को अपने-आप मान्य न मानें; वर्तमान सूची में उसकी सटीक श्रेणी जाँचें।',
-        officialUrl: 'https://www.uidai.gov.in/images/commdoc/valid_documents_list.pdf'
+        officialUrl: 'UIDAI_POA_PDF'
       },
       {
         id: 'por-caste-certificate',
@@ -371,7 +378,15 @@ export const DEFAULT_DOCUMENT_TOPICS: DocumentLibraryTopic[] = [
         hindiTitle: '8. सरकारी SC / ST / OBC प्रमाणपत्र',
         description: 'A certificate issued by the Central or State Government in the listed SC/ST/OBC category is included in UIDAI’s PoR column for the applicable route. Check the issuing authority, applicant and HoF details, and whether the certificate is verifiable. A private association certificate or an informal community letter is not equivalent to the listed government certificate.',
         hindiDescription: 'केंद्र या राज्य सरकार द्वारा जारी निर्धारित SC/ST/OBC Certificate को UIDAI की लागू सूची में PoR श्रेणी में शामिल किया गया है। जारीकर्ता, आवेदक और HoF के विवरण तथा प्रमाणपत्र की सत्यापन-योग्यता जाँचें। किसी निजी संस्था का प्रमाणपत्र या सामान्य समुदाय-पत्र सरकारी प्रमाणपत्र के समान नहीं है।',
-        officialUrl: 'https://www.uidai.gov.in/images/commdoc/valid_documents_list.pdf'
+        officialUrl: 'UIDAI_POA_PDF'
+      },
+      {
+        id: 'por-transgender-identity',
+        title: '9A. Third Gender / Transgender Identity Card or Certificate',
+        hindiTitle: '9A. Third Gender / Transgender Identity Card या Certificate',
+        description: 'UIDAI List IV includes a Third Gender / Transgender Identity Card or Certificate issued under the Transgender Persons (Protection of Rights) Act, 2019 and its rules in the PoR column, subject to the document containing the required applicant and HoF details. It is also marked for other purposes in the table, but use it only for the specific column and conditions shown in the current official list.',
+        hindiDescription: 'UIDAI List IV में Transgender Persons (Protection of Rights) Act, 2019 और उसके नियमों के अंतर्गत जारी Third Gender / Transgender Identity Card या Certificate को PoR कॉलम में शामिल किया गया है, बशर्ते दस्तावेज़ में जरूरी applicant और HoF विवरण हों। सूची में इसे अन्य कुछ उद्देश्यों के लिए भी स्वीकार किया गया है, लेकिन इसे केवल current official list में दिए गए सही column और शर्तों के अनुसार उपयोग करें।',
+        officialUrl: UIDAI_POA_PDF
       },
       {
         id: 'por-education-record',
@@ -379,7 +394,7 @@ export const DEFAULT_DOCUMENT_TOPICS: DocumentLibraryTopic[] = [
         hindiTitle: '9. मान्यता प्राप्त बोर्ड / यूनिवर्सिटी की मार्कशीट या प्रमाणपत्र',
         description: 'UIDAI lists a marksheet/certificate issued by a recognised Board of Education, University, deemed University or higher educational institution established by a Central or State Act in the PoR column. Confirm that the issuing institution falls within the listed category and the record contains the names needed for the relationship route. A coaching-centre certificate or an unrecognised institute document is not automatically accepted.',
         hindiDescription: 'UIDAI की सूची में मान्यता प्राप्त Education Board, University, Deemed University या केंद्रीय/राज्य अधिनियम के अंतर्गत स्थापित Higher Educational Institution द्वारा जारी Marksheet/Certificate को PoR श्रेणी में रखा गया है। जाँचें कि संस्थान सूची की सही श्रेणी में आता हो और रिकॉर्ड में संबंध के लिए जरूरी नाम हों। Coaching Centre का प्रमाणपत्र या गैर-मान्यता प्राप्त संस्थान का कागज़ अपने-आप स्वीकार्य नहीं है।',
-        officialUrl: 'https://www.uidai.gov.in/images/commdoc/valid_documents_list.pdf'
+        officialUrl: 'UIDAI_POA_PDF'
       },
       {
         id: 'por-hof-self-declaration',
@@ -387,7 +402,7 @@ export const DEFAULT_DOCUMENT_TOPICS: DocumentLibraryTopic[] = [
         hindiTitle: '10. पता साझा करने के लिए HoF की Self-Declaration',
         description: 'UIDAI provides a prescribed self-declaration from the Head of Family for an immediate family member who is residing at the same address. It is valid only for the HoF-based Aadhaar address update purpose, only for immediate family members, and for 3 months from issue. The HoF must provide the declaration and consent to share the Aadhaar address. This is not a general-purpose father-name certificate and cannot be used to claim a relationship outside the stated conditions.',
         hindiDescription: 'UIDAI ने उसी पते पर रहने वाले निकट परिवार के सदस्य के लिए Head of Family की निर्धारित Self-Declaration दी है। यह केवल HoF आधारित Aadhaar Address Update के लिए, केवल immediate family member के लिए और जारी होने की तारीख से 3 महीने तक मान्य है। HoF को घोषणा देकर अपना Aadhaar पता साझा करने की सहमति देनी होती है। यह सामान्य पिता-नाम प्रमाणपत्र नहीं है और इसकी शर्तों से बाहर किसी संबंध के लिए उपयोग नहीं की जा सकती।',
-        officialUrl: 'https://www.uidai.gov.in/images/commdoc/valid_documents_list.pdf'
+        officialUrl: 'UIDAI_POA_PDF'
       },
       {
         id: 'por-legal-guardianship',
@@ -395,7 +410,7 @@ export const DEFAULT_DOCUMENT_TOPICS: DocumentLibraryTopic[] = [
         hindiTitle: '11. कानूनी संरक्षकता का दस्तावेज़',
         description: 'UIDAI lists a document proving legal guardianship in the PoR column for the applicable route. It must be issued by the competent Central/State Government authority or court under the relevant law. This applies to a legally established guardian relationship; a simple consent letter, informal affidavit or a person merely known to the family does not establish legal guardianship.',
         hindiDescription: 'UIDAI की लागू सूची में कानूनी संरक्षकता साबित करने वाला दस्तावेज़ PoR श्रेणी में शामिल है। यह संबंधित कानून के अंतर्गत सक्षम केंद्र/राज्य सरकारी प्राधिकरण या न्यायालय द्वारा जारी होना चाहिए। यह कानूनी रूप से स्थापित Guardian संबंध के लिए है; साधारण सहमति-पत्र, निजी affidavit या परिवार के परिचित व्यक्ति का पत्र कानूनी संरक्षकता साबित नहीं करता।',
-        officialUrl: 'https://www.uidai.gov.in/images/commdoc/valid_documents_list.pdf'
+        officialUrl: 'UIDAI_POA_PDF'
       },
       {
         id: 'por-relationship-check',
@@ -403,7 +418,7 @@ export const DEFAULT_DOCUMENT_TOPICS: DocumentLibraryTopic[] = [
         hindiTitle: '12. रिश्ते और HoF विवरण — अंतिम जाँच',
         description: 'Before selecting any PoR document, confirm that the document is in the current UIDAI list, is genuine and valid, and contains the applicant’s name and the HoF’s name as required. For HoF-based update, the HoF’s Aadhaar and consent/authentication are required under the applicable process. The HoF address is the address that may be shared with the family member. A document accepted as PoR is not automatically accepted as PoA for every type of request.',
         hindiDescription: 'कोई भी PoR दस्तावेज़ चुनने से पहले जाँचें कि वह UIDAI की वर्तमान सूची में है, वास्तविक और वैध है तथा उसमें जरूरत के अनुसार आवेदक और HoF दोनों के नाम मौजूद हैं। HoF आधारित अपडेट में लागू प्रक्रिया के अनुसार HoF का Aadhaar और उसकी सहमति/प्रमाणीकरण जरूरी है। परिवार के सदस्य के साथ HoF का पता साझा किया जा सकता है। PoR के रूप में स्वीकार दस्तावेज़ हर प्रकार के आवेदन में अपने-आप PoA भी नहीं बन जाता।',
-        officialUrl: 'https://www.uidai.gov.in/images/commdoc/valid_documents_list.pdf'
+        officialUrl: 'UIDAI_POA_PDF'
       },
 
       {
