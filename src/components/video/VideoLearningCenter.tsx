@@ -110,7 +110,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
         <style>{`
 .vlc-video-reveal { opacity: 0; transform: translate3d(0,30px,0) scale(.985); transition: opacity 1.15s cubic-bezier(.2,.75,.25,1), transform 1.15s cubic-bezier(.2,.75,.25,1); will-change: opacity, transform; }
 .vlc-video-reveal.is-vlc-video-visible { opacity: 1; transform: translate3d(0,0,0) scale(1); }
-@media (hover: hover) and (pointer: fine) { .vlc-thumbnail:hover .vlc-thumbnail-play { opacity: 1; } }
+@media (hover: hover) and (pointer: fine) { .vlc-thumbnail:hover .vlc-thumbnail-play { opacity: 1; } .vlc-thumbnail:hover .vlc-thumbnail-play span { border-color: rgb(253 230 138); background: rgb(251 191 36); color: rgb(15 23 42); box-shadow: 0 0 0 3px rgb(251 191 36 / 18%), 0 10px 28px rgb(0 0 0 / 35%); transform: scale(1.08); } }
 @media (hover: none), (pointer: coarse) { .vlc-thumbnail-play { display: none; } }
 @media (prefers-reduced-motion: reduce) { .vlc-video-reveal, .vlc-video-reveal.is-vlc-video-visible { opacity: 1; transform: none; transition: none; will-change: auto; } }
 @keyframes premium-border-flow { 0% { background-position: -110% 0, 110% 100%, 0 110%, 100% -110%; } 100% { background-position: 110% 0, -110% 100%, 0 -110%, 100% 110%; } }
