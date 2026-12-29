@@ -74,8 +74,8 @@ const addressDocuments: DocumentLibrarySample[] = [
     id: 'poa-government-certificates',
     title: '6. Government Certificates and UIDAI Standard Certificate',
     hindiTitle: '6. सरकारी प्रमाणपत्र और UIDAI Standard Certificate',
-    description: 'The current UIDAI update list includes specified documents such as MGNREGA/NREGS Job Card, State Government Domicile Certificate, SC/ST/OBC Certificate issued by Central/State Government, and a Third Gender/Transgender Identity Card or Certificate under the applicable law. It also lists address certificates in UIDAI’s prescribed standard format from only the named eligible authorities (for example, MP/MLA/MLC/Municipal Councillor, specified Gazetted Officers/EPFO officers, Tehsildar/Gazetted Officer Group B, District Child Protection Officer (DCPO) with the required Child Care Institution placement order, recognised educational institution (only for its concerned students), Village Panchayat Head/Secretary or equivalent rural authority, and other listed authorities). Do not use a generic letter or a certificate in a different format as if it were automatically accepted.',
-    hindiDescription: 'UIDAI की मौजूदा Update सूची में निर्धारित दस्तावेज़ शामिल हैं, जैसे MGNREGA/NREGS Job Card, State Government का Domicile Certificate, केंद्र/राज्य सरकार द्वारा जारी SC/ST/OBC Certificate और लागू कानून के तहत Third Gender/Transgender Identity Card या Certificate। UIDAI के निर्धारित Standard Certificate Format में कुछ खास अधिकृत अधिकारियों द्वारा जारी पता प्रमाण भी सूचीबद्ध हैं—जैसे MP/MLA/MLC/Municipal Councillor, निर्धारित Gazetted Officer/EPFO Officer, Tehsildar/Gazetted Officer Group B, District Child Protection Officer (DCPO) के निर्धारित प्रमाणपत्र के साथ जरूरी Child Care Institution placement order, संबंधित संस्थान के विद्यार्थियों के लिए संस्थान प्रमुख द्वारा हस्ताक्षरित प्रमाणपत्र, Village Panchayat Head/Secretary या समकक्ष ग्रामीण अधिकारी तथा सूची में दिए अन्य अधिकारी। कोई सामान्य सादा पत्र या अलग फॉर्मेट वाला प्रमाणपत्र अपने-आप स्वीकार्य न मानें।',
+    description: 'The current UIDAI update list includes specified documents such as MGNREGA/NREGS Job Card, State Government Domicile Certificate, SC/ST/OBC Certificate issued by Central/State Government, and a Third Gender/Transgender Identity Card or Certificate under the applicable law. It also lists address certificates in UIDAI’s prescribed standard format from only the named eligible authorities (for example, MP/MLA/MLC/Municipal Councillor, specified Gazetted Officers/EPFO officers, Tehsildar/Gazetted Officer Group B, District Child Protection Officer (DCPO) with the required Child Care Institution placement order, recognised educational institution (only for its concerned students), Village Panchayat Head/Secretary or equivalent rural authority, and other listed authorities. The current list also separately accepts the UIDAI-prescribed certificate jointly signed and stamped by the Head of a shelter home registered under the RPwD Act, 2016 and the District Social Welfare Officer (DSWO) / authorised officer of equivalent rank for disability-related matters. Do not use a generic letter or a certificate in a different format as if it were automatically accepted.',
+    hindiDescription: 'UIDAI की मौजूदा Update सूची में निर्धारित दस्तावेज़ शामिल हैं, जैसे MGNREGA/NREGS Job Card, State Government का Domicile Certificate, केंद्र/राज्य सरकार द्वारा जारी SC/ST/OBC Certificate और लागू कानून के तहत Third Gender/Transgender Identity Card या Certificate। UIDAI के निर्धारित Standard Certificate Format में कुछ खास अधिकृत अधिकारियों द्वारा जारी पता प्रमाण भी सूचीबद्ध हैं—जैसे MP/MLA/MLC/Municipal Councillor, निर्धारित Gazetted Officer/EPFO Officer, Tehsildar/Gazetted Officer Group B, District Child Protection Officer (DCPO) के निर्धारित प्रमाणपत्र के साथ जरूरी Child Care Institution placement order, संबंधित संस्थान के विद्यार्थियों के लिए संस्थान प्रमुख द्वारा हस्ताक्षरित प्रमाणपत्र, Village Panchayat Head/Secretary या समकक्ष ग्रामीण अधिकारी तथा सूची में दिए अन्य अधिकारी। इसके अतिरिक्त, वर्तमान सूची में RPwD Act, 2016 के तहत registered Shelter Home के Head और District Social Welfare Officer (DSWO) / जिले में disability matters के equivalent authorised officer द्वारा संयुक्त रूप से हस्ताक्षरित और मुहर लगा UIDAI-prescribed certificate भी शामिल है। कोई सामान्य सादा पत्र या अलग फॉर्मेट वाला प्रमाणपत्र अपने-आप स्वीकार्य न मानें।',
     officialUrl: UIDAI_POA_PDF
   },
   {
@@ -127,17 +127,33 @@ const addressDocuments: DocumentLibrarySample[] = [
     officialUrl: UIDAI_POA_PDF
   },
   {
+    id: 'poa-kisan-photo-passbook',
+    title: '13. Kisan Photo Passbook',
+    hindiTitle: '13. किसान फोटो पासबुक',
+    description: 'UIDAI List IV explicitly accepts a Kisan Photo Passbook as both Proof of Identity (PoI) and Proof of Address (PoA), subject to the general validity and verification conditions. It is not listed as Proof of Relationship (PoR) or Proof of Date of Birth (PDB). The passbook must belong to the applicant and show the intended address; do not confuse it with an ordinary bank passbook or assume every agricultural record qualifies.',
+    hindiDescription: 'UIDAI List IV में Kisan Photo Passbook को लागू सामान्य validity और verification शर्तों के अधीन Proof of Identity (PoI) और Proof of Address (PoA)—दोनों के रूप में स्पष्ट रूप से स्वीकार किया गया है। इसे Proof of Relationship (PoR) या जन्मतिथि प्रमाण (PDB) के रूप में सूचीबद्ध नहीं किया गया है। पासबुक applicant की अपनी होनी चाहिए और उसमें इच्छित पता दर्ज होना चाहिए। इसे सामान्य बैंक पासबुक या किसी भी कृषि रिकॉर्ड के समान न समझें।',
+    officialUrl: UIDAI_POA_PDF
+  },
+  {
+    id: 'poa-disability-shelter-home-certificate',
+    title: '14. UIDAI Certificate from an Eligible Disability Shelter Home',
+    hindiTitle: '14. पात्र Disability Shelter Home से UIDAI Certificate',
+    description: 'UIDAI List IV accepts a certificate in the exact UIDAI-prescribed format, jointly signed and stamped by the Head of a shelter home registered under the Rights of Persons with Disabilities (RPwD) Act, 2016 and the District Social Welfare Officer (DSWO) / authorised officer of equivalent rank for disability-related matters in the district. The list marks it as PoI and PoA. This is a special route with named issuing authorities and the prescribed format; an ordinary shelter letter, disability card or generic certificate is not automatically equivalent.',
+    hindiDescription: 'UIDAI List IV में Rights of Persons with Disabilities (RPwD) Act, 2016 के तहत registered Shelter Home के Head और जिले के District Social Welfare Officer (DSWO) / disability matters के equivalent authorised officer द्वारा संयुक्त रूप से हस्ताक्षरित और मुहर लगा, बिल्कुल UIDAI-prescribed format वाला certificate स्वीकार किया गया है। सूची में इसे PoI और PoA माना गया है। यह खास प्रक्रिया केवल निर्धारित अधिकारी और निर्धारित format के लिए है; सामान्य shelter letter, disability card या कोई generic certificate इसका अपने-आप विकल्प नहीं है।',
+    officialUrl: UIDAI_POA_PDF
+  },
+  {
     id: 'poa-not-accepted',
-    title: '13. Common Documents That Are NOT PoA in the Current Update List',
-    hindiTitle: '13. ऐसे आम दस्तावेज़ जो मौजूदा सूची में PoA नहीं हैं',
+    title: '15. Common Documents That Are NOT PoA in the Current Update List',
+    hindiTitle: '15. ऐसे आम दस्तावेज़ जो मौजूदा सूची में PoA नहीं हैं',
     description: 'A document being a government ID does not automatically make it Proof of Address. The current UIDAI List IV has separate PoA, PoI, PoR and date-of-birth columns. For example, Driving Licence and CGHS/ECHS/ESIC/Medi-Claim Card are marked NOT accepted as PoA; a Kisan Photo Passbook, however, IS marked as PoA when it meets UIDAI conditions. Always check the PoA column, not just the document name.',
     hindiDescription: 'किसी दस्तावेज़ का सरकारी ID होना अपने-आप उसे Proof of Address नहीं बनाता। UIDAI की मौजूदा List IV में PoA, PoI, PoR और जन्मतिथि के कॉलम अलग-अलग हैं। उदाहरण के लिए Driving Licence और CGHS/ECHS/ESIC/Medi-Claim Card को PoA के लिए अस्वीकार्य दिखाया गया है; लेकिन Kisan Photo Passbook को निर्धारित शर्तें पूरी होने पर PoA के रूप में स्वीकार किया गया है। इसलिए केवल दस्तावेज़ का नाम नहीं, UIDAI की PoA वाली टिक/क्रॉस जरूर देखें।',
     officialUrl: UIDAI_POA_PDF
   },
   {
     id: 'poa-reject-list',
-    title: '14. Documents You Must NOT Submit as Address Proof (PoA)',
-    hindiTitle: '14. एड्रेस अपडेट में ये दस्तावेज़ PoA के रूप में बिल्कुल न लगाएँ',
+    title: '16. Documents You Must NOT Submit as Address Proof (PoA)',
+    hindiTitle: '16. एड्रेस अपडेट में ये दस्तावेज़ PoA के रूप में बिल्कुल न लगाएँ',
     description: `RED ALERT — DO NOT USE THESE AS PoA:
 
 A. UIDAI List IV explicitly marks these documents as NOT accepted in the Proof of Address column:
@@ -183,48 +199,48 @@ B. केवल सरकारी/ऑफिशियल दिखने के 
 
   {
     id: 'poa-no-document-only-aadhaar',
-    title: '15. I Have Only Aadhaar — No Address Proof in My Name',
-    hindiTitle: '15. मेरे पास केवल Aadhaar है — अपने नाम का Address Proof नहीं',
+    title: '17. I Have Only Aadhaar — No Address Proof in My Name',
+    hindiTitle: '17. मेरे पास केवल Aadhaar है — अपने नाम का Address Proof नहीं',
     description: 'An Aadhaar card is identity evidence, but it is not a substitute for a new Proof of Address showing the address you want to add. If you live at the same address as an eligible family member with a valid Aadhaar at that exact address, check the separate HoF-based address update route. UIDAI requires an eligible relationship and the applicable Proof of Relationship or prescribed HoF self-declaration, plus the living HoF’s consent/approval or authentication. The address recorded in the HoF’s Aadhaar is the address shared. If you do not live at the same address as an eligible HoF, do not use a relative’s Aadhaar as if it were your own PoA. Obtain a document in your own name from the current UIDAI PoA list, or ask an authorised certifier about the exact UIDAI Standard Certificate for Aadhaar Enrolment/Update in the current list. That certificate is not a general affidavit and can only be issued by the listed eligible certifiers in the prescribed format.',
     hindiDescription: 'केवल Aadhaar कार्ड होने से नया पता साबित नहीं होता। Aadhaar पहचान का दस्तावेज़ है, लेकिन जिस नए पते को जोड़ना है उसका अपने नाम का Proof of Address (PoA) इसका विकल्प नहीं है। यदि आप उसी पते पर किसी eligible परिवार के सदस्य के साथ रहते हैं और उसके Aadhaar में भी वही सही पता है, तो अलग HoF-based Address Update देखें। UIDAI की शर्तों के अनुसार स्वीकार्य रिश्ता और लागू Proof of Relationship (PoR) या निर्धारित HoF self-declaration, साथ में जीवित HoF की सहमति/approval या authentication जरूरी है। आपके Aadhaar में HoF के Aadhaar वाला पता साझा होगा। यदि आप उस HoF के साथ उसी पते पर नहीं रहते, तो रिश्तेदार का Aadhaar अपना PoA बताकर न दें। अपने नाम का UIDAI List IV में शामिल PoA बनवाएँ, या वर्तमान सूची में दिए UIDAI Standard Certificate for Aadhaar Enrolment/Update के बारे में केवल अधिकृत certifier से पूछें। यह सामान्य affidavit नहीं है और इसे prescribed format में केवल सूची के पात्र अधिकारी जारी कर सकते हैं।',
     officialUrl: UIDAI_POA_PDF
   },
   {
     id: 'poa-old-address-document',
-    title: '16. Voter ID / Ration Card / Bill Shows My Old Address',
-    hindiTitle: '16. Voter ID / राशन कार्ड / बिल में पुराना पता है',
+    title: '18. Voter ID / Ration Card / Bill Shows My Old Address',
+    hindiTitle: '18. Voter ID / राशन कार्ड / बिल में पुराना पता है',
     description: 'A document that still shows the old address does not prove a different new address. Do not type the new address into myAadhaar while uploading a document that shows another address. First correct the underlying record with its issuing authority if that authority offers an address-correction service; then use the updated document if it is an accepted PoA. Alternatively, use another current UIDAI-listed PoA in your own name that already shows the intended address. If the new address belongs to a family member and you actually live there, check the HoF route and its same-address, relationship and consent conditions. A voter ID/e-Voter ID is accepted as PoA only under the current list conditions, including online availability of its details on the ECI/CEO website.',
     hindiDescription: 'जिस दस्तावेज़ में अभी पुराना पता छपा है, वह किसी दूसरे नए पते का प्रमाण नहीं बनता। पुराने पते वाला दस्तावेज़ upload करके myAadhaar में मनचाहा नया पता न भरें। पहले उस दस्तावेज़ को जारी करने वाले विभाग में address correction कराएँ, यदि वहाँ ऐसी सुविधा उपलब्ध है; फिर updated document को तभी उपयोग करें जब वह UIDAI की वर्तमान PoA सूची में हो। दूसरा रास्ता है अपने नाम का कोई अन्य current UIDAI-listed PoA, जिसमें इच्छित नया पता पहले से दर्ज हो। यदि नया पता परिवार के सदस्य का है और आप सचमुच उसी पते पर रहते हैं, तो HoF route की same-address, relationship और consent शर्तें जाँचें। Voter ID/e-Voter ID के लिए वर्तमान सूची की शर्तें, जिसमें ECI/CEO वेबसाइट पर details उपलब्ध होना भी शामिल है, पूरी होनी चाहिए।',
     officialUrl: UIDAI_POA_PDF
   },
   {
     id: 'poa-moving-new-city-state',
-    title: '17. I Have Moved to Another City / State / House',
-    hindiTitle: '17. मैं दूसरे शहर / राज्य / मकान में शिफ्ट हुआ हूँ',
+    title: '19. I Have Moved to Another City / State / House',
+    hindiTitle: '19. मैं दूसरे शहर / राज्य / मकान में शिफ्ट हुआ हूँ',
     description: 'For a genuine move, the Aadhaar address must be supported by a valid PoA that shows the new residence and is issued in the applicant’s own name, or by an eligible HoF route where the applicant actually resides with that HoF at the same address. Depending on the current List IV conditions, examples may include a valid rent/lease/leave-and-licence agreement, qualifying utility bill, bank/post-office statement, passport or another listed document. A document for the previous city cannot prove the new city address. If you are temporarily staying with family and have no PoA in your own name, use the HoF route only if the relationship, same-address and consent requirements are met. Do not use an old address or a relative’s document without the prescribed route.',
     hindiDescription: 'यदि आप सच में दूसरे मकान, शहर या राज्य में शिफ्ट हुए हैं, तो Aadhaar में नया पता दर्ज कराने के लिए ऐसा valid PoA चाहिए जिसमें नया निवास पता हो और जो applicant के अपने नाम पर जारी हो; या eligible HoF route, जहाँ applicant वास्तव में उसी HoF के साथ उसी पते पर रहता हो। वर्तमान List IV की शर्तों के अनुसार valid rent/lease/leave-and-licence agreement, qualifying utility bill, bank/post-office statement, passport या कोई अन्य सूचीबद्ध दस्तावेज़ विकल्प हो सकता है। पुराने शहर का दस्तावेज़ नए शहर का पता साबित नहीं करता। परिवार के साथ रह रहे हैं और अपने नाम का PoA नहीं है, तो HoF route तभी लें जब रिश्ता, same-address और consent की शर्तें पूरी हों। पुराने पते या रिश्तेदार के दस्तावेज़ को बिना निर्धारित प्रक्रिया के इस्तेमाल न करें।',
     officialUrl: UIDAI_POA_PDF
   },
   {
     id: 'poa-language-tamil-hindi',
-    title: '18. Aadhaar Shows Tamil / Another Language — I Want Hindi',
-    hindiTitle: '18. Aadhaar में तमिल / दूसरी भाषा है — मुझे हिन्दी चाहिए',
+    title: '20. Aadhaar Shows Tamil / Another Language — I Want Hindi',
+    hindiTitle: '20. Aadhaar में तमिल / दूसरी भाषा है — मुझे हिन्दी चाहिए',
     description: 'Changing the existing regional language is different from correcting a spelling/transliteration. UIDAI says a change of regional language must be requested at an Aadhaar Enrolment/Update Centre that has this facility; it cannot currently be completed through the online Update Aadhaar service. Ask for a local-language change to Hindi and verify that the centre can process it. UIDAI operator guidance says the operator selects the desired local language and updates demographic details (including name/address) using the required POI and POA documents; documents in English can be accepted as documentary proof. Carefully check the Hindi rendering before biometric sign-off. If the operator is not fluent in Hindi, UIDAI guidance says the applicant must be informed that they are responsible for transliteration errors.',
     hindiDescription: 'पहले यह समझें कि भाषा बदलना और उसी भाषा में spelling/transliteration सुधारना अलग काम हैं। UIDAI के अनुसार पहले से दर्ज regional language को बदलने के लिए ऐसी Aadhaar Enrolment/Update Centre पर जाना होगा जहाँ यह सुविधा उपलब्ध हो; यह बदलाव फिलहाल online Update Aadhaar service से नहीं किया जा सकता। Centre से साफ कहें कि Aadhaar की local language हिन्दी करनी है और पहले पुष्टि करें कि वहाँ यह सुविधा है। UIDAI की operator guidance के अनुसार operator desired local language चुनता है और जरूरी POI/POA दस्तावेज़ों के आधार पर नाम/पता जैसे demographic details अपडेट करता है; English documents भी documentary proof के रूप में स्वीकार किए जा सकते हैं। biometric sign-off से पहले हिन्दी में हर नाम और पते की spelling जाँचें। यदि operator हिन्दी में निपुण नहीं है, तो UIDAI guidance के अनुसार transliteration की गलती की जिम्मेदारी applicant को समझाई जानी चाहिए।',
     officialUrl: 'https://uidai.gov.in/hi/enrolment-and-update'
   },
   {
     id: 'poa-language-english-hindi',
-    title: '19. Aadhaar Is English-Only — I Want English + Hindi',
-    hindiTitle: '19. Aadhaar में केवल English है — English + हिन्दी चाहिए',
+    title: '21. Aadhaar Is English-Only — I Want English + Hindi',
+    hindiTitle: '21. Aadhaar में केवल English है — English + हिन्दी चाहिए',
     description: 'Aadhaar displays English together with one selected regional language; it is not a setting to print every Indian language at once. If the existing Aadhaar has no desired regional-language rendering or uses a different language, visit a centre with regional-language update capability and request Hindi as the selected local language. Online address update can enter address details in English and transliterate them into the currently selected regional language, with corrections to transliteration where offered; it does not change the Aadhaar’s existing regional language. Review the English and Hindi versions of the name and complete address at the centre before approving the request.',
     hindiDescription: 'Aadhaar में English के साथ एक चुनी हुई regional language दिखाई जाती है; यह सभी भारतीय भाषाएँ एक साथ print कराने की setting नहीं है। यदि Aadhaar में हिन्दी नहीं है या कोई दूसरी regional language है, तो ऐसी centre पर जाएँ जहाँ regional-language update की सुविधा हो और हिन्दी को selected local language करने का अनुरोध करें। Online address update में English में पता भरकर मौजूदा selected regional language में transliteration किया जा सकता है और उपलब्ध विकल्प से transliteration सुधारा जा सकता है; लेकिन online सेवा Aadhaar की मौजूदा regional language नहीं बदलती। Centre पर request approve करने से पहले English और हिन्दी—दोनों में नाम तथा पूरा पता ध्यान से जाँचें।',
     officialUrl: 'https://uidai.gov.in/en/aadhaar-online-services'
   },
   {
     id: 'poa-father-name-preserve',
-    title: '20. Will My Father’s Name Remain When I Update My Address?',
-    hindiTitle: '20. Address Update करने पर पिता का नाम रहेगा या हट जाएगा?',
+    title: '22. Will My Father’s Name Remain When I Update My Address?',
+    hindiTitle: '22. Address Update करने पर पिता का नाम रहेगा या हट जाएगा?',
     description: 'Do not assume that an existing “C/o Father [name]” line will automatically remain after a normal address update. UIDAI’s April 2025 memorandum removed manual C/o entry from enrolment/update clients. In a non-HoF update, operators must not manually add C/o, S/o, D/o, W/o or H/o prefixes to the address. Only in an eligible HoF-based update is “C/o [HoF’s name]” automatically appended. Therefore, if the applicant wants the living father’s name to appear as C/o, the father must qualify as the living HoF at the same address and complete the applicable relationship proof and consent/authentication process. If the father is deceased, he cannot approve as HoF; use another eligible living HoF or the applicant’s own PoA for the address, and do not promise that the deceased father’s name can be retained in C/o. Before submitting any update, ask the operator to show the final address preview and explain the current permitted route. See the separate Father Name and C/O guides.',
     hindiDescription: 'यह मानकर न चलें कि सामान्य Address Update के बाद पहले से छपी “C/o Father [नाम]” वाली लाइन अपने-आप बनी रहेगी। UIDAI के अप्रैल 2025 memorandum ने enrolment/update clients से manual C/o entry हटा दी है। Non-HoF update में operator address में अपनी तरफ़ से C/o, S/o, D/o, W/o या H/o prefix नहीं जोड़ सकता। केवल eligible HoF-based update में “C/o [HoF का नाम]” अपने-आप जोड़ा जाता है। इसलिए यदि applicant जीवित पिता का नाम C/o में चाहता है, तो पिता को उसी पते पर रहने वाला eligible living HoF होना होगा और लागू relationship proof तथा consent/authentication प्रक्रिया पूरी करनी होगी। पिता का देहांत हो चुका है तो वे HoF के रूप में approval नहीं दे सकते; दूसरे eligible जीवित HoF या applicant के अपने PoA से पता अपडेट करें और मृत पिता का नाम C/o में बनाए रखने का वादा न करें। किसी भी update से पहले operator से final address preview दिखाने और मौजूदा अनुमत प्रक्रिया समझाने को कहें। अलग Father Name और C/O guides भी देखें।',
     officialUrl: 'https://dhenkanalpostaldivision.org/updates/uploads/1747119749_OM_to_remove_care_of_field_9.5.25_1.pdf'
