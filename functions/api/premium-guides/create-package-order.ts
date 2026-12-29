@@ -11,7 +11,7 @@ async function hasEntitlement(db:any,legacyDb:any,phone:string,guideId:string,en
  if(current)return true;
  const legacyType=entitlement==='written'?'blog':entitlement==='video'?'video':null;
  if(!legacyType)return false;
- const legacy=await db.prepare('SELECT a.id FROM premium_guide_access a JOIN premium_guide_orders o ON o.order_id=a.order_id WHERE a.customer_phone=? AND a.guide_id=? AND a.content_type=? AND a.is_revoked=0 AND o.order_status=? LIMIT 1').bind(phone,guideId,legacyType,'PAID').first();
+ const legacy=await legacyDb.prepare('SELECT a.id FROM premium_guide_access a JOIN premium_guide_orders o ON o.order_id=a.order_id WHERE a.customer_phone=? AND a.guide_id=? AND a.content_type=? AND a.is_revoked=0 AND o.order_status=? LIMIT 1').bind(phone,guideId,legacyType,'PAID').first();
  if(legacy)return true;
  const legacyPackage=await legacyDb.prepare('SELECT id FROM premium_guide_entitlements WHERE customer_phone=? AND guide_id=? AND entitlement=? AND is_revoked=0 LIMIT 1').bind(phone,guideId,entitlement).first();
  return Boolean(legacyPackage);
