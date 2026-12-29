@@ -232,20 +232,37 @@ export const MediaStudio: React.FC = () => {
     finally { setBusyKey(''); }
   };
   const update = (key:string, patch:Partial<Value>) => { setSavedActions(prev => ({ ...prev, [key]: '' })); setValues(prev=>({...prev,[key]:{...valueFor(key),...patch}})); };
-  const uploadShowcaseImage = async (topicId:string, file?:File, mediaKey='homepage.document-learning-showcase', assetPrefix='document-showcase') => {
+  const uploadShowcaseImage = async (topicId:string, file?:File, mediaKey='homepage.document-learning-showcase', assetPrefix='document-showcase', fallbackTopics:any[] = []) => {
     if (!file) return;
     if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size <= 0 || file.size > 5*1024*1024) { setStatus('JPG, PNG या WebP चुनें (अधिकतम 5 MB)।'); return; }
     const key=mediaKey;
+    const current=valueFor(key);
+    const existingTopics=Array.isArray(current.topics)?current.topics:[];
+    const base=fallbackTopics.map((fallback:any,index:number)=>({...fallback,...(existingTopics.find((topic:any)=>topic.id===fallback.id)||existingTopics[index]||{})}));
+    const originalImage=base.find((topic:any)=>topic.id===topicId)?.imageUrl||'';
+    const setTopicImage=(imageUrl:string)=>{
+      setSavedActions(prev=>({...prev,[key]:''}));
+      setValues(prev=>{
+        const previous=prev[key]||assets[key]?.draft||assets[key]?.published||{};
+        const latestTopics=Array.isArray(previous.topics)?previous.topics:base;
+        const merged=base.map((fallback:any,index:number)=>({...fallback,...(latestTopics.find((topic:any)=>topic.id===fallback.id)||latestTopics[index]||{})}));
+        return {...prev,[key]:{...previous,topics:merged.map((topic:any)=>topic.id===topicId?{...topic,imageUrl}:topic)}};
+      });
+    };
+    const localUrl=URL.createObjectURL(file);
+    setTopicImage(localUrl);
     setBusyKey(assetPrefix+':'+topicId); setStatus('9:16 thumbnail upload हो रही है…');
     try {
       const form=new FormData(); form.append('file',file,file.name); form.append('assetKey',assetPrefix+'-'+topicId);
       const response=await fetch('/api/homepage-image-upload',{method:'POST',credentials:'include',body:form});
       const data=await response.json().catch(()=>({}));
       if(!response.ok||!data.success||typeof data.url!=='string') throw new Error(data.error||'Thumbnail upload failed.');
-      const current=valueFor(key); const defaults=mediaKey==='homepage.expanded-government-services'?[{id:'documents',title:'Document Checklist',hindiTitle:'जरूरी दस्तावेज़',enabled:true},{id:'how-to-apply',title:'Step-by-Step Apply',hindiTitle:'आवेदन कैसे करें',enabled:true},{id:'scheme-guide',title:'Scheme & Card Guide',hindiTitle:'योजना और कार्ड गाइड',enabled:true}]:mediaKey==='homepage.explore-possible-videos'?[{id:'explore-video-1',title:'CSC Smart Tools',hindiTitle:'CSC स्मार्ट टूल्स',enabled:true},{id:'explore-video-2',title:'Sarkari Talk',hindiTitle:'सरकारी टालक',enabled:true},{id:'explore-video-3',title:'Digital Seva Center',hindiTitle:'डिजिटल सेवा सेंटर',enabled:true}]:mediaKey==='homepage.learn-grow-videos'?[{id:'academy-video-1',title:'Learn and Earn Academy',hindiTitle:'लर्न एंड अर्न एकेडमी',enabled:true},{id:'academy-video-2',title:'Digital Skills & Learning',hindiTitle:'डिजिटल स्किल्स और सीखना',enabled:true},{id:'academy-video-3',title:'Learn, Create & Grow',hindiTitle:'सीखें, बनाएँ और आगे बढ़ें',enabled:true}]:[]; const base=defaults.map((fallback:any,index:number)=>({...fallback,...((current.topics||[]).find((topic:any)=>topic.id===fallback.id)||(current.topics||[])[index]||{})})); const topics=base.map(topic=>topic.id===topicId?{...topic,imageUrl:data.url}:topic);
-      update(key,{topics}); setStatus('✓ Thumbnail upload हो गई। अब Save Preview दबाएँ।');
-    } catch(error) { setStatus(error instanceof Error?error.message:'Thumbnail upload failed.'); }
-    finally { setBusyKey(''); }
+      setTopicImage(data.url);
+      setStatus('✓ Thumbnail upload हो गई। फोटो Preview में सेट है—अब Save Preview दबाएँ।');
+    } catch(error) {
+      setTopicImage(originalImage);
+      setStatus(error instanceof Error?error.message:'Thumbnail upload failed.');
+    } finally { URL.revokeObjectURL(localUrl); setBusyKey(''); }
   };
   const uploadBusinessSolutionImage = async (kind:'poster'|'video', id:string, file?:File) => {
     if (!file) return;
