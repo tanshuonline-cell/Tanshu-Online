@@ -11,6 +11,10 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
  const db=env.DB;
  const legacyDb=env.PREMIUM_GUIDES_DB;
  if(!db||!legacyDb)return reply({success:false,error:'Main payment database or Premium Guides content store is unavailable.'},503,origin);
+ let requestBody:any={};
+ try{requestBody=await request.json();}catch{return reply({success:false,error:'A guide identifier is required.'},400,origin);}
+ const requestedGuideLookup=String(requestBody?.guideId||'').trim().toLowerCase();
+ if(!requestedGuideLookup)return reply({success:false,error:'A guide identifier is required.'},400,origin);
  const secret=String(env.ADMIN_SECRET_TOKEN||'');
  if(!secret||secret.includes('YOUR_'))return reply({success:false,error:'Secure access verification is not configured.'},503,origin);
  try{
@@ -24,6 +28,9 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
   let order=await db.prepare("SELECT order_id,guide_id,customer_phone,order_status FROM premium_guide_package_orders WHERE order_id=? LIMIT 1").bind(String(claim.orderId)).first();
   if(!order){orderDb=legacyDb;order=await legacyDb.prepare("SELECT order_id,guide_id,customer_phone,order_status FROM premium_guide_package_orders WHERE order_id=? LIMIT 1").bind(String(claim.orderId)).first();}
   if(!order||String(order.guide_id)!==String(claim.guideId)||String(order.customer_phone)!==String(claim.phone)||String(order.order_status)!=='PAID')return reply({success:false,error:'This package order does not have active access.'},403,origin);
+  // A paid token is scoped to one guide. Never let it unlock a different guide.
+  const requestedGuide=await legacyDb.prepare('SELECT id,slug FROM premium_guides WHERE id=? OR slug=? LIMIT 1').bind(requestedGuideLookup,requestedGuideLookup).first();
+  if(!requestedGuide||String(requestedGuide.id)!==String(order.guide_id))return reply({success:false,error:'This purchase does not include access to the requested guide.'},403,origin);
   const {results}=await orderDb.prepare("SELECT entitlement FROM premium_guide_entitlements WHERE source_order_id=? AND guide_id=? AND customer_phone=? AND is_revoked=0").bind(String(claim.orderId),String(claim.guideId),String(claim.phone)).all();
   const active=new Set((results||[]).map((r:any)=>String(r.entitlement)));
   const granted=(claim.entitlements as unknown[]).map(String).filter((e:string)=>['written','audio','video'].includes(e)&&active.has(e));
