@@ -72,7 +72,8 @@ export const MediaStudio: React.FC = () => {
   const [status, setStatus] = useState('');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
-  useEffect(() => { const timer = window.setTimeout(() => document.getElementById('media-studio-category-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); return () => window.clearTimeout(timer); }, [category]);
+  const previousCategory = useRef(category);
+  useEffect(() => { if (previousCategory.current === category) return; previousCategory.current = category; const timer = window.setTimeout(() => document.getElementById('media-studio-category-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); return () => window.clearTimeout(timer); }, [category]);
   const [values, setValues] = useState<Record<string, Value>>({});
   const [editingKey, setEditingKey] = useState('');
   const [academyLessonCourse, setAcademyLessonCourse] = useState('mobile-security');
