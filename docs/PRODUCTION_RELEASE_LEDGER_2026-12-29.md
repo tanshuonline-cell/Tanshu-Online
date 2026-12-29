@@ -343,3 +343,8 @@ Latest design-correction commits:
 
 
 - CI trigger correction: the inherited dedicated workflow initially had path filters but did not include this child branch in its push list or PR #193's target branch in its pull_request list, so no run was created on first PR open. Both branch filters have now been extended for this Preview child branch; verify a new Actions run appears before accepting CI status.
+
+
+- CI verification on code head `7ac9a89633dc71eae6fc0536f00513f9c0ed31e5`, run [52415870710](https://github.com/tanshuonline-cell/Tanshu-Online/actions/runs/52415870710): dependencies installed and Vite production build passed. TypeScript check remains failed only on the already-recorded unrelated Premium Guides and BusinessServicesShowcase type errors; the transient App `media` reference introduced during section removal was restored in this code head and no longer appears in the TypeScript error list. No new TypeScript errors were reported in the new overview or Media Studio code.
+- The earlier run [52415757067](https://github.com/tanshuonline-cell/Tanshu-Online/actions/runs/52415757067) also confirmed Vite production build success and exposed the temporary App media-hook removal; that was corrected before the run above.
+- Cloudflare Preview visual/browser and Admin image-upload/Save Preview/refresh tests have not been independently performed. Keep the Preview acceptance gate open; do not claim the white-screen issue is resolved until the owner tests photo save on the actual Preview site.
