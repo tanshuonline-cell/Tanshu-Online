@@ -8,16 +8,8 @@ on:
       - feature/csc-cyber-cafe-toolkit-design-2026-12-29
       - feature/homepage-video-card-spacing-rails-2026-12-29
     paths:
-      - 'src/components/ExpandedGovernmentServices.tsx'
-      - 'src/components/HomepageServiceShortcuts.tsx'
-      - 'src/components/ReadyToUseTools.tsx'
-      - 'src/components/MembershipPlansSection.tsx'
-      - 'src/components/AboutSection.tsx'
-      - 'src/components/admin/MediaStudio.tsx'
-      - 'src/App.tsx'
-      - 'src/context/SiteMediaContext.tsx'
-      - 'src/features/digital-seva/**'
-      - 'functions/api/homepage-image-upload.ts'
+      - 'src/**'
+      - 'functions/**'
       - 'package.json'
       - 'package-lock.json'
       - 'tsconfig.json'
