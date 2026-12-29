@@ -130,8 +130,16 @@ const addressDocuments: DocumentLibrarySample[] = [
     id: 'poa-not-accepted',
     title: '13. Common Documents That Are NOT PoA in the Current Update List',
     hindiTitle: '13. ऐसे आम दस्तावेज़ जो मौजूदा सूची में PoA नहीं हैं',
-    description: 'A document being a government ID does not automatically make it Proof of Address. In the current UIDAI List IV, Driving Licence, PAN/Gazette notification, CGHS/ECHS/ESIC/Medi-Claim Card, Kisan Photo Passbook and Birth Certificate are not marked as PoA for an ordinary address update. Some may serve another purpose (for example identity or date-of-birth proof), but do not upload them as the sole address proof unless the latest UIDAI list specifically marks them as PoA for your case.',
-    hindiDescription: 'किसी दस्तावेज़ का सरकारी ID होना अपने-आप उसे Proof of Address नहीं बनाता। UIDAI की मौजूदा List IV में Driving Licence, PAN/Gazette Notification, CGHS/ECHS/ESIC/Medi-Claim Card, Kisan Photo Passbook और Birth Certificate को सामान्य address update के लिए PoA नहीं माना गया है। इनमें से कुछ दस्तावेज़ किसी दूसरे उद्देश्य—जैसे पहचान या जन्मतिथि प्रमाण—के काम आ सकते हैं, लेकिन जब तक नवीनतम UIDAI सूची आपके मामले में उन्हें PoA न बताए, इन्हें अकेले address proof के रूप में अपलोड न करें।',
+    description: 'A document being a government ID does not automatically make it Proof of Address. The current UIDAI List IV has separate PoA, PoI, PoR and date-of-birth columns. For example, Driving Licence and CGHS/ECHS/ESIC/Medi-Claim Card are marked NOT accepted as PoA; a Kisan Photo Passbook, however, IS marked as PoA when it meets UIDAI conditions. Always check the PoA column, not just the document name.',
+    hindiDescription: 'किसी दस्तावेज़ का सरकारी ID होना अपने-आप उसे Proof of Address नहीं बनाता। UIDAI की मौजूदा List IV में PoA, PoI, PoR और जन्मतिथि के कॉलम अलग-अलग हैं। उदाहरण के लिए Driving Licence और CGHS/ECHS/ESIC/Medi-Claim Card को PoA के लिए अस्वीकार्य दिखाया गया है; लेकिन Kisan Photo Passbook को निर्धारित शर्तें पूरी होने पर PoA के रूप में स्वीकार किया गया है। इसलिए केवल दस्तावेज़ का नाम नहीं, UIDAI की PoA वाली टिक/क्रॉस जरूर देखें।',
+    officialUrl: UIDAI_POA_PDF
+  },
+  {
+    id: 'poa-reject-list',
+    title: '14. Documents You Must NOT Submit as Address Proof (PoA)',
+    hindiTitle: '14. एड्रेस अपडेट में ये दस्तावेज़ PoA के रूप में बिल्कुल न लगाएँ',
+    description: 'IMPORTANT — RED ALERT: The following documents are either explicitly marked ✗ in the PoA column of UIDAI List IV, or are not listed there as an accepted PoA for an ordinary resident address update. Do NOT upload them as your only/sole address proof. UIDAI may reject the request if the supporting document is not a valid PoA. Some of these documents can still be valid for a different purpose (identity, relationship or date of birth); that does not make them address proof.',
+    hindiDescription: '⚠️ जरूरी चेतावनी — लाल निशान वाले दस्तावेज़ सामान्य Aadhaar Address Update में अपने-आप Address Proof (PoA) नहीं बनते। नीचे जिन दस्तावेज़ों के सामने UIDAI की List IV के PoA कॉलम में ✗ है, उन्हें Address Proof के रूप में अपलोड न करें। जिन दस्तावेज़ों का नाम PoA सूची में नहीं है, उन्हें भी केवल सरकारी/फोटो ID होने के कारण PoA न मानें। गलत या अमान्य PoA देने पर UIDAI आपका अनुरोध रिजेक्ट कर सकता है। इनमें से कुछ दस्तावेज़ पहचान (PoI), संबंध (PoR) या जन्मतिथि (PDB) के लिए मान्य हो सकते हैं—लेकिन इसका अर्थ यह नहीं कि वे Address Proof भी हैं।',
     officialUrl: UIDAI_POA_PDF
   }
 ];
