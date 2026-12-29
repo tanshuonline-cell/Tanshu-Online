@@ -9,6 +9,7 @@ on:
       - feature/homepage-video-card-spacing-rails-2026-12-29
       - feature/premium-guides-tanshu-online-integration-preview-2026-12-29
       - feature/premium-guides-complete-readers-preview-2026-12-29
+      - fix/premium-guides-immediate-unlock-preview-2026-12-29
     paths:
       - 'src/**'
       - 'functions/**'
@@ -24,6 +25,7 @@ on:
       - feature/csc-cyber-cafe-toolkit-design-2026-12-29
       - feature/homepage-video-card-spacing-rails-2026-12-29
       - feature/premium-guides-tanshu-online-integration-preview-2026-12-29
+      - feature/premium-guides-complete-readers-preview-2026-12-29
     paths:
       - 'src/**'
       - 'functions/**'
