@@ -39,7 +39,8 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
    try{configuredContent=JSON.parse(guide.blog_content_json||'{}');}catch{return reply({success:false,error:'Written guide content is temporarily unavailable.'},503,origin);}
    // Detailed guide datasets are imported only by this authenticated server route.
    // They are never included in the public catalogue or the browser application bundle.
-   const serverContent=String(guide.slug)==='aadhaar-dob'?aadhaarDobServerContent:String(guide.slug)==='aadhaar-name'?aadhaarNameServerContent:null;
+   const guideSlug=String(guide.slug||'').trim().toLowerCase();
+   const serverContent=guideSlug==='aadhaar-dob'?aadhaarDobServerContent:(guideSlug==='aadhaar-name'||guideSlug==='aadhaar-name-surname-correction')?aadhaarNameServerContent:null;
    if(!serverContent&&!Object.keys(configuredContent||{}).length)return reply({success:false,error:'Written guide content is not configured yet.'},503,origin);
    response.guide.content={...configuredContent, ...(serverContent?{serverContent}: {})};
   }
