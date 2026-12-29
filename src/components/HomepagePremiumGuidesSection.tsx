@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowRight, AudioLines, BookOpen, BookOpenCheck, CalendarDays, Check, FileCheck2, Play, RefreshCw, ShieldCheck, UserRoundPen, Video } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteMedia } from '../context/SiteMediaContext';
@@ -17,6 +17,26 @@ export const HomepagePremiumGuidesSection: React.FC = () => {
   ];
   const configuredShowcaseTopics = media['homepage.document-learning-showcase']?.topics;
   const showcaseTopics = (Array.isArray(configuredShowcaseTopics) ? configuredShowcaseTopics : defaultShowcaseTopics).filter((topic:any) => topic && topic.enabled !== false && topic.title && topic.id).slice(0, 12);
+  useEffect(() => {
+    const section = document.getElementById('premium-guides-intro');
+    if (!section) return;
+    const cards = Array.from(section.querySelectorAll<HTMLElement>('[data-pg-showcase-reveal]'));
+    if (!cards.length) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      cards.forEach(card => card.classList.add('is-pg-showcase-visible'));
+      return;
+    }
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-pg-showcase-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -5% 0px' });
+    cards.forEach(card => observer.observe(card));
+    return () => observer.disconnect();
+  }, []);
   const topics = [
     { icon: <CalendarDays size={22}/>, title: 'Date of Birth (DOB) Correction', hindi: 'जन्मतिथि (DOB) में सुधार', desc: 'See when a DOB entry may be corrected, which date-of-birth proofs are relevant, how to avoid date-format or document mismatches, and what changes when DOB has already been updated once.', hiDesc: 'जन्मतिथि में गलती, सही DOB प्रमाण, तारीख/फॉर्मेट की गड़बड़ी और पहले एक बार DOB अपडेट हो चुका हो तो आगे क्या विकल्प हैं—समझें।', tone: 'from-amber-50 to-orange-100', ink: 'text-amber-900' },
     { icon: <UserRoundPen size={22}/>, title: 'Name & Surname Correction', hindi: 'नाम और सरनेम में सुधार', desc: 'Explore first, middle and surname spelling corrections, missing or added surname, name-order differences and full-name changes—plus the proof appropriate to each case.', hiDesc: 'First/Middle Name की स्पेलिंग, सरनेम जोड़ना या सुधारना, नाम का क्रम और पूरा नाम बदलने जैसे मामलों में कौन-सा प्रमाण काम आ सकता है—जानें।', tone: 'from-sky-50 to-blue-100', ink: 'text-blue-900' },
@@ -30,6 +50,10 @@ export const HomepagePremiumGuidesSection: React.FC = () => {
       <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-rose-500/20 blur-3xl"/>
       <div className="relative">
     <style>{`
+      .pg-showcase-reveal { opacity:0; transform:translate3d(0,26px,0) scale(.975); transition:opacity 1.1s cubic-bezier(.2,.75,.25,1),transform 1.1s cubic-bezier(.2,.75,.25,1); will-change:opacity,transform; }
+      .pg-showcase-reveal.is-pg-showcase-visible { opacity:1; transform:translate3d(0,0,0) scale(1); }
+      .pg-showcase-reveal:nth-child(2) { transition-delay:.12s; }
+      .pg-showcase-reveal:nth-child(3) { transition-delay:.24s; }
       @keyframes pg-book-open { 0%,100% { transform: perspective(90px) rotateY(0deg) scale(1); } 35%,65% { transform: perspective(90px) rotateY(-24deg) scale(1.04); } }
       @keyframes pg-check-pop { 0%,24% { opacity:0; transform:scale(.35) rotate(-18deg); } 42% { opacity:1; transform:scale(1.18) rotate(7deg); } 55%,100% { opacity:1; transform:scale(1) rotate(0); } }
       @keyframes pg-audio-wave { 0%,100% { transform:scaleY(.55); opacity:.72; } 50% { transform:scaleY(1.25); opacity:1; } }
@@ -49,7 +73,7 @@ export const HomepagePremiumGuidesSection: React.FC = () => {
       .pg-topic-card:nth-child(5) .pg-topic-icon { animation-delay:1s; }
       .pg-topic-card:nth-child(6) .pg-topic-icon { animation-delay:1.25s; }
       .pg-topic-card:nth-child(4) .pg-topic-icon svg path { stroke-dasharray:22; animation:pg-check-draw 3.8s ease-in-out infinite; }
-      @media (prefers-reduced-motion:reduce) { .pg-format-card,.pg-book-motion,.pg-check-motion,.pg-audio-motion,.pg-video-motion,.pg-topic-icon,.pg-topic-icon svg path { animation:none!important; transition:none!important; } }
+      @media (prefers-reduced-motion:reduce) { .pg-showcase-reveal,.pg-format-card,.pg-book-motion,.pg-check-motion,.pg-audio-motion,.pg-video-motion,.pg-topic-icon,.pg-topic-icon svg path { opacity:1!important; transform:none!important; animation:none!important; transition:none!important; will-change:auto!important; } }
     `}</style>
 
         <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/50 bg-rose-950/70 px-3 py-1 text-[10px] font-extrabold tracking-[.16em] text-amber-200 shadow-sm"><BookOpenCheck size={14}/> TANSHU ONLINE • PREMIUM GUIDES</div>
@@ -62,7 +86,7 @@ export const HomepagePremiumGuidesSection: React.FC = () => {
                   const videoPath = (topic.videoUrl || '').split('?')[0].toLowerCase();
                   const validVideo = /^https:\/\//i.test(topic.videoUrl || '') && (videoPath.endsWith('.mp4') || videoPath.endsWith('.webm'));
                   const playing = playingTopic === topic.id && validVideo;
-                  return <article key={topic.id} className="min-w-0 overflow-hidden rounded-xl border border-amber-200/30 bg-slate-950/70 shadow-lg">
+                  return <article key={topic.id} data-pg-showcase-reveal className="pg-showcase-reveal min-w-0 overflow-hidden rounded-xl border border-amber-200/30 bg-slate-950/70 shadow-lg">
                     <div className="relative aspect-[9/16] overflow-hidden bg-gradient-to-br from-slate-800 via-slate-900 to-rose-950">
                       {playing ? <video key={topic.videoUrl} src={topic.videoUrl} controls autoPlay playsInline className="absolute inset-0 h-full w-full object-contain" onEnded={() => setPlayingTopic('')}/> : topic.imageUrl ? <img src={topic.imageUrl} alt={hi ? (topic.hindiTitle || topic.title) : topic.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover"/> : <div className="absolute inset-0 flex items-center justify-center p-2 text-center"><span className="text-[10px] font-bold leading-4 text-slate-300 sm:text-xs">{hi ? (topic.hindiTitle || topic.title) : topic.title}</span></div>}
                       {validVideo && !playing && <button type="button" onClick={() => setPlayingTopic(topic.id)} aria-label={hi ? (topic.hindiTitle || topic.title) + ' वीडियो चलाएँ' : 'Play ' + topic.title + ' video'} className="absolute left-1/2 top-1/2 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/80 bg-slate-950/75 text-white shadow-xl transition hover:scale-110 sm:h-11 sm:w-11"><span className="ml-0.5 text-lg">▶</span></button>}
