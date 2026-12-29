@@ -13,13 +13,12 @@ interface Props {
   introVideo?: any;
 }
 
-const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description:string; actionLabel?:string; highlights?:string[]; onClick?: () => void }> = ({ side, image, title, description, actionLabel, highlights, onClick }) => (
+const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description:string; actionLabel?:string; highlights?:string[]; showGuideLabel?:boolean; onClick?: () => void }> = ({ side, image, title, description, actionLabel, highlights, showGuideLabel, onClick }) => (
   <button type="button" onClick={onClick} disabled={!onClick} aria-label={onClick ? `${title} — ${actionLabel || 'Open now'}` : title} title={onClick ? (actionLabel || 'Open now') : title} className={`vlc-guide-card vlc-guide-card-${side} text-left group relative mx-auto w-full max-w-[200px] overflow-visible rounded-[1.15rem] border border-cyan-300/45 bg-gradient-to-br from-[#101b3b] via-[#11152e] to-[#29142f] p-2 shadow-[0_12px_32px_rgba(0,0,0,.35)] transition-all duration-500 hover:-translate-y-2 hover:scale-[1.025] hover:border-fuchsia-300/80 hover:shadow-[0_16px_38px_rgba(34,211,238,.2)] ${side==='left'?'sm:rotate-[-2deg]':'sm:rotate-[2deg]'}`}>
     <div aria-hidden="true" className="pointer-events-none absolute -inset-2 -z-10 rounded-[1.35rem] border border-cyan-300/20 opacity-70 transition duration-500 group-hover:border-fuchsia-300/50 group-hover:shadow-[0_0_22px_rgba(34,211,238,.22)]" />
     <div className="relative aspect-video overflow-hidden rounded-xl border border-white/15 bg-gradient-to-br from-blue-950 via-slate-900 to-fuchsia-950">
       {image ? <img src={image} alt={title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"/> : <div className="grid h-full place-items-center text-cyan-100/70"><span className="text-4xl">{side==='left'?'▤':'✦'}</span></div>}
       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-blue-950/10"/>
-      <span className="absolute right-2 top-2 rounded-full border border-cyan-200/50 bg-slate-950/70 px-2 py-1 text-[8px] font-black tracking-wider text-cyan-100">GUIDE</span>
     </div>
     <div className="px-1 pb-1 pt-2">
       <h3 className="line-clamp-2 text-[11px] font-extrabold leading-snug text-white sm:text-xs">{title}</h3>
@@ -43,6 +42,7 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:stri
         ) : (
           <><span className="text-[8px] font-bold uppercase tracking-wider text-cyan-200/90">COMING SOON</span><span className="grid h-6 w-6 place-items-center rounded-full border border-cyan-200/50 bg-cyan-300/10 text-sm text-cyan-100">↗</span></>
         )}
+        {showGuideLabel && <span className="inline-flex items-center rounded-full border border-cyan-200/50 bg-slate-950/65 px-2.5 py-1.5 text-[8px] font-black tracking-wider text-cyan-100">GUIDE</span>}
       </div>
       {!onClick && <span className="pointer-events-none absolute -top-8 left-1/2 z-20 -translate-x-1/2 translate-y-1 rounded-lg border border-cyan-200/30 bg-slate-950 px-2.5 py-1.5 text-[9px] font-bold text-white opacity-0 shadow-xl transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">गाइड जल्द उपलब्ध होगी</span>}
     </div>
@@ -162,6 +162,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                 description={isHindi ? 'एड्रेस, पिता का नाम और C/O अपडेट' : 'Address, Father Name & C/O Update'}
                 highlights={isHindi ? ['एड्रेस अपडेट', 'पिता का नाम', 'C/O अपडेट'] : ['Address Update', 'Father Name', 'C/O Update']}
                 actionLabel={isHindi ? 'अभी खोलें' : 'OPEN NOW'}
+                showGuideLabel
                 onClick={() => { window.history.pushState({}, '', '/document-library' + window.location.search); window.dispatchEvent(new PopStateEvent('popstate')); }}
               />
               <div data-vlc-video-reveal className="vlc-video-reveal flex justify-center">
