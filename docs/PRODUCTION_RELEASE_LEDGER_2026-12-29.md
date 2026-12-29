@@ -563,3 +563,14 @@ Latest design-correction commits:
 - No migration has been applied to any D1 database. No Cashfree order/payment has been created or tested. Preview binding compatibility, migration application, build/CI, and complete paid/restore/reader tests remain unverified. Do not merge or deploy until these checks pass and the user explicitly approves.
 
 - CI evidence: GitHub Actions run #262 (`52472160949`) for the source-code commit `a6f41eddfa7911daed01196951475e9c2ffe9085` completed successfully: dependency install, TypeScript check, and production build all passed. The subsequent head commit only updates this ledger. This is build validation only, not runtime, D1, Cashfree, or customer-flow validation.
+
+
+## 2026-12-29 — Premium Guides checkout host and post-receipt guide routing (Preview only)
+
+- Follow-up review found that the checkout/restore host was mounted only inside the two ready guide-reader branches, while the main directory's Buy buttons and Restore link dispatch events from the directory view. The host now also mounts on the directory view, so those first-party entry points have an active listener. The reader branches retain their existing host instance; the app does not intentionally mount duplicate hosts in one route.
+- Added an app-level premium-guides:open-guide route event, restricted to the two currently purchasable Aadhaar guide routes. The receipt's Done action now dispatches this event after a verified purchase or restore, opening the corresponding guide route. This preserves the existing server-side /package-access entitlement check; the event itself does not grant access.
+- The same post-receipt route is queued for Cashfree return verification, legacy Order ID verification and Recovery Code restore. The Recovery Code restore still verifies every returned order with Cashfree before saving access tokens.
+- Owner applied migration 0034 manually to the confirmed Preview binding DB -> tansu_online_preview_db. The owner ran a read-only sqlite_master verification showing all 3 new tables and all 6 indexes. Production database was not touched.
+- Read-only GET to https://e16fb3e8.tanshu-online.pages.dev/api/premium-guides after migration returned checkout_schema_ready:true and checkout_ready:true; both currently published ₹49 guide records remained visible. This confirms schema/config readiness only; no Cashfree order/payment was created.
+- GitHub Actions push workflow run #266 (52474007114) was queued for the latest UI-fix commit at the time of this ledger update. Build/typecheck result and a Cloudflare Preview deployment matching the exact updated head are still pending.
+- No real-money or sandbox checkout was attempted. No Production merge/deployment, Production D1 migration, secret/configuration change, or unrelated customer-flow change was made. Release status remains PREVIEW ONLY / NOT READY FOR PRODUCTION until CI, exact-head deployment and non-payment QA are verified.
