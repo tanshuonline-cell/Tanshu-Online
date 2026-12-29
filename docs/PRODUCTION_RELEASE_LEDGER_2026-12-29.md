@@ -561,3 +561,5 @@ Latest design-correction commits:
 - Restore and package-access code now look for new orders in the main DB first and retain a fallback to the existing Premium Guides DB for legacy orders. Legacy catalogue content remains in its existing store. New checkout checks legacy paid/pending orders to avoid initiating a duplicate charge.
 - Public catalogue checkout readiness now checks the main DB package-order schema, not the legacy DB.
 - No migration has been applied to any D1 database. No Cashfree order/payment has been created or tested. Preview binding compatibility, migration application, build/CI, and complete paid/restore/reader tests remain unverified. Do not merge or deploy until these checks pass and the user explicitly approves.
+
+- CI evidence: GitHub Actions run #262 (`52472160949`) for the source-code commit `a6f41eddfa7911daed01196951475e9c2ffe9085` completed successfully: dependency install, TypeScript check, and production build all passed. The subsequent head commit only updates this ledger. This is build validation only, not runtime, D1, Cashfree, or customer-flow validation.
