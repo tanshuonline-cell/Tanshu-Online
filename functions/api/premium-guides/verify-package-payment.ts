@@ -26,7 +26,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
   if(String(local.customer_phone)!==phone)return reply({success:false,error:'The mobile number does not match this payment order.'},403,origin);
   if(customerName&&local.customer_name&&String(local.customer_name).trim().toLocaleLowerCase('en-IN')!==customerName.toLocaleLowerCase('en-IN'))return reply({success:false,error:'The buyer name does not match this payment order.'},403,origin);
   const packageType=String(local.package_type) as PremiumGuidePackageType;
-  if(!(packageType in PREMIUM_GUIDE_PRICING)||Number(local.amount_paise)!==PREMIUM_GUIDE_PRICING[packageType].amountPaise)return reply({success:false,error:'Saved package price does not match the approved price list.'},409,origin);
+  if(packageType!=='written_audio'||Number(local.amount_paise)!==PREMIUM_GUIDE_PRICING.written_audio.amountPaise)return reply({success:false,error:'Only the approved ₹49 Written Guide package can be verified in this release.'},409,origin);
   const [cfOrder,attempts]=await Promise.all([cashfreeFetch(env,'/orders/'+encodeURIComponent(orderId)),cashfreeFetch(env,'/orders/'+encodeURIComponent(orderId)+'/payments')]);
   if(String(cfOrder.order_id||'')!==orderId||String(cfOrder.order_currency||'').toUpperCase()!=='INR'||Math.round(Number(cfOrder.order_amount)*100)!==Number(local.amount_paise))return reply({success:false,error:'Cashfree order amount or currency does not match the saved order.'},409,origin);
   const cfPhone=String(cfOrder.customer_details?.customer_phone||'').replace(/\D/g,'').slice(-10);
