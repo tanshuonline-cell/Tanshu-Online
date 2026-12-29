@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeft, BookOpen, ExternalLink, Headphones, LockKeyhole, ShieldCheck } from 'lucide-react';
 
-type Props={guideId:string;apiBase:string;language:'hi'|'en';brandDp?:string|null;thumbnailUrl?:string|null;onLanguageChange:()=>void;onClose:()=>void};
+type Props={guideId:string;apiBase:string;language:'hi'|'en';brandDp?:string|null;thumbnailUrl?:string|null;onLanguageChange:()=>void;onClose:()=>void;verifiedContent?:ReactNode};
 const accessKey=(id:string)=>'pg_package_access_'+id;
 function pick(value:any,hi:boolean):string{
  if(Array.isArray(value))return String(value[hi?0:1]??value[0]??'');
@@ -14,7 +14,7 @@ function LinkList({items,hi}:{items:any[];hi:boolean}){
   return <li key={i}>{item.url?<a href={item.url} target="_blank" rel="noreferrer" style={{color:'#a8792f',fontWeight:650}}>{label} <ExternalLink size={13}/></a>:label}</li>;
  })}</ul>;
 }
-export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,onLanguageChange,onClose}:Props){
+export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,onLanguageChange,onClose,verifiedContent}:Props){
  const hi=language==='hi';
  const [access,setAccess]=useState<any>(null);
  const [busy,setBusy]=useState(true);
@@ -120,11 +120,11 @@ export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,on
     <div style={{padding:'22px 24px',background:'linear-gradient(112deg,#171b22 0%,#3a1718 58%,#8c4a19 100%)',borderBottom:'1px solid #b98a374d'}}>
      <div style={{display:'flex',alignItems:'center',gap:12}}>{brandDp&&<img src={brandDp} alt="" style={{width:42,height:42,objectFit:'contain',borderRadius:10}}/>}<span style={{fontSize:11,letterSpacing:2,color:'#f2c76d',fontWeight:900}}>TANSHU ONLINE · PREMIUM GUIDES</span><span style={{marginLeft:'auto',fontSize:10,fontWeight:900,letterSpacing:1,color:'#171b22',background:'#f1c65e',padding:'6px 9px',borderRadius:99}}>{hi?'लिखित गाइड':'WRITTEN GUIDE'}</span></div>
      <h1 style={{fontSize:'clamp(27px,5vw,42px)',lineHeight:1.15,margin:'22px 0 9px',color:'#fff'}}>{title}</h1>
-     <p style={{color:'#f0e4d2',lineHeight:1.8,margin:0}}>{hi?'भुगतान सत्यापित होते ही पूरी लिखित गाइड का एक्सेस मिलेगा। ऑडियो अभी उपलब्ध नहीं है; भविष्य में मौजूदा खरीदारों को बिना अतिरिक्त शुल्क दिया जा सकता है।':'The complete written guide unlocks after payment verification. Audio is not available yet and may be added later at no extra charge for existing buyers.'}</p>
+     <p style={{color:'#f0e4d2',lineHeight:1.8,margin:0}}>{hi?'भुगतान सत्यापित होने के बाद पूरी लिखित गाइड खुलेगी। इसमें स्पीकर से पूरा पाठ या चुने हुए हिस्से सुनने की सुविधा है; यह आपके डिवाइस/ब्राउज़र की आवाज़ इस्तेमाल करती है।':'The complete written guide unlocks after payment verification. You can listen to the full text or selected sections using your device/browser voice.'}</p>
     </div>
     <div style={{padding:'22px 24px'}}>
      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:10,marginBottom:18}}>
-      <div style={{padding:15,borderRadius:13,border:'1px solid #b98a3766',background:'linear-gradient(145deg,#38251c,#171b20)'}}><div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8}}><small style={{display:'block',color:'#d7b66d',fontWeight:800,letterSpacing:1}}>{hi?'अभी उपलब्ध':'AVAILABLE NOW'}</small><span style={{padding:'4px 7px',borderRadius:99,background:'#4b2b20',color:'#ffd47b',fontSize:10,fontWeight:900}}>38% OFF</span></div><div style={{display:'flex',alignItems:'baseline',gap:9,margin:'5px 0'}}><strong style={{fontSize:30,color:'#ffe09a'}}>₹49</strong><s style={{fontSize:15,color:'#aeb8c2'}}>₹79</s></div><b style={{color:'#fff',fontSize:13}}>{hi?'पूरी लिखित गाइड':'Complete Written Guide'}</b><p style={{fontSize:11,color:'#c5cbd1',lineHeight:1.7,marginBottom:0}}>{hi?'पूरी गाइड, केस के अनुसार निर्देश और दस्तावेज़ चेकलिस्ट। ऑडियो अभी उपलब्ध नहीं है; भविष्य में जोड़ा जा सकता है।':'Complete guide, case-based steps and document checklist. Audio is not available yet and may be added in the future.'}</p></div>
+      <div style={{padding:15,borderRadius:13,border:'1px solid #b98a3766',background:'linear-gradient(145deg,#38251c,#171b20)'}}><div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8}}><small style={{display:'block',color:'#d7b66d',fontWeight:800,letterSpacing:1}}>{hi?'अभी उपलब्ध':'AVAILABLE NOW'}</small><span style={{padding:'4px 7px',borderRadius:99,background:'#4b2b20',color:'#ffd47b',fontSize:10,fontWeight:900}}>38% OFF</span></div><div style={{display:'flex',alignItems:'baseline',gap:9,margin:'5px 0'}}><strong style={{fontSize:30,color:'#ffe09a'}}>₹49</strong><s style={{fontSize:15,color:'#aeb8c2'}}>₹79</s></div><b style={{color:'#fff',fontSize:13}}>{hi?'पूरी लिखित गाइड':'Complete Written Guide'}</b><p style={{fontSize:11,color:'#c5cbd1',lineHeight:1.7,marginBottom:0}}>{hi?'पूरी गाइड, केस के अनुसार निर्देश, दस्तावेज़ चेकलिस्ट और स्पीकर से सुनने की सुविधा।':'Complete guide, case-based steps, document checklist and device-voice read-aloud controls.'}</p></div>
       <div style={{padding:15,borderRadius:13,border:'1px solid #ffffff20',background:'#1a2028'}}><small style={{display:'block',color:'#e5bd6b',fontWeight:800,letterSpacing:1}}>{hi?'भविष्य का वीडियो कोर्स':'FUTURE VIDEO COURSE'}</small><strong style={{display:'block',fontSize:16,color:'#fff',margin:'8px 0'}}>{hi?'कीमत बाद में घोषित होगी':'Price to be announced'}</strong><b style={{color:'#fff',fontSize:13}}>{hi?'Complete Video Course':'Complete Video Course'}</b><p style={{fontSize:11,color:'#c5cbd1',lineHeight:1.7,marginBottom:0}}>{hi?'वीडियो अभी प्रकाशित नहीं है। इसकी कीमत की घोषणा बाद में की जाएगी।':'The video has not been published yet. Its price will be announced later.'}</p><span style={{display:'inline-block',marginTop:9,padding:'5px 9px',borderRadius:99,background:'#3a2524',color:'#ffcf83',fontSize:10,fontWeight:900}}>COMING SOON · LOCKED</span></div>
      </div>
      <div style={{padding:'16px',borderRadius:13,background:'linear-gradient(125deg,#28191b 0%,#35251d 52%,#171d25 100%)',border:'1px solid #c99a4d88',marginBottom:18,boxShadow:'inset 0 1px #ffffff0d'}}>
@@ -142,6 +142,7 @@ export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,on
    </section>
   </div>
  </main>;
+ if(verifiedContent)return <>{verifiedContent}</>;
  return <main style={{background:'#f7f5f0',minHeight:'100vh',padding:'22px 16px 60px',color:'#172638'}}>
   <div style={{maxWidth:1050,margin:'0 auto'}}>
    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap',marginBottom:18}}>
