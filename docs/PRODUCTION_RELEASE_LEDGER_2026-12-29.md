@@ -415,3 +415,10 @@ Latest design-correction commits:
 - Kept all seven tool cards themselves white and unchanged: thumbnails, titles, Hindi descriptions, badges, card order, borders, shadows, Open Studio/Open Tool actions, destinations, IDs, handlers, protected access wrappers and settings remain untouched. Desktop four-plus-three alignment and mobile two-column layout remain unchanged.
 - No Membership, About, Academy, Video Learning Center, payment, customer access, D1, SQL, migration, Media Studio or Production configuration changes are included in this refinement.
 - Preview-only. A fresh Preview deployment and owner visual review on desktop/mobile are required. No merge or Production deployment is authorized.
+
+## 2026-12-29 — Homepage overview video spacing and connector alignment (Preview only)
+- Added clear responsive vertical separation between the three-video row and the existing service-card row in Digital Services & Tools, and between the three-video row and the centered Learn and Earn Academy card in Learn & Grow.
+- Kept both three-slot video groups, their stable slot IDs, admin-managed titles/thumbnails/video URLs/visibility, existing card content, links, actions and section order unchanged.
+- Repositioned the desktop horizontal connector rail to the vertical midpoint of the video cards so the connector is visually exposed through the spaces between cards rather than running near their top edges. The existing mobile vertical connector treatment, animation and reduced-motion behavior remain unchanged.
+- No payment, checkout, Digital Seva, Academy, video-source, database, SQL, migration, storage or production settings were changed.
+- Preview-only follow-up stacked on PR #194 head. CI, Cloudflare Preview deployment and owner desktop/mobile visual verification remain pending; no production merge or deployment is authorized.
