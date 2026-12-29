@@ -1,6 +1,7 @@
+import { cashfreeConfigured, type CashfreeEnv } from './csp/_cashfree';
 // Public, read-only Premium Guides catalogue.
 // Paid blog bodies and paid video playback URLs are never returned by this endpoint.
-interface Env { DB?: any; ADMIN_SECRET_TOKEN?: string; }
+interface Env extends CashfreeEnv { DB?: any; PREMIUM_GUIDES_DB?: any; ADMIN_SECRET_TOKEN?: string; }
 // Keep paid video courses unavailable until the real customer-ready lessons are approved.
 const VIDEO_COURSES_AVAILABLE = false;
 // Only the admin-supplied thumbnail image is exposed while the course is disabled.
@@ -35,7 +36,9 @@ function headersFor(request: Request): Record<string,string> {
 }
 export async function onRequestGet({ request, env }: { request: Request; env: Env }): Promise<Response> {
   const headers = headersFor(request);
-  if (!env.DB) return new Response(JSON.stringify({ success:false, error:'Premium Guides catalogue is temporarily unavailable.' }), { status:503, headers });
+  const db = env.DB;
+  const catalogueDb = env.PREMIUM_GUIDES_DB;
+  if (!db || !catalogueDb) return new Response(JSON.stringify({ success:false, error:'Premium Guides payment database or catalogue is temporarily unavailable.' }), { status:503, headers });
   try {
     const url = new URL(request.url);
     const previewRequested = url.searchParams.get('preview') === '1';
@@ -43,7 +46,9 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
     const guideThumbnails: Record<string,string> = {};
     let brandDp: string | null = null;
     try {
-      const { results: mediaRows } = await env.DB.prepare(
+      // Media Studio assets live in the main Tanshu Online DB, not the
+      // dedicated Premium Guides catalogue DB.
+      const { results: mediaRows } = await db.prepare(
         "SELECT asset_key, draft_json, published_json FROM site_media_assets WHERE asset_key LIKE 'premium-guide:%'"
       ).all();
       for (const mediaRow of mediaRows || []) {
@@ -61,14 +66,15 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
         } catch { /* Ignore one malformed media row; keep other published assets available. */ }
       }
     } catch { /* Keep the public catalogue available if optional media storage is unavailable. */ }
-    const { results } = await env.DB.prepare(`SELECT id, slug, title, description, homepage_featured,
+    const { results } = await catalogueDb.prepare(`SELECT id, slug, title, description, homepage_featured,
       blog_enabled, blog_access_mode, blog_price_paise, blog_content_json,
-      audio_enabled, audio_source_type, audio_source_url,
       video_enabled, video_access_mode, video_price_paise, video_title, video_description,
-      video_source_type, video_source_url, video_thumbnail_url, updated_at,
-      (SELECT COUNT(*) FROM premium_guide_video_lessons l WHERE l.guide_id=premium_guides.id AND l.is_published=1) AS video_lesson_count,
-      (SELECT COUNT(*) FROM premium_guide_video_lessons l WHERE l.guide_id=premium_guides.id) AS video_lesson_total
+      video_source_type, video_source_url, video_thumbnail_url, updated_at
       FROM premium_guides WHERE is_published = 1 ORDER BY homepage_featured DESC, updated_at DESC`).all();
+    let checkoutSchemaReady = false;
+    try { await db.prepare('SELECT customer_name, terms_policy_version, refund_policy_version FROM premium_guide_package_orders LIMIT 1').first(); checkoutSchemaReady = true; }
+    catch { checkoutSchemaReady = false; }
+    const checkoutReady = checkoutSchemaReady && cashfreeConfigured(env) && Boolean(String(env.ADMIN_SECRET_TOKEN || '').trim() && !String(env.ADMIN_SECRET_TOKEN || '').includes('YOUR_'));
     const guides = (results || []).map((row: any) => {
       const blogFree = row.blog_enabled && row.blog_access_mode === 'free';
       const videoFree = row.video_enabled && row.video_access_mode === 'free';
@@ -78,7 +84,6 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
         id: row.id, slug: row.slug, title: row.title, description: row.description,
         homepage_featured: Boolean(row.homepage_featured),
         blog: row.blog_enabled ? { access: row.blog_access_mode, price: Number(row.blog_price_paise || 0) / 100, content: blogContent } : null,
-        audio: row.audio_enabled ? { source_type: row.audio_source_type, source_url: row.audio_source_url } : null,
         video: row.video_enabled ? (VIDEO_COURSES_AVAILABLE ? {
           access: row.video_access_mode, price: Number(row.video_price_paise || 0) / 100,
           title: row.video_title, description: row.video_description,
@@ -89,7 +94,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
         updated_at: row.updated_at
       };
     });
-    return new Response(JSON.stringify({ success:true, guides, brand_dp: brandDp, guide_thumbnails: guideThumbnails, previewMode }), { status:200, headers });
+    return new Response(JSON.stringify({ success:true, guides, brand_dp: brandDp, guide_thumbnails: guideThumbnails, previewMode, checkout_schema_ready: checkoutSchemaReady, checkout_ready: checkoutReady }), { status:200, headers });
   } catch {
     return new Response(JSON.stringify({ success:false, error:'Unable to load Premium Guides.' }), { status:500, headers });
   }

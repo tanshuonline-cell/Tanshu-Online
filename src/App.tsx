@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { SiteMediaProvider, useSiteMedia } from './context/SiteMediaContext';
 import { AdvancedPhotoStudioShell } from './components/tools/AdvancedPhotoStudioShell';
-import { Header, TANSHU_PROFILE_PHOTO } from './components/Header';
+import { Header } from './components/Header';
 import { CscToolkitSeoPage } from './components/CscToolkitSeoPage';
 import { Hero } from './components/Hero';
 import { HomepageCustomSections } from './components/HomepageCustomSections';
 import { BusinessServicesShowcase } from './features/business-services/BusinessServicesShowcase';
-import QuickAadhaarPanServices from './components/QuickAadhaarPanServices';
-import { HomepageFeatureHighlights, HomepageServiceShortcuts, HomepageIntroOverview } from './components/HomepageServiceShortcuts';
+import ExpandedGovernmentServices from './components/ExpandedGovernmentServices';
+import { HomepageFeatureHighlights, HomepageIntroOverview, HomepageLearningVideoShowcase } from './components/HomepageServiceShortcuts';
 import { HomepagePremiumGuidesSection } from './components/HomepagePremiumGuidesSection';
 import { HomepageOpeningExperience } from './components/HomepageOpeningExperience';
 import { LiveActivityWidget } from './components/LiveActivityWidget';
@@ -16,7 +16,6 @@ import { DigitalToolsFloatingBadge } from './components/DigitalToolsFloatingBadg
 import { TotalVisitorsCounter } from './components/TotalVisitorsCounter';
 import { ReadyToUseTools } from './components/ReadyToUseTools';
 import { MembershipPlansSection } from './components/MembershipPlansSection';
-import { LatestVideos } from './components/LatestVideos';
 import { AcademyHomePromos, AcademyPage } from './components/academy/AcademyExperience';
 import { AboutSection } from './components/AboutSection';
 import { Footer } from './components/Footer';
@@ -30,6 +29,7 @@ import { VideoDetailPage } from './components/video/VideoDetailPage';
 import { VideoPaymentReceipt, VideoPaymentReceiptData } from './components/video/VideoPaymentReceipt';
 import DigitalSevaPage from './features/digital-seva/DigitalSevaPage';
 import DigitalSevaAdminPage from './features/digital-seva/DigitalSevaAdminPage';
+import PremiumGuidesRoute from './features/premium-guides/PremiumGuidesRoute';
 import { AdminLogin } from './components/admin/AdminLogin';
 import { AdminDashboard } from './components/admin/AdminDashboard';
 import { CustomerAuthModal } from './components/auth/CustomerAuthModal';
@@ -54,12 +54,34 @@ const PUBLIC_FALLBACK_VIDEOS = LATEST_VIDEOS.filter((video) => !HIDDEN_PREMIUM_V
 function AppContent() {
   const { media } = useSiteMedia();
   const [currentPage, setCurrentPage] = useState<'home' | 'videos' | 'video-detail' | 'academy' | 'admin'>('home');
+  // Track first-party client-side route changes so Premium Guides opens without a full document reload.
+  const [clientRoutePath, setClientRoutePath] = useState(() => window.location.pathname);
+  useEffect(() => {
+    const handleClientRoute = (event: Event) => {
+      const requestedPath = (event as CustomEvent<{ path?: string }>).detail?.path;
+      if (requestedPath && requestedPath.startsWith('/') && !requestedPath.startsWith('//')) {
+        window.history.pushState({}, '', requestedPath);
+        // A new first-party page must always start at its own top, not inherit the homepage's scroll offset.
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      }
+      setClientRoutePath(window.location.pathname);
+    };
+    window.addEventListener('tanshu:navigate', handleClientRoute);
+    window.addEventListener('popstate', handleClientRoute);
+    return () => {
+      window.removeEventListener('tanshu:navigate', handleClientRoute);
+      window.removeEventListener('popstate', handleClientRoute);
+    };
+  }, []);
   // Apply one gentle, page-wide reveal to homepage sections while preserving each section's own card animations.
   useEffect(() => {
     if (currentPage !== 'home') return;
     const main = document.querySelector('main');
     if (!main) return;
     const sections = Array.from(main.querySelectorAll<HTMLElement>(':scope > *:not(:first-child):not([aria-hidden="true"])')).filter(section => !section.matches('#business-services'));
+    // Keep Video Learning Center in the same slow, premium scroll-reveal sequence even when nested inside a homepage wrapper.
+    const videoLearningSection = main.querySelector<HTMLElement>('#video-learning-center');
+    if (videoLearningSection && !sections.includes(videoLearningSection)) sections.push(videoLearningSection);
     if (!sections.length) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
     const style = document.createElement('style');
@@ -72,7 +94,7 @@ function AppContent() {
         entry.target.classList.add('is-page-visible');
         observer.unobserve(entry.target);
       }
-    }), { threshold: 0.06, rootMargin: '0px 0px -6% 0px' });
+    }), { threshold: 0, rootMargin: '0px 0px -6% 0px' });
     sections.forEach(section => observer.observe(section));
     return () => {
       observer.disconnect();
@@ -144,6 +166,7 @@ function AppContent() {
     const siteUrl = 'https://tanshu-online.pages.dev';
     const pathname = window.location.pathname;
     if (LEGAL_PAGE_PATHS.includes(pathname)) return;
+    const isPremiumGuides = pathname === '/premium-guides';
     const isVideoCatalog = pathname === '/videos';
     const isAcademy = pathname === '/academy';
     const isVideoDetail = pathname.startsWith('/video/');
@@ -156,7 +179,9 @@ function AppContent() {
          LATEST_VIDEOS.find((item) => item.id === pathname.replace('/video/', '')))
       : null;
 
-    const title = isDigitalSeva
+    const title = isPremiumGuides
+      ? 'TANSHU ONLINE Premium Guides | Aadhaar & Document Guidance'
+      : isDigitalSeva
       ? 'Digital Seva Center | TANSHU ONLINE'
       : isAcademy
         ? 'सीखो और कमाओ | Online Courses & Digital Skills Academy | TANSHU ONLINE'
@@ -165,7 +190,9 @@ function AppContent() {
         : video
         ? `${video.title} | TANSHU ONLINE`
         : cscToolkitTitles[pathname] || 'TANSHU ONLINE | CSC & Cyber Cafe Tools, Digital Seva & Photo Studio';
-    const description = isDigitalSeva
+    const description = isPremiumGuides
+      ? 'TANSHU ONLINE Premium Guides: detailed Hindi and English written guidance for Aadhaar DOB, name, surname and important document updates.'
+      : isDigitalSeva
       ? 'TANSHU ONLINE Digital Seva Center: explore government service assistance, document services and PDF tools.'
       : isAcademy
         ? 'सीखो और कमाओ: YouTube channel creation, video creation, KineMaster, CapCut, AI website, app and software learning courses.'
@@ -208,7 +235,7 @@ function AppContent() {
       document.head.appendChild(canonical);
     }
     canonical.href = canonicalUrl;
-  }, [displayVideos]);
+  }, [displayVideos, clientRoutePath]);
 
 
   // Existing Homepage State
@@ -216,13 +243,11 @@ function AppContent() {
   const [activeTool, setActiveTool] = useState<ToolItem | null>(null);
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
   const [selectedScheme, setSelectedScheme] = useState<GovernmentScheme | null>(null);
-  const [selectedVideo, setSelectedVideo] = useState<VideoGuide | null>(null);
 
   // Hide the floating live pill whenever the visitor leaves the idle homepage
   // or opens any tool, video, service, scheme, or account workspace.
   useEffect(() => {
     const workspaceLabel = activeTool?.name
-      || (selectedVideo ? 'Video Player' : '')
       || (selectedScheme ? 'Government Scheme' : '')
       || (selectedServiceId ? 'Government Service' : '')
       || (customerAuthOpen ? 'Customer Login' : '')
@@ -239,7 +264,7 @@ function AppContent() {
         delete document.documentElement.dataset.tanshuActiveTool;
       }
     };
-  }, [activeTool, selectedVideo, selectedScheme, selectedServiceId, customerAuthOpen, currentPage]);
+  }, [activeTool, selectedScheme, selectedServiceId, customerAuthOpen, currentPage]);
 
   // Load public dynamic catalog updates if available
   useEffect(() => {
@@ -503,6 +528,11 @@ function AppContent() {
     return <LegalInformationPage />;
   }
 
+  // Premium Guides now opens as a first-party Tanshu Online route, using the existing guide source and same-origin catalogue API.
+  if (clientRoutePath === '/premium-guides') {
+    return <PremiumGuidesRoute />;
+  }
+
   // ISOLATED DIGITAL SEVA ADMIN — separate route; uses the existing signed superadmin session.
   if (window.location.pathname === '/digital-seva-admin') {
     return <DigitalSevaAdminPage />;
@@ -568,7 +598,7 @@ function AppContent() {
 
   // ROUTE: ISOLATED LEARNING ACADEMY PREVIEW
   if (currentPage === 'academy') {
-    return <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans antialiased"><Header onNavigate={scrollToSection} activeSection="academy" onOpenCustomerAuth={() => setCustomerAuthOpen(true)} /><main className="flex-1"><AcademyPage onBackToHome={() => navigateTo('home', '/')} /></main><Footer onNavigate={scrollToSection} /><CustomerAuthModal isOpen={customerAuthOpen} onClose={() => setCustomerAuthOpen(false)} onAdminNavigate={() => navigateTo('admin', '/admin')} /></div>;
+    return <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans antialiased"><Header onNavigate={scrollToSection} activeSection="academy" onOpenCustomerAuth={() => setCustomerAuthOpen(true)} /><main className="flex-1"><AcademyPage onBackToHome={() => navigateTo('home', '/')} onBackToGuides={() => scrollToSection('learn-with-practical-video-guides')} /></main><Footer onNavigate={scrollToSection} /><CustomerAuthModal isOpen={customerAuthOpen} onClose={() => setCustomerAuthOpen(false)} onAdminNavigate={() => navigateTo('admin', '/admin')} /></div>;
   }
 
   // ROUTE 2: DEDICATED COMPLETE VIDEO CATALOG
@@ -660,94 +690,7 @@ function AppContent() {
         <HomepageFeatureHighlights />
         <div aria-hidden="true" className="h-px w-full bg-gradient-to-r from-transparent via-white to-transparent" />
 
-        {/* Editorial overview explains the full Tanshu Online offering; the original nine-image Core Services section remains immediately below it. */}
-        <HomepageIntroOverview onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} onOpenQuickGovernmentServices={() => document.getElementById('quick-aadhaar-pan')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
-        <HomepageServiceShortcuts onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} />
-
-        {/* Existing Aadhaar & PAN search, QR and Continue flow stays directly below services. */}
-        <QuickAadhaarPanServices onContinue={openQuickGovernmentServiceFlow} onRestore={() => setRestoreFlowOpen(true)} />
-
-        <HomepageCustomSections />
-
-        {/* Digital Seva entry card: immediately above Ready-to-Use Tools & Studios */}
-        <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8" aria-label="Digital Seva Center">
-          <style>{`
-            @property --digital-seva-angle {
-              syntax: "<angle>";
-              inherits: false;
-              initial-value: 0deg;
-            }
-            @keyframes digital-seva-border-rotate {
-              to { --digital-seva-angle: 360deg; }
-            }
-            .digital-seva-entry-card {
-              position: relative;
-              isolation: isolate;
-              overflow: hidden;
-              border: 1px solid #e5d5b5;
-              box-shadow: 0 18px 34px -18px rgba(15,23,42,.34), 0 5px 12px rgba(167,124,52,.12);
-              transition: box-shadow .25s ease, border-color .25s ease;
-            }
-            .digital-seva-entry-card::before {
-              content: "";
-              position: absolute;
-              inset: 0;
-              z-index: 0;
-              padding: 2px;
-              border-radius: inherit;
-              background: conic-gradient(from var(--digital-seva-angle), transparent 0 62%, #c79a43 72%, #fff0b8 79%, #9c6b24 86%, transparent 96%);
-              -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-              -webkit-mask-composite: xor;
-              mask-composite: exclude;
-              pointer-events: none;
-              animation: digital-seva-border-rotate 4.4s linear infinite;
-            }
-            .digital-seva-entry-card > div,
-            .digital-seva-entry-card > span { position: relative; z-index: 1; }
-            .digital-seva-entry-card:hover {
-              border-color: #c79a43;
-              box-shadow: 0 22px 40px -17px rgba(15,23,42,.38), 0 7px 18px rgba(167,124,52,.18);
-            }
-            @media (prefers-reduced-motion: reduce) {
-              .digital-seva-entry-card::before { animation: none; }
-              .digital-seva-entry-card { transition: none; }
-            }
-          `}</style>
-          <div className="digital-seva-entry-card group flex flex-col gap-4 rounded-2xl bg-gradient-to-r from-rose-50 via-white to-amber-50 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
-            <div className="flex items-start gap-4">
-              <img src={media['brand.digital-seva']?.imageUrl || TANSHU_PROFILE_PHOTO} alt="TANSHU ONLINE" className="h-14 w-14 shrink-0 rounded-full border-2 border-amber-300 object-cover object-center shadow-md" />
-              <div>
-                <span className="mb-1 inline-block text-xs font-bold uppercase tracking-widest text-rose-800">Independent Digital Assistance</span>
-                <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl">Digital Seva Center</h2>
-                <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">Get government service and document work done through our assistance. Choose a service, submit your request and required documents, and our team will guide the process.</p>
-                <p className="mt-1 text-sm font-medium text-slate-500">सरकारी सेवा या दस्तावेज़ संबंधी काम करवाने के लिए सेवा चुनें और अनुरोध के साथ ज़रूरी दस्तावेज़ जमा करें। हमारी टीम आगे की प्रक्रिया में आपकी सहायता करेगी।</p>
-              </div>
-            </div>
-            <div className="flex shrink-0 flex-col gap-2 self-start sm:self-center">
-              <a href="/digital-seva" className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-900 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-rose-800">Explore Digital Seva <span aria-hidden="true">→</span></a>
-              <a href="/digital-seva?restore=1" onClick={(event) => { event.preventDefault(); setRestoreFlowOpen(true); }} className="restore-resume-link inline-flex items-center justify-center gap-2 rounded-xl border border-amber-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 shadow-sm transition-colors hover:border-amber-500 hover:bg-amber-50">Restore / Resume Form <span className="text-xs font-semibold text-slate-500">फॉर्म वापस पाएँ</span><span aria-hidden="true" className="restore-arrow-motion inline-flex">→</span></a>
-            </div>
-          </div>
-        </section>
-
-        {/* Premium Guides education section: directly below Digital Seva and above Build Your Business. */}
-        <HomepagePremiumGuidesSection />
-
-        {/* Restored business services showcase: exact historical position between Digital Seva and CSC Toolkit. */}
-        <BusinessServicesShowcase />
-
-        {/* New academy entry immediately above the existing CSC toolkit. */}
-        <AcademyHomePromos placement="primary" onOpen={() => navigateTo('academy', '/academy')} />
-
-        {/* Ready-to-use studios and active tools appear immediately after the hero. */}
-        <ReadyToUseTools onOpenTool={handleOpenTool} />
-
-        {/* Membership follows the complete dynamic CSC & Cyber Cafe Toolkit. */}
-        <MembershipPlansSection />
-
-
-
-        {/* 2. Video Learning Center (Placed immediately below CategoryNavigationSection and immediately above Future Tools) */}
+        {/* Video Learning Center moved here: directly above Digital Services & Tools. Keep the same five catalog entries, thumbnails and verified purchase callbacks. */}
         <VideoLearningCenter
           introVideo={freeIntroVideo}
           videos={catalogVideos}
@@ -755,11 +698,35 @@ function AppContent() {
           onSelectVideo={navigateToVideoDetail}
         />
 
-        {/* Latest Videos & Tutorials Hub */}
-        <LatestVideos
-          selectedVideoModal={selectedVideo}
-          onCloseModal={() => setSelectedVideo(null)}
-        />
+        {/* New expanded government services directory. Existing Quick Aadhaar/PAN component and its payment handlers remain unchanged below. */}
+        <ExpandedGovernmentServices onContinue={openQuickGovernmentServiceFlow} onRestore={() => setRestoreFlowOpen(true)} />
+
+        {/* Editorial overview contains Digital Services & Tools and Learn & Grow; the old Core Services strip is intentionally omitted. */}
+        <HomepageIntroOverview onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} onOpenAcademyCourse={(courseId, action = 'about') => navigateTo('academy', '/academy?course=' + encodeURIComponent(courseId) + '&action=' + action)} introVideo={freeIntroVideo} onOpenQuickGovernmentServices={() => document.getElementById('quick-aadhaar-pan')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} onRestoreDigitalSeva={() => setRestoreFlowOpen(true)} />
+
+        {/* Premium Guides remains immediately below the Explore What's Possible overview. */}
+        <HomepagePremiumGuidesSection />
+
+        {/* Digital Seva Center is linked from Digital Services & Tools; Restore / Resume remains on that card. */}
+
+        <HomepageCustomSections />
+
+        {/* Preserved Build Your Business for the Digital World showcase and its existing demo flows. */}
+        <BusinessServicesShowcase />
+
+        {/* Free practical video preview sits immediately above the existing Academy entry; Academy thumbnail and Explore All Courses stay untouched. */}
+        <HomepageLearningVideoShowcase variant="free" introVideo={freeIntroVideo} onOpenCourse={(courseId, action = 'about') => navigateTo('academy', '/academy?course=' + encodeURIComponent(courseId) + '&action=' + action)} />
+        {/* Existing Tanshu Online Digital Academy entry and its thumbnail / Explore All Courses remain unchanged. */}
+        <AcademyHomePromos placement="primary" onOpen={() => navigateTo('academy', '/academy')} />
+        {/* Four-card paid guide row below Academy: three existing Academy courses plus Call History marked Coming Soon until its own course/checkout is confirmed. */}
+        <HomepageLearningVideoShowcase variant="catalog" introVideo={freeIntroVideo} onOpenCourse={(courseId, action = 'about') => navigateTo('academy', '/academy?course=' + encodeURIComponent(courseId) + '&action=' + action)} />
+
+        {/* Ready-to-use studios and active tools appear immediately after the hero. */}
+        <ReadyToUseTools onOpenTool={handleOpenTool} />
+
+        {/* Membership follows the complete dynamic CSC & Cyber Cafe Toolkit. */}
+        <MembershipPlansSection />
+
 
 
         {/* About TANSHU ONLINE & Privacy Mission */}

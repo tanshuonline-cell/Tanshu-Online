@@ -9,29 +9,32 @@ export const AboutSection: React.FC = () => {
   const { t, isHindi } = useLanguage();
   const { media } = useSiteMedia();
   return (
-    <section id="about" className="py-16 bg-white border-b border-slate-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-        {/* Top Story Split */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-6 space-y-6">
-            <div className="text-xs font-bold uppercase tracking-wider text-blue-700">
-              {t('about.kicker', 'About TANSHU ONLINE')}
-            </div>
+    <section id="about" className="relative isolate overflow-hidden border-b border-slate-200 bg-white py-10 sm:py-12">
+      <style>{`
+        .about-lab-grid::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(100,116,139,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(100,116,139,.075) 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,transparent,black 18%,black 82%,transparent)}
+      `}</style>
+      <div className="about-lab-grid relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-9">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="text-[10px] font-extrabold uppercase tracking-[.22em] text-blue-700">
+            {t('about.kicker', 'ABOUT TANSHU ONLINE')}
+          </p>
+          <h2 className="mt-2 text-2xl font-black tracking-tight leading-tight text-slate-950 sm:text-3xl lg:text-4xl">
+            {t('about.title', 'Digital Tools for India’s CSC Centres, Cyber Cafés & Every Citizen')}
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-xs leading-6 text-slate-600 sm:text-sm">
+            {t('about.intro', 'Every day, citizens visit CSCs and cyber cafes for digital services and document printing.')}
+          </p>
+        </div>
 
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
-              {t('about.title', 'Built for India’s Digital Kiosks, Cyber Cafes & Every Citizen.')}
-            </h2>
-
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              {t('about.intro', 'Every day, citizens visit CSCs and cyber cafes for digital services and document printing.')}
-            </p>
-
-            <p className="text-sm text-slate-600 leading-relaxed">
+        {/* Existing story copy and admin-managed image remain intact. */}
+        <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-9">
+          <div className="space-y-4 lg:col-span-6">
+            <p className="text-sm leading-relaxed text-slate-600">
               <strong>TANSHU ONLINE</strong> {t('about.story', 'was created to simplify this work with fast browser tools.')}
             </p>
 
-            <div className="grid grid-cols-2 gap-4 pt-2">
-              <div className="border border-slate-200 rounded-xl p-4 bg-slate-50">
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <div className="rounded-xl border border-slate-200 bg-white/90 p-3 shadow-sm sm:p-4">
                 <span className="text-xl font-bold font-mono text-blue-700 block">18</span>
                 <span className="text-xs font-semibold text-slate-800 block mt-0.5">{t('about.utilities', 'Available Utilities')}</span>
                 <span className="text-[11px] text-slate-500">{t('about.release', 'Current Release')}</span>
@@ -45,11 +48,11 @@ export const AboutSection: React.FC = () => {
           </div>
 
           <div className="lg:col-span-6">
-            <div className="relative rounded-2xl overflow-hidden border border-slate-200 shadow-xl bg-slate-100">
+            <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-1.5 shadow-[0_18px_48px_-24px_rgba(15,23,42,.38)]">
               <img
                 src={media['about.story']?.imageUrl || cscImg}
                 alt="Common Service Center operator assisting rural citizen with digital paperwork"
-                className="w-full h-auto object-cover max-h-[440px]"
+                className="h-auto max-h-[390px] w-full rounded-[1.25rem] object-cover"
               />
               <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-slate-950/85 to-transparent text-white text-xs">
                 <span className="font-semibold text-amber-300 block">{t('about.empowerment', 'Digital Empowerment')}</span>
@@ -60,8 +63,8 @@ export const AboutSection: React.FC = () => {
         </div>
 
         {/* Pillars Strip */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6 border-t border-slate-100">
-          <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 space-y-3">
+        <div className="grid grid-cols-1 gap-4 border-t border-slate-100 pt-6 md:grid-cols-3">
+          <div className="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm space-y-3">
             <div className="w-10 h-10 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center">
               <Lock className="w-5 h-5" />
             </div>
@@ -71,7 +74,7 @@ export const AboutSection: React.FC = () => {
             </p>
           </div>
 
-          <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 space-y-3">
+          <div className="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm space-y-3">
             <div className="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center">
               <Cpu className="w-5 h-5" />
             </div>
@@ -81,7 +84,7 @@ export const AboutSection: React.FC = () => {
             </p>
           </div>
 
-          <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 space-y-3">
+          <div className="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm space-y-3">
             <div className="w-10 h-10 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center">
               <ShieldCheck className="w-5 h-5" />
             </div>
@@ -93,7 +96,7 @@ export const AboutSection: React.FC = () => {
         </div>
 
         {/* Independent Advisory Notice Callout */}
-        <div className="p-6 bg-slate-100/70 border border-slate-300 rounded-xl space-y-2 text-xs text-slate-700">
+        <div className="rounded-2xl border border-slate-300 bg-slate-50/90 p-5 text-xs text-slate-700 shadow-sm space-y-2">
           <h4 className="font-bold text-slate-900 text-sm flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-blue-700" />
             {t('about.transparencyTitle', 'Independent Platform Transparency Declaration')}

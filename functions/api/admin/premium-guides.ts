@@ -1,7 +1,7 @@
 import { safeEqual } from '../csp/_auth';
 // Cloudflare Pages Function: /api/admin/premium-guides
 // Admin-only CRUD for the isolated Premium Guides tables.
-interface Env { DB?: any; ADMIN_SECRET_TOKEN?: string; }
+interface Env { PREMIUM_GUIDES_DB?: any; ADMIN_SECRET_TOKEN?: string; }
 
 const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store, private' };
 const reply = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers });
@@ -30,11 +30,12 @@ function toBool(value: unknown): number { return value === true || value === 1 ?
 
 export async function onRequestGet({ request, env }: { request: Request; env: Env }): Promise<Response> {
   if (!await isAdmin(request, env)) return reply({ success: false, error: 'Admin authentication required.' }, 401);
-  if (!env.DB) return reply({ success: false, error: 'Premium Guides D1 binding DB is unavailable.' }, 503);
+  const db = env.PREMIUM_GUIDES_DB;
+  if (!db) return reply({ success: false, error: 'Premium Guides D1 binding PREMIUM_GUIDES_DB is unavailable.' }, 503);
   try {
-    const { results } = await env.DB.prepare('SELECT * FROM premium_guides ORDER BY updated_at DESC').all();
+    const { results } = await db.prepare('SELECT * FROM premium_guides ORDER BY updated_at DESC').all();
     const guides = await Promise.all((results || []).map(async (row: any) => {
-      const lessonRows = await env.DB.prepare('SELECT id, lesson_number, title, description, source_type, source_url, thumbnail_url, is_published FROM premium_guide_video_lessons WHERE guide_id=? ORDER BY lesson_number ASC').bind(row.id).all();
+      const lessonRows = await db.prepare('SELECT id, lesson_number, title, description, source_type, source_url, thumbnail_url, is_published FROM premium_guide_video_lessons WHERE guide_id=? ORDER BY lesson_number ASC').bind(row.id).all();
       const savedLessons = (lessonRows.results || []).map((lesson: any) => ({ ...lesson, is_published: Boolean(lesson.is_published) }));
       const video_lessons = savedLessons.length ? savedLessons : (row.video_source_url ? [{
         id: 'legacy-' + row.id, lesson_number: 1, title: row.video_title || 'Lesson 1',
@@ -55,7 +56,8 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
 
 export async function onRequestPost({ request, env }: { request: Request; env: Env }): Promise<Response> {
   if (!await isAdmin(request, env)) return reply({ success: false, error: 'Admin authentication required.' }, 401);
-  if (!env.DB) return reply({ success: false, error: 'Preview D1 binding DB is unavailable.' }, 503);
+  const db = env.PREMIUM_GUIDES_DB;
+  if (!db) return reply({ success: false, error: 'Preview D1 binding PREMIUM_GUIDES_DB is unavailable.' }, 503);
   // Same-origin only: the admin cookie is SameSite=Strict and must never be opened to the public guide origin.
   const origin = request.headers.get('Origin');
   if (origin && origin !== new URL(request.url).origin) return reply({ success: false, error: 'Cross-origin admin request rejected.' }, 403);
@@ -105,7 +107,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     if (body.video_thumbnail_url && !thumb) return reply({ success: false, error: 'Thumbnail must be a valid HTTPS URL.' }, 400);
 
     if (toBool(body.is_published) && body.audio_enabled && (!audioSource || !audioUrl)) return reply({ success: false, error: 'Publish करने से पहले enabled audio के लिए supported source और HTTPS URL जरूरी है।' }, 400);
-    const guideSave = env.DB.prepare(`INSERT INTO premium_guides (
+    const guideSave = db.prepare(`INSERT INTO premium_guides (
       id, slug, title, description, is_published, homepage_featured,
       blog_enabled, blog_access_mode, blog_price_paise, blog_content_json,
       audio_enabled, audio_source_type, audio_source_url,
@@ -125,11 +127,11 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
         toBool(body.audio_enabled), audioSource, audioUrl,
         toBool(body.video_enabled), videoMode, videoPrice, String(body.video_title || '').slice(0, 180),
         String(body.video_description || '').slice(0, 2000), videoSource, videoUrl, thumb);
-    const lessonStatements = savedLessons.map((lesson: any) => env.DB.prepare(`INSERT INTO premium_guide_video_lessons
+    const lessonStatements = savedLessons.map((lesson: any) => db.prepare(`INSERT INTO premium_guide_video_lessons
       (id, guide_id, lesson_number, title, description, source_type, source_url, thumbnail_url, is_published, updated_at)
       VALUES(?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)`).bind(lesson.id, id, lesson.lesson_number, lesson.title, lesson.description,
       lesson.source_type, lesson.source_url, lesson.thumbnail_url, lesson.is_published));
-    await env.DB.batch([guideSave, env.DB.prepare('DELETE FROM premium_guide_video_lessons WHERE guide_id=?').bind(id), ...lessonStatements]);
+    await db.batch([guideSave, db.prepare('DELETE FROM premium_guide_video_lessons WHERE guide_id=?').bind(id), ...lessonStatements]);
     return reply({ success: true, id, message: 'Premium Guide and course lessons saved.' });
   } catch (error) { return reply({ success: false, error: error instanceof Error ? error.message : 'Unable to save guide.' }, 500); }
 }
