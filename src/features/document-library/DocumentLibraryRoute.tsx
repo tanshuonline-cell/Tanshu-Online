@@ -55,8 +55,10 @@ export const DocumentLibraryRoute: React.FC = () => {
   const [selectedId, setSelectedId] = useState('address-update');
   const configured = media['vlc.document-library']?.documentTopics;
   const topics = useMemo(() => {
-    const source = Array.isArray(configured) && configured.length ? configured : DEFAULT_TOPICS;
-    return source.filter((topic: DocumentTopic) => topic && topic.enabled !== false && topic.id);
+    const saved = Array.isArray(configured) ? configured : [];
+    const merged = DEFAULT_TOPICS.map(base => ({ ...base, ...(saved.find((item: DocumentTopic) => item.id === base.id) || {}) }));
+    saved.filter((item: DocumentTopic) => item?.id && !merged.some(base => base.id === item.id)).forEach((item: DocumentTopic) => merged.push(item));
+    return merged.filter((topic: DocumentTopic) => topic && topic.enabled !== false && topic.id);
   }, [configured]);
   const selected = topics.find((topic: DocumentTopic) => topic.id === selectedId) || topics[0] || DEFAULT_TOPICS[0];
   const hi = isHindi;
@@ -86,7 +88,9 @@ export const DocumentLibraryRoute: React.FC = () => {
   const introOf = (topic: DocumentTopic) => hi ? (topic.hindiIntro || topic.hindiDescription || topic.description) : (topic.intro || topic.description);
   const textOf = (doc: DocumentSample) => hi ? (doc.hindiDescription || doc.description) : doc.description;
   const docTitleOf = (doc: DocumentSample) => hi ? (doc.hindiTitle || doc.title) : doc.title;
-  const documents = Array.isArray(selected.documents) ? selected.documents : [];
+  const savedDocuments = Array.isArray(selected.documents) ? selected.documents : [];
+  // Keep a visible A4/text layout in the first preview even before the owner adds real samples.
+  const documents: DocumentSample[] = savedDocuments.length ? savedDocuments : [{ id: 'sample-slot-' + selected.id, title: '', hindiTitle: '', description: '', hindiDescription: '', imageUrl: '', officialUrl: '' }];
   const officialNote = selected.id === 'co-update'
     ? (hi ? 'UIDAI के 2024 नियमों के अनुसार C/o विवरण address का वैकल्पिक हिस्सा है और केवल C/o नाम के लिए अलग supporting document आवश्यक नहीं है। लेकिन मूल address update के लिए लागू PoA नियम जाँचें।' : 'Under UIDAI’s 2024 regulations, C/o is an optional part of the address and no separate supporting document is required for the C/o name itself. The underlying address update must still meet the applicable PoA requirements.')
     : selected.id === 'father-name-update'
@@ -100,6 +104,7 @@ export const DocumentLibraryRoute: React.FC = () => {
       .doc-library-glow{background-size:220% 220%;animation:doc-library-flow 8s ease-in-out infinite}
       @keyframes doc-library-flow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
       .doc-library-float{animation:doc-library-float 5.5s ease-in-out infinite}
+      .doc-library-grid{background-color:#fffaf3;background-image:linear-gradient(rgba(190,65,55,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(190,65,55,.075) 1px,transparent 1px),linear-gradient(rgba(34,91,120,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(34,91,120,.045) 1px,transparent 1px);background-size:32px 32px,32px 32px,8px 8px,8px 8px}
       @keyframes doc-library-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
       @media(prefers-reduced-motion:reduce){.doc-library-reveal,.doc-library-reveal.is-document-visible,.doc-library-glow,.doc-library-float{opacity:1;transform:none;animation:none;transition:none;will-change:auto}}
     `}</style>
@@ -116,13 +121,14 @@ export const DocumentLibraryRoute: React.FC = () => {
     <main className="relative mx-auto max-w-7xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
       <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-cyan-500/10 blur-[110px]"/>
       <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-72 h-96 w-96 rounded-full bg-fuchsia-500/10 blur-[110px]"/>
-      <section className="doc-library-reveal relative overflow-hidden rounded-[2rem] border border-amber-200/25 bg-gradient-to-br from-[#111b36] via-[#17142e] to-[#2a1738] p-6 shadow-[0_25px_80px_rgba(0,0,0,.35)] sm:p-10" data-document-reveal>
-        <div aria-hidden="true" className="doc-library-glow absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-cyan-300 via-amber-300 to-fuchsia-400"/>
-        <div className="relative max-w-4xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/35 bg-slate-950/40 px-3 py-1.5 text-[9px] font-extrabold tracking-[.18em] text-amber-200"><Sparkles size={13}/> TANSHU ONLINE · VERIFIED DOCUMENT LEARNING</div>
-          <h1 className="mt-5 text-3xl font-black leading-tight tracking-tight text-white sm:text-5xl">{hi ? 'आधार अपडेट के लिए सही दस्तावेज़ समझें' : 'Choose the Right Documents for Aadhaar Updates'}</h1>
-          <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-200 sm:text-base">{hi ? 'अपना अपडेट चुनें, दस्तावेज़ का नमूना देखें और समझें कि उसमें कौन-सी जानकारी जरूरी है। आधिकारिक UIDAI सूची और डाउनलोड लिंक भी यहीं मिलेंगे।' : 'Choose your update type, inspect document samples and understand which details need to match. Official UIDAI references and downloads are available here too.'}</p>
-          <div className="mt-6 flex flex-wrap gap-2 text-[10px] font-bold text-slate-200"><span className="rounded-full border border-emerald-300/30 bg-emerald-400/10 px-3 py-1.5">✓ {hi ? 'दस्तावेज़ नमूने' : 'Document samples'}</span><span className="rounded-full border border-cyan-300/30 bg-cyan-400/10 px-3 py-1.5">✓ {hi ? 'आसान व्याख्या' : 'Simple explanations'}</span><span className="rounded-full border border-amber-300/30 bg-amber-400/10 px-3 py-1.5">✓ UIDAI official links</span></div>
+      <section className="doc-library-reveal doc-library-grid relative overflow-hidden rounded-[2rem] border border-rose-200 p-6 text-center shadow-[0_20px_65px_rgba(36,43,58,.14)] sm:p-10" data-document-reveal>
+        <div aria-hidden="true" className="doc-library-glow absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-500"/>
+        <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full border border-rose-300/50"/><div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-12 h-56 w-56 rounded-full border border-sky-300/50"/>
+        <div className="relative mx-auto max-w-4xl">
+          <div className="inline-flex items-center gap-2 rounded-full border border-rose-300 bg-white/85 px-3 py-1.5 text-[9px] font-extrabold tracking-[.18em] text-rose-700 shadow-sm"><Sparkles size={13}/> TANSHU ONLINE · VERIFIED DOCUMENT LEARNING</div>
+          <h1 className="mt-5 text-3xl font-black leading-tight tracking-tight text-slate-950 sm:text-5xl">{hi ? 'आधार अपडेट के लिए सही दस्तावेज़ समझें' : 'Choose the Right Documents for Aadhaar Updates'}</h1>
+          <p className="mx-auto mt-4 max-w-3xl text-sm leading-7 text-slate-700 sm:text-base">{hi ? 'अपना अपडेट चुनें, दस्तावेज़ का नमूना देखें और समझें कि उसमें कौन-सी जानकारी जरूरी है। आधिकारिक UIDAI सूची और डाउनलोड लिंक भी यहीं मिलेंगे।' : 'Choose your update type, inspect document samples and understand which details need to match. Official UIDAI references and downloads are available here too.'}</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-2 text-[10px] font-bold text-slate-800"><span className="rounded-full border border-emerald-300/30 bg-emerald-400/10 px-3 py-1.5">✓ {hi ? 'दस्तावेज़ नमूने' : 'Document samples'}</span><span className="rounded-full border border-cyan-300/30 bg-cyan-400/10 px-3 py-1.5">✓ {hi ? 'आसान व्याख्या' : 'Simple explanations'}</span><span className="rounded-full border border-amber-300/30 bg-amber-400/10 px-3 py-1.5">✓ UIDAI official links</span></div>
         </div>
       </section>
 
@@ -149,14 +155,14 @@ export const DocumentLibraryRoute: React.FC = () => {
         {documents.length ? documents.map((doc: DocumentSample, index: number) => <article key={doc.id} data-document-reveal className="doc-library-reveal grid items-center gap-5 rounded-[1.65rem] border border-white/10 bg-white/[.035] p-4 shadow-xl shadow-black/10 sm:gap-8 sm:p-6 lg:grid-cols-2">
           <div className={`mx-auto w-full max-w-[390px] ${index%2===1?'lg:order-2':''}`}>
             <div className="doc-library-float relative mx-auto aspect-[210/297] w-full overflow-hidden rounded-[1.1rem] border-[7px] border-white bg-white shadow-[0_22px_55px_rgba(0,0,0,.4)] sm:border-[10px]">
-              {doc.imageUrl ? <img src={resolveDocumentImageUrl(doc.imageUrl)} alt={docTitleOf(doc) || 'A4 document sample'} loading="lazy" className="h-full w-full object-contain"/> : <div className="flex h-full flex-col items-center justify-center gap-4 bg-gradient-to-b from-slate-50 to-slate-200 p-6 text-center text-slate-500"><FileImage size={48} strokeWidth={1.2}/><span className="text-xs font-black tracking-widest">A4 DOCUMENT PREVIEW</span><span className="text-[10px]">Admin will add the document sample image here</span></div>}
+              {doc.imageUrl ? <img src={resolveDocumentImageUrl(doc.imageUrl)} alt={docTitleOf(doc) || 'A4 document sample'} loading="lazy" className="h-full w-full object-contain"/> : <div className="flex h-full flex-col items-center justify-center gap-4 bg-gradient-to-b from-slate-50 to-slate-200 p-6 text-center text-slate-500"><FileImage size={48} strokeWidth={1.2}/><span className="text-xs font-black tracking-widest">A4 DOCUMENT SAMPLE</span><span className="text-[10px]">{hi ? 'इस जगह आपकी चुनी हुई डॉक्यूमेंट फोटो दिखाई जाएगी' : 'Your selected document sample photo will appear here'}</span></div>}
               <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-slate-950/85 px-3 py-1 text-[8px] font-black tracking-widest text-white">TANSHU ONLINE · SAMPLE</span>
             </div>
           </div>
           <div className={`min-w-0 py-2 ${index%2===1?'lg:order-1':''}`}>
             <span className="inline-flex rounded-full border border-amber-300/30 bg-amber-300/10 px-3 py-1 text-[9px] font-black tracking-widest text-amber-200">{hi ? 'दस्तावेज़' : 'DOCUMENT'} 0{index+1}</span>
             <h3 className="mt-4 text-xl font-black leading-tight text-white sm:text-2xl">{docTitleOf(doc) || (hi?'दस्तावेज़ का नाम यहाँ आएगा':'Document title will appear here')}</h3>
-            <p className="mt-4 whitespace-pre-line text-sm leading-7 text-slate-200">{textOf(doc) || (hi?'इस दस्तावेज़ के बारे में विस्तृत जानकारी एडमिन द्वारा जोड़ी जाएगी।':'Detailed guidance for this document will be added by the administrator.')}</p>
+            <p className="mt-4 whitespace-pre-line text-sm leading-7 text-slate-200">{textOf(doc) || (hi?'इस जगह आपके बताए अनुसार दस्तावेज़ की पूरी जानकारी दिखाई जाएगी।':'Your detailed explanation will appear here exactly as provided by you.')}</p>
             {doc.officialUrl && <a href={doc.officialUrl} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 rounded-xl border border-cyan-300/35 bg-cyan-300/10 px-4 py-2.5 text-[10px] font-extrabold text-cyan-100 transition hover:bg-cyan-300/20"><ExternalLink size={14}/>{hi?'आधिकारिक स्रोत खोलें':'Open official source'}</a>}
           </div>
         </article>) : <div data-document-reveal className="doc-library-reveal rounded-2xl border border-dashed border-amber-300/30 bg-amber-300/[.04] p-8 text-center"><BookOpen size={32} className="mx-auto text-amber-200"/><h3 className="mt-3 text-lg font-black text-white">{hi?'दस्तावेज़ की जानकारी तैयार की जा रही है':'Document guidance is being prepared'}</h3><p className="mx-auto mt-2 max-w-xl text-xs leading-6 text-slate-300">{hi?'इस विषय के दस्तावेज़ों के नमूने और आपकी विस्तृत व्याख्या जल्द यहाँ दिखाई जाएगी।':'Document samples and your detailed explanations for this topic will appear here once added in Admin Media Studio.'}</p></div>}
