@@ -110,6 +110,8 @@ export const VideoLearningCenter: React.FC<Props> = ({
         <style>{`
 .vlc-video-reveal { opacity: 0; transform: translate3d(0,30px,0) scale(.985); transition: opacity 1.15s cubic-bezier(.2,.75,.25,1), transform 1.15s cubic-bezier(.2,.75,.25,1); will-change: opacity, transform; }
 .vlc-video-reveal.is-vlc-video-visible { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+@media (hover: hover) and (pointer: fine) { .vlc-thumbnail:hover .vlc-thumbnail-play { opacity: 1; } }
+@media (hover: none), (pointer: coarse) { .vlc-thumbnail-play { display: none; } }
 @media (prefers-reduced-motion: reduce) { .vlc-video-reveal, .vlc-video-reveal.is-vlc-video-visible { opacity: 1; transform: none; transition: none; will-change: auto; } }
 @keyframes premium-border-flow { 0% { background-position: -110% 0, 110% 100%, 0 110%, 100% -110%; } 100% { background-position: 110% 0, -110% 100%, 0 -110%, 100% 110%; } }
 @keyframes premium-halo-pulse { from { opacity: .32; filter: blur(10px); } to { opacity: .68; filter: blur(16px); } }
@@ -170,7 +172,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                 {/* Compact Thumbnail Container (No preview playback before payment) */}
                 <div
                   onClick={() => onSelectVideo(video)}
-                  className="relative aspect-video bg-slate-900 overflow-hidden cursor-pointer"
+                  className="vlc-thumbnail relative aspect-video bg-slate-900 overflow-hidden cursor-pointer"
                 >
                   <img
                     src={
@@ -182,7 +184,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                     loading="lazy"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/5 to-black/25" />
-                  <div className="pointer-events-none absolute inset-0 grid place-items-center"><span className="grid h-10 w-10 place-items-center rounded-full border border-white/70 bg-slate-950/65 text-white shadow-xl backdrop-blur-sm transition duration-300 group-hover:scale-110 group-hover:border-amber-200 group-hover:bg-amber-400 group-hover:text-slate-950 sm:h-12 sm:w-12"><Play className="ml-0.5 h-4 w-4 fill-current sm:h-5 sm:w-5"/></span></div>
+                  <div className="vlc-thumbnail-play pointer-events-none absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-200"><span className="grid h-10 w-10 place-items-center rounded-full border border-white/80 bg-slate-950/70 text-white shadow-xl backdrop-blur-sm"><Play className="ml-0.5 h-4 w-4 fill-current"/></span></div>
 
                   {/* Duration Badge (Bottom Right) */}
                   <div className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 bg-black/80 rounded text-[10px] font-mono font-medium text-white flex items-center gap-1">
