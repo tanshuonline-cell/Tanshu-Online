@@ -36,29 +36,29 @@ export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
   );
 
   return (
-    <section id="csc-toolkit" className="csc-lab-section relative isolate overflow-hidden border-b border-slate-200 py-8 sm:py-10" aria-labelledby="ready-tools-title">
+    <section id="csc-toolkit" className="csc-lab-section relative isolate overflow-hidden border-y border-amber-900/70 bg-[#171014] py-8 shadow-inner sm:py-10" aria-labelledby="ready-tools-title">
       <style>{`
-        .csc-lab-section::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(100,116,139,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(100,116,139,.09) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,transparent,black 14%,black 86%,transparent);opacity:.72}
-        .csc-lab-section::after{content:"";position:absolute;z-index:-1;left:8%;right:8%;top:50%;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(14,165,233,.18),rgba(168,85,247,.2),transparent);box-shadow:0 0 24px rgba(56,189,248,.12);animation:cscLabTrace 7s ease-in-out infinite}
+        .csc-lab-section::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-color:#171014;background-image:radial-gradient(ellipse at 12% 18%,rgba(127,29,29,.42),transparent 42%),radial-gradient(ellipse at 88% 78%,rgba(146,64,14,.34),transparent 44%),linear-gradient(rgba(245,158,11,.19) 1px,transparent 1px),linear-gradient(90deg,rgba(245,158,11,.19) 1px,transparent 1px);background-size:auto,auto,32px 32px,32px 32px;mask-image:linear-gradient(to bottom,transparent,black 8%,black 92%,transparent);opacity:1}
+        .csc-lab-section::after{content:"";position:absolute;z-index:-1;left:8%;right:8%;top:50%;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(127,29,29,.5),rgba(245,158,11,.5),rgba(180,83,9,.42),transparent);box-shadow:0 0 30px rgba(217,119,6,.2);animation:cscLabTrace 7s ease-in-out infinite}
         @keyframes cscLabTrace{0%,100%{transform:translateX(-2%);opacity:.35}50%{transform:translateX(2%);opacity:.85}}
         @media(prefers-reduced-motion:reduce){.csc-lab-section::after{animation:none}}
       `}</style>
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-6 max-w-3xl text-center">
-          <p className="mb-1 text-[10px] font-extrabold uppercase tracking-[.24em] text-rose-700">
+          <p className="mb-1 text-[10px] font-extrabold uppercase tracking-[.24em] text-amber-400">
             TANSHU ONLINE · DIGITAL WORKSPACE
           </p>
-          <h2 id="ready-tools-title" className="text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">
+          <h2 id="ready-tools-title" className="text-2xl font-black tracking-tight text-white drop-shadow-[0_2px_12px_rgba(245,158,11,0.18)] sm:text-3xl">
             TANSHU ONLINE LAB
           </h2>
-          <p className="mt-2 text-sm font-extrabold tracking-wide text-slate-800 sm:text-base">
+          <p className="mt-2 text-sm font-extrabold tracking-wide text-amber-100 sm:text-base">
             Explore All Seven CSC &amp; Cyber Cafe Tools
           </p>
-          <p className="mx-auto mt-1 max-w-2xl text-xs leading-5 text-slate-600 sm:text-sm">
+          <p className="mx-auto mt-1 max-w-2xl text-xs leading-5 text-stone-300 sm:text-sm">
             Essential digital service, cyber cafe and document tools — all in one place.
           </p>
           <div className="mt-3 flex justify-center">
-            <span className="inline-flex items-center rounded-full border border-emerald-200 bg-white/90 px-3 py-1 text-[10px] font-bold text-emerald-700 shadow-sm">
+            <span className="inline-flex items-center rounded-full border border-amber-500/50 bg-black/35 px-3 py-1 text-[10px] font-bold text-amber-300 shadow-[0_0_18px_rgba(217,119,6,0.12)]">
               Available to Use
             </span>
           </div>
