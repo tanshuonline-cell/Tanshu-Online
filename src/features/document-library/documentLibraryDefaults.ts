@@ -141,6 +141,52 @@ const addressDocuments: DocumentLibrarySample[] = [
     description: 'IMPORTANT — RED ALERT: The following documents are either explicitly marked ✗ in the PoA column of UIDAI List IV, or are not listed there as an accepted PoA for an ordinary resident address update. Do NOT upload them as your only/sole address proof. UIDAI may reject the request if the supporting document is not a valid PoA. Some of these documents can still be valid for a different purpose (identity, relationship or date of birth); that does not make them address proof.',
     hindiDescription: '⚠️ जरूरी चेतावनी — लाल निशान वाले दस्तावेज़ सामान्य Aadhaar Address Update में अपने-आप Address Proof (PoA) नहीं बनते। नीचे जिन दस्तावेज़ों के सामने UIDAI की List IV के PoA कॉलम में ✗ है, उन्हें Address Proof के रूप में अपलोड न करें। जिन दस्तावेज़ों का नाम PoA सूची में नहीं है, उन्हें भी केवल सरकारी/फोटो ID होने के कारण PoA न मानें। गलत या अमान्य PoA देने पर UIDAI आपका अनुरोध रिजेक्ट कर सकता है। इनमें से कुछ दस्तावेज़ पहचान (PoI), संबंध (PoR) या जन्मतिथि (PDB) के लिए मान्य हो सकते हैं—लेकिन इसका अर्थ यह नहीं कि वे Address Proof भी हैं।',
     officialUrl: UIDAI_POA_PDF
+  },
+  {
+    id: 'poa-reject-list',
+    title: '14. Documents You Must NOT Submit as Address Proof (PoA)',
+    hindiTitle: '14. एड्रेस अपडेट में ये दस्तावेज़ PoA के रूप में बिल्कुल न लगाएँ',
+    description: `RED ALERT — DO NOT USE THESE AS PoA:
+
+A. UIDAI List IV explicitly marks these documents as NOT accepted in the Proof of Address column:
+1. Driving Licence — marked ✗ for PoA. It may be used as Proof of Identity (PoI), but it is not address proof for this update.
+2. CGHS / ECHS / ESIC / Medi-Claim Card — marked ✗ for PoA. Do not submit this card as the address proof.
+3. Mark-sheet / Certificate issued by a recognised Board, University or higher educational institution — marked ✗ for PoA. It may be relevant for identity/date-of-birth in the listed conditions, but it is not PoA.
+4. Gazette Notification used for first-name/full-name change — marked ✗ for PoA. It relates to a name-change request, not proof of residential address.
+5. Divorce Decree issued by a Family Court — marked ✗ for PoA. It may support a different relationship/name-related matter, but it does not prove the new residential address.
+6. Birth Certificate — marked ✗ for PoA. UIDAI lists it for Proof of Relationship (PoR) and Proof of Date of Birth (PDB), not as direct PoA.
+7. Self-declaration by an immediate family member for borrowing their address — marked ✗ for direct PoA and ✓ for PoR only. Use the separate family/HoF address-update route and its prescribed conditions; do not upload it as ordinary PoA.
+8. Legal Guardianship document — marked ✗ for direct PoA and ✓ for PoR in the specified case. It is not a standalone address proof.
+
+B. Do not assume these are PoA merely because they look official:
+9. PAN Card / e-PAN — not listed as an accepted PoA in the current UIDAI List IV. Do not rely on it as address proof.
+10. Generic private-company employee ID, ordinary school/college ID, ATM/debit card, or an informal letter/receipt — not listed as accepted PoA in List IV. Do not use them as the sole PoA unless UIDAI's current official list explicitly recognises the exact document/category for your case.
+
+IMPORTANT CORRECTION: Kisan Photo Passbook IS listed in UIDAI List IV with PoA acceptance (subject to the applicable document conditions). Do NOT treat it as a rejected PoA. This is why the official PoA column must always be checked.
+
+A rejected/invalid supporting document can lead to rejection of the address update request. Always choose a valid PoA from the current UIDAI List IV, issued in the Aadhaar holder's name, showing the intended address and meeting its validity/verification conditions.`,
+    hindiDescription: `🔴 RED ALERT — इन दस्तावेज़ों को Address Proof (PoA) बनाकर न लगाएँ:
+
+A. UIDAI की List IV में PoA कॉलम के सामने ✗ (Not Accepted) वाले दस्तावेज़:
+
+1. Driving Licence (ड्राइविंग लाइसेंस) — PoA कॉलम में ✗ है। यह निर्धारित शर्तों में पहचान प्रमाण (PoI) हो सकता है, लेकिन सामान्य Address Update के लिए Address Proof नहीं है।
+2. CGHS / ECHS / ESIC / Medi-Claim Card — PoA कॉलम में ✗ है। इस कार्ड को नया पता साबित करने के लिए अपलोड न करें।
+3. मान्यता प्राप्त Board / University / Higher Educational Institution की Marksheet या Certificate — PoA कॉलम में ✗ है। यह कुछ शर्तों में पहचान या जन्मतिथि से जुड़े उद्देश्य में काम आ सकता है, लेकिन PoA नहीं है।
+4. Gazette Notification (पहला नाम/पूरा नाम बदलने के लिए) — PoA कॉलम में ✗ है। यह नाम परिवर्तन से जुड़ा दस्तावेज़ है, निवास का पता साबित करने वाला दस्तावेज़ नहीं।
+5. Family Court का Divorce Decree — PoA कॉलम में ✗ है। यह दूसरे कानूनी/संबंध संबंधी उद्देश्य में उपयोगी हो सकता है, लेकिन नया घर/निवास पता साबित नहीं करता।
+6. Birth Certificate (जन्म प्रमाणपत्र) — PoA कॉलम में ✗ है। UIDAI इसे निर्धारित मामले में Proof of Relationship (PoR) और Proof of Date of Birth (PDB) के लिए सूचीबद्ध करता है, direct Address Proof के लिए नहीं।
+7. तत्काल परिवार के सदस्य का Self-Declaration (उसका पता इस्तेमाल करने के लिए) — direct PoA कॉलम में ✗ और PoR कॉलम में ✓ है। इसके लिए अलग Family/HoF Address Update प्रक्रिया और निर्धारित शर्तें लागू होती हैं। इसे सामान्य PoA की तरह अपलोड न करें।
+8. Legal Guardianship Document (कानूनी अभिभावक प्रमाण) — निर्धारित मामले में PoR के लिए ✓ है, लेकिन direct PoA के लिए ✗ है। यह अकेले Address Proof नहीं है।
+
+B. केवल सरकारी/ऑफिशियल दिखने के कारण इन्हें PoA न समझें:
+
+9. PAN Card / e-PAN — वर्तमान UIDAI List IV में इसे स्वीकार्य PoA के रूप में सूचीबद्ध नहीं किया गया है। इसे अकेले Address Proof के रूप में न दें।
+10. सामान्य Private Company Employee ID, साधारण School/College ID, ATM/Debit Card या अनौपचारिक पत्र/रसीद — ये वर्तमान List IV में स्वीकार्य PoA के रूप में सूचीबद्ध नहीं हैं। जब तक UIDAI की आधिकारिक सूची आपके सटीक दस्तावेज़/श्रेणी को स्वीकार न करे, इन्हें अकेले PoA के रूप में इस्तेमाल न करें।
+
+जरूरी सुधार: Kisan Photo Passbook UIDAI की List IV में PoA के रूप में स्वीकार की गई है (लागू शर्तों के अधीन)। इसे गलत तरीके से Reject List में न समझें। इसलिए हमेशा आधिकारिक सूची के PoA कॉलम में ✓ या ✗ देखें।
+
+गलत या अमान्य supporting document देने पर Address Update request रिजेक्ट हो सकती है। हमेशा ऐसा वैध PoA चुनें जो वर्तमान UIDAI List IV में स्वीकार हो, Aadhaar धारक के नाम पर हो, उसी नए पते को दिखाता हो और उसकी वैधता/सत्यापन की शर्तें पूरी करता हो।`,
+    officialUrl: UIDAI_POA_PDF
   }
 ];
 
