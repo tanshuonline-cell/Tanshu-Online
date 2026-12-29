@@ -118,13 +118,13 @@ export const FreeIntroVideoThumbnailMedia: React.FC = () => {
             📁 Thumbnail Upload करें
             <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e => { const file = e.currentTarget.files?.[0]; e.currentTarget.value = ''; void upload(file); }} className="sr-only" />
           </label>
-          <p className="text-[10px] text-slate-400">JPG, PNG या WebP · अधिकतम 5 MB · 16:9 (1280 × 720 px बेहतर)</p>
+          <p className="text-[10px] text-slate-400">JPG, PNG या WebP · अधिकतम 5 MB · 9:16 (1080 × 1920 px बेहतर)</p>
           <button type="button" onClick={() => void save()} disabled={busy || !pendingUrl.trim() || pendingUrl.trim() === (video.thumbnailUrl || '')} className="rounded-lg bg-blue-700 px-4 py-2 text-[10px] font-bold text-white disabled:opacity-40">{busy ? 'Saving…' : 'Save Thumbnail'}</button>
           {status && <p role="status" className={'rounded-md border p-2 text-[10px] leading-4 ' + (error ? 'border-red-800 bg-red-950/40 text-red-200' : 'border-emerald-800 bg-emerald-950/40 text-emerald-200')}>{status}</p>}
         </div>
         <div className="overflow-hidden rounded-lg border border-slate-700 bg-slate-900">
-          {pendingUrl ? <img src={pendingUrl} alt="Free Intro Video thumbnail preview" className="aspect-video w-full object-contain" /> : <div className="flex aspect-video items-center justify-center text-[10px] text-slate-500">YouTube default thumbnail will be used</div>}
-          <p className="border-t border-slate-700 px-2 py-1.5 text-[9px] text-slate-400">Thumbnail Preview · 16:9</p>
+          {pendingUrl ? <img src={pendingUrl} alt="Free Intro Video thumbnail preview" className="aspect-[9/16] w-full object-contain" /> : <div className="flex aspect-video items-center justify-center text-[10px] text-slate-500">YouTube default thumbnail will be used</div>}
+          <p className="border-t border-slate-700 px-2 py-1.5 text-[9px] text-slate-400">Thumbnail Preview · 9:16</p>
         </div>
       </div>}
       {busy && !video && <p className="text-[10px] text-slate-400">Free Intro Video settings लोड हो रही हैं…</p>}
