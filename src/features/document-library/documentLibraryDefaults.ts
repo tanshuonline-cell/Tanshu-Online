@@ -487,7 +487,23 @@ export const DEFAULT_DOCUMENT_TOPICS: DocumentLibraryTopic[] = [
         "hindiTitle": "17. आवेदन से पहले अंतिम जाँच",
         "description": "Identify whether the applicant needs a current address, a family member’s shared address, or a legal name change. Do not attempt to manually add C/o. For HoF, verify the person is alive, has valid Aadhaar at the correct same address, is an eligible relationship, and can consent/authenticate; verify PoR or prescribed self-declaration. For normal update, ensure PoA is in applicant’s own name and marked PoA in current List IV. Check spelling, address, PIN, validity and legibility. Never guarantee approval or describe Aadhaar C/o as legal proof of relationship.",
         "hindiDescription": "पहचानें कि applicant को वर्तमान पता चाहिए, परिवार के सदस्य का साझा पता चाहिए या कानूनी नाम बदलना है। Manual C/o जोड़ने की कोशिश न करें। HoF के लिए जाँचें कि व्यक्ति जीवित है, valid Aadhaar में सही साझा पता है, रिश्ता eligible है और वह consent/authentication दे सकता है; PoR या prescribed self-declaration valid हो। सामान्य update में PoA applicant के अपने नाम पर और current List IV में PoA के रूप में स्वीकृत हो। Spelling, address, PIN, validity और साफ़ scan जाँचें। Approval की guarantee न दें और Aadhaar C/o को कानूनी relationship proof न बताएं।",
+        "officialUrl": "https://uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf",
+      {
+        "id": "co-minor-guardian",
+        "title": "18. Minor Applicant / Legal Guardian / Both Parents Unavailable",
+        "hindiTitle": "18. नाबालिग Applicant / Legal Guardian / माता-पिता उपलब्ध नहीं",
+        "description": "For a minor, do not treat an unrelated adult or a deceased parent as an automatic HoF. Follow the child-specific UIDAI process for the child’s age and circumstances. Where a legally appointed guardian is involved, carry the guardianship order/document issued by the competent government authority or court and confirm the current HoF/guardian route with UIDAI before submission. The current List IV includes legal-guardianship proof under PoR for applicable cases. A death certificate alone does not appoint a guardian or authorize manual C/o entry.",
+        "hindiDescription": "नाबालिग के मामले में किसी भी दूसरे वयस्क या मृत parent को अपने-आप HoF न मानें। बच्चे की उम्र और परिस्थिति के अनुसार UIDAI की child-specific प्रक्रिया अपनाएँ। कानूनी guardian होने पर सक्षम सरकारी प्राधिकारी या न्यायालय द्वारा जारी guardianship order/document ले जाएँ और जमा करने से पहले UIDAI से वर्तमान HoF/guardian route की पुष्टि करें। Current List IV में लागू मामलों के लिए legal-guardianship proof PoR के अंतर्गत है। केवल मृत्यु प्रमाणपत्र किसी को guardian नियुक्त नहीं करता और न manual C/o entry की अनुमति देता है।",
+        "officialUrl": "https://uidai.gov.in/hi/enrolment-and-update"
+      },
+      {
+        "id": "co-divorce-separation",
+        "title": "19. Divorce / Separation / Husband Not Available",
+        "hindiTitle": "19. Divorce / अलगाव / पति उपलब्ध नहीं",
+        "description": "If a spouse is divorced, separated, missing or unwilling to consent, do not submit that person as HoF without their valid consent and the required authentication. The Divorce Decree in current List IV is marked as PoI, not PoA or PoR; it does not itself authorize a C/o entry. Use another eligible living HoF at the same address if the relationship and proof are accepted, or update the applicant’s address using their own valid PoA. If the request is about a legal name change after divorce, follow the separate name-update requirements and use the decree only for the purpose/column UIDAI lists.",
+        "hindiDescription": "यदि पति-पत्नी का divorce हो चुका है, अलग रह रहे हैं, पति लापता हैं या सहमति नहीं देते, तो उनकी वैध consent और जरूरी authentication के बिना उन्हें HoF बनाकर request न डालें। Current List IV में Divorce Decree को PoI के रूप में दिखाया गया है, PoA या PoR के रूप में नहीं; इससे C/o entry की अनुमति अपने-आप नहीं मिलती। उसी पते पर कोई दूसरा eligible जीवित HoF हो और रिश्ता/प्रमाण स्वीकार्य हों तो वह रास्ता देखें, अन्यथा applicant अपने नाम के valid PoA से address update करे। Divorce के बाद कानूनी नाम बदलना हो तो अलग Name Update नियम अपनाएँ और decree को UIDAI द्वारा सूचीबद्ध उद्देश्य/column में ही उपयोग करें।",
         "officialUrl": "https://uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf"
+      }
       }
     ]
   }
