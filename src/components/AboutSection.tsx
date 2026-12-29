@@ -74,7 +74,7 @@ export const AboutSection: React.FC = () => {
             </p>
           </div>
 
-          <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 space-y-3">
+          <div className="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm space-y-3">
             <div className="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center">
               <Cpu className="w-5 h-5" />
             </div>
@@ -84,7 +84,7 @@ export const AboutSection: React.FC = () => {
             </p>
           </div>
 
-          <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 space-y-3">
+          <div className="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm space-y-3">
             <div className="w-10 h-10 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center">
               <ShieldCheck className="w-5 h-5" />
             </div>
