@@ -14,7 +14,7 @@ interface Props {
 }
 
 const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description:string }> = ({ side, image, title, description }) => (
-  <article className={`vlc-guide-card group relative mx-auto w-full max-w-[230px] overflow-visible rounded-[1.15rem] border border-cyan-300/45 bg-gradient-to-br from-[#101b3b] via-[#11152e] to-[#29142f] p-2.5 shadow-[0_12px_32px_rgba(0,0,0,.35)] transition-all duration-500 hover:-translate-y-2 hover:scale-[1.025] hover:border-fuchsia-300/80 hover:shadow-[0_16px_38px_rgba(34,211,238,.2)] ${side==='left'?'sm:rotate-[-2deg]':'sm:rotate-[2deg]'}`}>
+  <article className={`vlc-guide-card vlc-guide-card-${side} group relative mx-auto w-full max-w-[200px] overflow-visible rounded-[1.15rem] border border-cyan-300/45 bg-gradient-to-br from-[#101b3b] via-[#11152e] to-[#29142f] p-2 shadow-[0_12px_32px_rgba(0,0,0,.35)] transition-all duration-500 hover:-translate-y-2 hover:scale-[1.025] hover:border-fuchsia-300/80 hover:shadow-[0_16px_38px_rgba(34,211,238,.2)] ${side==='left'?'sm:rotate-[-2deg]':'sm:rotate-[2deg]'}`}>
     <div aria-hidden="true" className="pointer-events-none absolute -inset-2 -z-10 rounded-[1.35rem] border border-cyan-300/20 opacity-70 transition duration-500 group-hover:border-fuchsia-300/50 group-hover:shadow-[0_0_22px_rgba(34,211,238,.22)]" />
     <div className="relative aspect-[5/4] overflow-hidden rounded-xl border border-white/15 bg-gradient-to-br from-blue-950 via-slate-900 to-fuchsia-950">
       {image ? <img src={image} alt={title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"/> : <div className="grid h-full place-items-center text-cyan-100/70"><span className="text-4xl">{side==='left'?'▤':'✦'}</span></div>}
@@ -110,6 +110,8 @@ export const VideoLearningCenter: React.FC<Props> = ({
         <style>{`
 .vlc-video-reveal { opacity: 0; transform: translate3d(0,30px,0) scale(.985); transition: opacity 1.15s cubic-bezier(.2,.75,.25,1), transform 1.15s cubic-bezier(.2,.75,.25,1); will-change: opacity, transform; }
 .vlc-video-reveal.is-vlc-video-visible { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+@media (hover: hover) and (pointer: fine) { .vlc-thumbnail:hover .vlc-thumbnail-play { opacity: 1; } .vlc-thumbnail:hover .vlc-thumbnail-play span { border-color: rgb(253 230 138); background: rgb(251 191 36); color: rgb(15 23 42); box-shadow: 0 0 0 3px rgb(251 191 36 / 18%), 0 10px 28px rgb(0 0 0 / 35%); transform: scale(1.08); } }
+@media (hover: none), (pointer: coarse) { .vlc-thumbnail-play { display: none; } }
 @media (prefers-reduced-motion: reduce) { .vlc-video-reveal, .vlc-video-reveal.is-vlc-video-visible { opacity: 1; transform: none; transition: none; will-change: auto; } }
 @keyframes premium-border-flow { 0% { background-position: -110% 0, 110% 100%, 0 110%, 100% -110%; } 100% { background-position: 110% 0, -110% 100%, 0 -110%, 100% 110%; } }
 @keyframes premium-halo-pulse { from { opacity: .32; filter: blur(10px); } to { opacity: .68; filter: blur(16px); } }
@@ -121,8 +123,12 @@ export const VideoLearningCenter: React.FC<Props> = ({
 .vlc-web-left { left:0; } .vlc-web-right { right:0; transform:scaleX(-1); }
 @keyframes vlc-web-glint { 0%,100% { opacity:.18; } 50% { opacity:.55; } }
 .vlc-guide-card::before { content:""; position:absolute; inset:-3px; z-index:-1; border-radius:inherit; background:linear-gradient(135deg,rgba(34,211,238,.55),transparent 42%,rgba(217,70,239,.42)); filter:blur(9px); opacity:.35; transition:opacity .4s ease; }
+@keyframes vlc-guide-sway { 0%,100% { translate:0 0; } 50% { translate:3px 0; } }
+.vlc-guide-card { animation:vlc-guide-sway 6.2s ease-in-out infinite; }
+.vlc-guide-card-right { animation-delay:-3.1s; }
+.vlc-guide-card:hover { animation-play-state:paused; }
 .vlc-guide-card:hover::before { opacity:.85; animation:vlc-web-glint 1.8s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .vlc-guide-card, .vlc-guide-card::before { transition:none; animation:none; } }
+@media (prefers-reduced-motion: reduce) { .vlc-guide-card, .vlc-guide-card::before { transition:none; animation:none; translate:none; } }
 @media (prefers-reduced-motion: reduce) { .future-tool-glow::before, .video39-active-glow::before, .future-tool-glow::after, .video39-active-glow::after { animation: none; } }
       `}</style>
         {introVideo?.isActive && introVideo?.youtubeUrl && (
@@ -170,7 +176,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                 {/* Compact Thumbnail Container (No preview playback before payment) */}
                 <div
                   onClick={() => onSelectVideo(video)}
-                  className="relative aspect-video bg-slate-900 overflow-hidden cursor-pointer"
+                  className="vlc-thumbnail relative aspect-video bg-slate-900 overflow-hidden cursor-pointer"
                 >
                   <img
                     src={
@@ -182,7 +188,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                     loading="lazy"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/5 to-black/25" />
-                  <div className="pointer-events-none absolute inset-0 grid place-items-center"><span className="grid h-10 w-10 place-items-center rounded-full border border-white/70 bg-slate-950/65 text-white shadow-xl backdrop-blur-sm transition duration-300 group-hover:scale-110 group-hover:border-amber-200 group-hover:bg-amber-400 group-hover:text-slate-950 sm:h-12 sm:w-12"><Play className="ml-0.5 h-4 w-4 fill-current sm:h-5 sm:w-5"/></span></div>
+                  <div className="vlc-thumbnail-play pointer-events-none absolute inset-0 grid place-items-center opacity-0 transition-opacity duration-200"><span className="grid h-10 w-10 place-items-center rounded-full border border-white/80 bg-slate-950/70 text-white shadow-xl backdrop-blur-sm"><Play className="ml-0.5 h-4 w-4 fill-current"/></span></div>
 
                   {/* Duration Badge (Bottom Right) */}
                   <div className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 bg-black/80 rounded text-[10px] font-mono font-medium text-white flex items-center gap-1">
