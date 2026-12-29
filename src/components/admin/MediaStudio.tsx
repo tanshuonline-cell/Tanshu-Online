@@ -419,8 +419,8 @@ export const MediaStudio: React.FC = () => {
           </div>
         </article>)}
       </div>
-      <div className="flex flex-wrap gap-2 border-t border-slate-700 pt-4"><button type="button" disabled={Boolean(busyKey)} onClick={()=>save(key,'draft')} className="rounded-lg bg-blue-700 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40">Save Preview</button><button type="button" disabled={Boolean(busyKey)} onClick={()=>save(key,'publish')} className="rounded-lg bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40">Go Live</button><button type="button" onClick={openWebsitePreview} className="rounded-lg border border-amber-400 px-4 py-2.5 text-xs font-bold text-amber-200">Preview on Website ↗</button></div>
-      <p className="text-[9px] leading-4 text-slate-500">Images upload to the existing secure website media storage. Google Drive image URLs are optional but should be direct, publicly readable image links; file upload is recommended for stable previews. Saving a draft does not publish it.</p>
+      <div className="flex flex-wrap gap-2 border-t border-slate-700 pt-4"><button type="button" disabled={Boolean(busyKey)} onClick={()=>save(key,'draft')} className="rounded-lg bg-blue-700 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40">Save Preview</button><span className="rounded-lg border border-emerald-800/70 px-4 py-2.5 text-[10px] font-bold text-emerald-200/80">Go Live · after your Preview approval</span><button type="button" onClick={openWebsitePreview} className="rounded-lg border border-amber-400 px-4 py-2.5 text-xs font-bold text-amber-200">Preview on Website ↗</button></div>
+      <p className="text-[9px] leading-4 text-slate-500">Images upload to the existing secure website media storage. Google Drive share links work when access is set to Anyone with the link · Viewer. File upload is recommended for the most reliable previews. Saving a draft does not publish it.</p>
     </section>;
   };
 
