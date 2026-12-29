@@ -30,7 +30,7 @@ const DEFAULT_TOPICS: DocumentTopic[] = DEFAULT_DOCUMENT_TOPICS;
 
 const UIDAI_DOCUMENTS_URL = 'https://uidai.gov.in/en/enrolment-and-updates';
 const UIDAI_DOCUMENT_PDF_URL = 'https://backend.uidai.gov.in/get/files/media/document/2026-06/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf';
-const UIDAI_CARE_OF_RULE_URL = 'https://www.uidai.gov.in/images/The_Aadhaar_Enrolment_and_Update_Amendment_Regulations_2024_published_on_16_1_2024.pdf';
+const UIDAI_CARE_OF_RULE_URL = 'https://dhenkanalpostaldivision.org/updates/uploads/1747119749_OM_to_remove_care_of_field_9.5.25_1.pdf';
 const MY_AADHAAR_URL = 'https://myaadhaar.uidai.gov.in/';
 
 const resolveDocumentImageUrl = (raw?: string) => {
@@ -106,9 +106,9 @@ export const DocumentLibraryRoute: React.FC = () => {
   const builtInTopic = DEFAULT_TOPICS.find(topic => topic.id === selected.id);
   const documents: DocumentSample[] = savedDocuments.length ? savedDocuments : (builtInTopic?.documents?.length ? builtInTopic.documents : [{ id: 'sample-slot-' + selected.id, title: '', hindiTitle: '', description: '', hindiDescription: '', imageUrl: '', officialUrl: '' }]);
   const officialNote = selected.id === 'co-update'
-    ? (hi ? 'UIDAI के 2024 नियमों के अनुसार C/o विवरण address का वैकल्पिक हिस्सा है और केवल C/o नाम के लिए अलग supporting document आवश्यक नहीं है। लेकिन मूल address update के लिए लागू PoA नियम जाँचें।' : 'Under UIDAI’s 2024 regulations, C/o is an optional part of the address and no separate supporting document is required for the C/o name itself. The underlying address update must still meet the applicable PoA requirements.')
+    ? (hi ? 'UIDAI के अप्रैल 2025 Office Memorandum के अनुसार सामान्य enrolment/update में manual C/o field हटा दिया गया है। केवल eligible HoF-based enrolment/update में HoF का नाम C/o के रूप में अपने-आप जुड़ता है। सामान्य Address Update में C/o नाम खुद से नहीं जोड़ें; मूल पते के लिए लागू PoA नियम पूरे होने चाहिए।' : 'UIDAI’s April 2025 Office Memorandum removed the manually entered C/o field from ordinary enrolment/update. Only an eligible HoF-based enrolment/update automatically appends the HoF name as C/o. Do not manually add a C/o name in a normal address update; the underlying address must meet the applicable PoA rules.')
     : selected.id === 'father-name-update'
-      ? (hi ? 'UIDAI के अनुसार वयस्क के parent/spouse संबंधी विवरण आंतरिक उपयोग के लिए दर्ज हो सकते हैं; C/o address का हिस्सा है। इसे हर मामले में अलग standalone “Father Name” field update न मानें। अपने exact case की पुष्टि UIDAI से करें।' : 'UIDAI describes parent/spouse relationship details for adults as internal information; C/o belongs to the address. Do not assume every “Father Name” request is a separate standalone field update. Confirm the exact case with UIDAI.')
+      ? (hi ? 'वयस्क Aadhaar में parent/spouse विवरण और C/o address एक ही चीज़ नहीं हैं। यदि पिता/पति का नाम C/o में चाहिए, तो अप्रैल 2025 UIDAI memorandum के अनुसार केवल eligible HoF-based address update का रास्ता देखें; सामान्य update में नाम manually न जुड़वाएँ।' : 'Adult parent/spouse details and the C/o address line are not the same thing. If the applicant wants a father/husband name as C/o, check the eligible HoF-based address-update route under UIDAI’s April 2025 memorandum; do not request manual entry in a normal update.')
       : '';
 
   return <div className="min-h-screen overflow-x-clip bg-[#f4f6fa] text-slate-900">
