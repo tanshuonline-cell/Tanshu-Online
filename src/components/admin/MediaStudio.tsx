@@ -74,7 +74,24 @@ export const MediaStudio: React.FC = () => {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const previousCategory = useRef(category);
-  useEffect(() => { if (previousCategory.current === category) return; previousCategory.current = category; const timer = window.setTimeout(() => document.getElementById('media-studio-category-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); return () => window.clearTimeout(timer); }, [category]);
+  useEffect(() => {
+    if (previousCategory.current === category) return;
+    previousCategory.current = category;
+    // Media Studio lives inside the Admin's own scroll container. Calling
+    // Element.scrollIntoView() here also scrolls ancestor/document containers,
+    // which can move the fixed Admin shell and expose the page background.
+    // Scroll only the Admin main pane to the category results instead.
+    const timer = window.setTimeout(() => {
+      const main = document.getElementById('admin-main-content');
+      const target = document.getElementById('media-studio-category-results');
+      if (!main || !target) return;
+      const mainRect = main.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      const targetTop = main.scrollTop + targetRect.top - mainRect.top - 20;
+      main.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [category]);
   const [values, setValues] = useState<Record<string, Value>>({});
   const [editingKey, setEditingKey] = useState('');
   const [academyLessonCourse, setAcademyLessonCourse] = useState('mobile-security');
@@ -199,7 +216,7 @@ export const MediaStudio: React.FC = () => {
   const mediaGroupDetails:Record<string,{title:string;description:string}> = {
     'tanshu-online': { title:'Tanshu Online · Main Website & Brand', description:'मुख्य Tanshu Online वेबसाइट के header, footer, homepage, profile photos और brand logos.' },
     'digital-seva': { title:'Digital Seva Center · Logo & Service Media', description:'Digital Seva Center के logos, receipts, government services और schemes से जुड़े media controls.' },
-    'video-learning': { title:'Video Learning Center – Poster Management', description:'दो स्वतंत्र 9:16 poster controls: All Document List Guide और Step-by-Step Guide. हर poster का अपना upload, Save Preview और Go Live है; receipt logo और paid-video thumbnails भी इसी category में नीचे उपलब्ध हैं.' },
+    'video-learning': { title:'Video Learning Center – Poster Management', description:'दो स्वतंत्र 16:9 thumbnail controls: All Document List Guide और Step-by-Step Guide. हर thumbnail का अपना upload और Save Preview है; receipt logo और paid-video thumbnails भी इसी category में नीचे उपलब्ध हैं.' },
     'premium-guides': { title:'Tanshu Online Premium Guides · DP, Logo & All Guide Thumbnails', description:'इस सेक्शन में Premium Guides का साझा 1:1 DP/logo और सभी individual 16:9 guide thumbnails एक साथ हैं.' },
     'academy': { title:'Tanshu Online Digital Academy · Course Media', description:'Academy के course thumbnails और learning media.' },
     'csc-toolkit': { title:'CSC & Cyber Cafe Toolkit · Tool Media', description:'CSC Toolkit के सभी tool thumbnails और detail posters.' },
@@ -269,7 +286,7 @@ export const MediaStudio: React.FC = () => {
     };
     const localUrl=URL.createObjectURL(file);
     setTopicImage(localUrl);
-    setBusyKey(assetPrefix+':'+topicId); setStatus('9:16 thumbnail upload हो रही है…');
+    setBusyKey(assetPrefix+':'+topicId); setStatus('Document sample photo upload हो रही है…');
     try {
       const form=new FormData(); form.append('file',file,file.name); form.append('assetKey',assetPrefix+'-'+topicId);
       const response=await fetch('/api/homepage-image-upload',{method:'POST',credentials:'include',body:form});
