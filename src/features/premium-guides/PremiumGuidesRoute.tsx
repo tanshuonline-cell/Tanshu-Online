@@ -9,10 +9,10 @@ export default function PremiumGuidesRoute() {
   useEffect(() => {
     const style = document.createElement('style');
     style.dataset.tanshuPremiumGuides = 'true';
-    style.textContent = premiumGuidesStyles;
+    style.textContent = premiumGuidesStyles + '\n.tanshu-pg-route-enter{min-height:100vh;animation:tanshu-pg-enter 390ms cubic-bezier(.22,.61,.36,1) both;will-change:opacity,filter,transform}@keyframes tanshu-pg-enter{from{opacity:0;filter:blur(4px);transform:translateY(5px) scale(.998)}to{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}@media(prefers-reduced-motion:reduce){.tanshu-pg-route-enter{animation:none;filter:none;transform:none;opacity:1}}';
     document.head.appendChild(style);
     return () => style.remove();
   }, []);
 
-  return <PremiumGuidesApp />;
+  return <div className="tanshu-pg-route-enter"><PremiumGuidesApp /></div>;
 }

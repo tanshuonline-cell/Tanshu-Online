@@ -54,6 +54,25 @@ const PUBLIC_FALLBACK_VIDEOS = LATEST_VIDEOS.filter((video) => !HIDDEN_PREMIUM_V
 function AppContent() {
   const { media } = useSiteMedia();
   const [currentPage, setCurrentPage] = useState<'home' | 'videos' | 'video-detail' | 'academy' | 'admin'>('home');
+  // Track first-party client-side route changes so Premium Guides opens without a full document reload.
+  const [clientRoutePath, setClientRoutePath] = useState(() => window.location.pathname);
+  useEffect(() => {
+    const handleClientRoute = (event: Event) => {
+      const requestedPath = (event as CustomEvent<{ path?: string }>).detail?.path;
+      if (requestedPath && requestedPath.startsWith('/') && !requestedPath.startsWith('//')) {
+        window.history.pushState({}, '', requestedPath);
+        // A new first-party page must always start at its own top, not inherit the homepage's scroll offset.
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      }
+      setClientRoutePath(window.location.pathname);
+    };
+    window.addEventListener('tanshu:navigate', handleClientRoute);
+    window.addEventListener('popstate', handleClientRoute);
+    return () => {
+      window.removeEventListener('tanshu:navigate', handleClientRoute);
+      window.removeEventListener('popstate', handleClientRoute);
+    };
+  }, []);
   // Apply one gentle, page-wide reveal to homepage sections while preserving each section's own card animations.
   useEffect(() => {
     if (currentPage !== 'home') return;
@@ -216,7 +235,7 @@ function AppContent() {
       document.head.appendChild(canonical);
     }
     canonical.href = canonicalUrl;
-  }, [displayVideos]);
+  }, [displayVideos, clientRoutePath]);
 
 
   // Existing Homepage State
@@ -510,7 +529,7 @@ function AppContent() {
   }
 
   // Premium Guides now opens as a first-party Tanshu Online route, using the existing guide source and same-origin catalogue API.
-  if (window.location.pathname === '/premium-guides') {
+  if (clientRoutePath === '/premium-guides') {
     return <PremiumGuidesRoute />;
   }
 
