@@ -503,3 +503,9 @@ Latest design-correction commits:
 - The latest current PR #195 branch head is `bbb7f603936eb819edf0c3ad7fb7e82b0d65152d`; this last commit only updates this release ledger. The latest Cloudflare Preview for the runtime/workflow source commit `f9f3e871c5ddee4080beaebbf92ea4148708c7e4` succeeded at `https://0f60d5d0.tanshu-online.pages.dev`. This Preview includes the Digital Product Studio type correction and broadened workflow source filter; it does not validate checkout/restore or substitute for a fresh CI run.
 - No Actions run is currently returned for the latest PR #195 head after the source/workflow commits. The exact latest full typecheck/build result therefore remains unverified. Do not infer that the seven Digital Product Studio diagnostics are fixed until a new CI run confirms it.
 - The first-party Premium Guides payment/receipt/restore mismatch above is a release-blocking issue even if the visual Preview looks correct. The homepage stack is not Production-ready.
+
+## 2026-12-29 — Premium Guides work isolated into a dedicated stacked Preview PR
+
+- To keep the homepage spacing/connector PR #195 scope clean, the new first-party Premium Guides checkout integration is carried in child PR #196, based on PR #195. The implementation branch is `feature/premium-guides-tanshu-online-integration-preview-2026-12-29`.
+- PR #195 retains the homepage/video-spacing work and general Preview CI coverage. Payment-related API and Premium Guides UI changes are not part of PR #195's runtime diff; they are isolated in PR #196 for focused review and Preview validation.
+- This is a branch-scope organization only. No Production changes, D1 writes, migrations, Cashfree mode changes, or secret changes were made.
