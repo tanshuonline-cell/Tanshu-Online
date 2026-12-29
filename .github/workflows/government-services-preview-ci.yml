@@ -5,9 +5,13 @@ on:
     branches:
       - feature/expanded-government-services-preview-2026-12-29
       - feature/homepage-explore-learn-video-slots-2026-12-29
+      - feature/csc-cyber-cafe-toolkit-design-2026-12-29
     paths:
       - 'src/components/ExpandedGovernmentServices.tsx'
       - 'src/components/HomepageServiceShortcuts.tsx'
+      - 'src/components/ReadyToUseTools.tsx'
+      - 'src/components/MembershipPlansSection.tsx'
+      - 'src/components/AboutSection.tsx'
       - 'src/components/admin/MediaStudio.tsx'
       - 'src/App.tsx'
       - 'src/context/SiteMediaContext.tsx'
@@ -24,6 +28,9 @@ on:
     paths:
       - 'src/components/ExpandedGovernmentServices.tsx'
       - 'src/components/HomepageServiceShortcuts.tsx'
+      - 'src/components/ReadyToUseTools.tsx'
+      - 'src/components/MembershipPlansSection.tsx'
+      - 'src/components/AboutSection.tsx'
       - 'src/components/admin/MediaStudio.tsx'
       - 'src/App.tsx'
       - 'src/context/SiteMediaContext.tsx'
