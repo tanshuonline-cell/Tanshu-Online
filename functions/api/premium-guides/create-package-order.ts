@@ -56,6 +56,15 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
     WHERE customer_phone=? AND guide_id=? AND package_type=?
       AND order_status IN ('PENDING','FAILED','USER_DROPPED','PAID')
     ORDER BY created_at DESC LIMIT 10`).bind(phone,guideId,packageType).all();
+  // Protect older purchases in the legacy store before creating a new charge.
+  // A recorded paid or unresolved legacy order must be restored/reviewed first.
+  const {results:legacyOrders}=await catalogueDb.prepare(`SELECT order_id,order_status FROM premium_guide_package_orders
+    WHERE customer_phone=? AND guide_id=? AND package_type=?
+      AND order_status IN ('PENDING','PAID') ORDER BY created_at DESC LIMIT 5`).bind(phone,guideId,packageType).all();
+  const legacyPaid=(legacyOrders||[]).find((o:any)=>String(o.order_status)==='PAID');
+  if(legacyPaid)return json({success:false,code:'ALREADY_PAID',orderId:String(legacyPaid.order_id),error:'An earlier Premium Guides purchase is already marked paid. Restore that purchase; do not pay again.'},409,origin);
+  const legacyPending=(legacyOrders||[]).find((o:any)=>String(o.order_status)==='PENDING');
+  if(legacyPending)return json({success:false,code:'EXISTING_ORDER_REVIEW',orderId:String(legacyPending.order_id),error:'An earlier payment attempt is still pending in the legacy store. Restore or contact support before creating another charge.'},409,origin);
   const priorChecks:any[]=[];
   // Inspect every previous order before resuming any session. A paid older order
   // must win over a newer pending attempt so a second charge cannot be started.
