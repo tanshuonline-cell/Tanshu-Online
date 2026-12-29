@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/expanded-government-services-preview-2026-12-29
+      - feature/homepage-explore-learn-video-slots-2026-12-29
     paths:
       - 'src/components/ExpandedGovernmentServices.tsx'
       - 'src/components/admin/MediaStudio.tsx'
@@ -18,6 +19,7 @@ on:
   pull_request:
     branches:
       - feature/video-learning-center-top-placement-preview-2026-12-29
+      - feature/expanded-government-services-preview-2026-12-29
     paths:
       - 'src/components/ExpandedGovernmentServices.tsx'
       - 'src/components/admin/MediaStudio.tsx'
