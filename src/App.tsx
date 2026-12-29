@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { SiteMediaProvider, useSiteMedia } from './context/SiteMediaContext';
+import { SiteMediaProvider } from './context/SiteMediaContext';
 import { AdvancedPhotoStudioShell } from './components/tools/AdvancedPhotoStudioShell';
-import { Header, TANSHU_PROFILE_PHOTO } from './components/Header';
+import { Header } from './components/Header';
 import { CscToolkitSeoPage } from './components/CscToolkitSeoPage';
 import { Hero } from './components/Hero';
 import { HomepageCustomSections } from './components/HomepageCustomSections';
 import { BusinessServicesShowcase } from './features/business-services/BusinessServicesShowcase';
 import ExpandedGovernmentServices from './components/ExpandedGovernmentServices';
-import { HomepageFeatureHighlights, HomepageServiceShortcuts, HomepageIntroOverview } from './components/HomepageServiceShortcuts';
+import { HomepageFeatureHighlights, HomepageIntroOverview } from './components/HomepageServiceShortcuts';
 import { HomepagePremiumGuidesSection } from './components/HomepagePremiumGuidesSection';
 import { HomepageOpeningExperience } from './components/HomepageOpeningExperience';
 import { LiveActivityWidget } from './components/LiveActivityWidget';
@@ -53,7 +53,6 @@ const HIDDEN_PREMIUM_VIDEO_IDS = new Set(['video_1793576406875', 'video_17935702
 const PUBLIC_FALLBACK_VIDEOS = LATEST_VIDEOS.filter((video) => !HIDDEN_PREMIUM_VIDEO_IDS.has(video.id));
 
 function AppContent() {
-  const { media } = useSiteMedia();
   const [currentPage, setCurrentPage] = useState<'home' | 'videos' | 'video-detail' | 'academy' | 'admin'>('home');
   // Apply one gentle, page-wide reveal to homepage sections while preserving each section's own card animations.
   useEffect(() => {
@@ -686,72 +685,12 @@ function AppContent() {
         <ExpandedGovernmentServices onContinue={openQuickGovernmentServiceFlow} onRestore={() => setRestoreFlowOpen(true)} />
 
         {/* Editorial overview begins with Digital Services & Tools; the original nine-image Core Services section remains immediately below it. */}
-        <HomepageIntroOverview onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} onOpenQuickGovernmentServices={() => document.getElementById('quick-aadhaar-pan')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
-        <HomepageServiceShortcuts onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} />
+        <HomepageIntroOverview onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} onOpenQuickGovernmentServices={() => document.getElementById('quick-aadhaar-pan')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} onRestoreDigitalSeva={() => setRestoreFlowOpen(true)} />
 
         {/* Premium Guides is intentionally placed between Quick Government Services and Digital Seva Center. */}
         <HomepagePremiumGuidesSection />
 
-        {/* Digital Seva entry card: immediately below Premium Guides */}
-        <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8" aria-label="Digital Seva Center">
-          <style>{`
-            @property --digital-seva-angle {
-              syntax: "<angle>";
-              inherits: false;
-              initial-value: 0deg;
-            }
-            @keyframes digital-seva-border-rotate {
-              to { --digital-seva-angle: 360deg; }
-            }
-            .digital-seva-entry-card {
-              position: relative;
-              isolation: isolate;
-              overflow: hidden;
-              border: 1px solid #e5d5b5;
-              box-shadow: 0 18px 34px -18px rgba(15,23,42,.34), 0 5px 12px rgba(167,124,52,.12);
-              transition: box-shadow .25s ease, border-color .25s ease;
-            }
-            .digital-seva-entry-card::before {
-              content: "";
-              position: absolute;
-              inset: 0;
-              z-index: 0;
-              padding: 2px;
-              border-radius: inherit;
-              background: conic-gradient(from var(--digital-seva-angle), transparent 0 62%, #c79a43 72%, #fff0b8 79%, #9c6b24 86%, transparent 96%);
-              -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-              -webkit-mask-composite: xor;
-              mask-composite: exclude;
-              pointer-events: none;
-              animation: digital-seva-border-rotate 4.4s linear infinite;
-            }
-            .digital-seva-entry-card > div,
-            .digital-seva-entry-card > span { position: relative; z-index: 1; }
-            .digital-seva-entry-card:hover {
-              border-color: #c79a43;
-              box-shadow: 0 22px 40px -17px rgba(15,23,42,.38), 0 7px 18px rgba(167,124,52,.18);
-            }
-            @media (prefers-reduced-motion: reduce) {
-              .digital-seva-entry-card::before { animation: none; }
-              .digital-seva-entry-card { transition: none; }
-            }
-          `}</style>
-          <div className="digital-seva-entry-card group flex flex-col gap-4 rounded-2xl bg-gradient-to-r from-rose-50 via-white to-amber-50 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
-            <div className="flex items-start gap-4">
-              <img src={media['brand.digital-seva']?.imageUrl || TANSHU_PROFILE_PHOTO} alt="TANSHU ONLINE" className="h-14 w-14 shrink-0 rounded-full border-2 border-amber-300 object-cover object-center shadow-md" />
-              <div>
-                <span className="mb-1 inline-block text-xs font-bold uppercase tracking-widest text-rose-800">Independent Digital Assistance</span>
-                <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl">Digital Seva Center</h2>
-                <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">Get government service and document work done through our assistance. Choose a service, submit your request and required documents, and our team will guide the process.</p>
-                <p className="mt-1 text-sm font-medium text-slate-500">सरकारी सेवा या दस्तावेज़ संबंधी काम करवाने के लिए सेवा चुनें और अनुरोध के साथ ज़रूरी दस्तावेज़ जमा करें। हमारी टीम आगे की प्रक्रिया में आपकी सहायता करेगी।</p>
-              </div>
-            </div>
-            <div className="flex shrink-0 flex-col gap-2 self-start sm:self-center">
-              <a href="/digital-seva" className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-900 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-rose-800">Explore Digital Seva <span aria-hidden="true">→</span></a>
-              <a href="/digital-seva?restore=1" onClick={(event) => { event.preventDefault(); setRestoreFlowOpen(true); }} className="restore-resume-link inline-flex items-center justify-center gap-2 rounded-xl border border-amber-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 shadow-sm transition-colors hover:border-amber-500 hover:bg-amber-50">Restore / Resume Form <span className="text-xs font-semibold text-slate-500">फॉर्म वापस पाएँ</span><span aria-hidden="true" className="restore-arrow-motion inline-flex">→</span></a>
-            </div>
-          </div>
-        </section>
+        {/* Digital Seva Center is linked from Digital Services & Tools; Restore / Resume remains on that card. */}
 
         <HomepageCustomSections />
 
