@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, ArrowLeft, ArrowUpRight, BadgeCheck, BookOpen, Download, ExternalLink, FileImage, FileText, MessageCircle, ShieldCheck, Sparkles } from 'lucide-react';
+import { AlertTriangle, ArrowDown, ArrowLeft, ArrowUp, ArrowUpRight, BadgeCheck, BookOpen, Download, ExternalLink, FileImage, FileText, MessageCircle, ShieldCheck, Sparkles } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSiteMedia } from '../../context/SiteMediaContext';
 import { DEFAULT_DOCUMENT_TOPICS } from './documentLibraryDefaults';
@@ -30,7 +30,7 @@ const DEFAULT_TOPICS: DocumentTopic[] = DEFAULT_DOCUMENT_TOPICS;
 
 const UIDAI_DOCUMENTS_URL = 'https://uidai.gov.in/en/enrolment-and-updates';
 const UIDAI_DOCUMENT_PDF_URL = 'https://backend.uidai.gov.in/get/files/media/document/2026-06/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf';
-const UIDAI_CARE_OF_RULE_URL = 'https://www.uidai.gov.in/images/The_Aadhaar_Enrolment_and_Update_Amendment_Regulations_2024_published_on_16_1_2024.pdf';
+const UIDAI_CARE_OF_RULE_URL = 'https://dhenkanalpostaldivision.org/updates/uploads/1747119749_OM_to_remove_care_of_field_9.5.25_1.pdf';
 const MY_AADHAAR_URL = 'https://myaadhaar.uidai.gov.in/';
 
 const resolveDocumentImageUrl = (raw?: string) => {
@@ -59,6 +59,17 @@ export const DocumentLibraryRoute: React.FC = () => {
   }, [configured]);
   const selected = topics.find((topic: DocumentTopic) => topic.id === selectedId) || topics[0] || DEFAULT_TOPICS[0];
   const hi = isHindi;
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  useEffect(() => {
+    const updateScrollDirection = () => setShowScrollTop(window.scrollY > 240);
+    updateScrollDirection();
+    window.addEventListener('scroll', updateScrollDirection, { passive: true });
+    return () => window.removeEventListener('scroll', updateScrollDirection);
+  }, []);
+
+  const scrollToLibraryTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const scrollToLibraryBottom = () => document.getElementById('document-library-bottom')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'end' });
 
   // Enter the library at its hero heading, even when navigating from a scrolled VLC section.
   useEffect(() => {
@@ -95,12 +106,12 @@ export const DocumentLibraryRoute: React.FC = () => {
   const builtInTopic = DEFAULT_TOPICS.find(topic => topic.id === selected.id);
   const documents: DocumentSample[] = savedDocuments.length ? savedDocuments : (builtInTopic?.documents?.length ? builtInTopic.documents : [{ id: 'sample-slot-' + selected.id, title: '', hindiTitle: '', description: '', hindiDescription: '', imageUrl: '', officialUrl: '' }]);
   const officialNote = selected.id === 'co-update'
-    ? (hi ? 'UIDAI के 2024 नियमों के अनुसार C/o विवरण address का वैकल्पिक हिस्सा है और केवल C/o नाम के लिए अलग supporting document आवश्यक नहीं है। लेकिन मूल address update के लिए लागू PoA नियम जाँचें।' : 'Under UIDAI’s 2024 regulations, C/o is an optional part of the address and no separate supporting document is required for the C/o name itself. The underlying address update must still meet the applicable PoA requirements.')
+    ? (hi ? 'UIDAI के अप्रैल 2025 Office Memorandum के अनुसार सामान्य enrolment/update में manual C/o field हटा दिया गया है। केवल eligible HoF-based enrolment/update में HoF का नाम C/o के रूप में अपने-आप जुड़ता है। सामान्य Address Update में C/o नाम खुद से नहीं जोड़ें; मूल पते के लिए लागू PoA नियम पूरे होने चाहिए।' : 'UIDAI’s April 2025 Office Memorandum removed the manually entered C/o field from ordinary enrolment/update. Only an eligible HoF-based enrolment/update automatically appends the HoF name as C/o. Do not manually add a C/o name in a normal address update; the underlying address must meet the applicable PoA rules.')
     : selected.id === 'father-name-update'
-      ? (hi ? 'UIDAI के अनुसार वयस्क के parent/spouse संबंधी विवरण आंतरिक उपयोग के लिए दर्ज हो सकते हैं; C/o address का हिस्सा है। इसे हर मामले में अलग standalone “Father Name” field update न मानें। अपने exact case की पुष्टि UIDAI से करें।' : 'UIDAI describes parent/spouse relationship details for adults as internal information; C/o belongs to the address. Do not assume every “Father Name” request is a separate standalone field update. Confirm the exact case with UIDAI.')
+      ? (hi ? 'वयस्क Aadhaar में parent/spouse विवरण और C/o address एक ही चीज़ नहीं हैं। यदि पिता/पति का नाम C/o में चाहिए, तो अप्रैल 2025 UIDAI memorandum के अनुसार केवल eligible HoF-based address update का रास्ता देखें; सामान्य update में नाम manually न जुड़वाएँ।' : 'Adult parent/spouse details and the C/o address line are not the same thing. If the applicant wants a father/husband name as C/o, check the eligible HoF-based address-update route under UIDAI’s April 2025 memorandum; do not request manual entry in a normal update.')
       : '';
 
-  return <div className="min-h-screen overflow-hidden bg-[#f4f6fa] text-slate-900">
+  return <div className="min-h-screen overflow-x-clip bg-[#f4f6fa] text-slate-900">
     <style>{`
       .doc-library-reveal{opacity:0;transform:translate3d(0,34px,0) scale(.985);transition:opacity 1.05s cubic-bezier(.2,.75,.25,1),transform 1.05s cubic-bezier(.2,.75,.25,1);will-change:opacity,transform}
       .doc-library-reveal.is-document-visible{opacity:1;transform:translate3d(0,0,0) scale(1)}
@@ -111,12 +122,12 @@ export const DocumentLibraryRoute: React.FC = () => {
       @keyframes doc-library-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
       @media(prefers-reduced-motion:reduce){.doc-library-reveal,.doc-library-reveal.is-document-visible,.doc-library-glow,.doc-library-float{opacity:1;transform:none;animation:none;transition:none;will-change:auto}}
     `}</style>
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur-xl">
+    <header id="document-library-top" className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-amber-300/50 bg-gradient-to-br from-amber-300 to-yellow-600 text-lg font-black text-slate-950 shadow-lg">T</div>
-          <div className="min-w-0"><p className="truncate text-xs font-black tracking-[.16em] text-slate-950">TANSHU ONLINE</p><p className="text-[9px] font-bold tracking-[.14em] text-amber-700">DOCUMENT GUIDANCE LIBRARY</p></div>
-        </div>
+        <button type="button" onClick={scrollToLibraryTop} aria-label={hi ? "पेज के ऊपर जाएँ" : "Go to top of page"} className="flex min-w-0 items-center gap-3 rounded-xl text-left outline-offset-4 transition hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-amber-300/50 bg-gradient-to-br from-amber-300 to-yellow-600 text-lg font-black text-slate-950 shadow-lg">T</span>
+          <span className="min-w-0"><span className="block truncate text-xs font-black tracking-[.16em] text-slate-950">TANSHU ONLINE</span><span className="block text-[9px] font-bold tracking-[.14em] text-amber-700">DOCUMENT GUIDANCE LIBRARY</span></span>
+        </button>
         <div dir="ltr" className="flex shrink-0 items-center gap-2"><button type="button" onClick={() => { window.location.href = '/' + window.location.search + '#video-learning-center'; }} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[10px] font-bold text-slate-700 transition hover:border-amber-300/60 hover:bg-white/10 sm:text-xs"><ArrowLeft size={14}/>{hi ? 'वीडियो लर्निंग सेंटर पर लौटें' : 'Back to Video Learning Center'}</button><div role="group" aria-label="Choose language" className="inline-flex h-9 w-[104px] min-w-[104px] flex-none items-center rounded-full border border-slate-200 bg-slate-100 p-1 shadow-inner select-none"><button type="button" aria-pressed={hi} onClick={() => setLanguage('hi')} className={`h-full flex-1 rounded-full px-2 text-[10px] font-black transition-colors duration-200 ${hi ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-950'}`}>हिन्दी</button><button type="button" aria-pressed={!hi} onClick={() => setLanguage('en')} className={`h-full flex-1 rounded-full px-2 text-[10px] font-black transition-colors duration-200 ${!hi ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-950'}`}>EN</button></div></div>
       </div>
     </header>
@@ -150,7 +161,7 @@ export const DocumentLibraryRoute: React.FC = () => {
       <section id="document-library-selected-guide" className="doc-library-reveal relative mt-10 scroll-mt-24 overflow-hidden rounded-[1.75rem] border border-slate-200 bg-gradient-to-r from-white via-amber-50 to-rose-50 shadow-sm p-5 sm:p-7" data-document-reveal>
         <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[9px] font-black tracking-[.2em] text-rose-700">{hi ? 'आपकी चुनी हुई गाइड' : 'YOUR SELECTED GUIDE'}</p><h2 className="mt-1 text-2xl font-black text-slate-950 sm:text-3xl">{titleOf(selected)}</h2></div><span className="rounded-full border border-emerald-300/30 bg-emerald-300/10 px-3 py-1.5 text-[9px] font-extrabold text-emerald-200"><ShieldCheck size={12} className="mr-1 inline"/> UIDAI-REFERENCED</span></div>
         {introOf(selected) && <p className="mt-4 max-w-4xl whitespace-pre-line text-sm leading-7 text-slate-700">{introOf(selected)}</p>}
-        {officialNote && <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs leading-6 text-amber-950"><strong className="font-black">{hi?'UIDAI का जरूरी नियम:':'Important UIDAI rule:'}</strong> {officialNote} <a href={UIDAI_CARE_OF_RULE_URL} target="_blank" rel="noopener noreferrer" className="ml-1 inline-flex items-center gap-1 font-extrabold underline underline-offset-2">{hi?'आधिकारिक नियम देखें':'View official regulation'} <ExternalLink size={11}/></a></div>}
+        {officialNote && <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs leading-6 text-amber-950"><strong className="font-black">{hi?'UIDAI का जरूरी नियम:':'Important UIDAI rule:'}</strong> {officialNote} <a href={UIDAI_CARE_OF_RULE_URL} target="_blank" rel="noopener noreferrer" className="ml-1 inline-flex items-center gap-1 font-extrabold underline underline-offset-2">{hi?'UIDAI memorandum की प्रति देखें (बाहरी होस्ट)':'View UIDAI memorandum copy (externally hosted)'} <ExternalLink size={11}/></a></div>}
         {selected.officialUrl && <a href={selected.officialUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-xs font-extrabold text-cyan-800 underline underline-offset-4">{hi?'इस विषय का आधिकारिक स्रोत खोलें':'Open official reference for this topic'} <ExternalLink size={12}/></a>}
       </section>
 
@@ -207,6 +218,10 @@ export const DocumentLibraryRoute: React.FC = () => {
         <a href="https://wa.me/919360714846?text=Namaste%20Tanshu%20Online%2C%20mujhe%20Aadhaar%20document%20guidance%20chahiye." target="_blank" rel="noopener noreferrer" className="group inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#20c96b] px-5 py-3 text-xs font-black text-slate-950 shadow-lg shadow-emerald-950/30 transition hover:-translate-y-1 hover:bg-[#39df80]"><MessageCircle size={18}/>{hi?'WhatsApp पर संपर्क करें':'Contact on WhatsApp'}<ArrowUpRight size={14} className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"/></a>
       </section>
     </main>
-    <footer className="border-t border-slate-200 bg-white px-4 py-6 text-center text-[9px] text-slate-500">© TANSHU ONLINE · DOCUMENT GUIDANCE LIBRARY · Always verify the latest rules on UIDAI.</footer>
+    <button type="button" onClick={showScrollTop ? scrollToLibraryTop : scrollToLibraryBottom} aria-label={showScrollTop ? (hi ? "ऊपर जाएँ" : "Go to top") : (hi ? "नीचे जाएँ" : "Go to bottom")} className="fixed bottom-5 right-4 z-50 inline-flex items-center gap-2 rounded-full border border-amber-300 bg-slate-950 px-4 py-3 text-xs font-extrabold text-white shadow-[0_10px_30px_rgba(15,23,42,.28)] transition hover:-translate-y-0.5 hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 sm:bottom-7 sm:right-7">
+      {showScrollTop ? <ArrowUp size={16}/> : <ArrowDown size={16}/>}
+      <span>{showScrollTop ? (hi ? "ऊपर जाएँ" : "Back to top") : (hi ? "नीचे जाएँ" : "Go to bottom")}</span>
+    </button>
+    <footer id="document-library-bottom" className="scroll-mt-24 border-t border-slate-200 bg-white px-4 py-6 text-center text-[9px] text-slate-500">© TANSHU ONLINE · DOCUMENT GUIDANCE LIBRARY · Always verify the latest rules on UIDAI.</footer>
   </div>;
 };
