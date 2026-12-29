@@ -26,7 +26,7 @@ const services: Service[] = [
   { id:'design',title:'Graphic & Creative Design',hiTitle:'ग्राफिक और क्रिएटिव डिजाइन',eyebrow:'MAKE YOUR BRAND MEMORABLE',hiEyebrow:'अपने ब्रांड को खास पहचान दें',description:'Cohesive visual identity and marketing creatives for digital campaigns, print and everyday business use.',hiDescription:'डिजिटल कैंपेन, प्रिंट और रोज़मर्रा के बिज़नेस उपयोग के लिए एक जैसी ब्रांड पहचान और क्रिएटिव डिजाइन।',image:'https://images.unsplash.com/photo-1545235617-9465d2a55698?w=1200&q=85',icon:<Palette size={22}/>,summary:'Create a consistent visual language across your logo, social posts, brochures and promotional materials.',hiSummary:'लोगो, सोशल पोस्ट, ब्रोशर और प्रमोशनल सामग्री में एक जैसी विज़ुअल पहचान तैयार करें।',features:['Logo and brand identity concepts','Social media posts and campaign sets','Posters, banners and brochures','Business cards and print-ready layouts','Consistent colours, typography and design system'],hiFeatures:['लोगो और ब्रांड पहचान के कॉन्सेप्ट','सोशल मीडिया पोस्ट और कैंपेन सेट','पोस्टर, बैनर और ब्रोशर','बिज़नेस कार्ड और प्रिंट-रेडी लेआउट','एक जैसे रंग, टाइपोग्राफी और डिजाइन सिस्टम'],starting:'Packages from ₹499',hiStarting:'पैकेज ₹499 से'}
 ];
 
-export type AppIdea = { id:string; title:string; hiTitle:string; description:string; hiDescription:string; posterUrl?:string; enabled?:boolean; icon:React.ReactNode; examples:string[]; hiExamples:string[] };
+export type AppIdea = { id:string; title:string; hiTitle:string; description:string; hiDescription:string; posterUrl?:string; imageUrl?:string; hindiTitle?:string; hindiDescription?:string; enabled?:boolean; icon:React.ReactNode; examples:string[]; hiExamples:string[] };
 export const defaultAppIdeas: AppIdea[] = [
   { id:'gaming-app', title:'Gaming App & Game Development', hiTitle:'गेमिंग ऐप और गेम डेवलपमेंट', description:'Casual games, quiz games, multiplayer concepts, scoreboards and player profiles.', hiDescription:'कैजुअल गेम, क्विज गेम, मल्टीप्लेयर कॉन्सेप्ट, स्कोरबोर्ड और प्लेयर प्रोफाइल।', icon:<Gamepad2 size={22}/>, examples:['2D / 3D game concepts','Quiz, puzzle and arcade games','Player profiles and leaderboards'], hiExamples:['2D / 3D गेम कॉन्सेप्ट','क्विज, पज़ल और आर्केड गेम','प्लेयर प्रोफाइल और लीडरबोर्ड'], posterUrl:'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=900&q=82' },
   { id:'audio-streaming-app', title:'Audio Streaming App', hiTitle:'ऑडियो स्ट्रीमिंग ऐप', description:'Build an original audio platform for stories, podcasts, lessons and creator channels.', hiDescription:'कहानियों, पॉडकास्ट, लेसन और क्रिएटर चैनलों के लिए अपना ऑडियो प्लेटफॉर्म।', icon:<Headphones size={22}/>, examples:['Audio library and categories','Creator uploads and subscriptions','Player, playlists and listening history'], hiExamples:['ऑडियो लाइब्रेरी और कैटेगरी','क्रिएटर अपलोड और सब्सक्रिप्शन','प्लेयर, प्लेलिस्ट और सुनने का इतिहास'], posterUrl:'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=900&q=82' },
@@ -143,10 +143,10 @@ export const BusinessServicesShowcase: React.FC = () => {
               {id:'app-tutorial-2',title:'Plan Features & User Experience',hiTitle:'फीचर और यूज़र अनुभव समझें',poster:'https://images.unsplash.com/photo-1559028012-481c04fa702d?w=900&q=82',url:''},
               {id:'app-tutorial-3',title:'Launch Your Digital Business',hiTitle:'अपना डिजिटल बिज़नेस शुरू करें',poster:'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=900&q=82',url:''}
             ].map((fallback) => {
-              const configured = (media['business-app-solutions']?.videos || []).find((v:any)=>v.id===fallback.id) || {};
-              const title = hi ? (configured.hindiTitle || fallback.hiTitle) : (configured.title || fallback.title);
-              const poster = configured.imageUrl || fallback.poster;
-              const videoUrl = configured.videoUrl || '';
+              const configured = (media['business-app-solutions']?.videos || []).find((video)=>video.id===fallback.id);
+              const title = hi ? (configured?.hindiTitle || fallback.hiTitle) : (configured?.title || fallback.title);
+              const poster = configured?.imageUrl || fallback.poster;
+              const videoUrl = configured?.videoUrl || '';
               const isPlaying = playingTutorial === fallback.id;
               const embedUrl = /^https:\/\/(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)/i.test(videoUrl)
                 ? 'https://www.youtube-nocookie.com/embed/' + (videoUrl.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/)?.[1] || '') + '?autoplay=1&rel=0'
