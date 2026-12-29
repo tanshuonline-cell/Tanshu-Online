@@ -1,0 +1,329 @@
+# Tanshu Online — Consolidated Production Release Ledger
+Last updated: 2026-12-29 (IST)
+
+## Release safety rules
+- Preview-first. No merge to `main`, Production deployment, SQL, or D1 migration without explicit owner approval.
+- Before any consolidated release, re-fetch every PR, branch head, base branch, changed-file list, workflow/check result, and deployment status. Never rely on an old SHA or assume a PR is already included.
+- Resolve stacked PR dependencies in base-to-head order. Do not merge a child branch before its parent changes are included.
+- Preserve existing customer-facing flows unless the requested scope explicitly changes them: Cashfree, payment verification, Digital Seva, Aadhaar/PAN checkout, resume/restore, WhatsApp, customer login, Membership, Academy, Video Learning Center, Premium Guides, CSC tools and Media Studio.
+- No production Go Live actions from Media Studio while validating Preview. Admin media changes must be saved as Draft Preview first.
+
+## Current stacked homepage preview chain
+| PR | Branch | Base | Status at ledger update | Scope |
+|---|---|---|---|---|
+| [#190](https://github.com/tanshuonline-cell/Tanshu-Online/pull/190) | `feature/premium-guides-homepage-responsive-preview-2026-12-28` | `feature/premium-guides-first-party-integration-check2-2026-12-28` | Open, draft, not merged | Premium homepage showcases and Digital Product Studio |
+| [#191](https://github.com/tanshuonline-cell/Tanshu-Online/pull/191) | `feature/video-learning-center-top-placement-preview-2026-12-29` | `feature/premium-guides-homepage-responsive-preview-2026-12-28` | Open, draft, not merged | Move/polish Video Learning Center; preserve existing catalog and purchase callbacks |
+| [#192](https://github.com/tanshuonline-cell/Tanshu-Online/pull/192) | `feature/expanded-government-services-preview-2026-12-29` | `feature/video-learning-center-top-placement-preview-2026-12-29` | Open, draft, not merged | New expanded Government Services section and three separate 9:16 video slots |
+
+### PR #192 implementation record
+- New component: `src/components/ExpandedGovernmentServices.tsx`.
+- Placement: after Video Learning Center and before the existing Digital Services & Tools overview.
+- Categories: All, Aadhaar, PAN, Driving Licence, Ration Card, State Certificates, Ayushman, Govt Schemes, More.
+- Includes all 28 States and 8 UTs in the state selector; includes requested Bihar and Jharkhand Ration Card Passbook / RC Print entries and Ayushman Card entries.
+- Three separate guide/video slots: Document Checklist, Step-by-Step Apply, Scheme & Card Guide.
+- Media Studio: independent key `homepage.expanded-government-services`; each slot supports English/Hindi title, thumbnail, optional direct HTTPS MP4/WebM URL, visibility toggle, Save Preview and Go Live. The homepage reads the saved topics and plays a configured direct video with controls.
+- The old `QuickAadhaarPanServices.tsx` component and its existing payment/restore flow are not edited by PR #192.
+- New/uncertain services without a verified matching existing form route are deliberately not connected to a guessed payment flow. Verify official state/department routes and add explicit flow mappings before enabling payments.
+- No database schema, SQL, D1 migration, Cashfree, payment callback, or Production configuration change was made in this PR.
+
+## Other open Premium Guides preview work to reconcile before Production
+These PRs were independently rechecked on 2026-12-29 and were open/not merged at that time. They must be rechecked and dependency-ordered at release; this list is not a declaration that every one is ready to merge.
+
+| PR | Branch | Base | Scope |
+|---|---|---|---|
+| [#175](https://github.com/tanshuonline-cell/Tanshu-Online/pull/175) | `feature/aadhaar-dob-guide-preview-2026-12-28` | `main` | Aadhaar DOB + Name/Surname guides: no-document and first-enrolment paths |
+| [#172](https://github.com/tanshuonline-cell/Tanshu-Online/pull/172) | `feature/premium-guides-media-studio-preview-2026-12-27` | `preview/premium-guides-academy-style-checkout-details-2026-12-27` | Premium Guides DP and 31 shared thumbnails in Media Studio |
+| [#171](https://github.com/tanshuonline-cell/Tanshu-Online/pull/171) | `preview/premium-guides-academy-style-checkout-details-2026-12-27` | `preview/premium-guides-remove-legacy-shelf-2026-12-27` | Academy-style Premium Guides video purchase details |
+| [#170](https://github.com/tanshuonline-cell/Tanshu-Online/pull/170) | `preview/premium-guides-remove-legacy-shelf-2026-12-27` | `preview/premium-guides-academy-video-covers-2026-12-27` | Remove legacy Premium Guides shelf; preserve purchase restore |
+| [#169](https://github.com/tanshuonline-cell/Tanshu-Online/pull/169) | `preview/premium-guides-directory-cards-2026-12-27` | `preview/premium-guides-academy-video-covers-2026-12-27` | Academy-style Premium Guides directory cards |
+| [#168](https://github.com/tanshuonline-cell/Tanshu-Online/pull/168) | `preview/premium-guides-academy-video-covers-2026-12-27` | `fix/premium-guides-video-coming-soon-guard-2026-12-27` | Premium Guides Coming Soon video covers |
+| [#166](https://github.com/tanshuonline-cell/Tanshu-Online/pull/166) | `fix/premium-guides-video-coming-soon-guard-2026-12-27` | `fix/premium-guides-preview-api-isolation-2026-12-27` | Keep Premium Guides video course Coming Soon |
+| [#165](https://github.com/tanshuonline-cell/Tanshu-Online/pull/165) | `fix/premium-guides-preview-api-isolation-2026-12-27` | `feature/premium-guides-paid-video-course-preview-2026-12-27` | Premium Guides Preview API isolation |
+| [#164](https://github.com/tanshuonline-cell/Tanshu-Online/pull/164) | `feature/premium-guides-paid-video-course-preview-2026-12-27` | `preview/premium-guides-motion-approved-baseline-1da9` | One-purchase Premium Guides video course architecture |
+
+## Previously tested / existing production baseline — retain unless explicitly changed
+- Video Learning Center paid catalog, Cashfree success/unlock, downloadable receipt, Play Now and restore/reopen behavior.
+- Digital Seva service-specific payment selection and incomplete-application recovery/resume flow, including explicit consent on recovered submissions.
+- Premium Guides written-guide purchase/access, branded receipt and restore; video/audio availability restrictions and Coming Soon states.
+- Homepage hero, Media Studio settings, Document & Learning Showcase, Digital Product Studio, navigation, core services and customer access.
+- AdSense/content-quality work and the current Pages deployment/domain configuration.
+
+## Mandatory final release gate (must be checked again immediately before Production)
+- [ ] Reconcile every open PR and all parent/base dependencies; record exact final commit SHAs.
+- [ ] Confirm all user-approved homepage and feature changes are included; no duplicate or missing sections.
+- [ ] Build/lint/type-check all affected code and inspect all GitHub Actions results.
+- [ ] Obtain and test the exact Cloudflare Preview deployment(s); do not infer Preview success from a GitHub PR alone.
+- [ ] Test desktop and mobile layouts, bilingual labels, search/category/state filters, all three media slots, and disabled/unverified routes.
+- [ ] Regression-test existing Quick Aadhaar/PAN service selection, payment mapping, Digital Seva checkout, Cashfree verification, restore/resume, receipts, video purchase/access, Premium Guides purchase/restore, login, WhatsApp, Membership and CSC tools.
+- [ ] Confirm no unintended D1 binding, schema, migration, SQL, secret, or Production setting change.
+- [ ] Only after owner confirms the final checklist, request explicit Production approval and release in the agreed dependency order.
+- [ ] After deployment, verify Production behavior and record deployed commit(s), deployment IDs/URLs, and post-release tests.
+
+## Current validation state
+- PR #192 is draft/open and not merged.
+- The dedicated preview workflow is configured. First run failed at setup-node because the repository has no npm lockfile; the cache setting was removed. The next TypeScript run then reported 11 diagnostics in pre-existing files outside this feature: 4 in `functions/api/premium-guides/create-package-order.ts` (in the base Premium Guides code) and 7 in `src/features/business-services/BusinessServicesShowcase.tsx` (introduced by stacked PR #190). It reported no diagnostics in `ExpandedGovernmentServices.tsx`, `MediaStudio.tsx` or `App.tsx`. These unrelated Premium Guides payment and Digital Product Studio files have not been changed here. The workflow was adjusted so the Vite production build runs even when the repo-wide typecheck fails; check the build step separately and keep the known typecheck failures on the consolidated release blocker list.
+- Cloudflare bot confirmed a successful Preview deployment for commit `57af5a5` at https://a64b18b2.tanshu-online.pages.dev; stable branch preview URL reported as https://feature-expanded-government.tanshu-online.pages.dev. The current branch head `2ca0ef8` adds only the release-ledger documentation update after that deployed code.
+- Live visual/browser inspection remains pending; no manual payment or Go Live actions have been performed.
+- Do not treat this branch or any listed PR as Production-ready until the final release gate is complete.
+
+
+## 2026-12-29 follow-up work — official routing and safeguards
+- Expanded the new directory with official portal actions for Aadhaar, Sarathi, Bihar Smart PDS 2.0/ePOS, Jharkhand Aahar/PDS, NFSA State Food Portals, Bihar ServicePlus RTPS, UP eDistrict, Chhattisgarh eDistrict, Jharsewa, Odisha eDistrict, Tamil Nadu e-Sevai, AP Seva, NHA Ayushman beneficiary, PM-KISAN, PMAY-G, PMAY-U, NSP, e-Shram, EPFO, ECI Voters' Services, Passport Seva, ABHA and Civil Registration System.
+- Added state-filter behavior: State Certificates and Ration Card categories display verified entries for the selected state, or clearly marked payment-disabled pending entries for other States/UTs. Selecting All displays the complete verified directory list.
+- Added official portal mapping for all 36 States/UTs. 34 use the unified service portal URLs listed in DARPG's NeSDA Nov-2025 report; Mizoram and Lakshadweep use the official UMANG aggregator because the report identifies no single unified portal for them. A portal link is not treated as proof that every certificate is available in every district.
+- Added the required Bihar and Jharkhand ration card passbook/RC-print entries as official-portal-only pending exact service confirmation; no false payment mapping.
+- Added Ayushman as a visually highlighted category and separated PMAY Rural and Urban.
+- Added Birth/Death certificate official CRS route with a note that CRS coverage is not uniform across all States/UTs.
+- Added Aadhaar mobile-number update and photo/fingerprint/iris updates as centre-visit services (UIDAI official route only; no false online-only claim).
+- Added One Nation One Ration Card portability, PM Samajik Sahayata Yojana (formerly NSAP; old-age/widow/disability pension) and DigiLocker issued-document access.
+- Added Aadhaar mobile-number and photo/fingerprint/iris updates as centre-visit-only services; no online-only claim or Tanshu payment route is presented.
+- Video cards are true 9:16 vertical slots. Scroll reveal uses IntersectionObserver with reduced-motion support and a subtle connecting-line animation.
+- Media Studio supports each slot's own English/Hindi title, thumbnail, visibility and HTTPS video URL. Accepted video sources: direct MP4/WebM, YouTube (including Shorts) and Google Drive file links. YouTube embeds use youtube-nocookie; Drive uses its preview endpoint.
+- Dedicated workflow: `.github/workflows/government-services-preview-ci.yml` runs TypeScript check and Vite build. Initial run failed before dependency installation because setup-node npm cache required a lockfile that this repository does not contain; cache setting was removed. Completed run #32 on commit `644a71e` shows TypeScript check failure with 11 diagnostics but Vite production build success. No diagnostics were reported in the new Government Services component. This run covers the latest feature code before the documentation-only ledger commit.
+- Existing QuickAadhaarPanServices.tsx, DigitalSevaPage.tsx, DigitalSevaApplicationForm.tsx, serviceCatalog.ts, Cashfree/payment handlers, D1/database and Production settings remain untouched by this follow-up.
+
+## Official source references used for route verification
+- UMANG trending/State services: https://web.umang.gov.in/
+- DARPG NeSDA Nov-2025 official unified State/UT portal directory: https://www.darpg.gov.in/static/uploads/2026/03/c62fce573ccc5336e26a26d5f51416ae.pdf
+- PIB official 2026 PM Samajik Sahayata Yojana renaming: https://www.pib.gov.in/PressReleasePage.aspx?PRID=2323266
+- Ayushman beneficiary portal and NHA official guidance: https://beneficiary.nha.gov.in/
+- Sarathi: https://sarathi.parivahan.gov.in/
+- Bihar Smart PDS 2.0: https://ar.smartpds.nic.in/login
+- Bihar RTPS/ServicePlus: https://serviceonline.bihar.gov.in/
+- Jharkhand Aahar/PDS: https://aahar.jharkhand.gov.in/ and https://pds.jharkhand.gov.in/
+- NFSA State Food Portals: https://www.nfsa.gov.in/portal/State_Food_Portals
+- UP eDistrict: https://edistrict.up.gov.in/edistrictup/
+- Chhattisgarh eDistrict: https://edistrict.cgstate.gov.in/
+- Jharkhand Jharsewa: https://jharsewa.jharkhand.gov.in/
+- Odisha eDistrict: https://edistrict.odisha.gov.in/
+- Tamil Nadu e-Sevai: https://www.tnesevai.tn.gov.in/Citizen/
+- Andhra Pradesh AP Seva: https://vswsonline.ap.gov.in/#/home
+- PM-KISAN: https://pmkisan.gov.in/
+- PMAY-U 2.0: https://pmaymis.gov.in/PMAYMIS2_2024/PmayDefault.aspx
+- NSP: https://scholarships.gov.in/Students
+- e-Shram: https://register.eshram.gov.in/#/user/self
+- EPFO Passbook: https://passbook.epfindia.gov.in/MemberPassBook/login
+- ECI Voters' Services: https://voters.eci.gov.in/
+- Passport Seva: https://www.passportindia.gov.in/psp/Apply
+- ABHA: https://abha.abdm.gov.in/
+- Civil Registration System: https://dc.crsorgi.gov.in/crs/home
+
+## 2026-12-29 — Quick Government Services legacy-design correction (Preview only)
+
+Owner clarified that the new Government Services list must use the established Quick Government Services interaction and visual design, not a long inline service grid. The following correction is now committed on the PR #192 preview branch:
+
+- Reused the existing dark navy / gold / red Quick Government Services panel styling and existing Media Studio `quick-government.background` image setting. No new image-management mechanism or database setting was added.
+- Replaced the long inline results grid with the legacy-style dropdown interaction: All and each category opens a slow-motion, scrollable list; search filters the list; category tabs stay on one horizontally scrollable row on narrow screens.
+- Preserved the three Government Services 9:16 video slots and their existing Media Studio settings.
+- Made the new directory the single Quick Government Services panel directly after Video Learning Center. The former lower duplicate QuickAadhaarPanServices render is no longer mounted; the original component source remains untouched.
+- Restored the visible Restore / Resume Form action through the existing App state callback and kept the quick-entry QR / copy-link feature.
+- Service selection shows a document-preparation checklist, application guidance, official portal link, and Continue with Tanshu only when the service has an existing allowlisted payment mapping.
+- No edits to DigitalSevaPage, DigitalSevaApplicationForm, serviceCatalog, Cashfree callbacks, D1/database/SQL/migrations, login or WhatsApp flows.
+
+Latest design-correction commits:
+- `650e838`, `6952c12`, `be5f985`, `3263ef1`, `b207ee0`, `da2a79a`, `16ae75d`.
+- Latest branch head at ledger update: `16ae75dee9fdb83db4d4dda143f59f8c18189edb`.
+- Previous CI run #32 is not validation for these newer changes. Re-run CI/build and confirm a fresh Cloudflare Preview deployment before manual browser inspection.
+- Manual visual inspection is still pending. Check desktop/mobile layout, background image, category popup opening/scroll/search, State/UT filter, selected-service details, Continue routes, QR, and Restore / Resume Form. Do not submit a real payment or change production settings.
+- PR #192 remains draft and unmerged; PRs #190/#191/#192 must not be merged or deployed to Production without explicit owner approval.
+
+- Validation after the correction: GitHub Actions run #49 on code commit `16ae75d` completed. Vite production build succeeded. The repo-wide TypeScript step still fails only on the same 11 pre-existing/stacked-branch diagnostics: 7 in `src/features/business-services/BusinessServicesShowcase.tsx` and 4 in `functions/api/premium-guides/create-package-order.ts`. No TypeScript diagnostic was emitted for `ExpandedGovernmentServices.tsx`, `MediaStudio.tsx` or `App.tsx`.
+- Cloudflare confirmed a successful deployment for commit `da2a79a`: https://e620dbc9.tanshu-online.pages.dev and stable branch preview https://feature-expanded-government.tanshu-online.pages.dev. A later category-row-only code commit `16ae75d` followed that deployment; a deployment confirmation for that exact commit is still pending.
+
+## 2026-12-29 — Government Services Guide directory and Media Studio manager (Preview only)
+- Added a Government Services Guide section directly below the Quick Government Services panel / Customer QR area and before the following homepage section.
+- The guide directory is generated from the same service catalogue used by the Quick Government Services search, including the 28 States and 8 UT pending certificate / ration-card entries. Service identity, state and existing verified Tanshu service mapping are reused rather than duplicated or guessed.
+- Each guide card supports an independent 16:9 poster/thumbnail through the existing Media Studio image upload and site-media draft/publish mechanism. Each poster uses its own government-guide:<service-id> media key and existing /api/homepage-image-upload endpoint; no new upload endpoint, storage bucket, database table or migration was introduced.
+- Added a dedicated Government Services Guide Manager in Media Studio, plus a Government Services Guide media search/category. Admin can edit English/Hindi service names, About descriptions, required-document lists and Tanshu application steps for each service, and upload each service's poster separately.
+- Customer guide detail view includes About, required documents, application steps, a separate official portal reference, and Apply Through Tanshu Online only where an existing verified service ID is present. Pending/unmapped services remain payment-disabled; no Continue to Official Portal is presented as Tanshu application.
+- Guide content is stored through the existing /api/site-media draft/publish flow and image upload through the existing Admin-only endpoint. No new checkout or customer application flow was created.
+- Existing Quick Government Services, Cashfree, payment callbacks, Digital Seva application form, document upload, receipts, restore/resume, WhatsApp and login code paths were not intentionally changed by this guide addition.
+- Current code commits: c3eba4b, 8612eae, f5e00fa, ccf7d47, 171ced7, 1475816, 036326a.
+- Validation remains pending: confirm a fresh GitHub Actions run/build and Cloudflare Preview deployment for exact head 036326af9ce50e6387e7f508dfa661692e73eed2, then inspect desktop/mobile guide cards, poster upload/save/preview, bilingual details, all catalogue entries and verified Tanshu continuation. Do not publish guide content or deploy to Production before Preview testing and explicit owner approval.
+
+- Final guide UI refinement after the first implementation: when a customer opens a guide card, the expanded detail panel scrolls smoothly into view. The detail panel uses the currently selected Hindi/English document checklist and application steps.
+- Latest code head after this refinement: e862ad972339184256a91a7ac77fac8ab85e38f9.
+- No GitHub Actions workflow run or commit status was returned for this exact head at the time of this check; build/type-check is therefore not yet confirmed.
+
+
+## Preview-only white-screen correction — 2026-12-29
+- Root cause identified in `src/App.tsx`: the homepage-wide section reveal observer required `threshold: 0.06`. The newly expanded Government Services Guide made its containing homepage section exceptionally tall, so the required visible fraction could not reliably be reached; the parent section could remain at `opacity: 0`, making the content below appear blank.
+- Corrected the homepage reveal observer to `threshold: 0`, so any intersection can reveal tall homepage sections while retaining the existing `rootMargin`, animation, and reduced-motion behavior.
+- Fix commit: `7cce996856c9043e54e517faa937ca8e92b35139` on `feature/expanded-government-services-preview-2026-12-29`.
+- Scope: only the homepage reveal threshold changed. Video Learning Center catalogue, video sources, Cashfree, checkout, Digital Seva, customer access, and existing government-service payment flows were not edited by this correction.
+- Validation: pending CI and a fresh Cloudflare Preview visual check, especially scrolling from Video Learning Center through the Government Services and all subsequent homepage sections. No Production deployment or merge authorized.
+
+
+## Preview-only Government Services reveal correction — 2026-12-29
+- Further source review found a second, independent reveal threshold inside `src/components/ExpandedGovernmentServices.tsx`. The large third reveal target contains the Quick Government Services panel and the full Government Services Guide directory; its prior `IntersectionObserver` required a 12% intersection ratio. Because this target is exceptionally tall, it could remain at `opacity: 0` while its navy/blue parent background occupied the page.
+- Changed only this component's reveal observer to `threshold: 0` with `rootMargin: '0px'`, so the tall target is revealed as soon as it intersects the viewport. No service catalogue, content, card, media, checkout, payment, Digital Seva, login, WhatsApp or database code was changed in this correction.
+- Code commit: `5598f435b5134889a4009264a109422c5441ea64` on the existing PR #192 preview branch.
+- This is a source-based root-cause correction; visual confirmation is still pending. Run the existing CI/build and wait for the exact commit's Cloudflare Preview deployment before asking the owner to recheck. PR #192 remains draft/unmerged; Production remains untouched.
+
+
+## Government Services Guide UX and Bihar ration-card correction — Preview only
+- Expanded the Government Services Guide section to break out to the full viewport width instead of inheriting the narrower max-width panel, removing the large side gutters for this section while leaving the preceding Quick Government Services panel and three video slots in place.
+- Guide directory now initially shows 12 entries, with a More Government Services control that reveals the next 12 and smoothly scrolls to the new batch; Show Less returns to the initial set and smoothly returns to the section.
+- About and Read Guide now open a dedicated accessible modal overlay instead of expanding a long inline panel. About shows the service overview and can switch to the full guide; Read Guide opens the documents and steps. Escape and backdrop click close the modal, and background page scrolling is locked while it is open.
+- Bihar ration services now have a separate explicit “Apply for a New Ration Card” entry alongside the existing member add/remove/family split and RC print entries. The new-application entry opens Bihar Government Smart PDS 2.0; no unverified Tanshu checkout mapping or payment CTA was invented. Official Bihar district portal confirms new ration card applications and member operations through Smart PDS 2.0: https://sheikhpura.nic.in/service/online-civil-supply-pds-shop-tracking/ .
+- Code commits: `2309f09` (layout, modal, pagination and Bihar service split), `f72f3a9` (preserve default guide steps in modal).
+- Validation pending: fresh CI/build, exact-head Cloudflare Preview deployment, and owner visual confirmation. No Production deployment, merge, payment flow, database, login or WhatsApp changes.
+
+
+## 2026-12-29 — Government Services panel separation and Guide visual treatment (Preview only)
+- Corrected the structural nesting: the blue Quick Government Services panel now ends after its own QR and Important eligibility/safety note. The full-width Government Services Guide is a separate sibling section below it, with a deliberate vertical gap; it is no longer nested inside the blue panel.
+- Replaced the Guide's blue-toned backdrop with a dark black/charcoal graphic treatment using subtle red and muted gold/yellow line-grid geometry and angular accent lines. Kept the existing full-width breakout layout and card content.
+- Changed the desktop Guide grid to four columns at large breakpoints; it remains two columns on small/tablet layouts and one column on narrow mobile.
+- Added a dedicated IntersectionObserver reveal for Guide cards, including newly revealed batches after More Government Services, with smooth easing and reduced-motion support. Existing 12-card initial limit, More/Show Less, About/Read Guide modal, Bihar ration-card entries, official links, and existing Tanshu mappings remain intact.
+- Code commit: 3042cb7fbd0cbbbd2c4f3d762ea1934e690859f9 (after intermediate layout/style commit 5ee9494ad660a2a8432bf6329c5715b643a7de07).
+- Validation: workflow run #85 (ID 52394889582) completed. Vite production build succeeded. TypeScript check failed with the same 11 known diagnostics confined to `functions/api/premium-guides/create-package-order.ts` (4) and `src/features/business-services/BusinessServicesShowcase.tsx` (7); no diagnostics were reported in `ExpandedGovernmentServices.tsx`, `MediaStudio.tsx` or `App.tsx`. Confirm the exact Cloudflare Preview deployment and visual behavior before asking owner to test.
+- No Production merge/deploy, SQL, D1/schema/migration, payment/Cashfree, customer application, QR, Restore/Resume, login, WhatsApp or Video Learning Center flow changes were intended.
+
+
+## 2026-12-29 — Government Services Guide modal, descriptions and arrow motion (Preview only)
+- Moved the guide reader into a React portal attached to `document.body`, avoiding the transformed full-width Guide section becoming the containing block for a fixed-position modal. This keeps About / Read Guide centered and independent of the card grid and surrounding panels.
+- Added coordinated backdrop fade and dialog fade/translate/scale opening and closing; backdrop click, close button and Escape use the same animated close path. Body scroll is locked while the reader is open and restored on cleanup; modal content has contained, smooth scrolling and reduced-motion fallbacks.
+- Added a compact check-mark description line to every service card using the configured short description, falling back to the service note or a safe generic description.
+- Gave About a cyan/blue visual treatment and Read Guide a rose/red treatment so the actions are distinct on the dark guide cards.
+- Added slow horizontal drift to right-arrow icons throughout the Government Services section and reader.
+- Commits: `7bd4e3f6221f72900dca43783e809d8f5180593e`, `dcfa96273ae2536b0271d9637a66abe1d4d24a7a`.
+- Validation: code committed to the Preview branch only. A workflow run for the latest commit was not yet returned by GitHub at ledger update; inspect TypeScript and Vite build before asking owner to test. Prior stacked-branch diagnostics remain known in Premium Guides and Digital Product Studio; do not attribute those to this component without fresh logs.
+- No Production merge/deploy, SQL, D1/schema/migration, payment/Cashfree, customer application, QR, Restore/Resume, login, WhatsApp or Video Learning Center flow changes were intended.
+
+- Follow-up motion refinement: modal entry now activates on the next animation frame so the initial closed-to-open fade/scale transition is actually observable; commit `1de4d26d37e63c5a84eabe5d862299d1dc485d0b`.
+
+
+## 2026-12-29 — Bilingual Government Services Guide and action styling (Preview only)
+- Added an independent Hindi / English switch inside every Government Services About / Read Full Guide / Read Guide modal. Switching language updates the service heading, configured description, required documents and application steps without changing the site's global language setting.
+- Where Hindi guide fields have not yet been configured in Media Studio, the reader now uses safe Hindi fallback descriptions, category-specific Hindi document checklists and Hindi application steps instead of silently showing English content. English continues to use configured English fields and safe defaults.
+- Updated Tanshu application actions to a premium deep-teal / emerald gradient with white text. Updated official-portal actions to a clean white surface with green text and border, both in the guide reader and selected-service details.
+- Replaced the legacy UIDAI page URLs used by Aadhaar lost-number and mobile/biometric service entries with the official myAadhaar portal root: https://myaadhaar.uidai.gov.in/ . The Aadhaar Address Update (Document Based), HoF/C-O and e-Aadhaar entries already use this official root. Other departments' and States' URLs were not changed. UIDAI confirms myAadhaar as its online services portal and identifies it for online address/document updates: https://uidai.gov.in/en/aadhaar-online-services and https://uidai.gov.in/en/my-aadhaar .
+- Changed the Government Services search-results list to an absolutely positioned overlay beneath the search input, so opening/closing search results no longer increases/decreases the blue panel's layout height and pushes content down abruptly.
+- Confirmed in source that the Aadhaar Address Update (Document Based) entry still maps to the existing `aadhaar-address-doc` Quick Government Services service ID. The existing QuickAadhaarPanServices entry remains in place and its established Continue route is unchanged; no service catalogue/payment mapping, checkout, Cashfree, backend, database, login, WhatsApp or Digital Seva code was edited in this task.
+- Code commits: `266a8af84341eb09413b72895bba6025efd28317` and `df24aa3f51516ae7e5d4046fdc84345fad3b603f`.
+- Validation: source-level checks confirm the bilingual control, Hindi fallbacks, overlay dropdown, official UIDAI route replacement, Aadhaar document-service mapping and updated CTA classes. A fresh workflow result for the latest commit was not returned at ledger update; wait for/check the PR workflow and build. Cloudflare Preview deployment and visual/browser inspection remain pending. No Production merge or deployment has been performed or authorized.
+
+
+## 2026-12-29 — Government guide handoff, scrolling and motion refinements (Preview only)
+- Fixed the guide-to-application handoff: when the customer presses “Apply Through Tanshu Online” from About / Read Guide, the guide popup now runs its existing 260 ms close transition, unmounts, and only then invokes the existing `onContinue` navigation callback. This prevents the application / Choose Your Service screen from opening behind a still-visible guide popup.
+- The underlying Government Services Guide section remains mounted while the existing Quick Government Services / Digital Seva application overlay is open. Its existing Close / Exit callback closes that overlay, so the customer returns to the same homepage section and scroll position.
+- Hardened mouse-wheel handling on the All/search results dropdown: when the list has overflow, wheel movement is applied to that list itself and propagation to the page is stopped, preventing the whole page from unexpectedly moving while the pointer is over the results list.
+- Improved guide heading and description wrapping/line-height with explicit leading, word wrapping and spacing to avoid bilingual service text appearing clipped or colliding with the sticky title strip.
+- Made the main Tanshu application CTA more prominent with a deep teal-to-emerald gradient, cyan/emerald highlight border, layered shadow and a slow subtle sheen; reduced-motion preferences disable the sheen. Applied to both the modal CTA and the selected-service CTA.
+- Explicitly included `#video-learning-center` in the homepage's existing 1.05-second IntersectionObserver reveal sequence even if it is nested inside another homepage wrapper. Existing video cards, pricing, payment, playback, catalog and source settings were not modified.
+- Code commits: `2cc99b41e27e805827c9b8608bf668f82c9c6c91` (guide flow, list wheel, text layout, CTA) and `a29f20dcbe2e9f9f10d85688ae9389024f4c07d0` (VLC reveal inclusion).
+- Source-level checks confirm the animated guide close precedes the existing callback, the list wheel handler, text wrapping classes, premium CTA sheen and explicit VLC reveal target. Workflow run #103 completed: dependency installation and Vite production build succeeded, but the TypeScript check failed. The available job summary does not expose the compiler diagnostics, so the failure has not been attributed to these changes or to pre-existing files. Cloudflare Preview deployment and visual/browser verification remain pending. No Production merge or deployment has been performed or authorized.
+
+## 2026-12-29 — Government Services Search application handoff and Video Learning Center card reveal (Preview only)
+- Corrected the Quick Government Services search-result action: selecting a service that already has a verified Tanshu service ID and is not pending now starts the existing Tanshu application handoff directly, rather than only closing the search dropdown and leaving the customer to discover a separate details CTA. Unmapped or pending entries still select and display their information; they do not open a payment flow.
+- Confirmed the Aadhaar Address Update (Document Based) service still maps to `aadhaar-address-doc`, and the existing Digital Seva page explicitly allows this ID in its current Quick Service application flow. No new mapping, checkout, fee, payment, backend, database or migration was introduced.
+- Added a dedicated slow scroll-reveal to the actual centered Free Intro Video card inside the Video Learning Center. The card now fades in while gently rising/scaling into place over 1.15 seconds when it enters view, independently of the already animated blue section panel. The observer re-runs when the asynchronously loaded intro-video data becomes active, so the reveal is attached even when the video arrives after the initial homepage render. Reduced-motion preferences and browsers without IntersectionObserver retain a visible, non-animated card. Existing video playback, thumbnails, pricing, catalog and purchase actions are unchanged.
+- Code commits: `d204e10` (direct search handoff), `a41ece7` (video-card reveal), and `5ca7200` (attach reveal after asynchronous intro-video load).
+- Scope is limited to `src/components/ExpandedGovernmentServices.tsx` and `src/components/video/VideoLearningCenter.tsx`; no changes to Government Services Guide, Schemes, Restore/Resume, Digital Seva application internals, Quick Government payment logic, or lower homepage sections.
+- Validation and Preview deployment are pending. PR #192 remains draft/unmerged; Production remains untouched pending owner testing and explicit approval.
+
+
+## 2026-12-29 — Search result selection, paid-video reveal and Guide text contrast (Preview only)
+- Corrected the Quick Government Services search interaction: selecting any search result now consistently closes the dropdown, fills the selected service into the search field, and opens its service details panel. For verified, non-pending Tanshu mappings, the existing “Continue with Tanshu” action is shown in that panel and invokes the same existing application-popup route used by the Guide CTA. Unmapped/pending services remain payment-disabled and continue to show their existing information/official-portal path. This replaces the previous direct-on-search-click handoff, which did not reliably expose the Continue action in the owner's Preview test.
+- Improved readability of selected-service descriptions, application guidance and Guide modal descriptions/notes with a warm light background and dark text, preserving the existing blue/charcoal panel styling and all content.
+- Applied the same dedicated 1.15-second slow scroll-reveal to each active paid Video Learning Center card as the Free Intro Video card. The observer now covers both free and paid video elements and reattaches when the paid catalog changes. Existing video IDs, titles, thumbnails, pricing, discounts, playback, purchase and access logic are unchanged. Reduced-motion and no-IntersectionObserver fallbacks remain visible.
+- Files changed: `src/components/ExpandedGovernmentServices.tsx`, `src/components/video/VideoLearningCenter.tsx`, and this ledger.
+- Validation: source changes committed to the PR #192 Preview branch only. Fresh CI/build and Cloudflare Preview deployment for the exact resulting commit are pending. Manual confirmation is still required for search → service details → Continue → existing application popup, all paid-card scroll reveals, and Guide text legibility. PR #192 remains draft/unmerged; Production remains untouched. No payment, database, migration, login, WhatsApp, Restore/Resume or Schemes logic was changed.
+
+
+## 2026-12-29 — Top Aadhaar search handoff and text-only hover/selection readability (Preview only)
+- Corrected the search result behavior for mapped services: selecting a verified, non-pending result now invokes the same existing `startService` → `onContinue` → Quick Government Services popup route used by the working Guide CTA, rather than leaving the customer on a details panel. Unmapped/pending services still open their information panel and do not enter payment.
+- Added the Aadhaar Father / C/O Name (HoF Based) entry to the existing Aadhaar Address Update (Document Based) Quick Service route, with a distinct `hof-address-update` task key and the selected service label passed through the existing task-label field. This reuses the existing service form and payment route; no new fee, service backend, checkout, or database record was introduced. The ordinary Aadhaar Address Update entry continues to use the same existing `aadhaar-address-doc` mapping.
+- Reverted the newly introduced cream/yellow paragraph background blocks in the selected-service and Guide descriptions. Restored transparent text-on-panel presentation and added a subtle brighter-text hover treatment plus a readable gold/blue text-selection highlight, without changing the surrounding panel colours or layout.
+- Changed files: `src/components/ExpandedGovernmentServices.tsx` and this ledger only. No Video Learning Center code, Schemes, Restore/Resume, payment provider, Cashfree, Digital Seva internals, login, WhatsApp, or database logic was changed.
+- Code commit: `f36cd2a84c764a336142a9805036a4c9b34907e7`.
+- Validation: CI and a new Cloudflare Preview for this exact commit are pending. Owner must verify both top Aadhaar search entries open the existing customer payment popup, the Guide CTA still opens its same form, and text hover/selection is legible. PR #192 remains draft/unmerged; Production remains untouched and no merge/deploy is authorized.
+
+
+## 2026-12-29 — Government service search interaction follow-up
+- Root interaction hardening in `src/components/ExpandedGovernmentServices.tsx`: raised the search region stacking level so the dropdown is not covered by adjacent homepage layers; stopped pointer-down propagation inside the search region/result list so the document-level outside-click handler cannot dismiss the list before a result click; made result clicks prevent/stop propagation and invoke the existing mapped-service handoff before closing the dropdown.
+- Preserved the existing service mappings, `startService` / `onContinue` route, Quick Government Services customer form, payment flow, and official-portal behavior for unmapped services. No backend, database, migration, fee, or payment logic changes.
+- Hover/focus highlight classes remain on result rows; this change restores reliable pointer targeting and keeps the existing amber hover/focus treatment.
+- Verification status: source change committed; CI and Cloudflare Preview/manual browser checks pending. Do not treat as fully verified until Aadhaar Address, Aadhaar HoF, Bihar Residence, West Bengal Ration Card, and an official-portal-only result are tested on the exact Preview build.
+- PR #192 remains draft/open; production untouched.
+
+
+## 2026-12-29 — Restore the proven two-step service selection flow
+- Root cause identified from repository history: the working implementation at commit `3a86a35` selected a search result with `setSelected(service)`, showing the selected-service panel and its explicit “Continue with Tanshu” action. Commit `f36cd2a` changed mapped search results to call `startService(service)` immediately and bypassed that established selection/Continue step. This was a regression from the previous interaction, not merely an Aadhaar mapping issue.
+- Restored the prior result-row behavior in `ExpandedGovernmentServices.tsx`: selecting any result now sets the selected service and displays the existing action panel; mapped services proceed only when the user clicks “Continue with Tanshu”, and official-portal-only services retain their official portal action. Removed the extra pointerdown propagation interception added in the prior attempt; kept the current stacking-level adjustment and the existing hover/focus amber row highlight.
+- Existing deep-link mappings and Digital Seva payment/customer form code were not changed. No backend, database, migration, fee, or payment changes.
+- Verification: source diff confirms the search handler now matches the previously working two-step behavior from `3a86a35`. CI/Cloudflare Preview and browser interaction tests remain pending. Required checks: Aadhaar Address, Aadhaar HoF, PAN Name, PAN Father, PAN DOB, Bihar Residence, West Bengal Ration Card, and Official Portal-only result.
+- PR #192 remains draft/open; production untouched.
+
+
+## 2026-12-29 — Fix Quick Government Services dropdown click-dismissal race (Preview only)
+- Identified a concrete event-ordering defect in the Quick Government Services search dropdown: a document-level `pointerdown` outside-click listener was closing/hiding the result list before the result button's later `click` handler could reliably run. This explains why the dropdown appeared to close while the service was not selected and why the selected-service panel did not appear.
+- Changed only the outside-click listener from document `pointerdown` to document `click`. A result-row click now runs its own selection handler first; the document click handler then sees that the click target is inside the search area and leaves selection intact. Genuine clicks outside the search area still dismiss the dropdown, and Escape still closes it.
+- Preserved the result-row select → selected-service panel → explicit Continue interaction, service mappings, hover/focus styling, and existing Guide CTA/application/payment routes. No Digital Seva internals, payment, backend, database, fee, migration, login, WhatsApp, Schemes, or Restore/Resume logic changed.
+- Code commit: `c9ede9ebefd33d9d5175f46e4649a4cfc609ad4c`. This is a source-level root-cause fix; CI, Cloudflare Preview deployment for this exact commit, and manual browser confirmation remain pending. Do not claim the customer-facing issue is resolved until the first two Aadhaar rows and the PAN/state controls are tested on that exact Preview.
+- PR #192 remains draft/open; Production remains untouched.
+
+
+## 2026-12-29 Quick Government Services regression investigation and QR Continue restoration
+- Compared the Production `main` implementation in `src/components/QuickAadhaarPanServices.tsx` and `src/App.tsx` against PR #192.
+- Confirmed Production renders the original Quick Aadhaar/PAN component with the selected-service `Continue` action beside the QR code. PR #192 replaced that rendered component with `ExpandedGovernmentServices`; the old component file remained in the repository but was no longer rendered. The new section had a QR code but no corresponding QR-side Continue action. This explains the missing visible Continue path; the earlier ledger statement that the old component was untouched did not capture that it had been removed from the homepage render tree.
+- Existing expanded-section result selection remains a two-step selection flow. The outside-click dismissal was changed from document `pointerdown` to `click` in commit `c9ede9e` so the result row's click handler can set the selected service before outside dismissal runs.
+- Commit `f111beb` restores a clear action beside the QR: mapped, non-pending services use the existing `startService` → `onContinue` → existing Quick Government Service form handler; unmapped services expose their official portal instead; no selection shows a disabled prompt. The duplicate in-panel Tanshu CTA was replaced with a direction to the QR-side Continue action.
+- The selected-service details panel now scrolls into view after a result is chosen, and changing State/UT clears any stale search query so results for a previously searched state cannot hide the newly selected state's entries.
+- State/service mapping safeguards remain: Bihar ration-card entries and Jharkhand ration-card entry are official-portal-only because no verified Tanshu payment mapping exists for those exact routes; Jharkhand state certificate entries and Bihar RTPS certificate entries retain their existing mapped service IDs. Do not invent or enable a payment mapping for a portal-only service.
+- Scope is limited to `src/components/ExpandedGovernmentServices.tsx` plus this ledger. No change to service catalog, Digital Seva forms, payment callbacks, Cashfree, D1/SQL, WhatsApp, Restore/Resume, Video Learning Center or Premium Guides.
+- PR #192 remains draft/open. Production remains untouched. The new code requires a fresh GitHub workflow result and an exact Cloudflare Preview deployment plus manual browser testing; no visual/manual test is claimed.
+
+
+## 2026-12-29 Direct Quick Government Services search handoff + scroll correction
+- User confirmed the Government Services Guide → “Apply Through Tanshu Online” → existing customer form path works, while the Quick Government Services search path still fails. The Guide flow must remain untouched.
+- Source inspection found two concrete causes in `ExpandedGovernmentServices.tsx`:
+  1. Search-result click only set `selected` and closed suggestions; it did not invoke `startService`. The Continue button was placed separately in the QR footer, requiring another scroll/action and explaining why a result click did not reach the customer form.
+  2. A `useEffect` called `selectedPanelRef.current.scrollIntoView()` after selection. This programmatically scrolled the whole page to the selected panel, matching the reported page-jump/scroll confusion.
+- Commit `9484459` changes mapped, non-pending services (and the Digital Seva center action) so clicking the suggestion immediately calls the existing `startService` function. This calls the same `onContinue` callback used by the Guide cards, which opens the existing `DigitalSevaPage` customer form overlay. No new form, payment flow, service mapping, or backend was introduced.
+- For entries without a verified Tanshu `serviceId` (including official-portal-only and pending items), selection remains informational and does not invent a Tanshu payment route.
+- Removed the forced `scrollIntoView` effect so selecting a result no longer jumps the page to a lower panel.
+- Made the suggestion list use a bounded viewport height, explicit vertical overflow, overscroll containment and wheel-capture handling so the suggestions area itself owns wheel scrolling when its content exceeds the visible height.
+- No changes to Government Services Guide cards, modal, Guide CTA, its working handoff, Digital Seva form implementation, payment callbacks, Cashfree, D1/SQL, WhatsApp, Restore/Resume, Video Learning Center, or Premium Guides.
+- PR #192 remains draft/open; Production remains untouched. Fresh CI and Cloudflare Preview/manual tests are required; no success is claimed until verified.
+
+
+## 2026-12-29 — Remove duplicate official-portal actions in selected service details
+- Removed the two redundant official-portal links from the selected-service information panel in `ExpandedGovernmentServices`.
+- Kept the single official-portal action in the lower action row beside the Customer QR area for services without a Tanshu application mapping.
+- No Guide content, service mappings, payment flow, customer form, QR destination, or backend/database behavior changed.
+- Code commit: `e517576589d23774bb1335a5e0be966f2daacc79`.
+- Verification: exact source-string check confirmed both duplicate detail actions were removed and one lower official-portal link remains in the component. Visual/browser verification and CI are still pending.
+
+## 2026-12-29 — Restore selection-first Quick Government Services search UX (Preview only)
+- Reverted the regression in the search-result interaction: clicking any search result now only selects that service, closes the suggestions, and places its bilingual title in the search field. It no longer calls `startService` directly from the result click.
+- Added a subtle pale-yellow selected-row state tied to the selected service ID, so the chosen result remains visibly highlighted.
+- The existing QR-side action row now reveals its existing Continue button for selected, mapped, non-pending services; clicking it calls the existing `startService(selected)` handoff to the existing customer form. Services without an active Tanshu mapping retain the single QR-side Official Portal action.
+- Kept the Government Services Guide implementation and its existing direct Apply Through Tanshu Online route unchanged. No service mappings, customer form, payment, Cashfree, backend, database, migration, fee, Schemes, Restore/Resume, Video Learning Center or Premium Guides code was changed in this correction.
+- Code commit: `8650cc7c62acb79bc4777322bfcd4ba60f3bfb9a`.
+- Validation: exact source assertions confirm selection-only result clicks, selected-row highlighting, existing QR-side Continue handler and single Official Portal branch. CI/build, Cloudflare Preview deployment for this exact commit, and manual browser tests are still pending. Required Preview checks: Aadhaar Address, Aadhaar Father/C/O, PAN mapped service, one mapped state certificate, and one portal-only service; verify Guide CTA remains unchanged. PR #192 remains draft/open; Production remains untouched.
+
+## 2026-12-29 — Quick Government Services dropdown hit-testing, stacking and visible Continue correction (Preview only)
+- Inspected the exact current ExpandedGovernmentServices.tsx source after the owner reported that search suggestions were hanging below the blue Quick Government Services panel, early rows were difficult to hover/click, and Continue was not visible.
+- Confirmed two concrete UI risks in the implementation: (1) the dropdown intercepted wheel events with a custom capture handler that called preventDefault(), stopPropagation() and manually adjusted scrollTop, despite native overflow already being configured; (2) the dropdown was nested inside a z-10 content stacking context while the later QR/footer sibling also used z-10, allowing the footer layer to paint over the lower portion of an expanded dropdown. The mapped-service Continue action was only in the lower QR/footer row, not beside the selected service details.
+- Removed the custom wheel-capture handler and retained native contained vertical scrolling. Raised the main Quick Government Services content layer above the QR/footer sibling so the suggestions dropdown can paint and receive pointer events above that footer. Added a clearly visible Continue button directly in the selected mapped-service details panel, using the same existing startService(selected) handler and existing customer-form handoff. Kept the official-portal action for unmapped/pending services and removed the disabled “Select a service first” placeholder.
+- No changes to service mappings, startService URL construction, Digital Seva customer form, checkout/payment, Guide implementation, Schemes, Restore/Resume, Video Learning Center, backend, D1/SQL or migrations.
+- Code commit: b59725c50c82b900af85a1d4c29181d2e9ef231a.
+- Validation so far is source-level only: assertions confirm the custom wheel handler and disabled placeholder are gone, the content stacking layer is raised, the selected mapped-service Continue is present, and the official-portal branch remains. CI/build, Cloudflare Preview deployment for this exact commit, and manual browser verification are still pending. Do not claim the visual issue is resolved until the owner tests this exact Preview.
+- PR #192 remains draft/open; Production remains untouched and no merge/deployment is authorized.
+
+## 2026-12-29 — Owner confirmation and production-preservation checkpoint
+- The owner has now confirmed in chat that the latest Quick Government Services dropdown correction is working in their Preview. Record this as owner-reported manual Preview acceptance for the latest UI correction; do not mislabel it as an independently performed browser test.
+- Latest targeted code change: commit b59725c50c82b900af85a1d4c29181d2e9ef231a. It removes the custom wheel-capture interception, raises the Quick Government Services content stacking layer above the QR/footer sibling, adds a mapped-service Continue action directly beside selected-service details, removes the disabled “Select a service first” action, and retains the Official Portal action for unmapped/pending services.
+- Release ledger commit: 6723a8c893ad846736f7265d89103eddab43a4f3. PR #192 is still draft/open and based on feature/video-learning-center-top-placement-preview-2026-12-29. Production has not been merged or deployed.
+- CI for the latest UI commit was still queued/in progress at the last check; this must be checked to completion before any release decision. A Cloudflare deployment URL/build identity for the exact PR head was not independently captured in this session.
+- IMPORTANT production gate: do not merge PR #192 alone or cherry-pick only its latest fixes. Before production, reconcile the full cumulative approved scope and dependency chain across PR #190 (Premium Guides), PR #191 (Video Learning Center placement/reveal work), and PR #192 (Expanded Government Services), including every approved commit and this release ledger. Confirm each PR's current head/base and merge order; verify no approved work is omitted and no unapproved experiment or unrelated change is included.
+- Production reconciliation must explicitly preserve: Premium Guides first-party /premium-guides routing and receipt UX; Video Learning Center placement, catalog, media/source, pricing, receipt and restore behavior; Expanded Government Services catalogue/Guide content and Media Studio configurability; existing Quick Government Services mapped-service customer form handoff; selected-service Continue visibility; dropdown native scrolling/layering; single official portal action for unmapped/pending entries; all existing customer name/mobile/email, terms, document upload, payment, receipt, WhatsApp, Restore/Resume, Aadhaar/PAN/CSC/Schemes, Membership, login/customer access and navigation behavior.
+- Do not include unrelated files, accidental debug code, obsolete duplicate actions, abandoned UI experiments, generated artifacts, test-only changes or unapproved commits in production. No SQL, D1 schema change, migration, or backend change is authorized by this UI fix.
+- Final production release remains blocked until: latest CI/build passes; all dependent PRs are reconciled and reviewed together; exact release commit(s) and changed-file list are recorded; Preview checks/regression checks are completed for the relevant flows; the owner explicitly approves production. Production must remain untouched until that approval.
+
+## 2026-12-29 — CI blocker captured for release triage (do not hide or bypass)
+- Checked the latest Actions run after the owner-approved UI Preview confirmation. The latest run for ledger head 6723a8c893ad846736f7265d89103eddab43a4f3 (run 52411002680) completed with failure at the TypeScript check. The subsequent ledger-only head does not change application source, but the release gate remains red until rerun/reconciled.
+- Logged TypeScript failures are outside the Quick Government Services component: functions/api/premium-guides/create-package-order.ts lines 49–52 compare a narrowed written_audio type against video, bundle, written_to_video and video_to_written; src/features/business-services/BusinessServicesShowcase.tsx lines 147–149 read hindiTitle/title/imageUrl/videoUrl from a value inferred as {}; lines 179–181 read imageUrl/hindiTitle/hindiDescription from AppIdea although the type exposes hiTitle/hiDescription and no imageUrl.
+- Do not conceal these failures, skip the TypeScript gate, or casually patch them as part of the Quick Government Services fix. During cumulative PR #190/#191/#192 reconciliation, identify the owning approved changes and correct each type issue in its proper scope, then rerun full CI. The owner-approved Quick Government Services UI Preview result remains recorded separately from CI status.
+- Production remains blocked until TypeScript check and production build pass on the final cumulative release head.

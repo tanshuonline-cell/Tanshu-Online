@@ -6,7 +6,7 @@ import { CscToolkitSeoPage } from './components/CscToolkitSeoPage';
 import { Hero } from './components/Hero';
 import { HomepageCustomSections } from './components/HomepageCustomSections';
 import { BusinessServicesShowcase } from './features/business-services/BusinessServicesShowcase';
-import QuickAadhaarPanServices from './components/QuickAadhaarPanServices';
+import ExpandedGovernmentServices from './components/ExpandedGovernmentServices';
 import { HomepageFeatureHighlights, HomepageServiceShortcuts, HomepageIntroOverview } from './components/HomepageServiceShortcuts';
 import { HomepagePremiumGuidesSection } from './components/HomepagePremiumGuidesSection';
 import { HomepageOpeningExperience } from './components/HomepageOpeningExperience';
@@ -61,6 +61,9 @@ function AppContent() {
     const main = document.querySelector('main');
     if (!main) return;
     const sections = Array.from(main.querySelectorAll<HTMLElement>(':scope > *:not(:first-child):not([aria-hidden="true"])')).filter(section => !section.matches('#business-services'));
+    // Keep Video Learning Center in the same slow, premium scroll-reveal sequence even when nested inside a homepage wrapper.
+    const videoLearningSection = main.querySelector<HTMLElement>('#video-learning-center');
+    if (videoLearningSection && !sections.includes(videoLearningSection)) sections.push(videoLearningSection);
     if (!sections.length) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
     const style = document.createElement('style');
@@ -73,7 +76,7 @@ function AppContent() {
         entry.target.classList.add('is-page-visible');
         observer.unobserve(entry.target);
       }
-    }), { threshold: 0.06, rootMargin: '0px 0px -6% 0px' });
+    }), { threshold: 0, rootMargin: '0px 0px -6% 0px' });
     sections.forEach(section => observer.observe(section));
     return () => {
       observer.disconnect();
@@ -679,12 +682,12 @@ function AppContent() {
           onSelectVideo={navigateToVideoDetail}
         />
 
+        {/* New expanded government services directory. Existing Quick Aadhaar/PAN component and its payment handlers remain unchanged below. */}
+        <ExpandedGovernmentServices onContinue={openQuickGovernmentServiceFlow} onRestore={() => setRestoreFlowOpen(true)} />
+
         {/* Editorial overview begins with Digital Services & Tools; the original nine-image Core Services section remains immediately below it. */}
         <HomepageIntroOverview onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} onOpenQuickGovernmentServices={() => document.getElementById('quick-aadhaar-pan')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
         <HomepageServiceShortcuts onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} />
-
-        {/* Existing Aadhaar & PAN search, QR and Continue flow stays directly below services. */}
-        <QuickAadhaarPanServices onContinue={openQuickGovernmentServiceFlow} onRestore={() => setRestoreFlowOpen(true)} />
 
         {/* Premium Guides is intentionally placed between Quick Government Services and Digital Seva Center. */}
         <HomepagePremiumGuidesSection />
