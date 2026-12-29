@@ -144,7 +144,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                 image={media['vlc-guide:documents']?.imageUrl}
                 title={isHindi ? (media['vlc-guide:documents']?.hindiTitle || 'All Document List') : (media['vlc-guide:documents']?.title || 'All Document List')}
                 description={isHindi ? (media['vlc-guide:documents']?.hindiDescription || 'जरूरी दस्तावेज़ों की पूरी चेकलिस्ट') : (media['vlc-guide:documents']?.description || 'Complete checklist of required documents')}
-                onClick={() => { window.history.pushState({}, '', '/document-library'); window.dispatchEvent(new PopStateEvent('popstate')); }}
+                onClick={() => { window.history.pushState({}, '', '/document-library' + window.location.search); window.dispatchEvent(new PopStateEvent('popstate')); }}
               />
               <div data-vlc-video-reveal className="vlc-video-reveal flex justify-center rounded-2xl border border-amber-300/30 bg-white/[.06] p-2.5 shadow-2xl shadow-black/20 sm:p-3">
                 <FreeIntroVideoCard video={introVideo} />
