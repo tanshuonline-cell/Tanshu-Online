@@ -313,7 +313,7 @@ export const HomepageIntroOverview: React.FC<{
      </div>
      {group.id==='digital-tools'&&<HomepageVerticalVideoSlots mediaKey="homepage.explore-possible-videos" defaults={OVERVIEW_EXPLORE_VIDEO_DEFAULTS} isHindi={isHindi}/>}
      {group.id==='learn-grow'&&<HomepageVerticalVideoSlots mediaKey="homepage.learn-grow-videos" defaults={OVERVIEW_ACADEMY_VIDEO_DEFAULTS} isHindi={isHindi}/>}
-     {group.id==='learn-grow'&&<HomepageLearningVideoShowcase variant="teaser" introVideo={introVideo} isHindi={isHindi} onOpenCourse={onOpenAcademyCourse}/>}
+     {group.id==='learn-grow'&&<HomepageLearningVideoShowcase variant="teaser" introVideo={introVideo} onOpenCourse={onOpenAcademyCourse}/>}
      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {group.cards.map((card,index)=><article key={card.id} className={'overview-card flex min-h-[250px] flex-col rounded-2xl border border-amber-100/20 bg-gradient-to-br from-[#1b2d4b] via-[#25213f] to-[#421f39] p-4 shadow-[0_16px_35px_-24px_rgba(0,0,0,.9)] sm:p-5 ' + (group.id === 'learn-grow' ? 'w-full max-w-[440px] lg:col-start-2' : 'w-full')} data-overview-card data-side={index%2===0?"left":"right"} style={{transitionDelay:(index*90)+'ms'}}>
        <div className="flex items-center justify-between gap-3"><span className="overview-icon grid h-10 w-10 place-items-center rounded-xl border border-amber-200/40 bg-gradient-to-br from-amber-200/20 to-rose-300/10 text-amber-200 shadow-[0_7px_20px_rgba(245,190,75,.13)]">{card.icon}</span><span className="text-[10px] font-black tracking-[.2em] text-amber-300">{String(index+1).padStart(2,'0')}</span></div>
@@ -370,8 +370,9 @@ export const HomepageIntroOverview: React.FC<{
 };
 
 type AcademyVideoAction='about'|'checkout'|'intro';
-export const HomepageLearningVideoShowcase:React.FC<{variant:'teaser'|'catalog';introVideo?:any;isHindi:boolean;onOpenCourse:(courseId:string,action?:AcademyVideoAction)=>void}>=({variant,introVideo,isHindi,onOpenCourse})=>{
+export const HomepageLearningVideoShowcase:React.FC<{variant:'teaser'|'catalog';introVideo?:any;onOpenCourse:(courseId:string,action?:AcademyVideoAction)=>void}>=({variant,introVideo,onOpenCourse})=>{
  const {media}=useSiteMedia();
+ const {isHindi}=useLanguage();
  const courseIds=['mobile-security','jio-guide','whatsapp'] as const;
  const courses=courseIds.map(id=>ACADEMY_COURSES.find(course=>course.id===id)).filter((course):course is (typeof ACADEMY_COURSES)[number]=>Boolean(course));
  const thumbnailFor=(id:string)=>{const raw=media['academy.intro.'+id]?.videoUrl||'';try{const u=new URL(raw);const host=u.hostname.replace(/^www\\./,'');const videoId=host==='youtu.be'?u.pathname.split('/').filter(Boolean)[0]:u.searchParams.get('v')||u.pathname.match(/\\/(?:embed|shorts)\\/([\\w-]{11})/)?.[1];if(videoId&&/^[\\w-]{11}$/.test(videoId))return 'https://i.ytimg.com/vi/'+videoId+'/hqdefault.jpg';}catch{}return media['academy:'+id]?.imageUrl||null;};
