@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, BadgeCheck, BookOpen, Download, ExternalLink, FileImage, FileText, MessageCircle, ShieldCheck, Sparkles } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSiteMedia } from '../../context/SiteMediaContext';
+import { DEFAULT_DOCUMENT_TOPICS } from './documentLibraryDefaults';
 
 type DocumentSample = {
   id: string;
@@ -25,11 +26,7 @@ type DocumentTopic = {
   enabled?: boolean;
 };
 
-const DEFAULT_TOPICS: DocumentTopic[] = [
-  { id: 'address-update', title: 'Document-wise Address Update', hindiTitle: 'दस्तावेज़ के आधार पर एड्रेस अपडेट', description: 'Understand which Proof of Address document may be relevant and what details should match.', hindiDescription: 'पता अपडेट के लिए मान्य Proof of Address और दस्तावेज़ में जरूरी जानकारी समझें।', enabled: true, documents: [] },
-  { id: 'father-name-update', title: 'Document-wise Father Name Update', hindiTitle: 'दस्तावेज़ के आधार पर पिता के नाम में सुधार', description: 'Understand the official Aadhaar data fields and the supporting-document route for your situation.', hindiDescription: 'अपने मामले के अनुसार Aadhaar के आधिकारिक डेटा और सहायक दस्तावेज़ की प्रक्रिया समझें।', enabled: true, documents: [] },
-  { id: 'co-update', title: 'Document-wise C/O Update', hindiTitle: 'दस्तावेज़ के आधार पर C/O अपडेट', description: 'Learn how the Care Of line is represented within the Aadhaar address and how to prepare the supporting proof.', hindiDescription: 'Aadhaar address में Care Of लाइन और संबंधित प्रमाण को समझें।', enabled: true, documents: [] }
-];
+const DEFAULT_TOPICS: DocumentTopic[] = DEFAULT_DOCUMENT_TOPICS;
 
 const UIDAI_DOCUMENTS_URL = 'https://uidai.gov.in/en/enrolment-and-updates';
 const UIDAI_DOCUMENT_PDF_URL = 'https://backend.uidai.gov.in/get/files/media/document/2026-06/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf';
@@ -95,7 +92,8 @@ export const DocumentLibraryRoute: React.FC = () => {
   const docTitleOf = (doc: DocumentSample) => hi ? (doc.hindiTitle || doc.title) : doc.title;
   const savedDocuments = Array.isArray(selected.documents) ? selected.documents : [];
   // Keep a visible A4/text layout in the first preview even before the owner adds real samples.
-  const documents: DocumentSample[] = savedDocuments.length ? savedDocuments : [{ id: 'sample-slot-' + selected.id, title: '', hindiTitle: '', description: '', hindiDescription: '', imageUrl: '', officialUrl: '' }];
+  const builtInTopic = DEFAULT_TOPICS.find(topic => topic.id === selected.id);
+  const documents: DocumentSample[] = savedDocuments.length ? savedDocuments : (builtInTopic?.documents?.length ? builtInTopic.documents : [{ id: 'sample-slot-' + selected.id, title: '', hindiTitle: '', description: '', hindiDescription: '', imageUrl: '', officialUrl: '' }]);
   const officialNote = selected.id === 'co-update'
     ? (hi ? 'UIDAI के 2024 नियमों के अनुसार C/o विवरण address का वैकल्पिक हिस्सा है और केवल C/o नाम के लिए अलग supporting document आवश्यक नहीं है। लेकिन मूल address update के लिए लागू PoA नियम जाँचें।' : 'Under UIDAI’s 2024 regulations, C/o is an optional part of the address and no separate supporting document is required for the C/o name itself. The underlying address update must still meet the applicable PoA requirements.')
     : selected.id === 'father-name-update'
