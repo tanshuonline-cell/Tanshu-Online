@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { SiteMediaProvider } from './context/SiteMediaContext';
+import { SiteMediaProvider, useSiteMedia } from './context/SiteMediaContext';
 import { AdvancedPhotoStudioShell } from './components/tools/AdvancedPhotoStudioShell';
 import { Header } from './components/Header';
 import { CscToolkitSeoPage } from './components/CscToolkitSeoPage';
@@ -53,6 +53,7 @@ const HIDDEN_PREMIUM_VIDEO_IDS = new Set(['video_1793576406875', 'video_17935702
 const PUBLIC_FALLBACK_VIDEOS = LATEST_VIDEOS.filter((video) => !HIDDEN_PREMIUM_VIDEO_IDS.has(video.id));
 
 function AppContent() {
+  const { media } = useSiteMedia();
   const [currentPage, setCurrentPage] = useState<'home' | 'videos' | 'video-detail' | 'academy' | 'admin'>('home');
   // Apply one gentle, page-wide reveal to homepage sections while preserving each section's own card animations.
   useEffect(() => {
