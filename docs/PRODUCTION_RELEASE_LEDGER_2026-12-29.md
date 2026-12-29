@@ -327,3 +327,16 @@ Latest design-correction commits:
 - Logged TypeScript failures are outside the Quick Government Services component: functions/api/premium-guides/create-package-order.ts lines 49–52 compare a narrowed written_audio type against video, bundle, written_to_video and video_to_written; src/features/business-services/BusinessServicesShowcase.tsx lines 147–149 read hindiTitle/title/imageUrl/videoUrl from a value inferred as {}; lines 179–181 read imageUrl/hindiTitle/hindiDescription from AppIdea although the type exposes hiTitle/hiDescription and no imageUrl.
 - Do not conceal these failures, skip the TypeScript gate, or casually patch them as part of the Quick Government Services fix. During cumulative PR #190/#191/#192 reconciliation, identify the owning approved changes and correct each type issue in its proper scope, then rerun full CI. The owner-approved Quick Government Services UI Preview result remains recorded separately from CI status.
 - Production remains blocked until TypeScript check and production build pass on the final cumulative release head.
+
+
+## 2026-12-29 follow-up — Explore What's Possible and Learn & Grow homepage layout (Preview only)
+- Child branch `feature/homepage-explore-learn-video-slots-2026-12-29` is based on the current PR #192 head, preserving the previous Expanded Government Services work in the dependency chain.
+- Explore What's Possible: exactly two independently managed 9:16 portrait video slots above Digital Services & Tools. Admin controls include title, Hindi title, thumbnail upload, video URL and visibility.
+- Digital Services & Tools: rename Explore CSC Tools to CSC Smart Tools; retain Sarkari Talk; add Digital Seva Center as the third card. Restore / Resume Form remains available as a secondary action on that card.
+- Learn & Grow: retain the heading and only the Learn and Earn Academy card, with two Admin-managed 9:16 portrait video slots above it.
+- Remove the homepage Our Core Services strip and Build Your Business group inside Explore What's Possible. Preserve the separate Build Your Business for the Digital World / Digital Product Studio showcase and its demos.
+- Remove only the lower duplicate homepage Digital Seva entry panel. Digital Seva route, form, payment, uploads, receipts and Restore/Resume implementation remain unchanged; Restore / Resume moves to the overview card.
+- Preserve Premium Guides, Document & Learning Showcase, Government Services Guide, Video Learning Center, Build Your Business for the Digital World, Build the Digital Product You Imagine, Tanshu Online Digital Academy, CSC & Cyber Cafe Toolkit, Membership and all later sections.
+- Reuse existing site-media draft/publish and authenticated image-upload endpoints; no SQL, D1, payment/backend or storage-bucket changes are intended. Media Studio JSON parsing is hardened against malformed auxiliary responses.
+- Acceptance pending: CI/build, Cloudflare Preview, owner visual test, Admin thumbnail upload/save/refresh, no-white-screen verification, Digital Seva/Restore tests and desktop/mobile regression.
+- No Go Live, merge or Production deployment without explicit owner approval.

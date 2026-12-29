@@ -6,6 +6,7 @@ on:
       - feature/expanded-government-services-preview-2026-12-29
     paths:
       - 'src/components/ExpandedGovernmentServices.tsx'
+      - 'src/components/HomepageServiceShortcuts.tsx'
       - 'src/components/admin/MediaStudio.tsx'
       - 'src/App.tsx'
       - 'src/context/SiteMediaContext.tsx'
@@ -20,6 +21,7 @@ on:
       - feature/video-learning-center-top-placement-preview-2026-12-29
     paths:
       - 'src/components/ExpandedGovernmentServices.tsx'
+      - 'src/components/HomepageServiceShortcuts.tsx'
       - 'src/components/admin/MediaStudio.tsx'
       - 'src/App.tsx'
       - 'src/context/SiteMediaContext.tsx'
