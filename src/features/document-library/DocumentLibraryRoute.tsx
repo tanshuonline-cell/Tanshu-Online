@@ -50,7 +50,7 @@ const resolveDocumentImageUrl = (raw?: string) => {
 };
 
 export const DocumentLibraryRoute: React.FC = () => {
-  const { isHindi } = useLanguage();
+  const { isHindi, setLanguage } = useLanguage();
   const { media } = useSiteMedia();
   const [selectedId, setSelectedId] = useState('address-update');
   const configured = media['vlc.document-library']?.documentTopics;
@@ -109,7 +109,7 @@ export const DocumentLibraryRoute: React.FC = () => {
           <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-amber-300/50 bg-gradient-to-br from-amber-300 to-yellow-600 text-lg font-black text-slate-950 shadow-lg">T</div>
           <div className="min-w-0"><p className="truncate text-xs font-black tracking-[.16em] text-white">TANSHU ONLINE</p><p className="text-[9px] font-bold tracking-[.14em] text-amber-300">DOCUMENT GUIDANCE LIBRARY</p></div>
         </div>
-        <button type="button" onClick={() => { window.location.href = '/' + window.location.search + '#video-learning-center'; }} className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-[10px] font-bold text-slate-200 transition hover:border-amber-300/60 hover:bg-white/10 sm:text-xs"><ArrowLeft size={14}/>{hi ? 'वीडियो लर्निंग सेंटर पर लौटें' : 'Back to Video Learning Center'}</button>
+        <div className="flex shrink-0 items-center gap-2"><button type="button" onClick={() => setLanguage(hi ? 'en' : 'hi')} className="rounded-xl border border-cyan-200/25 bg-cyan-300/10 px-3 py-2 text-[10px] font-black text-cyan-100 transition hover:bg-cyan-300/20">{hi ? 'EN' : 'हिन्दी'}</button><button type="button" onClick={() => { window.location.href = '/' + window.location.search + '#video-learning-center'; }} className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-[10px] font-bold text-slate-200 transition hover:border-amber-300/60 hover:bg-white/10 sm:text-xs"><ArrowLeft size={14}/>{hi ? 'वीडियो लर्निंग सेंटर पर लौटें' : 'Back to Video Learning Center'}</button></div>
       </div>
     </header>
 
