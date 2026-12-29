@@ -46,7 +46,9 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
     const guideThumbnails: Record<string,string> = {};
     let brandDp: string | null = null;
     try {
-      const { results: mediaRows } = await catalogueDb.prepare(
+      // Media Studio assets live in the main Tanshu Online DB, not the
+      // dedicated Premium Guides catalogue DB.
+      const { results: mediaRows } = await db.prepare(
         "SELECT asset_key, draft_json, published_json FROM site_media_assets WHERE asset_key LIKE 'premium-guide:%'"
       ).all();
       for (const mediaRow of mediaRows || []) {
