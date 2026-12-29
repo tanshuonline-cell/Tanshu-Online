@@ -395,48 +395,48 @@ export const DEFAULT_DOCUMENT_TOPICS: DocumentLibraryTopic[] = [
       },
       {
         "id": "co-father-wrong-name",
-        "title": "5. Father Has Aadhaar but His Name Is Incorrect",
-        "hindiTitle": "5. पिता का Aadhaar है, लेकिन उसमें नाम गलत है",
+        "title": "6. Father Has Aadhaar but His Name Is Incorrect",
+        "hindiTitle": "6. पिता का Aadhaar है, लेकिन उसमें नाम गलत है",
         "description": "Do not submit a HoF request with a relationship/name mismatch. If father is alive, he should first correct his own Aadhaar name using a valid PoI accepted by UIDAI at an update centre. If update limits are exhausted or a request is rejected, use the official exception/grievance route with EID/URN and evidence. Gazette is relevant only to qualifying first/full legal name change, not as a general C/o document. Once the father’s Aadhaar is correct and active, the applicant may separately apply for HoF update if all conditions are met, or use own PoA.",
         "hindiDescription": "नाम या रिश्ते में mismatch रहते HoF request न डालें। पिता जीवित हैं तो पहले UIDAI द्वारा स्वीकार PoI से update centre पर अपने Aadhaar का नाम सही कराएँ। Update limit पूरी हो या request reject हो तो EID/URN और प्रमाणों के साथ official exception/grievance route लें। Gazette केवल योग्य first/full legal name change के लिए है, सामान्य C/o document नहीं। पिता का Aadhaar सही और active होने के बाद ही बाकी शर्तें पूरी हों तो HoF update करें; अन्यथा अपना PoA दें।",
         "officialUrl": "https://uidai.gov.in/hi/enrolment-and-update"
       },
       {
         "id": "co-father-wrong-address",
-        "title": "6. Father Has Aadhaar but His Address Is Old or Incorrect",
-        "hindiTitle": "6. पिता का Aadhaar है, लेकिन पता गलत/पुराना है",
+        "title": "7. Father Has Aadhaar but His Address Is Old or Incorrect",
+        "hindiTitle": "7. पिता का Aadhaar है, लेकिन पता गलत/पुराना है",
         "description": "HoF shares the address recorded in the HoF Aadhaar. If it is not the applicant’s actual current shared address, do not use it just to obtain the father name in C/o. The living father should first update his own address with valid PoA in his name, or the family may identify another eligible living HoF whose Aadhaar has the correct shared address. Applicant may also use own PoA. Do not use a relative’s document as applicant’s PoA unless the current UIDAI route expressly permits it.",
         "hindiDescription": "HoF के Aadhaar में दर्ज पता ही साझा होता है। यदि वह आवेदक का वास्तविक वर्तमान साझा पता नहीं है, तो केवल C/o में पिता का नाम पाने के लिए उसका उपयोग न करें। जीवित पिता पहले अपने नाम के valid PoA से अपना पता update कराएँ, या परिवार दूसरा eligible जीवित HoF चुने जिसके Aadhaar में सही साझा पता हो। आवेदक अपना PoA भी दे सकता है। UIDAI की स्पष्ट अनुमति के बिना रिश्तेदार का दस्तावेज़ अपना PoA बताकर न दें।",
         "officialUrl": "https://uidai.gov.in/en/updating-data-on-aadhaar"
       },
       {
         "id": "co-husband-deceased",
-        "title": "7. Husband Has Passed Away — Widow Needs Address Update",
-        "hindiTitle": "7. पति का देहांत — महिला को Address Update कराना है",
+        "title": "8. Husband Has Passed Away — Widow Needs Address Update",
+        "hindiTitle": "8. पति का देहांत — महिला को Address Update कराना है",
         "description": "The deceased husband cannot approve a HoF request. His Aadhaar and death certificate do not make him an active HoF or authorize manual C/o entry. If the widow lives with another eligible living family member at the same address, that person may be considered as HoF subject to accepted relationship, PoR/self-declaration and consent. Otherwise, she may use valid PoA issued in her own name for normal address update. Death certificate may explain the circumstances in a grievance, but it is not a List IV substitute PoA/PoR for adding the deceased husband to C/o.",
         "hindiDescription": "मृत पति HoF request approve नहीं कर सकते। उनका Aadhaar और मृत्यु प्रमाणपत्र उन्हें active HoF नहीं बनाता और manual C/o entry की अनुमति नहीं देता। यदि महिला उसी पते पर किसी अन्य eligible जीवित family member के साथ रहती है, तो accepted relationship, PoR/self-declaration और consent की शर्तों पर वह HoF हो सकता है। अन्यथा महिला अपने नाम के valid PoA से सामान्य Address Update करा सकती है। मृत्यु प्रमाणपत्र grievance में परिस्थिति समझा सकता है, लेकिन मृत पति को C/o में जोड़ने का List IV PoA/PoR विकल्प नहीं है।",
         "officialUrl": "https://uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf"
       },
       {
         "id": "co-new-marriage",
-        "title": "8. Newly Married Applicant Wants Husband Name / In-Laws Address",
-        "hindiTitle": "8. नई शादी के बाद पति का नाम / ससुराल का पता चाहिए",
+        "title": "9. Newly Married Applicant Wants Husband Name / In-Laws Address",
+        "hindiTitle": "9. नई शादी के बाद पति का नाम / ससुराल का पता चाहिए",
         "description": "If husband is alive, has valid Aadhaar with the correct current shared address and agrees to act as HoF, applicant may use HoF-based address update. Use a current UIDAI-accepted PoR such as a government Marriage Certificate where it meets the listed requirements, or prescribed HoF self-declaration if eligible. Husband must approve/authenticate. If she wants to change her legal name/surname, that is a separate Name Update; check List IV Marriage Certificate conditions. Marriage alone does not let an operator manually type husband name into C/o.",
         "hindiDescription": "यदि पति जीवित हैं, उनका valid Aadhaar सही वर्तमान साझा पते पर है और वे HoF बनने की सहमति देते हैं, तो महिला HoF-based Address Update करा सकती है। List IV की शर्तें पूरी करने वाला सरकारी Marriage Certificate PoR के रूप में या पात्र होने पर prescribed HoF self-declaration दें। पति approval/authentication दें। कानूनी नाम/सरनेम बदलना अलग Name Update है; Marriage Certificate की List IV शर्तें देखें। केवल शादी से operator पति का नाम C/o में manually नहीं लिख सकता।",
         "officialUrl": "https://uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf"
       },
       {
         "id": "co-father-after-marriage",
-        "title": "9. Married Woman Wants Father Name Again",
-        "hindiTitle": "9. शादी के बाद महिला अपने पिता का नाम फिर से चाहती है",
+        "title": "10. Married Woman Wants Father Name Again",
+        "hindiTitle": "10. शादी के बाद महिला अपने पिता का नाम फिर से चाहती है",
         "description": "Restoring a father name in C/o is not a separate relationship/name update; manual C/o is no longer available. If father is alive, has valid Aadhaar at the correct shared address and consents, she may check eligibility for HoF-based address update with him. If father has passed away, use another eligible living HoF at the same address or her own PoA for normal address update. If she wants to change her legal name/surname, that is a separate name-change request and does not insert father name into C/o.",
         "hindiDescription": "C/o में पिता का नाम वापस दिखाना अलग relationship/name update नहीं है; manual C/o अब उपलब्ध नहीं है। पिता जीवित हैं, उनका valid Aadhaar सही साझा पते पर है और वे सहमति देते हैं, तो उनके साथ HoF-based Address Update की पात्रता जाँचें। पिता का देहांत हो तो उसी पते पर दूसरा eligible जीवित HoF या महिला के अपने नाम का PoA सामान्य update का रास्ता है। कानूनी नाम/सरनेम बदलना अलग Name Update है; इससे C/o में पिता का नाम नहीं जुड़ता।",
         "officialUrl": "https://uidai.gov.in/hi/enrolment-and-update"
       },
       {
         "id": "co-no-hof-own-poa",
-        "title": "10. No Living HoF Available — Use Applicant’s Own PoA",
-        "hindiTitle": "10. कोई eligible जीवित HoF नहीं — अपने नाम का PoA दें",
+        "title": "11. No Living HoF Available — Use Applicant’s Own PoA",
+        "hindiTitle": "11. कोई eligible जीवित HoF नहीं — अपने नाम का PoA दें",
         "description": "When no eligible living HoF can consent, use a valid Proof of Address in the applicant’s own name from UIDAI List IV. Examples include online-verifiable Voter ID/e-Voter ID, State Domicile Certificate, SC/ST/OBC certificate, UIDAI-prescribed Certificate for Aadhaar Enrolment/Update issued in the official format by one of the listed certifiers, eligible government photo identity/address certificate, qualifying utility bill, bank/post-office statement or passbook, eligible rent/lease document, property tax receipt and other currently listed PoA documents. Check validity, applicant name, address and verifiability. This updates the applicant’s address only; it does not add another person as C/o.",
         "hindiDescription": "जब कोई eligible जीवित HoF सहमति नहीं दे सकता, तो UIDAI List IV में स्वीकृत आवेदक के अपने नाम का PoA दें। उदाहरण: ECI/CEO portal पर verify होने वाला Voter ID/e-Voter ID, State Domicile Certificate, SC/ST/OBC Certificate, UIDAI के official format में सूचीबद्ध अधिकृत certifier द्वारा जारी Certificate for Aadhaar Enrolment/Update, eligible सरकारी photo identity/address certificate, निर्धारित utility bill, bank/post-office statement या passbook, eligible rent/lease document, property tax receipt आदि। Validity, applicant का नाम, पता और verification जाँचें। इससे applicant का पता update होता है; किसी अन्य व्यक्ति का नाम C/o में नहीं जुड़ता।",
         "officialUrl": "https://uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf"
@@ -451,71 +451,71 @@ export const DEFAULT_DOCUMENT_TOPICS: DocumentLibraryTopic[] = [
       },
       {
         "id": "co-document-matrix",
-        "title": "11. Voter ID, Domicile, Caste Certificate, Marksheet — Which Purpose?",
-        "hindiTitle": "11. Voter ID, निवास, जाति प्रमाणपत्र, Marksheet — किस काम आते हैं?",
+        "title": "12. Voter ID, Domicile, Caste Certificate, Marksheet — Which Purpose?",
+        "hindiTitle": "12. Voter ID, निवास, जाति प्रमाणपत्र, Marksheet — किस काम आते हैं?",
         "description": "Check the exact List IV columns. ECI/CEO-verifiable Voter ID/e-Voter ID is PoI and PoA, not PoR. State Domicile Certificate and SC/ST/OBC Certificate are PoI, PoA and PoR. Recognised Board/University Marksheet/Certificate is PoI, PoR and PDB, but not PoA. A Marksheet may support HoF relationship only when it contains the required applicant and HoF details; it cannot alone support a normal address update as PoA. Marriage Certificate is listed as PoI, PoA and PoR subject to its conditions; if it has no photo, old-name photo PoI is required. Always check the current official list and actual document contents.",
         "hindiDescription": "List IV के exact columns देखें। ECI/CEO से verify होने वाला Voter ID/e-Voter ID PoI और PoA है, PoR नहीं। State Domicile Certificate और SC/ST/OBC Certificate PoI, PoA और PoR हैं। Recognised Board/University Marksheet/Certificate PoI, PoR और PDB है, लेकिन PoA नहीं। Marksheet में applicant और HoF के जरूरी विवरण हों तो वह HoF relationship में मदद कर सकती है; सामान्य Address Update के लिए अकेले PoA नहीं है। Marriage Certificate शर्तों के अधीन PoI, PoA और PoR है; बिना photo के पुराने नाम का photo PoI जरूरी है। Current official list और document पर छपे विवरण जाँचें।",
         "officialUrl": "https://uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf"
       },
       {
         "id": "co-affidavit-gazette",
-        "title": "12. Affidavit, Death Certificate and Gazette — What They Can and Cannot Do",
-        "hindiTitle": "12. Affidavit, मृत्यु प्रमाणपत्र और Gazette — क्या कर सकते हैं, क्या नहीं",
+        "title": "13. Affidavit, Death Certificate and Gazette — What They Can and Cannot Do",
+        "hindiTitle": "13. Affidavit, मृत्यु प्रमाणपत्र और Gazette — क्या कर सकते हैं, क्या नहीं",
         "description": "A general notarized affidavit is not a substitute for listed PoA/PoR and does not reopen the removed manual C/o field. UIDAI’s prescribed HoF self-declaration is a specific route for an eligible living HoF sharing an address with an immediate family member at the same address; List IV says it is valid for 3 months and only for borrowing the HoF address. A death certificate records death but does not provide living HoF consent or automatically establish PoA/PoR for C/o. Gazette notification is listed for first/full name change as PoI, not C/o, PoA or PoR. Never promise affidavit/Gazette as a guaranteed C/o solution.",
         "hindiDescription": "सामान्य notarized affidavit, List IV के PoA/PoR का विकल्प नहीं है और manual C/o field वापस नहीं खोलता। UIDAI का prescribed HoF self-declaration अलग प्रक्रिया है: eligible जीवित HoF उसी पते पर रहने वाले immediate family member को अपना पता साझा करने की घोषणा करता है; List IV के अनुसार यह 3 महीने valid और केवल HoF का पता लेने के लिए है। मृत्यु प्रमाणपत्र मृत्यु दर्ज करता है, लेकिन जीवित HoF की सहमति या C/o के लिए अपने-आप PoA/PoR नहीं बनता। Gazette notification first/full name change के PoI के लिए है, C/o/PoA/PoR के लिए नहीं। Affidavit/Gazette को C/o का guaranteed समाधान न बताएं।",
         "officialUrl": "https://uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf"
       },
       {
         "id": "co-hof-self-declaration",
-        "title": "13. UIDAI HoF Self-Declaration — Exact Conditions",
-        "hindiTitle": "13. UIDAI HoF Self-Declaration — सही शर्तें",
+        "title": "14. UIDAI HoF Self-Declaration — Exact Conditions",
+        "hindiTitle": "14. UIDAI HoF Self-Declaration — सही शर्तें",
         "description": "Use only the official UIDAI-prescribed HoF self-declaration, not a privately drafted affidavit. It is signed by a living HoF whose name/address are as in Aadhaar, confirms the applicant is an immediate family member residing at the same address, and gives consent to share that address. It is valid for 3 months and only for HoF-based address update. The HoF must be able to sign and complete required authentication/approval. A deceased parent or spouse cannot sign it.",
         "hindiDescription": "अपनी तरफ़ से बनाया affidavit नहीं, केवल UIDAI का official prescribed HoF self-declaration उपयोग करें। इसे जीवित HoF देता है, जिसका नाम/पता Aadhaar के अनुसार हो; वह पुष्टि करता है कि applicant उसका immediate family member है और उसी पते पर रहता है; साथ ही पता साझा करने की सहमति देता है। यह 3 महीने valid और केवल HoF-based Address Update के लिए है। HoF को हस्ताक्षर और जरूरी authentication/approval देना होगा। मृत पिता या पति यह घोषणा नहीं कर सकते।",
         "officialUrl": "https://uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf"
       },
       {
         "id": "co-online-steps",
-        "title": "14. Step-by-Step Online Address / HoF Update",
-        "hindiTitle": "14. Online Address / HoF Update — Step by Step",
+        "title": "15. Step-by-Step Online Address / HoF Update",
+        "hindiTitle": "15. Online Address / HoF Update — Step by Step",
         "description": "Normal update: sign in to myAadhaar using applicant Aadhaar and registered-mobile OTP, choose address update, enter the address supported by applicant’s own valid PoA, upload a clear scan of the original document, check English/local-language preview, pay the displayed fee and save SRN. HoF route: choose family-member/HoF address update, enter the living HoF Aadhaar and relationship, upload accepted PoR or applicable prescribed self-declaration, submit and save SRN. HoF must approve through their UIDAI account/app within the displayed acceptance window. Track status and do not submit duplicates while pending.",
         "hindiDescription": "सामान्य update: applicant अपने Aadhaar और registered-mobile OTP से myAadhaar में login करे, address update चुने, अपने नाम के valid PoA के अनुसार पता भरे, original document की साफ scan upload करे, English/local-language preview जाँचे, displayed fee दे और SRN रखे। HoF route: family-member/HoF address update चुनें, जीवित HoF का Aadhaar और रिश्ता भरें, accepted PoR या लागू prescribed self-declaration upload करें, submit कर SRN रखें। HoF अपने UIDAI account/app से displayed acceptance window में approval दें। Status track करें और pending request रहते duplicate आवेदन न करें।",
         "officialUrl": "https://myaadhaar.uidai.gov.in/"
       },
       {
         "id": "co-centre-steps",
-        "title": "15. Step-by-Step at Aadhaar Enrolment Centre / ASK",
-        "hindiTitle": "15. Aadhaar Centre / ASK पर आवेदन — Step by Step",
+        "title": "16. Step-by-Step at Aadhaar Enrolment Centre / ASK",
+        "hindiTitle": "16. Aadhaar Centre / ASK पर आवेदन — Step by Step",
         "description": "Locate an authorised centre using UIDAI’s Bhuvan Aadhaar locator or book at a UIDAI-run Aadhaar Seva Kendra. Normal address update: carry applicant Aadhaar and original valid PoA in applicant’s own name. HoF update: applicant and living HoF attend as required with Aadhaar details and accepted PoR or prescribed self-declaration; HoF completes required biometric authentication/consent. Select the correct route, review the address preview before confirmation, pay only the displayed official fee, and collect the acknowledgement slip with URN/EID. Keep it for tracking.",
         "hindiDescription": "UIDAI के Bhuvan Aadhaar locator से authorised centre खोजें या UIDAI-run Aadhaar Seva Kendra में appointment लें। सामान्य update: applicant अपना Aadhaar और अपने नाम का original valid PoA ले जाए। HoF update: applicant और जीवित HoF आवश्यकतानुसार Aadhaar विवरण तथा accepted PoR/prescribed self-declaration के साथ जाएँ; HoF biometric authentication/consent दें। सही route चुनें, confirmation से पहले address preview जाँचें, displayed official fee दें और URN/EID वाली acknowledgement slip लें। Tracking के लिए सुरक्षित रखें।",
         "officialUrl": "https://www.uidai.gov.in/en/aadhaar-seva-kendra"
       },
       {
         "id": "co-rejection-regional-office",
-        "title": "16. Rejected Request — Complaint and Regional Office",
-        "hindiTitle": "16. Request Reject — Complaint और Regional Office",
+        "title": "17. Rejected Request — Complaint and Regional Office",
+        "hindiTitle": "17. Request Reject — Complaint और Regional Office",
         "description": "Keep SRN/URN/EID, acknowledgement, submitted document copy and rejection reason. Correct only with a genuinely valid document; do not repeatedly submit the same invalid paper. Raise a grievance through myAadhaar grievance/feedback, call UIDAI 1947, email help@uidai.gov.in, or contact the Regional Office listed for the state. Ask for written clarification about PoR/PoA eligibility, HoF relationship or a wrongly rejected packet. A Regional Office may examine a grievance where UIDAI rules allow, but this is not a guaranteed route to insert a deceased person’s name in C/o. Bihar, Jharkhand and West Bengal fall under UIDAI RO Ranchi; verify current contact details before visiting.",
         "hindiDescription": "SRN/URN/EID, acknowledgement, जमा दस्तावेज़ की copy और rejection reason सुरक्षित रखें। केवल वास्तविक valid document से सुधार करें; वही invalid paper बार-बार न दें। myAadhaar grievance/feedback पर शिकायत करें, UIDAI 1947 पर call करें, help@uidai.gov.in पर email करें या राज्य के Regional Office से संपर्क करें। PoR/PoA eligibility, HoF relationship या गलत rejection पर लिखित clarification माँगें। UIDAI नियमों के अनुसार Regional Office grievance देख सकता है, लेकिन मृत व्यक्ति का नाम C/o में जोड़ने की guaranteed प्रक्रिया नहीं है। Bihar, Jharkhand और West Bengal UIDAI RO Ranchi के jurisdiction में हैं; जाने से पहले current contact जाँचें।",
         "officialUrl": "https://uidai.gov.in/hi/regional-offices"
       },
       {
         "id": "co-final-checklist",
-        "title": "17. Final Checklist Before Submitting",
-        "hindiTitle": "17. आवेदन से पहले अंतिम जाँच",
+        "title": "18. Final Checklist Before Submitting",
+        "hindiTitle": "18. आवेदन से पहले अंतिम जाँच",
         "description": "Identify whether the applicant needs a current address, a family member’s shared address, or a legal name change. Do not attempt to manually add C/o. For HoF, verify the person is alive, has valid Aadhaar at the correct same address, is an eligible relationship, and can consent/authenticate; verify PoR or prescribed self-declaration. For normal update, ensure PoA is in applicant’s own name and marked PoA in current List IV. Check spelling, address, PIN, validity and legibility. Never guarantee approval or describe Aadhaar C/o as legal proof of relationship.",
         "hindiDescription": "पहचानें कि applicant को वर्तमान पता चाहिए, परिवार के सदस्य का साझा पता चाहिए या कानूनी नाम बदलना है। Manual C/o जोड़ने की कोशिश न करें। HoF के लिए जाँचें कि व्यक्ति जीवित है, valid Aadhaar में सही साझा पता है, रिश्ता eligible है और वह consent/authentication दे सकता है; PoR या prescribed self-declaration valid हो। सामान्य update में PoA applicant के अपने नाम पर और current List IV में PoA के रूप में स्वीकृत हो। Spelling, address, PIN, validity और साफ़ scan जाँचें। Approval की guarantee न दें और Aadhaar C/o को कानूनी relationship proof न बताएं।",
         "officialUrl": "https://uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf",
       {
         "id": "co-minor-guardian",
-        "title": "18. Minor Applicant / Legal Guardian / Both Parents Unavailable",
-        "hindiTitle": "18. नाबालिग Applicant / Legal Guardian / माता-पिता उपलब्ध नहीं",
+        "title": "19. Minor Applicant / Legal Guardian / Both Parents Unavailable",
+        "hindiTitle": "19. नाबालिग Applicant / Legal Guardian / माता-पिता उपलब्ध नहीं",
         "description": "For a minor, do not treat an unrelated adult or a deceased parent as an automatic HoF. Follow the child-specific UIDAI process for the child’s age and circumstances. Where a legally appointed guardian is involved, carry the guardianship order/document issued by the competent government authority or court and confirm the current HoF/guardian route with UIDAI before submission. The current List IV includes legal-guardianship proof under PoR for applicable cases. A death certificate alone does not appoint a guardian or authorize manual C/o entry.",
         "hindiDescription": "नाबालिग के मामले में किसी भी दूसरे वयस्क या मृत parent को अपने-आप HoF न मानें। बच्चे की उम्र और परिस्थिति के अनुसार UIDAI की child-specific प्रक्रिया अपनाएँ। कानूनी guardian होने पर सक्षम सरकारी प्राधिकारी या न्यायालय द्वारा जारी guardianship order/document ले जाएँ और जमा करने से पहले UIDAI से वर्तमान HoF/guardian route की पुष्टि करें। Current List IV में लागू मामलों के लिए legal-guardianship proof PoR के अंतर्गत है। केवल मृत्यु प्रमाणपत्र किसी को guardian नियुक्त नहीं करता और न manual C/o entry की अनुमति देता है।",
         "officialUrl": "https://uidai.gov.in/hi/enrolment-and-update"
       },
       {
         "id": "co-divorce-separation",
-        "title": "19. Divorce / Separation / Husband Not Available",
-        "hindiTitle": "19. Divorce / अलगाव / पति उपलब्ध नहीं",
+        "title": "20. Divorce / Separation / Husband Not Available",
+        "hindiTitle": "20. Divorce / अलगाव / पति उपलब्ध नहीं",
         "description": "If a spouse is divorced, separated, missing or unwilling to consent, do not submit that person as HoF without their valid consent and the required authentication. The Divorce Decree in current List IV is marked as PoI, not PoA or PoR; it does not itself authorize a C/o entry. Use another eligible living HoF at the same address if the relationship and proof are accepted, or update the applicant’s address using their own valid PoA. If the request is about a legal name change after divorce, follow the separate name-update requirements and use the decree only for the purpose/column UIDAI lists.",
         "hindiDescription": "यदि पति-पत्नी का divorce हो चुका है, अलग रह रहे हैं, पति लापता हैं या सहमति नहीं देते, तो उनकी वैध consent और जरूरी authentication के बिना उन्हें HoF बनाकर request न डालें। Current List IV में Divorce Decree को PoI के रूप में दिखाया गया है, PoA या PoR के रूप में नहीं; इससे C/o entry की अनुमति अपने-आप नहीं मिलती। उसी पते पर कोई दूसरा eligible जीवित HoF हो और रिश्ता/प्रमाण स्वीकार्य हों तो वह रास्ता देखें, अन्यथा applicant अपने नाम के valid PoA से address update करे। Divorce के बाद कानूनी नाम बदलना हो तो अलग Name Update नियम अपनाएँ और decree को UIDAI द्वारा सूचीबद्ध उद्देश्य/column में ही उपयोग करें।",
         "officialUrl": "https://uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf"
