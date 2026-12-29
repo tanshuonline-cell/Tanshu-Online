@@ -92,14 +92,15 @@ export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,on
    }
    const expectedId=matchedGuide?.id?String(matchedGuide.id):'';
    const matchingCandidates=candidates.filter(c=>!expectedId||String(c.claim?.guideId||'')===expectedId);
-   const ordered=[...matchingCandidates,...candidates.filter(c=>!matchingCandidates.includes(c))];
+   // Never try a token belonging to another guide as a fallback.
+   const ordered=matchingCandidates;
    if(!apiBase){
     if(live){setAccess(null);setError(hi?'गाइड सेवा अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद Restore करें।':'Guide service is temporarily unavailable. Please try Restore again.');setBusy(false);}return;
    }
    for(let i=0;i<ordered.length;i++){
     const candidate=ordered[i];
     try{
-     const response=await fetch(apiBase+'/api/premium-guides/package-access',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+candidate.token},body:JSON.stringify({guideId})});
+     const response=await fetch(apiBase+'/api/premium-guides/package-access',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+candidate.token},body:JSON.stringify({guideId:expectedId||guideId})});
      let result:any={};try{result=await response.json();}catch{}
      if(response.ok&&result.success){
       if(live){
