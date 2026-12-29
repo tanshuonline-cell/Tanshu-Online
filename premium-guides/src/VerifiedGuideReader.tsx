@@ -17,6 +17,7 @@ function LinkList({items,hi}:{items:any[];hi:boolean}){
 export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,onLanguageChange,onClose,verifiedContent}:Props){
  const hi=language==='hi';
  const [access,setAccess]=useState<any>(null);
+ const [accessRevision,setAccessRevision]=useState(0);
  const [busy,setBusy]=useState(true);
  const [error,setError]=useState('');
  const [selected,setSelected]=useState(0);
@@ -31,6 +32,14 @@ export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,on
  const audio=access?.guide?.audio;
  const title=access?.guide?.title||(guideId==='aadhaar-dob'?'Aadhaar DOB correction':'Aadhaar name correction');
  const accent='#c99a4d';
+ useEffect(()=>{
+  const onAccessUpdated=(event:Event)=>{
+   const detail=(event as CustomEvent<{guideId?:string}>).detail;
+   if(!detail?.guideId||detail.guideId===guideId)setAccessRevision(value=>value+1);
+  };
+  window.addEventListener('premium-guides:access-updated',onAccessUpdated);
+  return()=>window.removeEventListener('premium-guides:access-updated',onAccessUpdated);
+ },[guideId]);
  useEffect(()=>{
   let live=true;
   (async()=>{
@@ -109,7 +118,7 @@ export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,on
    if(live){setAccess(null);setError(hi?'अभी गाइड नहीं खुल सकी। कृपया Restore से दोबारा कोशिश करें।':'The guide could not be opened. Please try Restore again.');}
   }).finally(()=>{if(live)setBusy(false);});
   return()=>{live=false;};
- },[guideId,hi,apiBase]);
+ },[guideId,hi,apiBase,accessRevision]);
  const buy=()=>window.dispatchEvent(new CustomEvent('premium-guides:buy-written-audio',{detail:{guideId}}));
  const card={background:'#fff',border:'1px solid #e7dfd1',borderRadius:18,padding:22,boxShadow:'0 12px 32px #12243a0a'};
  if(busy)return <main style={{minHeight:'70vh',display:'grid',placeItems:'center',padding:24,color:'#536171'}}>{hi?'खरीद एक्सेस जाँचा जा रहा है…':'Checking purchase access…'}</main>;
