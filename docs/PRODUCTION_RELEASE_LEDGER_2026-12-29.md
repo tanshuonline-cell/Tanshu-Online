@@ -348,3 +348,11 @@ Latest design-correction commits:
 - CI verification on code head `7ac9a89633dc71eae6fc0536f00513f9c0ed31e5`, run [52415870710](https://github.com/tanshuonline-cell/Tanshu-Online/actions/runs/52415870710): dependencies installed and Vite production build passed. TypeScript check remains failed only on the already-recorded unrelated Premium Guides and BusinessServicesShowcase type errors; the transient App `media` reference introduced during section removal was restored in this code head and no longer appears in the TypeScript error list. No new TypeScript errors were reported in the new overview or Media Studio code.
 - The earlier run [52415757067](https://github.com/tanshuonline-cell/Tanshu-Online/actions/runs/52415757067) also confirmed Vite production build success and exposed the temporary App media-hook removal; that was corrected before the run above.
 - Cloudflare Preview visual/browser and Admin image-upload/Save Preview/refresh tests have not been independently performed. Keep the Preview acceptance gate open; do not claim the white-screen issue is resolved until the owner tests photo save on the actual Preview site.
+
+
+## 2026-12-29 follow-up — Three connected video slots in Explore What’s Possible and Learn & Grow (Preview only)
+- Owner approved the follow-up layout change after confirming the scope: increase both homepage video groups from two to three independent 9:16 slots.
+- Explore What’s Possible video titles: CSC Smart Tools, Sarkari Talk, and Digital Seva Center. The three slots use a connected graphic rail with animated line treatment and spacing; existing Digital Services & Tools service cards remain below with breathing room.
+- Learn & Grow also has three independent 9:16 video slots with a connected graphic rail; the Learn and Earn Academy card is centered beneath the video row with clear spacing.
+- Media Studio controls are expanded to three slots per group and merge existing saved slot settings by stable IDs so existing first and second slot settings are retained while the third slot is added. No media publish action is taken.
+- Premium Guides and Document & Learning Showcase are outside the intended change scope and must remain unchanged. This is Preview-only; CI and Cloudflare Preview visual verification remain pending. Production remains untouched.
