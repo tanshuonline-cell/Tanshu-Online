@@ -582,7 +582,7 @@ function AppContent() {
 
   // ROUTE: ISOLATED LEARNING ACADEMY PREVIEW
   if (currentPage === 'academy') {
-    return <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans antialiased"><Header onNavigate={scrollToSection} activeSection="academy" onOpenCustomerAuth={() => setCustomerAuthOpen(true)} /><main className="flex-1"><AcademyPage onBackToHome={() => navigateTo('home', '/')} /></main><Footer onNavigate={scrollToSection} /><CustomerAuthModal isOpen={customerAuthOpen} onClose={() => setCustomerAuthOpen(false)} onAdminNavigate={() => navigateTo('admin', '/admin')} /></div>;
+    return <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans antialiased"><Header onNavigate={scrollToSection} activeSection="academy" onOpenCustomerAuth={() => setCustomerAuthOpen(true)} /><main className="flex-1"><AcademyPage onBackToHome={() => navigateTo('home', '/')} onBackToGuides={() => scrollToSection('learn-with-practical-video-guides')} /></main><Footer onNavigate={scrollToSection} /><CustomerAuthModal isOpen={customerAuthOpen} onClose={() => setCustomerAuthOpen(false)} onAdminNavigate={() => navigateTo('admin', '/admin')} /></div>;
   }
 
   // ROUTE 2: DEDICATED COMPLETE VIDEO CATALOG
