@@ -67,6 +67,9 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
       video_enabled, video_access_mode, video_price_paise, video_title, video_description,
       video_source_type, video_source_url, video_thumbnail_url, updated_at
       FROM premium_guides WHERE is_published = 1 ORDER BY homepage_featured DESC, updated_at DESC`).all();
+    let checkoutSchemaReady = false;
+    try { await db.prepare('SELECT customer_name, terms_policy_version, refund_policy_version FROM premium_guide_package_orders LIMIT 1').first(); checkoutSchemaReady = true; }
+    catch { checkoutSchemaReady = false; }
     const guides = (results || []).map((row: any) => {
       const blogFree = row.blog_enabled && row.blog_access_mode === 'free';
       const videoFree = row.video_enabled && row.video_access_mode === 'free';
@@ -86,7 +89,7 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
         updated_at: row.updated_at
       };
     });
-    return new Response(JSON.stringify({ success:true, guides, brand_dp: brandDp, guide_thumbnails: guideThumbnails, previewMode }), { status:200, headers });
+    return new Response(JSON.stringify({ success:true, guides, brand_dp: brandDp, guide_thumbnails: guideThumbnails, previewMode, checkout_schema_ready: checkoutSchemaReady }), { status:200, headers });
   } catch {
     return new Response(JSON.stringify({ success:false, error:'Unable to load Premium Guides.' }), { status:500, headers });
   }
