@@ -53,13 +53,21 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
     WHERE customer_phone=? AND guide_id=? AND package_type=?
       AND order_status IN ('PENDING','FAILED','USER_DROPPED','PAID')
     ORDER BY created_at DESC LIMIT 10`).bind(phone,guideId,packageType).all();
+  const priorChecks:any[]=[];
+  // Inspect every previous order before resuming any session. A paid older order
+  // must win over a newer pending attempt so a second charge cannot be started.
   for(const priorOrder of priorOrders||[]){
    let priorCashfree:any,priorAttempts:any;
    try{[priorCashfree,priorAttempts]=await Promise.all([cashfreeFetch(env,'/orders/'+encodeURIComponent(String(priorOrder.order_id))),cashfreeFetch(env,'/orders/'+encodeURIComponent(String(priorOrder.order_id))+'/payments')]);}
    catch{return json({success:false,code:'EXISTING_ORDER_VERIFY_FAILED',error:'A previous payment attempt exists but its status could not be confirmed. Use Restore or contact support before paying again.'},409,origin);}
    const cfStatus=String(priorCashfree.order_status||'').toUpperCase();
    const priorSuccess=(Array.isArray(priorAttempts)?priorAttempts:[]).find((p:any)=>String(p.payment_status||'').toUpperCase()==='SUCCESS'&&Math.round(Number(p.payment_amount)*100)===Number(priorOrder.amount_paise)&&String(p.payment_currency||'INR').toUpperCase()==='INR');
+   priorChecks.push({priorOrder,cfStatus,priorSuccess});
+  }
+  for(const check of priorChecks){
+   const {priorOrder,cfStatus,priorSuccess}=check;
    if(cfStatus==='PAID'){
+    if(Number(priorOrder.amount_paise)!==price.amountPaise)return json({success:false,code:'PAYMENT_REVIEW_REQUIRED',orderId:String(priorOrder.order_id),error:'A previous order is paid but its amount differs from the currently approved price. Do not pay again; contact support.'},409,origin);
     if(!priorSuccess||!priorSuccess.cf_payment_id)return json({success:false,code:'PAYMENT_REVIEW_REQUIRED',orderId:String(priorOrder.order_id),error:'Cashfree reports this earlier order as paid. Do not pay again; use Restore or contact support while the payment reference is checked.'},409,origin);
     const paymentId=String(priorSuccess.cf_payment_id);const entitlements=PREMIUM_GUIDE_PRICING[packageType].entitlements;const writes:any[]=[
      db.prepare("UPDATE premium_guide_package_orders SET order_status='PAID',cf_payment_id=?,payment_method=?,raw_verification_json=?,updated_at=CURRENT_TIMESTAMP WHERE order_id=?")
@@ -71,10 +79,14 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
     return json({success:false,code:'ALREADY_PAID',orderId:String(priorOrder.order_id),error:'A previous payment is already successful. Restore access; do not pay again.'},409,origin);
    }
    if(String(priorOrder.order_status)==='PAID'&&cfStatus!=='PAID')return json({success:false,code:'PAYMENT_REVIEW_REQUIRED',orderId:String(priorOrder.order_id),error:'A previous order is recorded as paid but Cashfree status needs review. Do not pay again; contact support or use Restore.'},409,origin);
+  }
+  for(const check of priorChecks){
+   const {priorOrder,cfStatus}=check;
    if(['EXPIRED','TERMINATED'].includes(cfStatus)){
     await db.prepare("UPDATE premium_guide_package_orders SET order_status='EXPIRED',updated_at=CURRENT_TIMESTAMP WHERE order_id=?").bind(String(priorOrder.order_id)).run();
     continue;
    }
+   if(Number(priorOrder.amount_paise)!==price.amountPaise)return json({success:false,code:'PAYMENT_REVIEW_REQUIRED',orderId:String(priorOrder.order_id),error:'A previous payment attempt has a different amount. Do not pay again; contact support.'},409,origin);
    const priorBuyerName=String(priorOrder.customer_name||'').trim().toLocaleLowerCase('en-IN');
    if(priorBuyerName&&priorBuyerName!==normalizedName)return json({success:false,code:'EXISTING_ORDER_NAME_MISMATCH',error:'A previous payment attempt exists for this mobile under a different buyer name. Use Restore with the exact name on the earlier receipt, or contact support. Do not pay again.'},409,origin);
    if(priorOrder.payment_session_id){await db.prepare("UPDATE premium_guide_package_orders SET customer_name=COALESCE(NULLIF(customer_name,''),?),customer_email=COALESCE(customer_email,?),terms_accepted_at=COALESCE(terms_accepted_at,CURRENT_TIMESTAMP),terms_policy_version=COALESCE(terms_policy_version,?),refund_policy_accepted_at=COALESCE(refund_policy_accepted_at,CURRENT_TIMESTAMP),refund_policy_version=COALESCE(refund_policy_version,?),updated_at=CURRENT_TIMESTAMP WHERE order_id=? AND order_status<>'PAID'").bind(customerName,email||null,'premium-guide-terms-2026-12-28-v2','premium-guide-refund-2026-12-28-v1',String(priorOrder.order_id)).run();return json({success:true,orderId:String(priorOrder.order_id),paymentSessionId:String(priorOrder.payment_session_id),amount:Number(priorOrder.amount_paise)/100,currency:'INR',environment:environment.toLowerCase(),packageType,resumedExisting:true},200,origin);}
