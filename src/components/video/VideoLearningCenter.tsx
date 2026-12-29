@@ -122,6 +122,15 @@ export const VideoLearningCenter: React.FC<Props> = ({
 @keyframes vlc-web-glint { 0%,100% { opacity:.18; } 50% { opacity:.55; } }
 .vlc-guide-card::before { content:""; position:absolute; inset:-3px; z-index:-1; border-radius:inherit; background:linear-gradient(135deg,rgba(34,211,238,.55),transparent 42%,rgba(217,70,239,.42)); filter:blur(9px); opacity:.35; transition:opacity .4s ease; }
 .vlc-guide-card:hover::before { opacity:.85; animation:vlc-web-glint 1.8s ease-in-out infinite; }
+/* Keep thumbnail artwork readable on touch screens; reveal the larger control only on hover-capable desktops. */
+.vlc-thumb-play { position:absolute; left:10px; bottom:10px; z-index:2; display:grid; width:30px; height:30px; place-items:center; border:1px solid rgba(255,255,255,.72); border-radius:9999px; color:#fff; background:rgba(15,23,42,.78); box-shadow:0 4px 14px rgba(0,0,0,.28); transition:opacity .22s ease, transform .22s ease, background-color .22s ease; }
+@media (hover:hover) and (pointer:fine) {
+  .vlc-thumb-play { left:50%; top:50%; bottom:auto; width:48px; height:48px; opacity:0; transform:translate(-50%,-42%) scale(.88); }
+  .vlc-thumb-play svg { width:20px; height:20px; }
+  .vlc-thumbnail:hover .vlc-thumb-play, .vlc-thumbnail:focus-visible .vlc-thumb-play { opacity:1; transform:translate(-50%,-50%) scale(1); }
+  .vlc-thumbnail:hover .vlc-thumb-play { background:rgba(245,158,11,.96); color:#111827; border-color:rgba(253,230,138,.95); }
+}
+@media (prefers-reduced-motion: reduce) { .vlc-thumb-play { transition:none; } }
 @media (prefers-reduced-motion: reduce) { .vlc-guide-card, .vlc-guide-card::before { transition:none; animation:none; } }
 @media (prefers-reduced-motion: reduce) { .future-tool-glow::before, .video39-active-glow::before, .future-tool-glow::after, .video39-active-glow::after { animation: none; } }
       `}</style>
@@ -170,7 +179,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                 {/* Compact Thumbnail Container (No preview playback before payment) */}
                 <div
                   onClick={() => onSelectVideo(video)}
-                  className="relative aspect-video bg-slate-900 overflow-hidden cursor-pointer"
+                  className="vlc-thumbnail group/thumbnail relative aspect-video bg-slate-900 overflow-hidden cursor-pointer"
                 >
                   <img
                     src={
@@ -182,7 +191,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                     loading="lazy"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/5 to-black/25" />
-                  <div className="pointer-events-none absolute inset-0 grid place-items-center"><span className="grid h-10 w-10 place-items-center rounded-full border border-white/70 bg-slate-950/65 text-white shadow-xl backdrop-blur-sm transition duration-300 group-hover:scale-110 group-hover:border-amber-200 group-hover:bg-amber-400 group-hover:text-slate-950 sm:h-12 sm:w-12"><Play className="ml-0.5 h-4 w-4 fill-current sm:h-5 sm:w-5"/></span></div>
+                  <span aria-hidden="true" className="vlc-thumb-play pointer-events-none"><Play className="ml-0.5 h-4 w-4 fill-current"/></span>
 
                   {/* Duration Badge (Bottom Right) */}
                   <div className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 bg-black/80 rounded text-[10px] font-mono font-medium text-white flex items-center gap-1">
