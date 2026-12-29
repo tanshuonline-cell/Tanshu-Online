@@ -138,14 +138,6 @@ const addressDocuments: DocumentLibrarySample[] = [
     id: 'poa-reject-list',
     title: '14. Documents You Must NOT Submit as Address Proof (PoA)',
     hindiTitle: '14. एड्रेस अपडेट में ये दस्तावेज़ PoA के रूप में बिल्कुल न लगाएँ',
-    description: 'IMPORTANT — RED ALERT: The following documents are either explicitly marked ✗ in the PoA column of UIDAI List IV, or are not listed there as an accepted PoA for an ordinary resident address update. Do NOT upload them as your only/sole address proof. UIDAI may reject the request if the supporting document is not a valid PoA. Some of these documents can still be valid for a different purpose (identity, relationship or date of birth); that does not make them address proof.',
-    hindiDescription: '⚠️ जरूरी चेतावनी — लाल निशान वाले दस्तावेज़ सामान्य Aadhaar Address Update में अपने-आप Address Proof (PoA) नहीं बनते। नीचे जिन दस्तावेज़ों के सामने UIDAI की List IV के PoA कॉलम में ✗ है, उन्हें Address Proof के रूप में अपलोड न करें। जिन दस्तावेज़ों का नाम PoA सूची में नहीं है, उन्हें भी केवल सरकारी/फोटो ID होने के कारण PoA न मानें। गलत या अमान्य PoA देने पर UIDAI आपका अनुरोध रिजेक्ट कर सकता है। इनमें से कुछ दस्तावेज़ पहचान (PoI), संबंध (PoR) या जन्मतिथि (PDB) के लिए मान्य हो सकते हैं—लेकिन इसका अर्थ यह नहीं कि वे Address Proof भी हैं।',
-    officialUrl: UIDAI_POA_PDF
-  },
-  {
-    id: 'poa-reject-list',
-    title: '14. Documents You Must NOT Submit as Address Proof (PoA)',
-    hindiTitle: '14. एड्रेस अपडेट में ये दस्तावेज़ PoA के रूप में बिल्कुल न लगाएँ',
     description: `RED ALERT — DO NOT USE THESE AS PoA:
 
 A. UIDAI List IV explicitly marks these documents as NOT accepted in the Proof of Address column:
