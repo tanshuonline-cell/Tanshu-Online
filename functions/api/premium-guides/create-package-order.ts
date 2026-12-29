@@ -6,14 +6,14 @@ const json=(data:unknown,status=200,origin='')=>new Response(JSON.stringify(data
 function allowedOrigin(origin:string){return /^https:\/\/([a-z0-9-]+\.)?(tanshu-premium-guides|tanshu-online)\.pages\.dev$/i.test(origin)||origin==='https://tanshuonline.com'||origin==='https://www.tanshuonline.com';}
 export async function onRequestOptions({request}:{request:Request}){const origin=request.headers.get('Origin')||'';if(!allowedOrigin(origin))return new Response(null,{status:403});return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'600','Vary':'Origin'}});}
 
-async function hasEntitlement(db:any,phone:string,guideId:string,entitlement:'written'|'audio'|'video'){
+async function hasEntitlement(db:any,legacyDb:any,phone:string,guideId:string,entitlement:'written'|'audio'|'video'){
  const current=await db.prepare('SELECT id FROM premium_guide_entitlements WHERE customer_phone=? AND guide_id=? AND entitlement=? AND is_revoked=0 LIMIT 1').bind(phone,guideId,entitlement).first();
  if(current)return true;
  const legacyType=entitlement==='written'?'blog':entitlement==='video'?'video':null;
  if(!legacyType)return false;
  const legacy=await db.prepare('SELECT a.id FROM premium_guide_access a JOIN premium_guide_orders o ON o.order_id=a.order_id WHERE a.customer_phone=? AND a.guide_id=? AND a.content_type=? AND a.is_revoked=0 AND o.order_status=? LIMIT 1').bind(phone,guideId,legacyType,'PAID').first();
  if(legacy)return true;
- const legacyPackage=await db.prepare('SELECT id FROM premium_guide_entitlements WHERE customer_phone=? AND guide_id=? AND entitlement=? AND is_revoked=0 LIMIT 1').bind(phone,guideId,entitlement).first();
+ const legacyPackage=await legacyDb.prepare('SELECT id FROM premium_guide_entitlements WHERE customer_phone=? AND guide_id=? AND entitlement=? AND is_revoked=0 LIMIT 1').bind(phone,guideId,entitlement).first();
  return Boolean(legacyPackage);
 }
 async function hasPublishedVideo(db:any,guideId:string){
@@ -46,7 +46,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
   const guideId=String(guide.id);
   const price=PREMIUM_GUIDE_PRICING[packageType];
   if(Number(guide.blog_enabled)!==1||guide.blog_access_mode!=='paid'||Number(guide.blog_price_paise)!==price.amountPaise)return json({success:false,error:'Written Guide price or availability does not match the approved ₹49 checkout. Please contact support.'},409,origin);
-  const hasWritten=await hasEntitlement(db,phone,guideId,'written');
+  const hasWritten=await hasEntitlement(db,catalogueDb,phone,guideId,'written');
   if(hasWritten)return json({success:false,code:'ALREADY_OWNED',error:'Written Guide is already owned. Restore your previous purchase instead of paying again.'},409,origin);
   // Reuse an existing Cashfree order for this buyer/guide before creating a new charge.
   // This catches successful payments whose browser return or local verification was interrupted.
