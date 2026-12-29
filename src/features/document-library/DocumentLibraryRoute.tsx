@@ -63,6 +63,11 @@ export const DocumentLibraryRoute: React.FC = () => {
   const selected = topics.find((topic: DocumentTopic) => topic.id === selectedId) || topics[0] || DEFAULT_TOPICS[0];
   const hi = isHindi;
 
+  // Enter the library at its hero heading, even when navigating from a scrolled VLC section.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   useEffect(() => {
     if (!topics.some((topic: DocumentTopic) => topic.id === selectedId) && topics[0]) setSelectedId(topics[0].id);
   }, [topics, selectedId]);
@@ -135,7 +140,7 @@ export const DocumentLibraryRoute: React.FC = () => {
       <section className="doc-library-reveal relative mt-8" data-document-reveal>
         <div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-[9px] font-black tracking-[.2em] text-rose-700">{hi ? 'अपना विषय चुनें' : 'SELECT YOUR TOPIC'}</p><h2 className="mt-1 text-xl font-black text-slate-950 sm:text-2xl">{hi ? 'आप किस प्रकार का अपडेट करना चाहते हैं?' : 'What do you need help updating?'}</h2></div><span className="hidden rounded-full border border-white/10 px-3 py-1 text-[9px] text-slate-400 sm:inline-flex">3 GUIDANCE PATHS</span></div>
         <div className="grid gap-3 md:grid-cols-3">
-          {topics.map((topic: DocumentTopic, index: number) => <button key={topic.id} type="button" onClick={() => { setSelectedId(topic.id); window.scrollTo({top:0,behavior:'smooth'}); }} className={`group relative overflow-hidden rounded-2xl border p-4 text-left transition-all duration-500 hover:-translate-y-1.5 ${selected.id===topic.id?'border-amber-400 bg-gradient-to-br from-amber-50 to-rose-50 shadow-[0_8px_28px_rgba(180,83,9,.10)]':'border-slate-200 bg-white shadow-sm hover:border-rose-300 hover:bg-rose-50/50'}`}>
+          {topics.map((topic: DocumentTopic, index: number) => <button key={topic.id} type="button" onClick={() => { setSelectedId(topic.id); window.requestAnimationFrame(() => document.getElementById('document-library-selected-guide')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })); }} className={`group relative overflow-hidden rounded-2xl border p-4 text-left transition-all duration-500 hover:-translate-y-1.5 ${selected.id===topic.id?'border-amber-400 bg-gradient-to-br from-amber-50 to-rose-50 shadow-[0_8px_28px_rgba(180,83,9,.10)]':'border-slate-200 bg-white shadow-sm hover:border-rose-300 hover:bg-rose-50/50'}`}>
             <div className="flex items-center justify-between"><span className="grid h-9 w-9 place-items-center rounded-xl border border-cyan-200/25 bg-cyan-300/10 text-cyan-200"><FileText size={17}/></span><span className="text-[9px] font-black tracking-widest text-slate-500">0{index+1}</span></div>
             <h3 className="mt-4 text-sm font-extrabold leading-6 text-slate-900">{titleOf(topic)}</h3>
             <p className="mt-2 line-clamp-3 text-[11px] leading-5 text-slate-600">{hi ? (topic.hindiDescription || topic.description) : topic.description}</p>
@@ -144,7 +149,7 @@ export const DocumentLibraryRoute: React.FC = () => {
         </div>
       </section>
 
-      <section className="doc-library-reveal relative mt-10 overflow-hidden rounded-[1.75rem] border border-slate-200 bg-gradient-to-r from-white via-amber-50 to-rose-50 shadow-sm p-5 sm:p-7" data-document-reveal>
+      <section id="document-library-selected-guide" className="doc-library-reveal relative mt-10 scroll-mt-24 overflow-hidden rounded-[1.75rem] border border-slate-200 bg-gradient-to-r from-white via-amber-50 to-rose-50 shadow-sm p-5 sm:p-7" data-document-reveal>
         <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[9px] font-black tracking-[.2em] text-rose-700">{hi ? 'आपकी चुनी हुई गाइड' : 'YOUR SELECTED GUIDE'}</p><h2 className="mt-1 text-2xl font-black text-slate-950 sm:text-3xl">{titleOf(selected)}</h2></div><span className="rounded-full border border-emerald-300/30 bg-emerald-300/10 px-3 py-1.5 text-[9px] font-extrabold text-emerald-200"><ShieldCheck size={12} className="mr-1 inline"/> UIDAI-REFERENCED</span></div>
         {introOf(selected) && <p className="mt-4 max-w-4xl whitespace-pre-line text-sm leading-7 text-slate-700">{introOf(selected)}</p>}
         {officialNote && <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs leading-6 text-amber-950"><strong className="font-black">{hi?'UIDAI का जरूरी नियम:':'Important UIDAI rule:'}</strong> {officialNote} <a href={UIDAI_CARE_OF_RULE_URL} target="_blank" rel="noopener noreferrer" className="ml-1 inline-flex items-center gap-1 font-extrabold underline underline-offset-2">{hi?'आधिकारिक नियम देखें':'View official regulation'} <ExternalLink size={11}/></a></div>}
