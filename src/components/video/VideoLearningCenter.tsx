@@ -13,7 +13,7 @@ interface Props {
   introVideo?: any;
 }
 
-const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description:string; actionLabel?:string; onClick?: () => void }> = ({ side, image, title, description, actionLabel, onClick }) => (
+const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description:string; actionLabel?:string; highlights?:string[]; onClick?: () => void }> = ({ side, image, title, description, actionLabel, highlights, onClick }) => (
   <button type="button" onClick={onClick} disabled={!onClick} aria-label={onClick ? `${title} — ${actionLabel || 'Open now'}` : title} title={onClick ? (actionLabel || 'Open now') : title} className={`vlc-guide-card vlc-guide-card-${side} text-left group relative mx-auto w-full max-w-[200px] overflow-visible rounded-[1.15rem] border border-cyan-300/45 bg-gradient-to-br from-[#101b3b] via-[#11152e] to-[#29142f] p-2 shadow-[0_12px_32px_rgba(0,0,0,.35)] transition-all duration-500 hover:-translate-y-2 hover:scale-[1.025] hover:border-fuchsia-300/80 hover:shadow-[0_16px_38px_rgba(34,211,238,.2)] ${side==='left'?'sm:rotate-[-2deg]':'sm:rotate-[2deg]'}`}>
     <div aria-hidden="true" className="pointer-events-none absolute -inset-2 -z-10 rounded-[1.35rem] border border-cyan-300/20 opacity-70 transition duration-500 group-hover:border-fuchsia-300/50 group-hover:shadow-[0_0_22px_rgba(34,211,238,.22)]" />
     <div className="relative aspect-[5/4] overflow-hidden rounded-xl border border-white/15 bg-gradient-to-br from-blue-950 via-slate-900 to-fuchsia-950">
@@ -24,10 +24,25 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:stri
     <div className="px-1 pb-1 pt-2">
       <h3 className="line-clamp-2 text-[11px] font-extrabold leading-snug text-white sm:text-xs">{title}</h3>
       <p className="mt-1 line-clamp-2 text-[9px] leading-relaxed text-slate-300 sm:text-[10px]">{description}</p>
+      {highlights?.length ? (
+        <div className="mt-2.5 rounded-lg border border-amber-200/35 bg-slate-950/55 p-2">
+          <div className="mb-1.5 flex items-center justify-between gap-1">
+            <span className="text-[7px] font-black tracking-[.12em] text-amber-200">3 GUIDES INSIDE</span>
+            <span className="rounded-full bg-rose-400/15 px-1.5 py-0.5 text-[7px] font-black text-rose-200">SAMPLE PREVIEW</span>
+          </div>
+          <div className="flex flex-wrap gap-1">
+            {highlights.map((item, index) => (
+              <span key={item} className={`rounded-full border px-1.5 py-1 text-[8px] font-extrabold leading-none ${index===0?'border-cyan-200/35 bg-cyan-300/10 text-cyan-100':index===1?'border-amber-200/35 bg-amber-300/10 text-amber-100':'border-fuchsia-200/35 bg-fuchsia-300/10 text-fuchsia-100'}`}>{item}</span>
+            ))}
+          </div>
+          <p className="mt-1.5 text-[7px] leading-snug text-slate-300">Real document formats · Sample previews</p>
+        </div>
+      ) : null}
       <div className="mt-3 flex items-center justify-between gap-2">
         {onClick ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/60 bg-gradient-to-r from-emerald-300 to-cyan-200 px-3 py-1.5 text-[9px] font-black tracking-wide text-slate-950 shadow-[0_4px_16px_rgba(45,212,191,.2)] transition-all duration-300 group-hover:translate-x-0.5 group-hover:shadow-[0_6px_22px_rgba(45,212,191,.35)]">
-            {actionLabel || 'OPEN NOW'} <ArrowUpRight className="h-3.5 w-3.5" />
+          <span className="relative inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-gradient-to-r from-emerald-300 via-lime-200 to-cyan-200 px-3 py-1.5 text-[9px] font-black tracking-wide text-slate-950 shadow-[0_4px_16px_rgba(45,212,191,.28)] transition-all duration-300 group-hover:translate-x-0.5 group-hover:shadow-[0_6px_24px_rgba(45,212,191,.5)]">
+            <span aria-hidden="true" className="absolute -right-1.5 -top-3 rounded-full border border-emerald-100 bg-white px-1.5 py-0.5 text-[7px] font-black text-emerald-800 shadow-md animate-bounce">TAP</span>
+            {actionLabel || 'OPEN NOW'} <ArrowUpRight className="h-3.5 w-3.5 animate-pulse" />
           </span>
         ) : (
           <><span className="text-[8px] font-bold uppercase tracking-wider text-cyan-200/90">COMING SOON</span><span className="grid h-6 w-6 place-items-center rounded-full border border-cyan-200/50 bg-cyan-300/10 text-sm text-cyan-100">↗</span></>
@@ -148,7 +163,8 @@ export const VideoLearningCenter: React.FC<Props> = ({
                 side="left"
                 image={media['vlc-guide:documents']?.imageUrl}
                 title={isHindi ? (media['vlc-guide:documents']?.hindiTitle || 'All Document List') : (media['vlc-guide:documents']?.title || 'All Document List')}
-                description={isHindi ? (media['vlc-guide:documents']?.hindiDescription || 'जरूरी दस्तावेज़ों की पूरी चेकलिस्ट') : (media['vlc-guide:documents']?.description || 'Complete checklist of required documents')}
+                description={isHindi ? (media['vlc-guide:documents']?.hindiDescription || 'असली दस्तावेज़ों के नमूने और supporting documents की पूरी चेकलिस्ट') : (media['vlc-guide:documents']?.description || 'Real document samples and a complete supporting-document checklist')}
+                highlights={isHindi ? ['एड्रेस अपडेट', 'पिता का नाम', 'C/O अपडेट'] : ['Address Update', 'Father Name', 'C/O Update']}
                 actionLabel={isHindi ? 'अभी खोलें' : 'OPEN NOW'}
                 onClick={() => { window.history.pushState({}, '', '/document-library' + window.location.search); window.dispatchEvent(new PopStateEvent('popstate')); }}
               />
