@@ -11,6 +11,7 @@ on:
     paths:
       - 'src/**'
       - 'functions/**'
+      - 'premium-guides/**'
       - 'package.json'
       - 'package-lock.json'
       - 'tsconfig.json'
