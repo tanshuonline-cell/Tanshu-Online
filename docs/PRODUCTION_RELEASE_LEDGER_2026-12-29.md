@@ -551,3 +551,13 @@ Latest design-correction commits:
 - Simplified the receipt confirmation: `Done` now dismisses the receipt and leaves the already-open guide visible. Removed the extra success modal and redundant second payment-verification click path. The receipt remains available for download/print before Done.
 - The same token-save notification is shared by the verified payment-return, legacy Order ID restore and Recovery Code restore paths, so each uses the same immediate reader refresh.
 - Preview-only code change on child branch `fix/premium-guides-immediate-unlock-preview-2026-12-29`, based on PR #197. Extended the Preview CI workflow branch filters so pushes to this fix branch and pull requests targeting PR #197's branch are checked. No Cashfree settings, payment APIs, D1 schema/data, bindings, secrets, prices, Production deployment or other Tanshu Online flows were changed. Typecheck/build, exact-head Preview deployment, and desktop/mobile paid/restore regression tests are pending; do not treat this change as verified until those checks complete.
+
+
+## 2026-12-29 — Premium Guides main Tanshu Online payment DB alignment (Preview branch; not deployed)
+
+- Created child branch `fix/premium-guides-main-db-payments-preview-2026-12-29` from the immediate-unlock Preview fix. No Production merge or deployment.
+- Added additive migration `0034_main_db_premium_guide_package_payments.sql` to create Premium Guides package order, entitlement, and restore-OTP tables in the main Tanshu Online DB. The new order table intentionally has no FK to the video catalogue or Premium Guides catalogue, avoiding dummy video IDs and allowing the existing catalogue/content store to remain in place.
+- New package checkout and payment verification now target `env.DB`; the existing Premium Guides catalogue/content remains read from `env.PREMIUM_GUIDES_DB`.
+- Restore and package-access code now look for new orders in the main DB first and retain a fallback to the existing Premium Guides DB for legacy orders. Legacy catalogue content remains in its existing store. New checkout checks legacy paid/pending orders to avoid initiating a duplicate charge.
+- Public catalogue checkout readiness now checks the main DB package-order schema, not the legacy DB.
+- No migration has been applied to any D1 database. No Cashfree order/payment has been created or tested. Preview binding compatibility, migration application, build/CI, and complete paid/restore/reader tests remain unverified. Do not merge or deploy until these checks pass and the user explicitly approves.
