@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, ArrowDown, ArrowLeft, ArrowUp, ArrowUpRight, BadgeCheck, BookOpen, Download, ExternalLink, FileImage, FileText, MessageCircle, ShieldCheck, Sparkles } from 'lucide-react';
+import { AlertTriangle, ArrowDown, ArrowLeft, ArrowUp, ArrowUpRight, BadgeCheck, BookOpen, Clock, Download, ExternalLink, FileImage, FileText, Lock, MessageCircle, Play, ShieldCheck, Sparkles } from 'lucide-react';
+import { VideoGuide } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSiteMedia } from '../../context/SiteMediaContext';
 import { DEFAULT_DOCUMENT_TOPICS } from './documentLibraryDefaults';
@@ -46,7 +47,9 @@ const resolveDocumentImageUrl = (raw?: string) => {
   return raw;
 };
 
-export const DocumentLibraryRoute: React.FC = () => {
+type DocumentLibraryRouteProps = { videos: VideoGuide[]; onSelectVideo: (video: VideoGuide) => void; };
+
+export const DocumentLibraryRoute: React.FC<DocumentLibraryRouteProps> = ({ videos, onSelectVideo }) => {
   const { isHindi, setLanguage } = useLanguage();
   const { media } = useSiteMedia();
   const [selectedId, setSelectedId] = useState('address-update');
@@ -58,6 +61,14 @@ export const DocumentLibraryRoute: React.FC = () => {
     return merged.filter((topic: DocumentTopic) => topic && topic.enabled !== false && topic.id);
   }, [configured]);
   const selected = topics.find((topic: DocumentTopic) => topic.id === selectedId) || topics[0] || DEFAULT_TOPICS[0];
+  const PRACTICAL_VIDEO_IDS: Record<string, string[]> = {
+    'address-update': ['video_1793562264012', 'video_1796641398903'],
+    'father-name-update': ['video_1793562264012', 'video_1796641398903'],
+    'co-update': ['video_1796640844593', 'video_1796639402468'],
+  };
+  const relatedVideos = (PRACTICAL_VIDEO_IDS[selected.id] || [])
+    .map(id => videos.find(video => video.id === id))
+    .filter((video): video is VideoGuide => Boolean(video && (video as any).isActive !== false && (video.isPremium || video.accessType === 'premium')));
   const hi = isHindi;
   const [showScrollTop, setShowScrollTop] = useState(false);
 
@@ -212,6 +223,65 @@ export const DocumentLibraryRoute: React.FC = () => {
         <div className="mt-5 flex flex-wrap gap-3"><a href={UIDAI_DOCUMENT_PDF_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-amber-300 px-4 py-3 text-[10px] font-black text-slate-950 transition hover:bg-amber-200"><Download size={15}/>{hi?'UIDAI PDF डाउनलोड करें':'Download UIDAI PDF'}</a><a href={UIDAI_DOCUMENTS_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-[10px] font-bold text-slate-800 transition hover:border-cyan-300/50"><ExternalLink size={14}/>{hi?'UIDAI आधिकारिक दस्तावेज़ पेज':'UIDAI Official Documents Page'}</a><a href={MY_AADHAAR_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-[10px] font-bold text-slate-800 transition hover:border-cyan-300/50"><ArrowUpRight size={14}/>{hi?'My Aadhaar पोर्टल':'My Aadhaar Portal'}</a></div>
         <p className="mt-4 text-[10px] leading-5 text-amber-100/80">{hi?'ध्यान दें: UIDAI की स्वीकृति संबंधित नियमों, सही दस्तावेज़, स्पष्ट स्कैन और सत्यापन पर निर्भर करती है। यह गाइड स्वीकृति की गारंटी नहीं देती।':'Important: UIDAI acceptance depends on the applicable rules, correct document, clear scan and verification. This guide does not guarantee approval.'}</p>
       </section>
+
+      {relatedVideos.length > 0 && (
+        <section data-document-reveal className="doc-library-reveal mt-10 overflow-hidden rounded-[1.7rem] border border-amber-300/30 bg-gradient-to-br from-[#080f25] via-[#121c3b] to-[#24143d] p-5 shadow-[0_18px_55px_rgba(15,23,42,.22)] sm:p-7">
+          <div aria-hidden="true" className="pointer-events-none absolute" />
+          <div className="relative">
+            <div className="text-[9px] font-black uppercase tracking-[.2em] text-amber-300">{hi ? 'TANSHU ONLINE · लाइव प्रैक्टिकल ट्रेनिंग' : 'TANSHU ONLINE · LIVE PRACTICAL TRAINING'}</div>
+            <h2 className="mt-2 text-xl font-black leading-tight text-white sm:text-2xl">{hi ? 'अब पूरी प्रक्रिया वीडियो में देखकर सीखें' : 'See the Complete Process in a Practical Video'}</h2>
+            <p className="mt-2 max-w-3xl text-xs leading-6 text-slate-300 sm:text-sm">
+              {hi
+                ? 'डॉक्यूमेंट की जानकारी पढ़ने के बाद, UIDAI पोर्टल पर लाइव आवेदन, जरूरी दस्तावेज़ों की सूची और वास्तविक प्रैक्टिकल उदाहरण देखकर प्रक्रिया को और अच्छी तरह समझें। नीचे अपना वीडियो चुनें।'
+                : 'After reading the document guidance, see the live application flow, supporting-document list and practical examples on screen. Choose the video that helps you understand the process step by step.'}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2 text-[9px] font-bold text-cyan-100">
+              <span className="rounded-full border border-cyan-300/25 bg-cyan-300/10 px-3 py-1.5">{hi ? 'लाइव आवेदन डेमो' : 'Live application demo'}</span>
+              <span className="rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1.5">{hi ? 'डॉक्यूमेंट लिस्ट व प्रूफ' : 'Document list & proof'}</span>
+              <span className="rounded-full border border-fuchsia-300/25 bg-fuchsia-300/10 px-3 py-1.5">{hi ? 'स्टेप-बाय-स्टेप गाइड' : 'Step-by-step guidance'}</span>
+            </div>
+            <div className={`mt-6 grid items-stretch gap-4 ${relatedVideos.length > 1 ? 'sm:grid-cols-2' : 'sm:grid-cols-1'}`}>
+              {relatedVideos.map(video => {
+                const displayTitle = hi && video.hindiTitle ? video.hindiTitle : video.title;
+                const price = Number(video.price || 0);
+                const originalPrice = Number((video as any).originalPrice || 0);
+                const discountPercent = originalPrice > price ? Math.round((1 - price / originalPrice) * 100) : 0;
+                const description = hi
+                  ? ((video as any).hindiDescription || (video as any).aboutHi || video.description)
+                  : ((video as any).aboutEn || video.description);
+                return (
+                  <button key={video.id} type="button" onClick={() => onSelectVideo(video)} aria-label={`${displayTitle} — ₹${price}, ${hi ? 'विवरण देखें और खरीदें' : 'View details and buy'}`} className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-amber-200/70 bg-gradient-to-b from-white to-slate-50 text-left shadow-lg shadow-black/20 transition-all duration-500 hover:-translate-y-1.5 hover:border-amber-400 hover:shadow-2xl hover:shadow-amber-950/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300">
+                    <div className="relative aspect-video w-full overflow-hidden bg-slate-900">
+                      <img src={video.thumbnailUrl || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=640&q=80'} alt={displayTitle} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"/>
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/5 to-black/20"/>
+                      <span className="absolute left-2 top-2 rounded-md border border-amber-200/40 bg-slate-950/85 px-2 py-1 text-[8px] font-black tracking-wider text-amber-200">PREMIUM</span>
+                      {video.duration && <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded bg-black/80 px-2 py-1 text-[10px] font-mono font-semibold text-white"><Clock className="h-3 w-3 text-slate-300"/>{video.duration}</span>}
+                      <span className="absolute inset-0 grid place-items-center opacity-0 transition-opacity group-hover:opacity-100"><span className="grid h-11 w-11 place-items-center rounded-full border border-white/80 bg-slate-950/70 text-white shadow-xl backdrop-blur-sm"><Play className="ml-0.5 h-4 w-4 fill-current"/></span></span>
+                    </div>
+                    <div className="flex flex-1 flex-col p-4">
+                      <div className="mb-2 flex items-center justify-between gap-2 text-[9px] font-semibold text-slate-500"><span className="truncate">{video.instructor || 'Tanshu Online'}</span><span>{hi ? 'प्रैक्टिकल वीडियो' : 'PRACTICAL VIDEO'}</span></div>
+                      <h3 className="line-clamp-2 text-sm font-extrabold leading-snug text-slate-950 transition-colors group-hover:text-blue-700">{displayTitle}</h3>
+                      {description && <p className="mt-2 line-clamp-3 text-[10px] leading-relaxed text-slate-600">{description}</p>}
+                      <div className="mt-auto pt-4">
+                        <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-3">
+                          <span className="rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-black text-amber-900">₹{price} INR</span>
+                          {originalPrice > price && <span className="text-[10px] text-slate-400 line-through">₹{originalPrice}</span>}
+                          {discountPercent > 0 && <span className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-[9px] font-extrabold text-emerald-700">{discountPercent}% OFF</span>}
+                        </div>
+                        <span className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#8f1d37] via-[#a92b43] to-[#bd842b] px-4 py-3 text-xs font-extrabold text-white shadow-md transition-all duration-300 group-hover:shadow-lg">
+                          <Lock className="h-3.5 w-3.5 text-amber-300"/>
+                          {hi ? 'वीडियो देखें / खरीदें' : 'View Details / Buy Now'}
+                          <ArrowUpRight className="h-3.5 w-3.5"/>
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section data-document-reveal className="doc-library-reveal mt-8 flex flex-col items-start justify-between gap-4 rounded-[1.5rem] border border-emerald-300/25 bg-gradient-to-r from-emerald-950/50 to-slate-900 p-5 sm:flex-row sm:items-center sm:p-6">
         <div><p className="text-[9px] font-black tracking-[.2em] text-emerald-300">NEED HELP?</p><h2 className="mt-1 text-lg font-black text-slate-950">{hi?'दस्तावेज़ को लेकर कोई सवाल है?':'Need help understanding a document?'}</h2><p className="mt-1 text-xs text-slate-300">{hi?'Tanshu Online से WhatsApp पर संपर्क करें।':'Contact Tanshu Online on WhatsApp for guidance.'}</p></div>
