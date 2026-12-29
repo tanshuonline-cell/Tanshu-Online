@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowLeft, BookOpen, ExternalLink, Headphones, LockKeyhole, ShieldCheck } from 'lucide-react';
 
-type Props={guideId:string;apiBase:string;language:'hi'|'en';brandDp?:string|null;thumbnailUrl?:string|null;onLanguageChange:()=>void;onClose:()=>void};
+type Props={guideId:string;apiBase:string;language:'hi'|'en';brandDp?:string|null;thumbnailUrl?:string|null;onLanguageChange:()=>void;onClose:()=>void;verifiedContent?:ReactNode};
 const accessKey=(id:string)=>'pg_package_access_'+id;
 function pick(value:any,hi:boolean):string{
  if(Array.isArray(value))return String(value[hi?0:1]??value[0]??'');
@@ -14,7 +14,7 @@ function LinkList({items,hi}:{items:any[];hi:boolean}){
   return <li key={i}>{item.url?<a href={item.url} target="_blank" rel="noreferrer" style={{color:'#a8792f',fontWeight:650}}>{label} <ExternalLink size={13}/></a>:label}</li>;
  })}</ul>;
 }
-export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,onLanguageChange,onClose}:Props){
+export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,onLanguageChange,onClose,verifiedContent}:Props){
  const hi=language==='hi';
  const [access,setAccess]=useState<any>(null);
  const [busy,setBusy]=useState(true);
@@ -142,6 +142,7 @@ export default function VerifiedGuideReader({guideId,apiBase,language,brandDp,on
    </section>
   </div>
  </main>;
+ if(verifiedContent)return <>{verifiedContent}</>;
  return <main style={{background:'#f7f5f0',minHeight:'100vh',padding:'22px 16px 60px',color:'#172638'}}>
   <div style={{maxWidth:1050,margin:'0 auto'}}>
    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,flexWrap:'wrap',marginBottom:18}}>
