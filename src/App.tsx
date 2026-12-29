@@ -16,7 +16,6 @@ import { DigitalToolsFloatingBadge } from './components/DigitalToolsFloatingBadg
 import { TotalVisitorsCounter } from './components/TotalVisitorsCounter';
 import { ReadyToUseTools } from './components/ReadyToUseTools';
 import { MembershipPlansSection } from './components/MembershipPlansSection';
-import { LatestVideos } from './components/LatestVideos';
 import { AcademyHomePromos, AcademyPage } from './components/academy/AcademyExperience';
 import { AboutSection } from './components/AboutSection';
 import { Footer } from './components/Footer';
@@ -225,13 +224,11 @@ function AppContent() {
   const [activeTool, setActiveTool] = useState<ToolItem | null>(null);
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
   const [selectedScheme, setSelectedScheme] = useState<GovernmentScheme | null>(null);
-  const [selectedVideo, setSelectedVideo] = useState<VideoGuide | null>(null);
 
   // Hide the floating live pill whenever the visitor leaves the idle homepage
   // or opens any tool, video, service, scheme, or account workspace.
   useEffect(() => {
     const workspaceLabel = activeTool?.name
-      || (selectedVideo ? 'Video Player' : '')
       || (selectedScheme ? 'Government Scheme' : '')
       || (selectedServiceId ? 'Government Service' : '')
       || (customerAuthOpen ? 'Customer Login' : '')
@@ -248,7 +245,7 @@ function AppContent() {
         delete document.documentElement.dataset.tanshuActiveTool;
       }
     };
-  }, [activeTool, selectedVideo, selectedScheme, selectedServiceId, customerAuthOpen, currentPage]);
+  }, [activeTool, selectedScheme, selectedServiceId, customerAuthOpen, currentPage]);
 
   // Load public dynamic catalog updates if available
   useEffect(() => {
@@ -711,12 +708,6 @@ function AppContent() {
         {/* Membership follows the complete dynamic CSC & Cyber Cafe Toolkit. */}
         <MembershipPlansSection />
 
-
-        {/* Latest Videos & Tutorials Hub */}
-        <LatestVideos
-          selectedVideoModal={selectedVideo}
-          onCloseModal={() => setSelectedVideo(null)}
-        />
 
 
         {/* About TANSHU ONLINE & Privacy Mission */}
