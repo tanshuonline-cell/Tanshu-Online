@@ -36,6 +36,19 @@ const UIDAI_DOCUMENT_PDF_URL = 'https://backend.uidai.gov.in/get/files/media/doc
 const UIDAI_CARE_OF_RULE_URL = 'https://www.uidai.gov.in/images/The_Aadhaar_Enrolment_and_Update_Amendment_Regulations_2024_published_on_16_1_2024.pdf';
 const MY_AADHAAR_URL = 'https://myaadhaar.uidai.gov.in/';
 
+const resolveDocumentImageUrl = (raw?: string) => {
+  if (!raw) return '';
+  try {
+    const url = new URL(raw);
+    if (url.hostname === 'drive.google.com' || url.hostname === 'docs.google.com') {
+      const pathId = url.pathname.match(/\/file\/d\/([^/]+)/)?.[1];
+      const id = pathId || url.searchParams.get('id');
+      if (id) return 'https://drive.google.com/uc?export=view&id=' + encodeURIComponent(id);
+    }
+  } catch {}
+  return raw;
+};
+
 export const DocumentLibraryRoute: React.FC = () => {
   const { isHindi } = useLanguage();
   const { media } = useSiteMedia();
@@ -135,7 +148,7 @@ export const DocumentLibraryRoute: React.FC = () => {
         {documents.length ? documents.map((doc: DocumentSample, index: number) => <article key={doc.id} data-document-reveal className="doc-library-reveal grid items-center gap-5 rounded-[1.65rem] border border-white/10 bg-white/[.035] p-4 shadow-xl shadow-black/10 sm:gap-8 sm:p-6 lg:grid-cols-2">
           <div className={`mx-auto w-full max-w-[390px] ${index%2===1?'lg:order-2':''}`}>
             <div className="doc-library-float relative mx-auto aspect-[210/297] w-full overflow-hidden rounded-[1.1rem] border-[7px] border-white bg-white shadow-[0_22px_55px_rgba(0,0,0,.4)] sm:border-[10px]">
-              {doc.imageUrl ? <img src={doc.imageUrl} alt={docTitleOf(doc) || 'A4 document sample'} loading="lazy" className="h-full w-full object-contain"/> : <div className="flex h-full flex-col items-center justify-center gap-4 bg-gradient-to-b from-slate-50 to-slate-200 p-6 text-center text-slate-500"><FileImage size={48} strokeWidth={1.2}/><span className="text-xs font-black tracking-widest">A4 DOCUMENT PREVIEW</span><span className="text-[10px]">Admin will add the document sample image here</span></div>}
+              {doc.imageUrl ? <img src={resolveDocumentImageUrl(doc.imageUrl)} alt={docTitleOf(doc) || 'A4 document sample'} loading="lazy" className="h-full w-full object-contain"/> : <div className="flex h-full flex-col items-center justify-center gap-4 bg-gradient-to-b from-slate-50 to-slate-200 p-6 text-center text-slate-500"><FileImage size={48} strokeWidth={1.2}/><span className="text-xs font-black tracking-widest">A4 DOCUMENT PREVIEW</span><span className="text-[10px]">Admin will add the document sample image here</span></div>}
               <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-slate-950/85 px-3 py-1 text-[8px] font-black tracking-widest text-white">TANSHU ONLINE · SAMPLE</span>
             </div>
           </div>
