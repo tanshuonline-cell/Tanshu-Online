@@ -684,17 +684,17 @@ function AppContent() {
         {/* New expanded government services directory. Existing Quick Aadhaar/PAN component and its payment handlers remain unchanged below. */}
         <ExpandedGovernmentServices onContinue={openQuickGovernmentServiceFlow} onRestore={() => setRestoreFlowOpen(true)} />
 
-        {/* Editorial overview begins with Digital Services & Tools; the original nine-image Core Services section remains immediately below it. */}
+        {/* Editorial overview contains Digital Services & Tools and Learn & Grow; the old Core Services strip is intentionally omitted. */}
         <HomepageIntroOverview onOpenVideoLearning={() => navigateTo('videos', '/videos')} onOpenAcademy={() => navigateTo('academy', '/academy')} onOpenQuickGovernmentServices={() => document.getElementById('quick-aadhaar-pan')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} onRestoreDigitalSeva={() => setRestoreFlowOpen(true)} />
 
-        {/* Premium Guides is intentionally placed between Quick Government Services and Digital Seva Center. */}
+        {/* Premium Guides remains immediately below the Explore What's Possible overview. */}
         <HomepagePremiumGuidesSection />
 
         {/* Digital Seva Center is linked from Digital Services & Tools; Restore / Resume remains on that card. */}
 
         <HomepageCustomSections />
 
-        {/* Restored business services showcase: exact historical position between Digital Seva and CSC Toolkit. */}
+        {/* Preserved Build Your Business for the Digital World showcase and its existing demo flows. */}
         <BusinessServicesShowcase />
 
         {/* New academy entry immediately above the existing CSC toolkit. */}
