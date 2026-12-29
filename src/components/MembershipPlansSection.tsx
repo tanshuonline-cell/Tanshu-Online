@@ -39,7 +39,7 @@ export const MembershipPlansSection: React.FC = () => {
   const [selectedPlan, setSelectedPlan] = useState<(typeof plans)[number] | null>(null);
 
   return (
-    <section id="membership" className="membership-section scroll-mt-24 border-y border-slate-200 bg-slate-950 px-4 py-8 text-white sm:px-6 sm:py-12 lg:px-8" aria-labelledby="membership-title">
+    <section id="membership" className="membership-section scroll-mt-24 border-y border-slate-200 bg-slate-950 px-4 py-6 text-white sm:px-6 sm:py-9 lg:px-8" aria-labelledby="membership-title">
       <style>{`
         @keyframes membership-water-shimmer {
           0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; }
@@ -165,7 +165,7 @@ export const MembershipPlansSection: React.FC = () => {
         }
       `}</style>
       <div className="mx-auto max-w-7xl">
-        <div className="mx-auto mb-5 max-w-2xl text-center">
+        <div className="mx-auto mb-4 max-w-2xl text-center">
           <p className="text-xs font-extrabold uppercase tracking-[.2em] text-amber-300">TANSHU ONLINE · MEMBER ACCESS</p>
           <h2 id="membership-title" className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">Membership Plans · सदस्यता प्लान</h2>
           <p className="mt-3 text-sm leading-relaxed text-slate-300">
@@ -175,7 +175,7 @@ export const MembershipPlansSection: React.FC = () => {
 
         <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
           {plans.map((plan) => (
-            <article key={plan.code} className={`membership-card relative flex w-[82vw] max-w-[310px] shrink-0 snap-start flex-col rounded-2xl border p-4 pt-10 text-slate-900 shadow-lg sm:w-auto sm:max-w-none sm:p-5 sm:pt-11 ${plan.theme}`}>
+            <article key={plan.code} className={`membership-card relative flex w-[82vw] max-w-[310px] shrink-0 snap-start flex-col rounded-2xl border p-3.5 pt-9 text-slate-900 shadow-lg sm:w-auto sm:max-w-none sm:p-4 sm:pt-10 ${plan.theme}`}>
               {plan.popular && <span className="absolute left-1/2 top-2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/80 bg-sky-800 px-4 py-1.5 text-[11px] font-black uppercase tracking-wider text-white shadow-lg ring-1 ring-sky-300/70">Popular plan</span>}
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-xl font-black tracking-wide">{plan.name}</h3>
@@ -186,7 +186,7 @@ export const MembershipPlansSection: React.FC = () => {
                 <span className="text-3xl font-black">₹{plan.price}</span>
                 <span className="ml-2 text-xs font-semibold text-slate-600">/ {plan.duration}</span>
               </div>
-              <ul className="my-5 flex-1 space-y-2.5">
+              <ul className="my-4 flex-1 space-y-2">
                 {plan.tools.map((tool) => (
                   <li key={tool} className="flex items-start gap-2 text-sm text-slate-700">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
@@ -194,7 +194,7 @@ export const MembershipPlansSection: React.FC = () => {
                   </li>
                 ))}
               </ul>
-              <button type="button" onClick={() => setSelectedPlan(plan)} className={`membership-cta inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-extrabold text-white ${plan.button}`}>
+              <button type="button" onClick={() => setSelectedPlan(plan)} className={`membership-cta inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-extrabold text-white ${plan.button}`}>
                 Preview {plan.name} <ArrowRight className="h-4 w-4 tanshu-cta-arrow" />
               </button>
             </article>
