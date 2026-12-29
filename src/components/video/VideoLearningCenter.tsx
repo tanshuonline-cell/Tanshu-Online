@@ -164,7 +164,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                 actionLabel={isHindi ? 'अभी खोलें' : 'OPEN NOW'}
                 onClick={() => { window.history.pushState({}, '', '/document-library' + window.location.search); window.dispatchEvent(new PopStateEvent('popstate')); }}
               />
-              <div data-vlc-video-reveal className="vlc-video-reveal flex justify-center rounded-2xl border border-amber-300/30 bg-white/[.06] p-2.5 shadow-2xl shadow-black/20 sm:p-3">
+              <div data-vlc-video-reveal className="vlc-video-reveal flex justify-center">
                 <FreeIntroVideoCard video={introVideo} />
               </div>
               <GuideTeaserCard
