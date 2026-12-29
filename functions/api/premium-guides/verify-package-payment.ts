@@ -10,6 +10,8 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}):Pro
  if(!allowedOrigin(origin))return reply({success:false,error:'Origin not allowed.'},403,origin);
  const db=env.PREMIUM_GUIDES_DB;
  if(!db)return reply({success:false,error:'Premium Guides database is unavailable.'},503,origin);
+ try{await db.prepare('SELECT customer_name,terms_policy_version,refund_policy_version FROM premium_guide_package_orders LIMIT 1').first();}
+ catch{return reply({success:false,code:'PREVIEW_MIGRATION_REQUIRED',error:'Premium Guides Preview database migration 0033 is required before payment verification.'},503,origin);}
  const secret=String(env.ADMIN_SECRET_TOKEN||'');
  if(!secret||secret.includes('YOUR_'))return reply({success:false,error:'Secure access-token signing is not configured.'},503,origin);
  if(!cashfreeConfigured(env)||!cashfreeEnvironment(env))return reply({success:false,error:'Cashfree credentials or branch-matched environment are not configured. Verification is disabled.'},503,origin);
