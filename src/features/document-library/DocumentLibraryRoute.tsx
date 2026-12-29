@@ -32,7 +32,8 @@ const DEFAULT_TOPICS: DocumentTopic[] = [
 ];
 
 const UIDAI_DOCUMENTS_URL = 'https://uidai.gov.in/en/enrolment-and-updates';
-const UIDAI_DOCUMENT_PDF_URL = 'https://uidai.gov.in/images/commdoc/valid_documents_list.pdf';
+const UIDAI_DOCUMENT_PDF_URL = 'https://backend.uidai.gov.in/get/files/media/document/2026-06/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf';
+const UIDAI_CARE_OF_RULE_URL = 'https://www.uidai.gov.in/images/The_Aadhaar_Enrolment_and_Update_Amendment_Regulations_2024_published_on_16_1_2024.pdf';
 const MY_AADHAAR_URL = 'https://myaadhaar.uidai.gov.in/';
 
 export const DocumentLibraryRoute: React.FC = () => {
@@ -73,6 +74,11 @@ export const DocumentLibraryRoute: React.FC = () => {
   const textOf = (doc: DocumentSample) => hi ? (doc.hindiDescription || doc.description) : doc.description;
   const docTitleOf = (doc: DocumentSample) => hi ? (doc.hindiTitle || doc.title) : doc.title;
   const documents = Array.isArray(selected.documents) ? selected.documents : [];
+  const officialNote = selected.id === 'co-update'
+    ? (hi ? 'UIDAI के 2024 नियमों के अनुसार C/o विवरण address का वैकल्पिक हिस्सा है और केवल C/o नाम के लिए अलग supporting document आवश्यक नहीं है। लेकिन मूल address update के लिए लागू PoA नियम जाँचें।' : 'Under UIDAI’s 2024 regulations, C/o is an optional part of the address and no separate supporting document is required for the C/o name itself. The underlying address update must still meet the applicable PoA requirements.')
+    : selected.id === 'father-name-update'
+      ? (hi ? 'UIDAI के अनुसार वयस्क के parent/spouse संबंधी विवरण आंतरिक उपयोग के लिए दर्ज हो सकते हैं; C/o address का हिस्सा है। इसे हर मामले में अलग standalone “Father Name” field update न मानें। अपने exact case की पुष्टि UIDAI से करें।' : 'UIDAI describes parent/spouse relationship details for adults as internal information; C/o belongs to the address. Do not assume every “Father Name” request is a separate standalone field update. Confirm the exact case with UIDAI.')
+      : '';
 
   return <div className="min-h-screen overflow-hidden bg-[#080d1c] text-white">
     <style>{`
@@ -122,6 +128,7 @@ export const DocumentLibraryRoute: React.FC = () => {
       <section className="doc-library-reveal relative mt-10 overflow-hidden rounded-[1.75rem] border border-cyan-200/20 bg-gradient-to-r from-cyan-950/45 via-slate-900/80 to-fuchsia-950/40 p-5 sm:p-7" data-document-reveal>
         <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[9px] font-black tracking-[.2em] text-cyan-300">{hi ? 'आपकी चुनी हुई गाइड' : 'YOUR SELECTED GUIDE'}</p><h2 className="mt-1 text-2xl font-black text-white sm:text-3xl">{titleOf(selected)}</h2></div><span className="rounded-full border border-emerald-300/30 bg-emerald-300/10 px-3 py-1.5 text-[9px] font-extrabold text-emerald-200"><ShieldCheck size={12} className="mr-1 inline"/> UIDAI-REFERENCED</span></div>
         {introOf(selected) && <p className="mt-4 max-w-4xl whitespace-pre-line text-sm leading-7 text-slate-200">{introOf(selected)}</p>}
+        {officialNote && <div className="mt-4 rounded-xl border border-amber-300/30 bg-amber-300/[.07] p-4 text-xs leading-6 text-amber-100"><strong className="font-black">{hi?'UIDAI का जरूरी नियम:':'Important UIDAI rule:'}</strong> {officialNote} <a href={UIDAI_CARE_OF_RULE_URL} target="_blank" rel="noopener noreferrer" className="ml-1 inline-flex items-center gap-1 font-extrabold underline underline-offset-2">{hi?'आधिकारिक नियम देखें':'View official regulation'} <ExternalLink size={11}/></a></div>}
       </section>
 
       <section className="mt-8 space-y-7">
