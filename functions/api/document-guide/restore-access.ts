@@ -1,5 +1,5 @@
-import { cashfreeOrdersBase, documentGuideJson, getDocumentGuideCashfreeSnapshot, normalizeDocumentGuideName, normalizeDocumentGuidePhone } from '../../_lib/documentGuidePayment';
-interface Env { DB?: any; CASHFREE_APP_ID?: string; CASHFREE_SECRET_KEY?: string; CASHFREE_ENVIRONMENT?: string; }
+import { cashfreeOrdersBase, documentGuideJson, getDocumentGuideCashfreeSnapshot, normalizeDocumentGuideName, normalizeDocumentGuidePhone, signDocumentGuideSession } from '../../_lib/documentGuidePayment';
+interface Env { DB?: any; CASHFREE_APP_ID?: string; CASHFREE_SECRET_KEY?: string; CASHFREE_ENVIRONMENT?: string; ADMIN_SECRET_TOKEN?: string; }
 export async function onRequestPost({ request, env }: { request: Request; env: Env }): Promise<Response> {
   try {
     const body = await request.json().catch(() => ({})) as any;
@@ -9,7 +9,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     const name = normalizeDocumentGuideName(body.customerName);
     const orderId = String(body.orderId || '').trim();
     if (!['list_orders', 'restore_by_order'].includes(action) || !['address-update', 'father-name-update', 'co-update'].includes(guideId) || phone.length !== 10 || !name || (action === 'restore_by_order' && (!orderId || orderId.length > 64))) return documentGuideJson({ success: false, error: 'Enter the same customer name and registered 10-digit mobile number, and select the guide.' }, 400);
-    if (!env.DB || !env.CASHFREE_APP_ID || !env.CASHFREE_SECRET_KEY) return documentGuideJson({ success: false, error: 'Secure payment restoration is temporarily unavailable.' }, 503);
+    if (!env.DB || !env.CASHFREE_APP_ID || !env.CASHFREE_SECRET_KEY || !env.ADMIN_SECRET_TOKEN) return documentGuideJson({ success: false, error: 'Secure payment restoration is temporarily unavailable.' }, 503);
     const normalized = name.toLocaleLowerCase('en-IN');
     const found = await env.DB.prepare(`SELECT * FROM document_guide_payment_orders WHERE customer_phone=? AND guide_id=? AND customer_name_normalized=? ${action === 'restore_by_order' ? 'AND order_id=?' : ''} ORDER BY created_at DESC LIMIT 30`)
       .bind(...(action === 'restore_by_order' ? [phone, guideId, normalized, orderId] : [phone, guideId, normalized])).all();
@@ -35,7 +35,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     if (action === 'restore_by_order') {
       const paid = orders.find(item => item.orderId === orderId && item.status === 'PAID_CONFIRMED');
       if (!paid) return documentGuideJson({ success: false, authorized: false, orders, error: 'Cashfree has not confirmed this order as paid. No access was restored.' }, 409);
-      return documentGuideJson({ success: true, authorized: true, guideId, receipt: paid.receipt, message: 'Cashfree payment re-verified and lifetime guide access restored.' });
+      const session = await signDocumentGuideSession(phone, guideId, env.ADMIN_SECRET_TOKEN || '');\n      const response = documentGuideJson({ success: true, authorized: true, guideId, receipt: paid.receipt, message: 'Cashfree payment re-verified and lifetime guide access restored.' });\n      response.headers.append('Set-Cookie', `tanshu_document_guide_${guideId}_access=${session}; Path=/api/document-guide; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`);\n      return response;
     }
     return documentGuideJson({ success: true, orders });
   } catch (error) {
