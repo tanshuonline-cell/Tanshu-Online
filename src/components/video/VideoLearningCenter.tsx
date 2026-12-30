@@ -155,7 +155,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
               <div className="vlc-web-corner vlc-web-right" />
               <div className="absolute inset-x-1/4 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/40 to-transparent" />
             </div>
-            <div className="relative grid grid-cols-1 items-center gap-4 grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] sm:items-center sm:gap-5">
+            <div className="relative grid grid-cols-2 items-start gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] sm:items-center sm:gap-5">
               <GuideTeaserCard
                 side="left"
                 image={media['vlc-guide:documents']?.imageUrl}
