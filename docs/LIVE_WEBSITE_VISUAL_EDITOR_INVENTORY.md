@@ -60,5 +60,17 @@ This inventory is conservative. A section is not marked fully editable merely be
 - **Mapped to existing draft/publish APIs:** Homepage content fields and site-media asset records.
 - **Mapped to dedicated managers/APIs:** VLC, Academy, Premium Guides, Contact/Access, CSP membership/tools, Digital Seva and protected document flows.
 - **Not yet mapped to safe inline adapters:** Header/footer code-defined text, navigation labels/translations, Government Services/Schemes code-defined catalogs, legal-page copy, and several homepage/custom section details.
-- **Not yet implemented:** Visual Editor tab, actual-site canvas, stable element identifiers, selection bridge, contextual field panels, draft preview integration, undo/reset, and publish confirmation.
+- **Implemented in PR #218 (first vertical slice):** Independent Admin tab, actual-site iframe canvas, desktop/mobile viewport sizing, Edit/Normal modes, stable identifier and click-selection for Homepage Hero image, contextual image URL editor, existing site-media draft/publish adapter, signed draft preview token, and publish confirmation.
+- **Not yet implemented:** Inline adapters for all remaining text/images/buttons/sections and routes; selection identifiers for other elements; undo/history/reset; comprehensive route coverage and end-to-end browser QA.
 - Therefore this audit does not claim complete visual-edit coverage or a working Visual Editor.
+
+## PR #218 first-slice implementation record
+- Branch: `feature/live-website-visual-editor-2026-12-31`.
+- PR: https://github.com/tanshuonline-cell/Tanshu-Online/pull/218 (Draft; stacked on the Media Studio branch).
+- New component: `src/components/admin/LiveWebsiteVisualEditor.tsx`.
+- Isolated Admin integration: new `visual-editor` tab in `AdminDashboard.tsx`; existing Homepage Editor and Media Studio components remain separately mounted and unchanged internally.
+- Initial stable marker: `data-visual-editor-key="homepage.hero.image"` in `Hero.tsx`.
+- Adapter: existing `/api/site-media` only, key `homepage.hero`; save preserves the other existing properties on that asset.
+- Preview: existing signed `preview-token` action and `?mediaPreview=1&previewToken=...` route.
+- Current scope is deliberately limited to the Homepage Hero image. It is not full website coverage and must not be presented as such.
+- Check-runs queried for the current head SHA returned zero runs at audit time. Browser QA has not been performed. Do not merge until CI and user preview testing pass.
