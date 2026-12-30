@@ -14,7 +14,7 @@ const GUIDE_PRICES: Record<GuideId, number> = { 'address-update': 29, 'father-na
 
 const resolveDocumentImageUrl = (raw?: string) => {
   if (!raw) return '';
-  try { const url = new URL(raw); if (url.hostname === 'drive.google.com' || url.hostname === 'docs.google.com') { const id = url.pathname.match(/\\/file\\/d\\/([^/]+)/)?.[1] || url.searchParams.get('id'); if (id) return 'https://drive.google.com/uc?export=view&id=' + encodeURIComponent(id); } } catch {}
+  try { const url = new URL(raw); if (url.hostname === 'drive.google.com' || url.hostname === 'docs.google.com') { const id = url.pathname.split('/').filter(Boolean)[2] || url.searchParams.get('id'); if (id) return 'https://drive.google.com/uc?export=view&id=' + encodeURIComponent(id); } } catch {}
   return raw;
 };
 
