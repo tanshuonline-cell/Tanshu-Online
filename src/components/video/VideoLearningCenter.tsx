@@ -174,6 +174,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
               <span aria-hidden="true" className="vlc-connector vlc-connector-right"><span /></span>
               <GuideTeaserCard
                 side="left"
+                isHindi={isHindi}
                 image={media['vlc-guide:documents']?.imageUrl}
                 title={isHindi ? 'दस्तावेज़ के अनुसार गाइड' : 'Document-Based Guide'}
                 
@@ -184,6 +185,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
               </div>
               <GuideTeaserCard
                 side="right"
+                isHindi={isHindi}
                 image={media['vlc-guide:steps']?.imageUrl}
                 title={isHindi ? (media['vlc-guide:steps']?.hindiTitle || 'Step-by-Step Guide') : (media['vlc-guide:steps']?.title || 'Step-by-Step Guide')}
                 description={isHindi ? (media['vlc-guide:steps']?.hindiDescription || 'आवेदन की पूरी प्रक्रिया आसान भाषा में') : (media['vlc-guide:steps']?.description || 'Understand the complete application process')}
