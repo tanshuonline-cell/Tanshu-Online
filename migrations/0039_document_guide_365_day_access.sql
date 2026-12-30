@@ -1,6 +1,8 @@
 -- 0039_document_guide_365_day_access.sql
--- Preview-first: enforce a fixed 365-day access period from verified payment time.
--- Apply ONLY to the dedicated Preview D1 database before deploying this code.
+-- Enforce a fixed 365-day access period from verified payment time.
+-- Preview first. Apply to a target D1 database only after verifying that 0036 is present
+-- and that expires_at is absent; never re-run this migration once the column exists.
+-- Production application is part of the approved release procedure.
 
 ALTER TABLE customer_document_guide_access
   ADD COLUMN expires_at TEXT;
