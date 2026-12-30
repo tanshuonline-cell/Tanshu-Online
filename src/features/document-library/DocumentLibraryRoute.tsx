@@ -115,6 +115,25 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
     update(); window.addEventListener('scroll', update, { passive: true });
     return () => window.removeEventListener('scroll', update);
   }, []);
+  useEffect(() => {
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('.doc-library-reveal'));
+    if (!sections.length) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      sections.forEach(section => section.classList.add('is-page-visible'));
+      return;
+    }
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-page-visible');
+        observer.unobserve(entry.target);
+      }
+    }), { threshold: 0, rootMargin: '0px 0px -6% 0px' });
+    sections.forEach(section => observer.observe(section));
+    return () => {
+      observer.disconnect();
+      sections.forEach(section => section.classList.remove('is-page-visible'));
+    };
+  }, []);
   useEffect(() => { smoothScrollTo(0, 850); }, []);
   const scrollToBottom = () => smoothScrollToElement('document-library-bottom', 1250, 'end');
   const closeGuideCheckout = () => {
@@ -159,7 +178,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
   return <div className="min-h-screen overflow-x-clip bg-[#f4f6fa] text-slate-900">
     <style>{`
       html{scroll-behavior:smooth}
-      .doc-library-reveal{animation:doc-guide-rise .65s ease both}
+      .doc-library-reveal{opacity:0;transform:translate3d(0,22px,0);transition:opacity 1.05s cubic-bezier(.2,.75,.25,1),transform 1.05s cubic-bezier(.2,.75,.25,1)}.doc-library-reveal.is-page-visible{opacity:1;transform:translate3d(0,0,0)}.doc-library-reveal.is-page-visible svg{animation:doc-library-icon-arrive .68s cubic-bezier(.2,.8,.2,1) both}@keyframes doc-library-icon-arrive{0%{opacity:0;transform:translateY(7px) scale(.72) rotate(-10deg)}70%{opacity:1;transform:translateY(-1px) scale(1.08) rotate(2deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
       .doc-library-grid{isolation:isolate;background-color:#fffaf3;background-image:linear-gradient(rgba(190,160,125,.105) 1px,transparent 1px),linear-gradient(90deg,rgba(190,160,125,.105) 1px,transparent 1px);background-size:10px 10px}
       .doc-library-grid::before,.doc-library-grid::after{content:"";position:absolute;width:220px;height:220px;border:1px solid; border-radius:9999px;pointer-events:none;z-index:0}
       .doc-library-grid::before{left:-80px;bottom:-120px;border-color:rgba(56,189,248,.32)}
@@ -167,7 +186,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
       .doc-audio-wave{height:5px;animation:doc-audio-pulse .72s ease-in-out infinite alternate}
       @keyframes doc-audio-pulse{from{height:5px;opacity:.55}to{height:19px;opacity:1}}
       @keyframes doc-guide-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
-      @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.doc-library-reveal,.doc-audio-wave{animation:none}.doc-audio-wave{height:8px}}
+      @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.doc-library-reveal,.doc-library-reveal.is-page-visible{opacity:1;transform:none;transition:none}.doc-library-reveal.is-page-visible svg,.doc-audio-wave{animation:none}.doc-audio-wave{height:8px}}
     `}</style>
     <header id="document-library-top" className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
