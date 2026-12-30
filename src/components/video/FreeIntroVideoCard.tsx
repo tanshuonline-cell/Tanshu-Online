@@ -16,7 +16,7 @@ export const FreeIntroVideoCard:React.FC<{video:Intro;variant?:CardVariant}>=({v
       <div className={compact?"relative aspect-video overflow-hidden rounded-xl bg-slate-950":"relative min-h-0 flex-[1.8] overflow-hidden rounded-[.95rem] bg-slate-950"}>
         <img src={thumb} alt="" className="absolute inset-0 h-full w-full object-cover object-top" loading="lazy"/>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-slate-950/75 to-transparent"/>
-        <button type="button" onClick={()=>setPlaying(true)} aria-label="Play free intro video" className="absolute inset-0 z-[1] grid place-items-center rounded-[.95rem]"><span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-white/90 bg-gradient-to-br from-emerald-400 to-emerald-700 text-white shadow-[0_10px_35px_rgba(0,0,0,.4)]"><Play className="ml-1 h-5 w-5 fill-current"/></span></button>
+        <button type="button" onClick={()=>setPlaying(true)} aria-label="Play free intro video" className="vlc-intro-play-button absolute inset-0 z-[1] grid place-items-center rounded-[.95rem]"><span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-white/90 bg-gradient-to-br from-emerald-400 to-emerald-700 text-white shadow-[0_10px_35px_rgba(0,0,0,.4)]"><Play className="ml-1 h-5 w-5 fill-current"/></span></button>
         {video.duration&&<span className="absolute bottom-2 right-2 rounded bg-black/80 px-2 py-1 font-mono text-[10px] text-white">{video.duration}</span>}
       </div>
       <div className={compact?"flex flex-col items-center px-1 pb-1 pt-2 text-center":"flex flex-[1] flex-col items-center justify-center px-1 pb-1 pt-3 text-center"}>
