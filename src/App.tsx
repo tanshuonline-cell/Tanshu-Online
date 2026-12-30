@@ -105,7 +105,10 @@ function AppContent() {
   }, [currentPage]);
 
   const [selectedDetailVideo, setSelectedDetailVideo] = useState<VideoGuide | null>(null);
-  const [documentGuideReturnPath, setDocumentGuideReturnPath] = useState<string | null>(null);
+  const [documentGuideReturnPath, setDocumentGuideReturnPath] = useState<string | null>(() => {
+    const returnTo = new URLSearchParams(window.location.search).get('returnTo');
+    return returnTo?.startsWith('/document-library') ? returnTo : null;
+  });
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
   const [adminCopyAllowed, setAdminCopyAllowed] = useState(false);
   const [paymentReturnNotice, setPaymentReturnNotice] = useState<{ type: 'success' | 'warning'; message: string } | null>(null);
