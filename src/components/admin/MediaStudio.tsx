@@ -27,17 +27,14 @@ const MEDIA_SEARCH_ALIASES:Record<string,string[]> = {
   'logo.homepage.header':['Main Tanshu Online Logo','Tanshu Online Main Logo','Website Header Logo'],
   'logo.digital-seva.header':['Digital Seva Center Logo','Digital Seva Homepage Logo'],
   'logo.digital-seva.receipt':['Digital Seva Customer Submission Receipt Logo','Digital Seva Admin Application Slip Logo'],
+  'logo.digital-seva.completion':['Digital Seva Completion Receipt Logo','Digital Seva Completed Work PDF Logo'],
   'logo.digital-seva.admin':['Digital Seva Admin Page Logo','Digital Seva Booking Admin Header Logo'],
+  'logo.admin.dashboard':['Admin Dashboard Logo','Main Admin Logo'],
+  'logo.video.receipt':['Video Learning Center Receipt Logo','VLC Payment Receipt Logo'],
   'brand.footer-logo':['Footer Brand Logo','Website Footer Wordmark Logo'],
   'brand.digital-seva':['Digital Seva Center Profile Photo','Digital Seva Homepage Entry Card Photo'],
-  'logo.digital-seva.completion':['Digital Seva Completion Receipt Logo','Digital Seva Completed Work PDF Logo'],
-  'logo.digital-seva.header':['Digital Seva Center Logo','Digital Seva Homepage Logo'],
-  'logo.video.receipt':['Video Learning Center Receipt Logo','VLC Payment Receipt Logo'],
-  'logo.homepage.header':['Main Tanshu Online Logo','Tanshu Online Main Logo','Website Header Logo'],
-  'logo.admin.dashboard':['Admin Dashboard Logo','Main Admin Logo'],
-  'logo.digital-seva.completion':['Digital Seva Completion Form Logo','Digital Seva Completion Receipt'],
-  'logo.admin.dashboard':['Admin Dashboard Logo','Main Admin Logo'],
-  'logo.video.receipt':['Video Learning Center Receipt Logo','VLC Payment Receipt Logo']
+  'brand.header':['Header Profile Photo','Website Header Profile Image'],
+  'brand.footer':['Footer Profile Photo','Website Footer Profile Image']
 };
 
 
