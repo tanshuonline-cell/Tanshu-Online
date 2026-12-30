@@ -25,10 +25,10 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:stri
     {side==='left' ? (
       <div className="relative z-[1] flex min-h-0 flex-1 flex-col px-1 pb-1 pt-3">
         <div className="grid grid-cols-4 gap-1" aria-label="Four document guidance options">
-          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[7px] font-black leading-tight text-rose-800">ADDRESS</span>
-          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[6.5px] font-black leading-tight text-rose-800">FATHER / HUSBAND</span>
-          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[7px] font-black leading-tight text-rose-800">C/O</span>
-          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-amber-200 bg-amber-50 px-0.5 text-center text-[7px] font-black leading-tight text-amber-900">ALL DOCS</span>
+          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[7px] font-black leading-tight text-rose-800">ADDRESS UPDATE</span>
+          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[6.5px] font-black leading-tight text-rose-800">FATHER / HUSBAND NAME</span>
+          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[7px] font-black leading-tight text-rose-800">C/O UPDATE</span>
+          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-amber-200 bg-amber-50 px-0.5 text-center text-[7px] font-black leading-tight text-amber-900">ALL DOCUMENT LIST</span>
         </div>
         <h3 className="mt-2.5 text-center text-[13px] font-extrabold leading-snug text-slate-950">{title}</h3>
         <p className="mt-2 rounded-xl border border-amber-200/90 bg-gradient-to-r from-amber-50 via-white to-rose-50 px-2.5 py-2.5 text-[9px] font-medium leading-[1.55] text-slate-700 shadow-[inset_3px_0_0_rgba(217,119,6,.55)]">{description}</p>
@@ -168,7 +168,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
               <GuideTeaserCard
                 side="left"
                 image={media['vlc-guide:documents']?.imageUrl}
-                title={isHindi ? '3 अपडेट तरीके और सभी दस्तावेज़ों की सूची' : '3 Update Methods & All Document List'}
+                title={isHindi ? '3 डॉक्यूमेंट अपडेट तरीके और सभी दस्तावेज़ों की सूची' : '3 Document Update Methods & All Document List'}
                 description={isHindi ? 'एड्रेस, पिता / पति के नाम और C/O अपडेट के तीन रियल मेथड देखें। साथ में सही सपोर्टिंग दस्तावेज़ों की पूरी सूची समझें।' : 'Explore three practical methods for Address, Father / Husband Name and C/O updates, plus the All Document List to choose the right supporting documents.'}
                 onAction={openDocumentLibrary}
               />
