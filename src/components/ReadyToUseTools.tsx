@@ -54,7 +54,7 @@ export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
             {isHindi?(media['homepage.section-headings']?.readyTools?.hindiTitle||'TANSHU ONLINE LAB'):(media['homepage.section-headings']?.readyTools?.title||'TANSHU ONLINE LAB')}
           </h2>
           <p data-visual-editor-key="homepage.heading.ready-tools-subtitle" className="mt-2 text-sm font-extrabold tracking-wide text-amber-100 sm:text-base">
-            {isHindi?(media['homepage.section-headings']?.readyToolsSubtitle?.hindiTitle||'सभी सात CSC और साइबर कैफे टूल्स देखें'):(media['homepage.section-headings']?.readyToolsSubtitle?.title||'Explore All Seven CSC &amp; Cyber Cafe Tools')}
+            {isHindi?(media['homepage.section-headings']?.readyToolsSubtitle?.hindiTitle||'सभी सात CSC और साइबर कैफे टूल्स देखें'):(media['homepage.section-headings']?.readyToolsSubtitle?.title||'Explore All Seven CSC & Cyber Cafe Tools')}
           </p>
           <p data-visual-editor-key="homepage.heading.ready-tools-description" className="mx-auto mt-1 max-w-2xl text-xs leading-5 text-stone-300 sm:text-sm">
             {isHindi?(media['homepage.section-headings']?.readyToolsDescription?.hindiTitle||'डिजिटल सेवा, साइबर कैफे और दस्तावेज़ के जरूरी टूल्स — एक ही जगह।'):(media['homepage.section-headings']?.readyToolsDescription?.title||'Essential digital service, cyber cafe and document tools — all in one place.')}
