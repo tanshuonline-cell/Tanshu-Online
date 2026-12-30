@@ -106,6 +106,25 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
 
   useEffect(() => { void loadProtectedGuide(selectedId); }, [selectedId, loadProtectedGuide]);
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const action = params.get('vlc_action');
+    if (!action) return;
+    params.delete('vlc_action');
+    const cleanedQuery = params.toString();
+    window.history.replaceState({}, '', window.location.pathname + (cleanedQuery ? '?' + cleanedQuery : '') + window.location.hash);
+    if (action === 'pay') {
+      const frame = window.requestAnimationFrame(() => smoothScrollToElement('document-library-topic-choices', 950));
+      return () => window.cancelAnimationFrame(frame);
+    }
+    if (action === 'guide' || action === 'questions') {
+      pendingTopicScrollRef.current = true;
+      pendingLockedGuideScrollRef.current = action === 'guide';
+      pendingCustomerQuestionScrollRef.current = action === 'questions';
+      setSelectedId('address-update');
+      setTopicSelectionVersion(version => version + 1);
+    }
+  }, []);
+  useEffect(() => {
     if (!pendingTopicScrollRef.current && !pendingCustomerQuestionScrollRef.current) return;
     const targetId = pendingCustomerQuestionScrollRef.current ? 'document-library-customer-questions' : pendingLockedGuideScrollRef.current ? 'document-library-guide-preview' : 'document-library-selected-guide';
     pendingTopicScrollRef.current = false;
@@ -270,7 +289,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
         </div>
       </section>
 
-      <section className="relative mt-8">
+      <section id="document-library-topic-choices" className="relative mt-8">
         <div className="mb-5 rounded-2xl border border-slate-200 bg-gradient-to-r from-white via-amber-50 to-rose-50 p-4 shadow-[0_10px_30px_rgba(15,23,42,.08)] sm:p-5">
           <div className="flex flex-wrap items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl border border-amber-300 bg-white text-amber-700 shadow-sm"><FileText size={19}/></span><div className="min-w-0 flex-1"><p className="text-[9px] font-black tracking-[.2em] text-rose-700">{hi?'अपनी जरूरत के अनुसार गाइड चुनें':'CHOOSE THE RIGHT GUIDANCE'}</p><h2 className="mt-1 text-xl font-black tracking-tight text-slate-950 sm:text-2xl">{hi?'आप किस प्रकार का अपडेट करना चाहते हैं?':'What do you need help updating?'}</h2></div><span className="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-[9px] font-extrabold text-emerald-700">{hi?'3 स्टेप-बाय-स्टेप गाइड':'3 STEP-BY-STEP GUIDES'}</span></div>
           <div className="mt-3 h-1 overflow-hidden rounded-full bg-slate-200"><div className="h-full w-1/3 rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-500"/></div>
