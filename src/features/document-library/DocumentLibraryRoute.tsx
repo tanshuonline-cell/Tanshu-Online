@@ -83,7 +83,13 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
 
   return <div className="min-h-screen overflow-x-clip bg-[#f4f6fa] text-slate-900">
     <style>{`
-       .doc-library-reveal{animation:doc-guide-rise .65s ease both}\n      .doc-audio-wave{height:5px;animation:doc-audio-pulse .72s ease-in-out infinite alternate}\n      @keyframes doc-audio-pulse{from{height:5px;opacity:.55}to{height:19px;opacity:1}}
+      .doc-library-reveal{animation:doc-guide-rise .65s ease both}
+      .doc-library-grid{isolation:isolate;background-color:#fffaf3;background-image:linear-gradient(rgba(190,160,125,.105) 1px,transparent 1px),linear-gradient(90deg,rgba(190,160,125,.105) 1px,transparent 1px);background-size:10px 10px}
+      .doc-library-grid::before,.doc-library-grid::after{content:"";position:absolute;width:220px;height:220px;border:1px solid; border-radius:9999px;pointer-events:none;z-index:0}
+      .doc-library-grid::before{left:-80px;bottom:-120px;border-color:rgba(56,189,248,.32)}
+      .doc-library-grid::after{right:-80px;top:-120px;border-color:rgba(244,114,182,.30)}
+      .doc-audio-wave{height:5px;animation:doc-audio-pulse .72s ease-in-out infinite alternate}
+      @keyframes doc-audio-pulse{from{height:5px;opacity:.55}to{height:19px;opacity:1}}
       @keyframes doc-guide-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
       @media(prefers-reduced-motion:reduce){.doc-library-reveal,.doc-audio-wave{animation:none}.doc-audio-wave{height:8px}}
     `}</style>
@@ -97,7 +103,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
     <main className="relative mx-auto max-w-7xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
       <section className="doc-library-reveal doc-library-grid relative overflow-hidden rounded-[2rem] border border-rose-200 bg-[#fffaf3] p-6 text-center shadow-[0_20px_65px_rgba(36,43,58,.14)] sm:p-10">
         <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-500"/>
-        <div className="relative mx-auto max-w-4xl"><div className="inline-flex items-center gap-2 rounded-full border border-rose-300 bg-white px-3 py-1.5 text-[9px] font-extrabold tracking-[.18em] text-rose-700"><Sparkles size={13}/> TANSHU ONLINE · DOCUMENT LEARNING</div>
+        <div className="relative z-10 mx-auto max-w-4xl"><div className="inline-flex items-center gap-2 rounded-full border border-rose-300 bg-white/95 px-3 py-1.5 text-[9px] font-extrabold tracking-[.18em] text-rose-700 shadow-sm"><Sparkles size={13}/> TANSHU ONLINE · VERIFIED DOCUMENT LEARNING</div>
           <h1 className="mt-5 text-3xl font-black leading-tight tracking-tight text-slate-950 sm:text-5xl">{hi?'आधार अपडेट के लिए सही दस्तावेज़ समझें':'Choose the right documents for Aadhaar update.'}</h1>
           <p className="mx-auto mt-4 max-w-3xl text-sm leading-7 text-slate-700 sm:text-base">{hi?'अपना विषय चुनें। हर गाइड की शुरुआती जानकारी मुफ्त देखें और पूरी दस्तावेज़-वार व्याख्या एक बार भुगतान करके हमेशा के लिए खोलें।':'Choose a topic. Preview the introduction for free, then unlock the complete document-wise guidance with a one-time lifetime purchase.'}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-2 text-[10px] font-bold text-slate-800"><span className="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1.5">✓ {hi?'शुरुआती जानकारी मुफ्त':'Free preview'}</span><span className="rounded-full border border-cyan-300 bg-cyan-50 px-3 py-1.5">✓ {hi?'एक बार भुगतान':'One-time payment'}</span><span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5">✓ {hi?'लाइफटाइम एक्सेस':'Lifetime access'}</span></div>
