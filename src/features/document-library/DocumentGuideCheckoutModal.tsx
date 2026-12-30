@@ -122,7 +122,7 @@ export const DocumentGuideCheckoutModal: React.FC<Props> = ({ guideId, guideTitl
     pdf.setFont('helvetica','bold');pdf.setFontSize(9);pdf.setTextColor(10,19,36);pdf.text('Access granted',m,184);
     pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(51,65,85);pdf.text(receipt.accessType || 'Lifetime access to this guide',m,192);
     pdf.setFontSize(8);pdf.setTextColor(71,85,105);pdf.text(pdf.splitTextToSize('This receipt confirms payment for informational document-guidance content published by Tanshu Online. It is not a government fee receipt and does not represent an Aadhaar application submission or approval.',178),m,207);
-    pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(154,52,18);pdf.text('Digital guide access is non-refundable after successful delivery, subject to consumer rights that cannot lawfully be excluded.',m,233);
+    pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(154,52,18);pdf.text('Access is delivered after verified payment. Any access-delivery issue will be handled under Tanshu Online's Refund Policy and applicable consumer law.',m,233);
     pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.setTextColor(100,116,139);pdf.text('Support: tanshuonline@gmail.com  |  Keep your order reference for assistance.',m,270);
     pdf.save('Tanshu-Online-Document-Guide-Receipt-'+receipt.orderId+'.pdf');
   };
@@ -136,7 +136,7 @@ export const DocumentGuideCheckoutModal: React.FC<Props> = ({ guideId, guideTitl
       <div className="space-y-4 p-5">
         {receipt ? <>
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-center"><CheckCircle2 className="mx-auto h-9 w-9 text-emerald-600"/><h3 className="mt-2 text-sm font-black text-emerald-900">Lifetime access verified</h3><p className="mt-1 text-xs text-emerald-800">आपकी guide access चालू है। नीचे payment receipt डाउनलोड करें।</p></div>
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs"><p className="font-black text-slate-900">{receipt.guideTitle}</p><p className="mt-2 text-slate-600">Customer: {receipt.customerName}</p><p className="mt-1 text-slate-600">Order: {receipt.orderId}</p><p className="mt-1 font-black text-slate-900">Paid ₹{receipt.amount}</p><p className="mt-1 text-slate-600">Date: {formatDate(receipt.paymentDate)}</p></div>
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs"><p className="font-black text-slate-900">{receipt.guideTitle}</p><p className="mt-2 text-slate-600">Customer: {receipt.customerName}</p><p className="mt-1 text-slate-600">Mobile: +91 {receipt.customerPhone}</p><p className="mt-1 text-slate-600">Order: {receipt.orderId}</p><p className="mt-1 font-black text-slate-900">Paid ₹{receipt.amount}</p><p className="mt-1 text-slate-600">Date: {formatDate(receipt.paymentDate)}</p></div>
           <button type="button" onClick={downloadReceipt} className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 py-3 text-sm font-black text-white"><Download size={16}/> Download branded PDF receipt</button>
           <button type="button" onClick={onClose} className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold text-slate-700">Continue to guide</button>
         </> : <>
