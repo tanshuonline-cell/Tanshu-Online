@@ -9,6 +9,7 @@ const DEFAULT_HERO = 'https://i.ibb.co/GfvxN8Dm/Tanshu-Online-Digital-Studio-Her
 export const LiveWebsiteVisualEditor: React.FC = () => {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [heroImage, setHeroImage] = useState(DEFAULT_HERO);
+  const [heroMedia, setHeroMedia] = useState<HeroMedia>({ imageUrl: DEFAULT_HERO });
   const [selected, setSelected] = useState<'homepage.hero.image' | null>(null);
   const [editMode, setEditMode] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -26,7 +27,9 @@ export const LiveWebsiteVisualEditor: React.FC = () => {
       const asset = data.assets?.['homepage.hero'];
       const draft = asset && 'draft' in asset ? asset.draft : asset as HeroMedia | undefined;
       const published = asset && 'published' in asset ? asset.published : undefined;
-      const value = draft?.imageUrl || published?.imageUrl || DEFAULT_HERO;
+      const source = draft?.imageUrl ? draft : published?.imageUrl ? published : { imageUrl: DEFAULT_HERO };
+      const value = source.imageUrl || DEFAULT_HERO;
+      setHeroMedia(source);
       setHeroImage(value);
       setHasDraft(Boolean(draft?.imageUrl));
       setStatus('Homepage Hero image की मौजूदा setting लोड हो गई।');
@@ -74,10 +77,11 @@ export const LiveWebsiteVisualEditor: React.FC = () => {
     try {
       const response = await fetch('/api/site-media', {
         method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key: 'homepage.hero', value: { imageUrl: heroImage.trim() }, action })
+        body: JSON.stringify({ key: 'homepage.hero', value: { ...heroMedia, imageUrl: heroImage.trim() }, action })
       });
       const data = await response.json();
       if (!response.ok || !data.success) throw new Error(data.error || 'Save नहीं हुआ।');
+      setHeroMedia(current => ({ ...current, imageUrl: heroImage.trim() }));
       setHasDraft(true);
       setStatus(action === 'publish' ? 'Hero image प्रकाशित हो गई।' : 'Draft सुरक्षित सेव हो गया। अब Preview Draft खोल सकते हैं।');
       if (action === 'publish') setFrameUrl('/');
