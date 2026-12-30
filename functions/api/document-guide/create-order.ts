@@ -22,16 +22,21 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     if (existingAccess?.order_id) return documentGuideJson({ success: false, alreadyPurchased: true, orderId: existingAccess.order_id, error: 'Lifetime access already exists for this guide. Restore it instead of paying again.' }, 409);
 
     const previous = await env.DB.prepare(
-      'SELECT order_id, customer_name_normalized, order_amount FROM document_guide_payment_orders WHERE customer_phone = ? AND guide_id = ? ORDER BY created_at DESC'
+      'SELECT order_id, customer_name_normalized, order_amount, order_status FROM document_guide_payment_orders WHERE customer_phone = ? AND guide_id = ? ORDER BY created_at DESC'
     ).bind(phone, guideId).all();
     const base = cashfreeOrdersBase(env);
     for (const row of previous.results || []) {
       if (String(row.customer_name_normalized || '') !== normalizedName) {
         return documentGuideJson({ success: false, recoveryRequired: true, error: 'A previous attempt exists for this mobile number. Enter the same customer name and check/restore its status before paying again.' }, 409);
       }
+      if (row.order_status === 'FAILED') continue;
       let snapshot: any;
       try { snapshot = await getDocumentGuideCashfreeSnapshot(base, String(row.order_id), env, Number(row.order_amount)); }
       catch { return documentGuideJson({ success: false, recoveryRequired: true, orderId: row.order_id, error: 'A previous order could not be verified with Cashfree. No new payment was created.' }, 409); }
+      if (snapshot.status === 'ORDER_NOT_FOUND') {
+        await env.DB.prepare("UPDATE document_guide_payment_orders SET order_status='FAILED', updated_at=CURRENT_TIMESTAMP WHERE order_id=?").bind(row.order_id).run();
+        continue;
+      }
       if (snapshot.status === 'PAID_CONFIRMED') {
         await env.DB.prepare("UPDATE document_guide_payment_orders SET order_status='PAID', cf_payment_id=?, paid_at=COALESCE(paid_at, ?), updated_at=CURRENT_TIMESTAMP WHERE order_id=?")
           .bind(snapshot.successfulPayment?.cfPaymentId || null, snapshot.successfulPayment?.paymentTime || new Date().toISOString(), row.order_id).run();
