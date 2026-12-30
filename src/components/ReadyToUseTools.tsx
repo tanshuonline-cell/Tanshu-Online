@@ -4,6 +4,7 @@ import { CONFIRMED_TOOLS } from '../data/toolsData';
 import { ToolItem } from '../types';
 import { getToolPreviewImage } from '../data/toolPreviewImages';
 import { useSiteMedia } from '../context/SiteMediaContext';
+import { useLanguage } from '../context/LanguageContext';
 
 interface Props {
   onOpenTool: (tool: ToolItem) => void;
@@ -24,6 +25,7 @@ const TOOL_DETAILS: Record<string, { title: string; subtitle: string; icon: Reac
 
 export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
   const { media } = useSiteMedia();
+  const { isHindi } = useLanguage();
   const toolImage = (id:string, name?:string, category?:string) => media['tool:'+id]?.imageUrl || getToolPreviewImage(id,name,category);
   const activeTools = ACTIVE_TOOL_IDS
     .map((id) => CONFIRMED_TOOLS.find((tool) => tool.id === id))
