@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { jsPDF } from 'jspdf';
-import { AlertCircle, CheckCircle2, CreditCard, Download, ExternalLink, LockKeyhole, RefreshCw, ShieldCheck, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, CreditCard, Download, ExternalLink, LockKeyhole, RefreshCw, X } from 'lucide-react';
 import { useSiteMedia } from '../../context/SiteMediaContext';
 
 type GuideId = 'address-update' | 'father-name-update' | 'co-update';
@@ -16,7 +16,6 @@ export const DocumentGuideCheckoutModal: React.FC<Props> = ({ guideId, guideTitl
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [purpose, setPurpose] = useState(false);
   const [terms, setTerms] = useState(false);
   const [refund, setRefund] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -62,10 +61,10 @@ export const DocumentGuideCheckoutModal: React.FC<Props> = ({ guideId, guideTitl
 
   const startPurchase = async (event: React.FormEvent) => {
     event.preventDefault(); setError('');
-    if (!name.trim() || validPhone.length !== 10 || !purpose || !terms || !refund) { setError('नाम, सही 10-digit मोबाइल और तीनों declarations स्वीकार करना जरूरी है।'); return; }
+    if (!name.trim() || validPhone.length !== 10 || !terms || !refund) { setError('नाम, सही 10-digit मोबाइल और दोनों policies स्वीकार करना जरूरी है।'); return; }
     setBusy(true); setMessage('पहले पुराने payment attempts जाँचे जा रहे हैं…');
     try {
-      const response = await fetch('/api/document-guide/create-order', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ guideId, customerName: name.trim(), customerPhone: validPhone, customerEmail: email.trim() || undefined, informationalPurposeAccepted: purpose, termsAccepted: terms, refundPolicyAccepted: refund }) });
+      const response = await fetch('/api/document-guide/create-order', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ guideId, customerName: name.trim(), customerPhone: validPhone, customerEmail: email.trim() || undefined, informationalPurposeAccepted: true, termsAccepted: terms, refundPolicyAccepted: refund }) });
       const data = await response.json();
       if (!response.ok || !data.success) {
         if (data.recoveryRequired || data.alreadyPurchased) { setTab('restore'); await findOrders(); }
@@ -145,15 +144,11 @@ export const DocumentGuideCheckoutModal: React.FC<Props> = ({ guideId, guideTitl
           <div className="grid gap-3"><label className="text-xs font-bold text-slate-700">Customer name<input value={name} onChange={e=>setName(e.target.value)} maxLength={100} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-amber-500" placeholder="Enter name used for payment"/></label><label className="text-xs font-bold text-slate-700">Mobile number<input value={phone} onChange={e=>setPhone(e.target.value.replace(/\D/g,'').slice(0,10))} inputMode="numeric" maxLength={10} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-amber-500" placeholder="10-digit mobile number"/></label>
           {tab==='purchase' && <label className="text-xs font-bold text-slate-700">Email (optional)<input value={email} onChange={e=>setEmail(e.target.value)} type="email" className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-amber-500" placeholder="Email address"/></label>}</div>
           {tab==='purchase' ? <form onSubmit={startPurchase} className="space-y-3">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
-              <p className="text-[11px] leading-4 text-slate-600">यह Tanshu Online की स्वतंत्र informational document-guidance सामग्री है। यह सरकारी सेवा, आवेदन जमा करने या UIDAI / सरकारी approval की गारंटी नहीं है।</p>
-            </div>
-            <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3">
-              <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-5 text-slate-700"><input type="checkbox" checked={terms} onChange={e=>setTerms(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-slate-900"/><span> I have read and agree to the <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-bold text-blue-700 underline underline-offset-2">Terms &amp; Conditions <ExternalLink size={12}/></a>.</span></label>
+            <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5">
+              <label className="flex cursor-pointer items-center gap-2.5 text-xs leading-5 text-slate-700"><input type="checkbox" checked={terms} onChange={e=>setTerms(e.target.checked)} className="h-4 w-4 shrink-0 accent-slate-900"/><span>I agree to the <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-bold text-blue-700 underline underline-offset-2">Terms &amp; Conditions <ExternalLink size={12}/></a></span></label>
               <div className="border-t border-slate-100"/>
-              <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-5 text-slate-700"><input type="checkbox" checked={refund} onChange={e=>setRefund(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-slate-900"/><span> I have read and agree to the <a href="/refund-policy" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-bold text-blue-700 underline underline-offset-2">Refund Policy <ExternalLink size={12}/></a>.</span></label>
+              <label className="flex cursor-pointer items-center gap-2.5 text-xs leading-5 text-slate-700"><input type="checkbox" checked={refund} onChange={e=>setRefund(e.target.checked)} className="h-4 w-4 shrink-0 accent-slate-900"/><span>I agree to the <a href="/refund-policy" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-bold text-blue-700 underline underline-offset-2">Refund Policy <ExternalLink size={12}/></a></span></label>
             </div>
-            <label className="flex cursor-pointer items-start gap-2 text-[11px] leading-4 text-slate-500"><input type="checkbox" checked={purpose} onChange={e=>setPurpose(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-slate-900"/><span>I understand that this purchase is for informational guidance only and does not include a government service or approval.</span></label>
             <button disabled={busy} type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-700 px-4 py-3 text-sm font-black text-white disabled:opacity-60"><CreditCard size={16}/> Pay ₹{amount} securely</button>
           </form> : <div className="space-y-3"><button type="button" disabled={busy} onClick={findOrders} className="w-full rounded-xl bg-slate-950 px-4 py-3 text-sm font-black text-white disabled:opacity-60">Find my payment attempts</button>
             {orders.map(order=><div key={order.orderId} className="rounded-xl border border-slate-200 p-3 text-xs"><div className="flex items-center justify-between gap-2"><strong className="break-all text-slate-900">{order.orderId}</strong><span className="font-bold text-slate-600">{order.status}</span></div><p className="mt-1 text-slate-500">₹{order.amount} · {order.createdAt ? formatDate(order.createdAt) : 'Date unavailable'}</p>{order.paymentAttempts?.length ? <p className="mt-1 text-slate-500">Attempts: {order.paymentAttempts.map(a=>a.status).join(', ')}</p> : null}{order.status==='PAID_CONFIRMED' && <button type="button" disabled={busy} onClick={()=>restoreOrder(order.orderId)} className="mt-2 w-full rounded-lg bg-emerald-700 px-3 py-2 font-black text-white disabled:opacity-60">Restore lifetime access</button>}</div>)}
@@ -162,7 +157,7 @@ export const DocumentGuideCheckoutModal: React.FC<Props> = ({ guideId, guideTitl
         {busy && <p className="flex items-center gap-2 text-xs font-semibold text-slate-600"><RefreshCw size={14} className="animate-spin"/>{message || 'Please wait…'}</p>}
         {!busy && message && !receipt && <p className="text-xs text-slate-600">{message}</p>}
         {error && <p className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-800"><AlertCircle size={15} className="mt-0.5 shrink-0"/>{error}</p>}
-        <p className="flex items-start gap-2 text-[10px] leading-5 text-slate-500"><ShieldCheck size={14} className="mt-0.5 shrink-0"/>Access केवल Cashfree की server-side successful payment verification के बाद खुलेगी। मोबाइल पर payment दिखना अकेले access देने के लिए पर्याप्त नहीं है।</p>
+
       </div>
     </div>
   </div>;
