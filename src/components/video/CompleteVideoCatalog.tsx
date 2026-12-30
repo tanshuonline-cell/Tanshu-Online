@@ -84,7 +84,7 @@ export const CompleteVideoCatalog: React.FC<Props> = ({
           </div>
         </div>
 
-        {introVideo?.isActive && introVideo?.youtubeUrl && <div className="flex justify-center"><FreeIntroVideoCard video={introVideo} /></div>}
+        {introVideo?.isActive && introVideo?.youtubeUrl && <div className="flex justify-center"><FreeIntroVideoCard video={introVideo} variant="compact" /></div>}
 
         {/* Paid-only catalog summary */}
         <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3 sm:p-4 rounded-xl border border-slate-200 shadow-2xs">
