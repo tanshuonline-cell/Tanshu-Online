@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpRight, BookOpen, CheckCircle2, Clock, ExternalLink, FileText, LockKeyhole, MessageCircle, Play, ShieldCheck, Sparkles } from 'lucide-react';
 import { VideoGuide } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
@@ -10,7 +10,7 @@ type PublicTopic = { id: GuideId; title: string; hindiTitle: string; description
 type PrivateDocument = { id: string; title: string; hindiTitle: string; description: string; hindiDescription: string; imageUrl?: string; officialUrl?: string };
 type PrivateGuide = PublicTopic & { documents: PrivateDocument[] };
 type Props = { videos: VideoGuide[]; onSelectVideo: (video: VideoGuide, topicId: string) => void };
-const GUIDE_PRICES: Record<GuideId, number> = { 'address-update': 29, 'father-name-update': 49, 'co-update': 99 };
+const GUIDE_PRICES: Record<GuideId, number> = { 'address-update': 29, 'father-name-update': 49, 'co-update': 99 };\nconst PRACTICAL_VIDEO_IDS: Record<GuideId, string[]> = { 'address-update': ['video_1793562264012', 'video_1796641398903'], 'father-name-update': ['video_1793562264012', 'video_1796641398903'], 'co-update': ['video_1796640844593', 'video_1796639402468'] };
 
 const resolveDocumentImageUrl = (raw?: string) => {
   if (!raw) return '';
@@ -30,7 +30,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
   const [showScrollTop, setShowScrollTop] = useState(false);
   const hi = isHindi;
   const topics = DEFAULT_DOCUMENT_TOPICS.filter(topic => topic.enabled) as PublicTopic[];
-  const selected = topics.find(topic => topic.id === selectedId) || topics[0];
+  const selected = topics.find(topic => topic.id === selectedId) || topics[0] || DEFAULT_DOCUMENT_TOPICS[0] as PublicTopic;
   const titleOf = (topic: PublicTopic) => hi ? topic.hindiTitle : topic.title;
   const introOf = (topic: PublicTopic) => hi ? (topic.hindiIntro || topic.hindiDescription) : (topic.intro || topic.description);
   const isUnlocked = unlockedGuide?.id === selectedId;
@@ -41,7 +41,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
   };
   const relatedVideos = useMemo(() => (PRACTICAL_VIDEO_IDS[selectedId] || []).map(id => videos.find(video => video.id === id)).filter((video): video is VideoGuide => Boolean(video && (video as any).isActive !== false && (video.isPremium || video.accessType === 'premium'))), [selectedId, videos]);
 
-  const loadProtectedGuide = async (id: GuideId) => {
+  const loadProtectedGuide = useCallback(async (id: GuideId) => {
     setLoadingGuide(true);
     try {
       const response = await fetch('/api/document-guide/content?guideId=' + encodeURIComponent(id), { credentials: 'include', cache: 'no-store' });
