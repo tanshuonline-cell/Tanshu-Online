@@ -28,7 +28,7 @@ export type DocumentLibraryTopic = {
 export const DEFAULT_DOCUMENT_TOPICS: DocumentLibraryTopic[] = [
   {
     id: 'address-update',
-    title: 'Document-wise Address Update',
+    title: 'Document Wise Address Update',
     hindiTitle: 'दस्तावेज़ के आधार पर एड्रेस अपडेट',
     description: 'Preview the purpose of the guide, then unlock the complete document-wise address guidance.',
     hindiDescription: 'गाइड का उद्देश्य समझें और भुगतान के बाद दस्तावेज़ के अनुसार पूरी एड्रेस अपडेट जानकारी प्राप्त करें।',
@@ -63,7 +63,7 @@ export const DEFAULT_DOCUMENT_TOPICS: DocumentLibraryTopic[] = [
   },
   {
     id: 'father-name-update',
-    title: 'Document-wise Father Name Update',
+    title: 'Document Wise Father Name Update',
     hindiTitle: 'दस्तावेज़ के आधार पर पिता / पति के नाम की जानकारी',
     description: 'Preview the distinction between parent details and HoF-based address guidance before unlocking the full guide.',
     hindiDescription: 'Parent details और HoF-based address guidance का अंतर समझें; पूरी गाइड भुगतान के बाद खुलेगी।',
@@ -96,7 +96,7 @@ export const DEFAULT_DOCUMENT_TOPICS: DocumentLibraryTopic[] = [
   },
   {
     id: 'co-update',
-    title: 'Document-wise C/O Update',
+    title: 'Document Wise C/O Update',
     hindiTitle: 'दस्तावेज़ के आधार पर C/O अपडेट',
     description: 'Preview the C/O and HoF topic, then unlock the full guidance and document-wise explanations.',
     hindiDescription: 'C/O और HoF विषय की शुरुआती जानकारी देखें; पूरी दस्तावेज़-वार गाइड भुगतान के बाद खुलेगी।',
