@@ -15,6 +15,9 @@ export const LiveWebsiteVisualEditor: React.FC = () => {
   const [selected, setSelected] = useState<string | null>(null);
   const [selectedMediaKey, setSelectedMediaKey] = useState('homepage.hero');
   const [selectedLabel, setSelectedLabel] = useState('Homepage · Hero Background Image');
+  const [selectedKind, setSelectedKind] = useState<'image' | 'text'>('image');
+  const [textValue, setTextValue] = useState('');
+  const [hindiTextValue, setHindiTextValue] = useState('');
   const [editMode, setEditMode] = useState(true);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('वेबसाइट लोड हो रही है…');
@@ -53,11 +56,13 @@ export const LiveWebsiteVisualEditor: React.FC = () => {
       const target = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-visual-editor-key]');
       if (!target) return;
       const key = target.dataset.visualEditorKey;
-      const supported: Record<string, { assetKey: string; label: string }> = {
-        'homepage.hero.image': { assetKey: 'homepage.hero', label: 'Homepage · Hero Background Image' },
-        'brand.header.image': { assetKey: 'brand.header', label: 'Header · Brand Profile Image' },
-        'brand.footer.image': { assetKey: 'brand.footer', label: 'Footer · Profile Image' },
-        'brand.footer-logo.image': { assetKey: 'brand.footer-logo', label: 'Footer · Brand Logo' },
+      const supported: Record<string, { assetKey: string; label: string; kind: 'image' | 'text' }> = {
+        'homepage.hero.image': { assetKey: 'homepage.hero', label: 'Homepage · Hero Background Image', kind: 'image' },
+        'brand.header.image': { assetKey: 'brand.header', label: 'Header · Brand Profile Image', kind: 'image' },
+        'brand.footer.image': { assetKey: 'brand.footer', label: 'Footer · Profile Image', kind: 'image' },
+        'brand.footer-logo.image': { assetKey: 'brand.footer-logo', label: 'Footer · Brand Logo', kind: 'image' },
+        'homepage.heading.government-services': { assetKey: 'homepage.section-headings', label: 'Homepage · Government Services Heading', kind: 'text' },
+        'homepage.heading.government-services-guide': { assetKey: 'homepage.section-headings', label: 'Homepage · Government Services Guide Heading', kind: 'text' },
       };
       const config = key ? supported[key] : undefined;
       if (config && key) {
@@ -68,16 +73,23 @@ export const LiveWebsiteVisualEditor: React.FC = () => {
         setSelected(key);
         setSelectedMediaKey(config.assetKey);
         setSelectedLabel(config.label);
-        setHeroImage(imageUrl);
+        setSelectedKind(config.kind);
+        if (config.kind === 'image') setHeroImage(imageUrl);
         void fetch('/api/site-media', { credentials: 'include', cache: 'no-store' }).then(r => r.json()).then((data: MediaResponse) => {
           const asset = data.assets?.[config.assetKey];
           if (!asset) { setHeroMedia({ imageUrl }); return; }
           const wrapped = 'draft' in asset || 'published' in asset;
           const value = wrapped ? (asset as MediaAsset).draft || (asset as MediaAsset).published || {} : asset as HeroMedia;
           setHeroMedia(value);
-          setHeroImage(value.imageUrl || '');
+          if (config.kind === 'image') setHeroImage(value.imageUrl || imageUrl);
+          else {
+            const field = key === 'homepage.heading.government-services' ? 'governmentServices' : 'governmentServicesGuide';
+            const heading = (value as Record<string, unknown>)[field] as { title?: string; hindiTitle?: string } | undefined;
+            setTextValue(heading?.title || (key === 'homepage.heading.government-services' ? 'Government Services & Schemes — All in One Place' : 'Government Services Guide'));
+            setHindiTextValue(heading?.hindiTitle || (key === 'homepage.heading.government-services' ? 'सरकारी सेवाएँ और योजनाएँ — एक ही जगह' : 'सरकारी सेवा गाइड'));
+          }
         }).catch(() => setHeroMedia({ imageUrl }));
-        setStatus(config.label + ' चुनी गई। URL बदलकर Save Preview करें।');
+        setStatus(config.label + ' चुनी गई। Content बदलकर Save Preview करें।');
       }
     };
     doc.addEventListener('click', handler, true);
@@ -98,18 +110,18 @@ export const LiveWebsiteVisualEditor: React.FC = () => {
   }, [attachSelection]);
 
   const save = async (action: 'draft' | 'publish') => {
-    if (action === 'publish' && !window.confirm('क्या आप चुनी गई image setting को अभी Live प्रकाशित करना चाहते हैं?')) return;
+    if (action === 'publish' && !window.confirm('क्या आप चुनी गई website setting को अभी Live प्रकाशित करना चाहते हैं?')) return;
     setBusy(true);
     try {
       const response = await fetch('/api/site-media', {
         method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key: selectedMediaKey, value: { ...heroMedia, imageUrl: heroImage.trim() || undefined }, action })
+        body: JSON.stringify({ key: selectedMediaKey, value: selectedKind === 'image' ? { ...heroMedia, imageUrl: heroImage.trim() || undefined } : { ...heroMedia, [selected === 'homepage.heading.government-services' ? 'governmentServices' : 'governmentServicesGuide']: { title: textValue.trim(), hindiTitle: hindiTextValue.trim() } }, action })
       });
       const data = await response.json();
       if (!response.ok || !data.success) throw new Error(data.error || 'Save नहीं हुआ।');
-      setHeroMedia(current => { const next = { ...current }; if (heroImage.trim()) next.imageUrl = heroImage.trim(); else delete next.imageUrl; return next; });
+      setHeroMedia(current => { const next = { ...current }; if (selectedKind === 'image') { if (heroImage.trim()) next.imageUrl = heroImage.trim(); else delete next.imageUrl; } else { next[selected === 'homepage.heading.government-services' ? 'governmentServices' : 'governmentServicesGuide'] = { title: textValue.trim(), hindiTitle: hindiTextValue.trim() }; } return next; });
       setHasDraft(true);
-      setStatus(action === 'publish' ? 'चुनी गई image प्रकाशित हो गई।' : 'Draft सुरक्षित सेव हो गया। अब Preview Draft खोल सकते हैं।');
+      setStatus(action === 'publish' ? 'चुनी गई website setting प्रकाशित हो गई।' : 'Draft सुरक्षित सेव हो गया। अब Preview Draft खोल सकते हैं।');
       if (action === 'publish') setFrameUrl('/');
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Save नहीं हुआ।');
@@ -157,7 +169,7 @@ export const LiveWebsiteVisualEditor: React.FC = () => {
       <aside className="space-y-3">
         <section className="rounded-2xl border border-slate-700 bg-slate-950 p-4">
           <div className="mb-3 flex items-center gap-2"><ImageIcon className="h-4 w-4 text-amber-300"/><h3 className="text-sm font-extrabold">Selected Element</h3></div>
-          {selected ? <><p className="mb-3 rounded-lg bg-slate-900 p-2 text-[11px] font-bold text-amber-200">{selectedLabel}</p><label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-300">Image URL (खाली छोड़ने पर custom image हटेगी)</span><input value={heroImage} onChange={e=>setHeroImage(e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white" placeholder="https://…"/></label><div className="mt-3 aspect-video overflow-hidden rounded-lg border border-slate-700 bg-slate-900">{heroImage?<img src={heroImage} alt="Selected image preview" className="h-full w-full object-contain"/>:<p className="grid h-full place-items-center px-3 text-center text-xs text-slate-400">Custom image हटेगी। वेबसाइट अपनी default/fallback image दिखाएगी।</p>}</div><div className="mt-3 grid grid-cols-2 gap-2"><button type="button" disabled={busy || !heroImage} onClick={()=>{setHeroImage('');setStatus('Custom image हटाने के लिए तैयार है। Save Preview दबाएँ; अभी live बदलाव नहीं हुआ।');}} className="rounded-lg border border-rose-500/40 bg-rose-950/40 px-3 py-2 text-xs font-bold text-rose-200 disabled:opacity-40"><Trash2 className="mr-1 inline h-3.5 w-3.5"/> Remove Image</button><button type="button" disabled={busy} onClick={()=>{setHeroImage('');setStatus('Custom override हटेगा और वेबसाइट अपनी मूल/default image पर लौटेगी। Save Preview दबाकर सेव करें।');}} className="rounded-lg border border-slate-600 px-3 py-2 text-xs font-bold text-slate-300"><RotateCcw className="mr-1 inline h-3.5 w-3.5"/> Clear Override</button></div><div className="mt-3 grid grid-cols-2 gap-2"><button type="button" disabled={busy} onClick={()=>void save('draft')} className="rounded-lg bg-blue-600 px-3 py-2.5 text-xs font-extrabold text-white disabled:opacity-50"><Save className="mr-1 inline h-3.5 w-3.5"/> Save Preview</button><button type="button" disabled={busy} onClick={()=>void save('publish')} className="rounded-lg bg-emerald-600 px-3 py-2.5 text-xs font-extrabold text-white disabled:opacity-50"><Rocket className="mr-1 inline h-3.5 w-3.5"/> Go Live</button></div></> : <p className="rounded-lg border border-dashed border-slate-700 p-4 text-xs leading-5 text-slate-400">वेबसाइट में पीले dashed outline वाला समर्थित element क्लिक करें। अभी Hero, Header profile, Footer profile और Footer logo image adapters जुड़े हैं।</p>}
+          {selected ? <><p className="mb-3 rounded-lg bg-slate-900 p-2 text-[11px] font-bold text-amber-200">{selectedLabel}</p>{selectedKind === 'image' ? <><label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-300">Image URL (खाली छोड़ने पर custom image हटेगी)</span><input value={heroImage} onChange={e=>setHeroImage(e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white" placeholder="https://…"/></label><div className="mt-3 aspect-video overflow-hidden rounded-lg border border-slate-700 bg-slate-900">{heroImage?<img src={heroImage} alt="Selected image preview" className="h-full w-full object-contain"/>:<p className="grid h-full place-items-center px-3 text-center text-xs text-slate-400">Custom image हटेगी। वेबसाइट अपनी default/fallback image दिखाएगी।</p>}</div><div className="mt-3 grid grid-cols-2 gap-2"><button type="button" disabled={busy || !heroImage} onClick={()=>{setHeroImage('');setStatus('Custom image हटाने के लिए तैयार है। Save Preview दबाएँ; अभी live बदलाव नहीं हुआ।');}} className="rounded-lg border border-rose-500/40 bg-rose-950/40 px-3 py-2 text-xs font-bold text-rose-200 disabled:opacity-40"><Trash2 className="mr-1 inline h-3.5 w-3.5"/> Remove Image</button><button type="button" disabled={busy} onClick={()=>{setHeroImage('');setStatus('Custom override हटेगा और वेबसाइट अपनी मूल/default image पर लौटेगी। Save Preview दबाकर सेव करें।');}} className="rounded-lg border border-slate-600 px-3 py-2 text-xs font-bold text-slate-300"><RotateCcw className="mr-1 inline h-3.5 w-3.5"/> Clear Override</button></div></> : <div className="space-y-3"><label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-300">English heading</span><input value={textValue} onChange={e=>setTextValue(e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"/></label><label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-300">Hindi heading</span><input value={hindiTextValue} onChange={e=>setHindiTextValue(e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"/></label></div>}<div className="mt-3 grid grid-cols-2 gap-2"><button type="button" disabled={busy} onClick={()=>void save('draft')} className="rounded-lg bg-blue-600 px-3 py-2.5 text-xs font-extrabold text-white disabled:opacity-50"><Save className="mr-1 inline h-3.5 w-3.5"/> Save Preview</button><button type="button" disabled={busy} onClick={()=>void save('publish')} className="rounded-lg bg-emerald-600 px-3 py-2.5 text-xs font-extrabold text-white disabled:opacity-50"><Rocket className="mr-1 inline h-3.5 w-3.5"/> Go Live</button></div></> : <p className="rounded-lg border border-dashed border-slate-700 p-4 text-xs leading-5 text-slate-400">वेबसाइट में पीले dashed outline वाला समर्थित element क्लिक करें। अभी Hero, Header profile, Footer profile और Footer logo image adapters जुड़े हैं।</p>}
         </section>
         <section className="rounded-xl border border-amber-500/20 bg-amber-950/20 p-3"><h3 className="text-[11px] font-black text-amber-200">COVERAGE STATUS</h3><p className="mt-1 text-[11px] leading-5 text-slate-400">अभी 4 image adapters जुड़े हैं: Homepage Hero, Header profile, Footer profile और Footer logo। चुनी image को हटाने या default पर लौटाने के लिए Remove Image / Use Default उपलब्ध है; बदलाव Save Preview से draft में सेव होगा। बाकी headings, text, buttons, cards, video thumbnail/order और अन्य sections को उनके वास्तविक data source/API से जोड़ना बाकी है। असमर्थित या payment/access वाले controls यहाँ से edit नहीं होंगे।</p></section>
         <p role="status" className="min-h-10 text-[11px] leading-5 text-cyan-200">{status}</p>
