@@ -152,7 +152,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
                 {showAllCustomerQuestions?<><ChevronUp size={16}/>{hi?'कम सवाल दिखाएँ':'Show fewer questions'}</>:<><ChevronDown size={16}/>{hi?`और ${selected.customerQuestions.length-4} सवाल देखें`:`View ${selected.customerQuestions.length-4} more questions`}</>}
               </button>
             </div>
-          </>
+          </>}
         </section> : null}
         <a href={selected.officialUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-xs font-extrabold text-cyan-800 underline underline-offset-4">{hi?'UIDAI का आधिकारिक स्रोत खोलें':'Open official UIDAI reference'} <ExternalLink size={12}/></a>
 
