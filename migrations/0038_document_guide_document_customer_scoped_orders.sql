@@ -1,7 +1,8 @@
 -- 0038_document_guide_document_customer_scoped_orders.sql
 -- Allow multiple people in one household to use the same mobile number for different names.
 -- Duplicate prevention remains scoped to the same normalized customer, guide, document and order type.
--- Apply to Preview D1 only after the matching application code is deployed.
+-- Preview first. Apply to a target D1 database only after verifying its current schema
+-- and migration state; production application is part of the approved release procedure.
 
 DROP INDEX IF EXISTS idx_document_guide_document_one_pending;
 DROP INDEX IF EXISTS idx_document_guide_document_one_paid;
