@@ -1,6 +1,7 @@
 -- 0037_document_guide_document_orders.sql
 -- Isolated per-document checkout records for the Document Guidance Library.
--- Apply to Preview D1 only after reviewing the matching API implementation.
+-- Preview first. Apply to a target D1 database only after verifying its current schema
+-- and migration state; production application is part of the approved release procedure.
 -- Existing whole-guide orders/access and all other payment systems remain untouched.
 
 CREATE TABLE IF NOT EXISTS document_guide_document_payment_orders (
