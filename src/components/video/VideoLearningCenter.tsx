@@ -141,7 +141,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
 @keyframes vlc-web-glint { 0%,100% { opacity:.18; } 50% { opacity:.55; } }
 .vlc-guide-card::before { content:""; position:absolute; inset:-3px; z-index:-1; border-radius:inherit; background:linear-gradient(135deg,rgba(34,211,238,.55),transparent 42%,rgba(217,70,239,.42)); filter:blur(9px); opacity:.35; transition:opacity .4s ease; }
 @keyframes vlc-guide-sway { 0%,100% { translate:0 0; } 50% { translate:3px 0; } }
-.vlc-guide-card { animation:vlc-guide-sway 6.2s ease-in-out infinite; }\n.vlc-guide-card.vlc-video-reveal { transition-delay: 0ms; }\n@media (min-width:640px) { .vlc-guide-card-left { max-width:260px; } .vlc-guide-card-right { max-width:260px; } }
+.vlc-guide-card { animation:vlc-guide-sway 6.2s ease-in-out infinite; }\n.vlc-guide-card.vlc-video-reveal { transition-delay: 0ms; }\n@media (min-width:640px) { .vlc-guide-card-left, .vlc-guide-card-right { max-width:280px; min-height:300px; } }
 .vlc-guide-card-right { animation-delay:-3.1s; }
 .vlc-guide-card:hover { animation-play-state:paused; }
 .vlc-guide-card:hover::before { opacity:.85; animation:vlc-web-glint 1.8s ease-in-out infinite; }
