@@ -1,6 +1,6 @@
 import { DOCUMENT_GUIDE_CATALOG, cashfreeOrdersBase, documentGuideJson, getDocumentGuideCashfreeSnapshot, terminateDocumentGuideOrder, normalizeDocumentGuideName, normalizeDocumentGuidePhone, type DocumentGuideId } from '../../_lib/documentGuidePayment';
 
-interface Env { DB?: any; CASHFREE_APP_ID?: string; CASHFREE_SECRET_KEY?: string; CASHFREE_ENVIRONMENT?: string; }
+interface Env { DB?: any; CASHFREE_APP_ID?: string; CASHFREE_SECRET_KEY?: string; CASHFREE_ENVIRONMENT?: string; ADMIN_SECRET_TOKEN?: string; }
 
 export async function onRequestPost({ request, env }: { request: Request; env: Env }): Promise<Response> {
   try {
@@ -14,7 +14,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     if (!guide || !customerName || customerName.length > 100 || phone.length !== 10 || body.informationalPurposeAccepted !== true || body.termsAccepted !== true || body.refundPolicyAccepted !== true) {
       return documentGuideJson({ success: false, error: 'Select a valid guide and accept the informational-purpose declaration, Terms and Refund Policy. Enter your name and 10-digit mobile number.' }, 400);
     }
-    if (!env.DB || !env.CASHFREE_APP_ID || !env.CASHFREE_SECRET_KEY) return documentGuideJson({ success: false, error: 'Secure document-guide checkout is temporarily unavailable. Please try again later.' }, 503);
+    if (!env.DB || !env.CASHFREE_APP_ID || !env.CASHFREE_SECRET_KEY || !env.ADMIN_SECRET_TOKEN) return documentGuideJson({ success: false, error: 'Secure document-guide checkout is temporarily unavailable. Please try again later.' }, 503);
 
     const existingAccess = await env.DB.prepare(
       'SELECT order_id FROM customer_document_guide_access WHERE customer_phone = ? AND guide_id = ? AND is_revoked = 0 LIMIT 1'
