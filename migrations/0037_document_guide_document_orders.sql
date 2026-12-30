@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS document_guide_document_payment_orders (
   guide_id TEXT NOT NULL CHECK (guide_id IN ('address-update', 'father-name-update', 'co-update')),
   document_id TEXT NOT NULL CHECK (length(document_id) BETWEEN 1 AND 80),
   document_title TEXT NOT NULL,
+  guide_title TEXT NOT NULL,
   order_type TEXT NOT NULL CHECK (order_type IN ('DEMO', 'CUSTOM_ASSISTANCE')),
   order_amount INTEGER NOT NULL CHECK (
     (order_type = 'DEMO' AND order_amount = 10) OR
