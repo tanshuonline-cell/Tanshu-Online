@@ -72,5 +72,5 @@ This inventory is conservative. A section is not marked fully editable merely be
 - Stable markers: `homepage.hero.image` in `Hero.tsx`; `brand.header.image` in `Header.tsx`; `brand.footer.image` and `brand.footer-logo.image` in `Footer.tsx`.
 - Adapter: existing `/api/site-media` only, keys `homepage.hero`, `brand.header`, `brand.footer`, and `brand.footer-logo`; selected asset metadata is loaded and preserved while updating `imageUrl`.
 - Preview: existing signed `preview-token` action and `?mediaPreview=1&previewToken=...` route.
-- Current scope includes four image adapters only: Homepage Hero, Header profile, Footer profile and Footer logo. It is not full website coverage and must not be presented as such.
+- Current scope includes four image adapters (Homepage Hero, Header profile, Footer profile, Footer logo) and two bilingual text-heading adapters (Government Services & Schemes — All in One Place; Government Services Guide). The heading values use the existing `/api/site-media` draft/publish store under `homepage.section-headings`; `SiteMediaContext` exposes the bilingual fields to the customer page. This is still partial coverage, not full website coverage.
 - Check-runs queried for the current head SHA returned zero runs at audit time. Browser QA has not been performed. Do not merge until CI and user preview testing pass.
