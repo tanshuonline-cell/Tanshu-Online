@@ -53,11 +53,11 @@ export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
           <h2 id="ready-tools-title" data-visual-editor-key="homepage.heading.ready-tools" className="text-2xl font-black tracking-tight text-white drop-shadow-[0_2px_12px_rgba(245,158,11,0.18)] sm:text-3xl">
             {isHindi?(media['homepage.section-headings']?.readyTools?.hindiTitle||'TANSHU ONLINE LAB'):(media['homepage.section-headings']?.readyTools?.title||'TANSHU ONLINE LAB')}
           </h2>
-          <p className="mt-2 text-sm font-extrabold tracking-wide text-amber-100 sm:text-base">
-            Explore All Seven CSC &amp; Cyber Cafe Tools
+          <p data-visual-editor-key="homepage.heading.ready-tools-subtitle" className="mt-2 text-sm font-extrabold tracking-wide text-amber-100 sm:text-base">
+            {isHindi?(media['homepage.section-headings']?.readyToolsSubtitle?.hindiTitle||'सभी सात CSC और साइबर कैफे टूल्स देखें'):(media['homepage.section-headings']?.readyToolsSubtitle?.title||'Explore All Seven CSC &amp; Cyber Cafe Tools')}
           </p>
-          <p className="mx-auto mt-1 max-w-2xl text-xs leading-5 text-stone-300 sm:text-sm">
-            Essential digital service, cyber cafe and document tools — all in one place.
+          <p data-visual-editor-key="homepage.heading.ready-tools-description" className="mx-auto mt-1 max-w-2xl text-xs leading-5 text-stone-300 sm:text-sm">
+            {isHindi?(media['homepage.section-headings']?.readyToolsDescription?.hindiTitle||'डिजिटल सेवा, साइबर कैफे और दस्तावेज़ के जरूरी टूल्स — एक ही जगह।'):(media['homepage.section-headings']?.readyToolsDescription?.title||'Essential digital service, cyber cafe and document tools — all in one place.')}
           </p>
           <div className="mt-3 flex justify-center">
             <span className="inline-flex items-center rounded-full border border-amber-500/50 bg-black/35 px-3 py-1 text-[10px] font-bold text-amber-300 shadow-[0_0_18px_rgba(217,119,6,0.12)]">
