@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Lock, Clock, ArrowRight, ArrowUpRight, GraduationCap, Play } from 'lucide-react';
+import { Lock, Clock, ArrowRight, ArrowUpRight, GraduationCap, Play, FileText, ClipboardCheck } from 'lucide-react';
 import { VideoGuide } from '../../types';
 import { FreeIntroVideoCard } from './FreeIntroVideoCard';
 import { LATEST_VIDEOS } from '../../data/videosData';
@@ -14,19 +14,23 @@ interface Props {
 }
 
 const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description:string; actionLabel?:string; highlights?:string[]; showGuideLabel?:boolean; onClick?: () => void }> = ({ side, image, title, description, actionLabel, highlights, showGuideLabel, onClick }) => (
-  <button type="button" onClick={onClick} disabled={!onClick} aria-label={onClick ? `${title} — ${actionLabel || 'Open now'}` : title} title={onClick ? (actionLabel || 'Open now') : title} data-vlc-video-reveal className={`vlc-video-reveal vlc-guide-card vlc-guide-card-${side} group relative mx-auto block w-full max-w-[280px] aspect-[9/16] overflow-hidden rounded-[1.4rem] border p-2.5 sm:p-3 text-left shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 hover:-translate-y-2 hover:scale-[1.025] ${side==='left'?'border-amber-300/70 bg-gradient-to-br from-[#fff8e7] via-[#fffdf7] to-[#f8e7d1] hover:border-amber-200 hover:shadow-[0_16px_38px_rgba(217,119,6,.25)] sm:rotate-[-1deg]':'border-cyan-300/45 bg-gradient-to-br from-[#101b3b] via-[#11152e] to-[#29142f] hover:border-fuchsia-300/80 hover:shadow-[0_16px_38px_rgba(34,211,238,.2)] sm:rotate-[1deg]'}`}>
+  <button type="button" onClick={onClick} disabled={!onClick} aria-label={onClick ? `${title} — ${actionLabel || 'Open now'}` : title} title={onClick ? (actionLabel || 'Open now') : title} data-vlc-video-reveal className={`vlc-video-reveal vlc-guide-card vlc-guide-card-${side} group relative mx-auto flex w-full max-w-[280px] aspect-[9/16] flex-col overflow-hidden rounded-[1.4rem] border p-2.5 sm:p-3 text-left shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 hover:-translate-y-2 hover:scale-[1.025] ${side==='left'?'border-amber-300/70 bg-gradient-to-br from-[#fff8e7] via-[#fffdf7] to-[#f8e7d1] hover:border-amber-200 hover:shadow-[0_16px_38px_rgba(217,119,6,.25)] sm:rotate-[-1deg]':'border-cyan-300/45 bg-gradient-to-br from-[#101b3b] via-[#11152e] to-[#29142f] hover:border-fuchsia-300/80 hover:shadow-[0_16px_38px_rgba(34,211,238,.2)] sm:rotate-[1deg]'}`}>
     <div aria-hidden="true" className={`pointer-events-none absolute inset-2 rounded-[1.05rem] border ${side==='left'?'border-amber-200/50':'border-cyan-100/20'}`} />
-    {image ? <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/> : <div className={`absolute inset-0 ${side==='left'?'bg-gradient-to-br from-amber-100 via-white to-rose-100':'bg-gradient-to-br from-blue-950 via-slate-900 to-fuchsia-950'}`}/>}
-    <div aria-hidden="true" className={`absolute inset-0 ${side==='left'?'bg-gradient-to-t from-slate-950/95 via-slate-900/55 to-slate-950/25':'bg-gradient-to-t from-slate-950/95 via-slate-950/40 to-slate-950/15'}`}/>
-    <div className="relative z-[1] flex h-full flex-col items-center justify-center px-2 pb-3 pt-2 text-center sm:px-3">
-      <span className={`mb-4 grid h-12 w-12 place-items-center rounded-full border ${side==='left'?'border-amber-200/80 bg-amber-300/10 text-amber-200':'border-cyan-200/70 bg-cyan-300/10 text-cyan-100'} shadow-lg backdrop-blur-sm`}><Play className="h-5 w-5"/></span>
-      <span className={`mb-3 text-[9px] font-black tracking-[.16em] ${side==='left'?'text-amber-200':'text-amber-200'}`}>{side==='left'?'DOCUMENT GUIDE · OPEN NOW':'STEP-BY-STEP · COMING SOON'}</span>
-      <h3 className="line-clamp-3 text-base font-extrabold leading-snug text-white sm:text-lg">{title}</h3>
-      <p className="mt-2 line-clamp-3 text-[10px] leading-relaxed text-slate-200 sm:text-xs">{description}</p>
-      {highlights?.length ? <div className="mt-3 flex flex-wrap justify-center gap-1">{highlights.map(item=><span key={item} className="rounded-full border border-amber-200/35 bg-slate-950/45 px-2 py-1 text-[8px] font-bold text-amber-100">{item}</span>)}</div> : null}
+    <div className={`relative z-[1] mx-1 mt-1 overflow-hidden rounded-xl border shadow-[0_10px_24px_rgba(0,0,0,.3)] transition-transform duration-500 group-hover:-translate-y-1 group-hover:rotate-[-1deg] ${side==='left'?'border-amber-200/80 bg-gradient-to-br from-amber-100 via-white to-orange-100':'border-cyan-200/50 bg-gradient-to-br from-slate-800 via-indigo-950 to-fuchsia-950'}`}>
+      <div className="relative aspect-[5/4] overflow-hidden">
+        {image ? <img src={image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/> : <div className={`grid h-full w-full place-items-center ${side==='left'?'bg-gradient-to-br from-amber-100 via-orange-50 to-yellow-200 text-amber-700':'bg-gradient-to-br from-indigo-950 via-slate-900 to-fuchsia-950 text-cyan-100'}`}>{side==='left'?<FileText className="h-14 w-14 opacity-80"/>:<ClipboardCheck className="h-14 w-14 opacity-80"/>}</div>}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-white/10"/>
+        <span className={`absolute left-2 top-2 rounded-full border px-2 py-1 text-[8px] font-black tracking-[.12em] shadow-lg backdrop-blur-md ${side==='left'?'border-amber-200/80 bg-amber-100/95 text-amber-950':'border-cyan-200/60 bg-slate-950/75 text-cyan-100'}`}>{side==='left'?'DOCUMENT LIBRARY':'PRACTICAL GUIDE'}</span>
+        {showGuideLabel && <span className="absolute bottom-2 right-2 rounded-full border border-amber-200/70 bg-slate-950/75 px-2 py-1 text-[8px] font-extrabold tracking-wide text-amber-100">3 REAL METHODS</span>}
+      </div>
+    </div>
+    <div className="relative z-[1] flex min-h-0 flex-1 flex-col px-2 pb-2 pt-4 text-center">
+      <span className={`mb-2 text-[9px] font-black tracking-[.16em] ${side==='left'?'text-amber-700':'text-amber-200'}`}>{side==='left'?'DOCUMENT GUIDE · OPEN NOW':'STEP-BY-STEP · COMING SOON'}</span>
+      <h3 className={`text-base font-extrabold leading-snug sm:text-lg ${side==='left'?'text-slate-950':'text-white'}`}>{title}</h3>
+      <p className={`mt-2 text-[10px] leading-relaxed sm:text-xs ${side==='left'?'text-slate-700':'text-slate-200'}`}>{description}</p>
+      {highlights?.length ? <div className="mt-3 flex flex-wrap justify-center gap-1">{highlights.map(item=><span key={item} className={`rounded-full border px-2 py-1 text-[8px] font-bold ${side==='left'?'border-amber-300/70 bg-white/75 text-amber-950':'border-cyan-200/35 bg-slate-950/45 text-cyan-50'}`}>{item}</span>)}</div> : null}
       <div className="mt-auto w-full pt-4">
-        {onClick ? <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-200 px-4 py-2 text-[10px] font-black tracking-wide text-amber-950 shadow-lg transition-all group-hover:scale-105">{actionLabel || 'OPEN NOW'} <ArrowUpRight className="h-3.5 w-3.5"/></span> : <span className="inline-flex rounded-full border border-cyan-200/40 bg-slate-950/60 px-3 py-2 text-[9px] font-black tracking-wider text-cyan-100">COMING SOON</span>}
-        {showGuideLabel && <div className="mt-2 text-[8px] font-bold tracking-[.14em] text-amber-100/90">3 REAL METHODS</div>}
+        {onClick ? <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-200 px-4 py-2 text-[10px] font-black tracking-wide text-amber-950 shadow-lg transition-all group-hover:scale-105">{actionLabel || 'OPEN NOW'} <ArrowUpRight className="h-3.5 w-3.5"/></span> : <span className="inline-flex rounded-full border border-cyan-200/50 bg-slate-950/70 px-3 py-2 text-[9px] font-black tracking-wider text-cyan-100">COMING SOON</span>}
       </div>
     </div>
   </button>
