@@ -13,24 +13,22 @@ interface Props {
   introVideo?: any;
 }
 
-const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description:string; actionLabel?:string; highlights?:string[]; showGuideLabel?:boolean; onClick?: () => void }> = ({ side, image, title, description, actionLabel, highlights, showGuideLabel, onClick }) => (
-  <button type="button" onClick={onClick} disabled={!onClick} aria-label={onClick ? `${title} — ${actionLabel || 'Open now'}` : title} title={onClick ? (actionLabel || 'Open now') : title} data-vlc-video-reveal className={`vlc-video-reveal vlc-guide-card vlc-guide-card-${side} group relative mx-auto flex w-full max-w-[220px] aspect-[9/16] flex-col overflow-hidden rounded-[1.4rem] border p-2.5 sm:p-3 text-left shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 hover:-translate-y-2 hover:scale-[1.025] ${side==='left'?'border-amber-300/70 bg-gradient-to-br from-[#fff8e7] via-[#fffdf7] to-[#f8e7d1] hover:border-amber-200 hover:shadow-[0_16px_38px_rgba(217,119,6,.25)] ':'border-cyan-300/45 bg-gradient-to-br from-[#101b3b] via-[#11152e] to-[#29142f] hover:border-fuchsia-300/80 hover:shadow-[0_16px_38px_rgba(34,211,238,.2)] '}`}>
+const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description:string; actionLabel?:string; onClick?: () => void }> = ({ side, image, title, description, actionLabel, onClick }) => (
+  <button type="button" onClick={onClick} disabled={!onClick} aria-label={onClick ? `${title} — ${actionLabel || 'Explore guides'}` : title} title={onClick ? (actionLabel || 'Explore guides') : title} data-vlc-video-reveal className={`vlc-video-reveal vlc-guide-card vlc-guide-card-${side} group relative mx-auto flex w-full max-w-[220px] aspect-[9/16] flex-col overflow-hidden rounded-[1.4rem] border p-2.5 sm:p-3 text-left shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 hover:-translate-y-2 hover:scale-[1.025] ${side==='left'?'border-amber-300/70 bg-gradient-to-br from-[#fff8e7] via-[#fffdf7] to-[#f8e7d1] hover:border-amber-200 hover:shadow-[0_16px_38px_rgba(217,119,6,.25)] ':'border-cyan-300/45 bg-gradient-to-br from-[#101b3b] via-[#11152e] to-[#29142f] hover:border-fuchsia-300/80 hover:shadow-[0_16px_38px_rgba(34,211,238,.2)] '}`}>
     <div aria-hidden="true" className={`pointer-events-none absolute inset-2 rounded-[1.05rem] border ${side==='left'?'border-amber-200/50':'border-cyan-100/20'}`} />
-    <div className={`relative z-[1] mx-1 mt-1 overflow-hidden rounded-xl border shadow-[0_10px_24px_rgba(0,0,0,.3)] transition-transform duration-500 group-hover:-translate-y-1 group-hover:rotate-[-1deg] ${side==='left'?'border-amber-200/80 bg-gradient-to-br from-amber-100 via-white to-orange-100':'border-cyan-200/50 bg-gradient-to-br from-slate-800 via-indigo-950 to-fuchsia-950'}`}>
+    <div className={`relative z-[1] mx-1 mt-1 overflow-hidden rounded-xl border shadow-[0_10px_24px_rgba(0,0,0,.3)] transition-transform duration-500 group-hover:-translate-y-1 ${side==='left'?'border-amber-200/80 bg-gradient-to-br from-amber-100 via-white to-orange-100':'border-cyan-200/50 bg-gradient-to-br from-slate-800 via-indigo-950 to-fuchsia-950'}`}>
       <div className="relative aspect-[5/4] overflow-hidden">
         {image ? <img src={image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/> : <div className={`grid h-full w-full place-items-center ${side==='left'?'bg-gradient-to-br from-amber-100 via-orange-50 to-yellow-200 text-amber-700':'bg-gradient-to-br from-indigo-950 via-slate-900 to-fuchsia-950 text-cyan-100'}`}>{side==='left'?<FileText className="h-14 w-14 opacity-80"/>:<ClipboardCheck className="h-14 w-14 opacity-80"/>}</div>}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-white/10"/>
-        <span className={`absolute left-2 top-2 rounded-full border px-2 py-1 text-[8px] font-black tracking-[.12em] shadow-lg backdrop-blur-md ${side==='left'?'border-amber-200/80 bg-amber-100/95 text-amber-950':'border-cyan-200/60 bg-slate-950/75 text-cyan-100'}`}>{side==='left'?'DOCUMENT LIBRARY':'PRACTICAL GUIDE'}</span>
-        {showGuideLabel && <span className="absolute bottom-2 right-2 rounded-full border border-amber-200/70 bg-slate-950/75 px-2 py-1 text-[8px] font-extrabold tracking-wide text-amber-100">3 REAL METHODS</span>}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/30 via-transparent to-white/5"/>
       </div>
     </div>
     <div className="relative z-[1] flex min-h-0 flex-1 flex-col px-2 pb-2 pt-4 text-center">
-      <span className={`mb-2 text-[9px] font-black tracking-[.16em] ${side==='left'?'text-amber-700':'text-amber-200'}`}>{side==='left'?'DOCUMENT GUIDE · OPEN NOW':'STEP-BY-STEP · COMING SOON'}</span>
+      <span className={`mb-2 text-[9px] font-black tracking-[.13em] ${side==='left'?'text-amber-700':'text-amber-200'}`}>{side==='left'?'DOCUMENT WISE GUIDES':'PRACTICAL LEARNING PATH'}</span>
       <h3 className={`text-base font-extrabold leading-snug sm:text-lg ${side==='left'?'text-slate-950':'text-white'}`}>{title}</h3>
       <p className={`mt-2 text-[10px] leading-relaxed sm:text-xs ${side==='left'?'text-slate-700':'text-slate-200'}`}>{description}</p>
-      {highlights?.length ? <div className="mt-3 flex flex-wrap justify-center gap-1">{highlights.map(item=><span key={item} className={`rounded-full border px-2 py-1 text-[8px] font-bold ${side==='left'?'border-amber-300/70 bg-white/75 text-amber-950':'border-cyan-200/35 bg-slate-950/45 text-cyan-50'}`}>{item}</span>)}</div> : null}
-      <div className="mt-auto w-full pt-4">
-        {onClick ? <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-200 px-4 py-2 text-[10px] font-black tracking-wide text-amber-950 shadow-lg transition-all group-hover:scale-105">{actionLabel || 'OPEN NOW'} <ArrowUpRight className="h-3.5 w-3.5"/></span> : <span className="inline-flex rounded-full border border-cyan-200/50 bg-slate-950/70 px-3 py-2 text-[9px] font-black tracking-wider text-cyan-100">COMING SOON</span>}
+      {side==='left' ? <div className="mt-3 rounded-lg border border-amber-300/70 bg-white/70 px-2 py-2 text-[9px] font-extrabold leading-relaxed text-amber-950">ADDRESS UPDATE · FATHER / HUSBAND NAME · C/O UPDATE<span className="mt-1 block text-[8px] tracking-[.08em] text-amber-700">3 REAL METHODS · 01 / 02 / 03</span></div> : <div className="mt-3 rounded-lg border border-cyan-200/30 bg-slate-950/35 px-2 py-2 text-[9px] font-semibold text-cyan-50">Clear steps for understanding the complete application process</div>}
+      <div className="mt-auto w-full pt-3">
+        {onClick ? <span className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-amber-200 bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-200 px-4 py-2 text-[10px] font-black tracking-wide text-amber-950 shadow-lg transition-all group-hover:scale-105">{actionLabel || 'EXPLORE GUIDES'} <ArrowUpRight className="h-3.5 w-3.5"/></span> : <span className="inline-flex rounded-full border border-cyan-200/50 bg-slate-950/70 px-3 py-2 text-[9px] font-black tracking-wider text-cyan-100">COMING SOON</span>}
       </div>
     </div>
   </button>
@@ -81,18 +79,18 @@ export const VideoLearningCenter: React.FC<Props> = ({
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60"><div className="absolute -left-24 top-0 h-72 w-72 rounded-full bg-cyan-500/10 blur-3xl"/><div className="absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-fuchsia-500/10 blur-3xl"/></div>
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+        <div className="relative mb-6 flex flex-col items-center justify-center gap-3 text-center">
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-1 flex items-center gap-1.5">
+            <div className="mb-1 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-[.16em] text-amber-300">
               <GraduationCap className="w-3.5 h-3.5 text-amber-300" />
-              <span>{t('vlc.kicker', 'Practical Training & CSC Masterclasses')}</span>
+              <span>{t('vlc.kicker', 'DIGITAL SKILLS · CSC & GOVERNMENT SERVICE GUIDES')}</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            <h2 className="text-center text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
               {t('vlc.title', 'Video Learning Center')}
             </h2>
           </div>
-          <div className="flex items-center gap-3">
-            <p className="text-xs sm:text-sm text-slate-300 hidden md:block max-w-sm">
+          <div className="flex flex-col items-center gap-3">
+            <p className="hidden max-w-xl text-xs text-slate-300 sm:text-sm md:block">
               {t(
                 'vlc.desc',
                 'Step-by-step video masterclasses and quick guides for daily cyber cafe operations and government portals.'
@@ -100,7 +98,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
             </p>
             <button
               onClick={onOpenCatalog}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-100 hover:text-white bg-white/10 border border-amber-300/40 hover:border-amber-200 hover:bg-white/15 px-3.5 py-2 rounded-xl shadow-lg hover:shadow-amber-900/30 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer shrink-0"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-amber-300/40 bg-white/10 px-3.5 py-2 text-xs font-bold text-amber-100 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-200 hover:bg-white/15 hover:text-white hover:shadow-amber-900/30"
             >
               <span>{t('vlc.viewAll', 'View All Videos')}</span>
               <ArrowRight className="w-3.5 h-3.5 tanshu-cta-arrow" />
@@ -122,13 +120,13 @@ export const VideoLearningCenter: React.FC<Props> = ({
 .future-tool-glow::before, .video39-active-glow::before { content: ""; position: absolute; inset: -5px; z-index: -1; border-radius: inherit; background: linear-gradient(115deg, rgba(34,211,238,.62), rgba(167,139,250,.52), rgba(244,114,182,.42), rgba(56,189,248,.58)); animation: premium-halo-pulse 3.6s ease-in-out infinite alternate; pointer-events: none; }
 .future-tool-glow::after, .video39-active-glow::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; padding: 2px; background-image: linear-gradient(90deg, transparent 0%, rgba(34,211,238,.98) 24%, rgba(167,139,250,.98) 62%, transparent 100%), linear-gradient(270deg, transparent 0%, rgba(244,114,182,.98) 28%, rgba(56,189,248,.98) 70%, transparent 100%), linear-gradient(180deg, transparent 0%, rgba(167,139,250,.98) 28%, rgba(34,211,238,.98) 70%, transparent 100%), linear-gradient(0deg, transparent 0%, rgba(103,232,249,.98) 28%, rgba(192,132,252,.98) 70%, transparent 100%); background-size: 220% 2px, 220% 2px, 2px 220%, 2px 220%; background-position: -110% 0, 110% 100%, 0 110%, 100% -110%; background-repeat: no-repeat; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: premium-border-flow 5.2s linear infinite; pointer-events: none; }
 .future-tool-glow:hover, .video39-active-glow:hover { box-shadow: 0 0 0 1px rgba(103,232,249,.28), 0 0 30px rgba(34,211,238,.28), 0 0 44px rgba(192,132,252,.18); }
-.vlc-web-corner { position:absolute; top:0; bottom:0; width:24%; opacity:.28; background-image: repeating-linear-gradient(32deg, transparent 0 23px, rgba(103,232,249,.35) 24px 25px, transparent 26px 48px), repeating-linear-gradient(148deg, transparent 0 23px, rgba(192,132,252,.28) 24px 25px, transparent 26px 48px); mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent); }
+.vlc-web-corner { position:absolute; top:0; bottom:0; width:24%; opacity:.28; background-image: repeating-linear-gradient(32deg, transparent 0 23px, rgba(244,63,94,.34) 24px 25px, transparent 26px 48px), repeating-linear-gradient(148deg, transparent 0 23px, rgba(251,191,36,.25) 24px 25px, transparent 26px 48px); mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent); }
 .vlc-web-left { left:0; } .vlc-web-right { right:0; transform:scaleX(-1); }
 @keyframes vlc-web-glint { 0%,100% { opacity:.18; } 50% { opacity:.55; } }
 .vlc-guide-card::before { content:""; position:absolute; inset:-3px; z-index:-1; border-radius:inherit; background:linear-gradient(135deg,rgba(34,211,238,.55),transparent 42%,rgba(217,70,239,.42)); filter:blur(9px); opacity:.35; transition:opacity .4s ease; }
 @keyframes vlc-guide-sway { 0%,100% { translate:0 0; } 50% { translate:3px 0; } }
 .vlc-guide-card { animation:vlc-guide-sway 6.2s ease-in-out infinite; }\n.vlc-guide-card.vlc-video-reveal { transition-delay: 0ms; }\n@media (min-width:640px) { .vlc-guide-card-left, .vlc-guide-card-right { max-width:220px; } }
-.vlc-guide-card-right { animation-delay:-3.1s; }\n/* Two subtle animated bridges connect the three equal portrait cards. */\n.vlc-connector { display:none; position:absolute; z-index:0; top:50%; height:2px; overflow:visible; border-radius:999px; background:linear-gradient(90deg,rgba(251,191,36,.08),rgba(103,232,249,.9),rgba(192,132,252,.75),rgba(251,191,36,.08)); background-size:200% 100%; box-shadow:0 0 9px rgba(103,232,249,.28),0 0 18px rgba(192,132,252,.16); animation:vlc-connector-flow 3.8s ease-in-out infinite; pointer-events:none; }\n.vlc-connector-left { left:calc(33.333% - 44px); width:88px; }\n.vlc-connector-right { left:calc(66.666% - 44px); width:88px; animation-delay:-1.9s; }\n.vlc-connector span { position:absolute; top:50%; left:0; width:7px; height:7px; margin-top:-3.5px; border-radius:50%; background:#fde68a; box-shadow:0 0 8px 2px rgba(103,232,249,.65),0 0 16px rgba(192,132,252,.4); animation:vlc-connector-pulse 3.8s ease-in-out infinite; }\n.vlc-connector-right span { animation-delay:-1.9s; }\n@keyframes vlc-connector-flow { 0%,100% { opacity:.28; background-position:0% 50%; } 50% { opacity:.95; background-position:100% 50%; } }\n@keyframes vlc-connector-pulse { 0% { left:0; opacity:0; transform:scale(.7); } 12% { opacity:1; } 88% { opacity:1; } 100% { left:calc(100% - 7px); opacity:0; transform:scale(1.15); } }\n@media (min-width:1024px) { .vlc-connector { display:block; } }
+.vlc-guide-card-right { animation-delay:-3.1s; }\n/* Two subtle animated bridges connect the three equal portrait cards. */\n.vlc-connector { display:none; position:absolute; z-index:0; top:50%; height:2px; overflow:visible; border-radius:999px; background:linear-gradient(90deg,rgba(251,191,36,.08),rgba(103,232,249,.9),rgba(192,132,252,.75),rgba(251,191,36,.08)); background-size:200% 100%; box-shadow:0 0 9px rgba(244,63,94,.25),0 0 18px rgba(251,191,36,.14); animation:vlc-connector-flow 3.8s ease-in-out infinite; pointer-events:none; }\n.vlc-connector-left { left:calc(33.333% - 44px); width:88px; }\n.vlc-connector-right { left:calc(66.666% - 44px); width:88px; animation-delay:-1.9s; }\n.vlc-connector span { position:absolute; top:50%; left:0; width:7px; height:7px; margin-top:-3.5px; border-radius:50%; background:#fde68a; box-shadow:0 0 8px 2px rgba(103,232,249,.65),0 0 16px rgba(192,132,252,.4); animation:vlc-connector-pulse 3.8s ease-in-out infinite; }\n.vlc-connector-right span { animation-delay:-1.9s; }\n@keyframes vlc-connector-flow { 0%,100% { opacity:.28; background-position:0% 50%; } 50% { opacity:.95; background-position:100% 50%; } }\n@keyframes vlc-connector-pulse { 0% { left:0; opacity:0; transform:scale(.7); } 12% { opacity:1; } 88% { opacity:1; } 100% { left:calc(100% - 7px); opacity:0; transform:scale(1.15); } }\n@media (min-width:1024px) { .vlc-connector { display:block; } }
 .vlc-guide-card:hover { animation-play-state:paused; }
 .vlc-guide-card:hover::before { opacity:.85; animation:vlc-web-glint 1.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .vlc-guide-card, .vlc-guide-card::before, .vlc-connector, .vlc-connector span { transition:none; animation:none; translate:none; } .vlc-connector { opacity:.45; } }
@@ -148,10 +146,8 @@ export const VideoLearningCenter: React.FC<Props> = ({
                 side="left"
                 image={media['vlc-guide:documents']?.imageUrl}
                 title={isHindi ? (media['vlc-guide:documents']?.hindiTitle || 'All Document List') : (media['vlc-guide:documents']?.title || 'All Document List')}
-                description={isHindi ? 'एड्रेस, पिता का नाम और C/O अपडेट' : 'Address, Father Name & C/O Update'}
-                highlights={isHindi ? ['एड्रेस अपडेट', 'पिता का नाम', 'C/O अपडेट'] : ['Address Update', 'Father Name', 'C/O Update']}
-                actionLabel={isHindi ? 'अभी खोलें' : 'OPEN NOW'}
-                showGuideLabel
+                description={isHindi ? 'एड्रेस, पिता / पति का नाम और C/O अपडेट के लिए तीन आसान तरीके एक ही जगह।' : 'Three practical methods for address, father or husband name, and C/O updates — all in one place.'}
+                actionLabel={isHindi ? 'गाइड देखें' : 'OPEN GUIDE'}
                 onClick={() => { window.history.pushState({}, '', '/document-library' + window.location.search); window.dispatchEvent(new PopStateEvent('popstate')); }}
               />
               <div data-vlc-video-reveal className="vlc-video-reveal flex w-full max-w-[220px] justify-center">
