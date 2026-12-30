@@ -39,10 +39,17 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
     const previewMode = previewRequested && (admin || previewTokenValid);
     const { results } = await env.DB.prepare('SELECT asset_key, draft_json, published_json, updated_at, published_at FROM site_media_assets').all();
     const assets: Record<string, unknown> = {};
+    const publicSafeMedia = (assetKey: string, raw: string) => {
+      const value = JSON.parse(raw) as Record<string, unknown>;
+      // Document-by-document guidance is now served only by the paid, protected API.
+      // Never expose any legacy/draft documentTopics payload through public or preview media JSON.
+      if (!admin && assetKey === 'vlc.document-library') delete value.documentTopics;
+      return value;
+    };
     for (const row of results || []) {
-      if (previewMode) assets[row.asset_key] = JSON.parse(row.draft_json);
+      if (previewMode) assets[row.asset_key] = publicSafeMedia(row.asset_key, row.draft_json);
       else if (admin) assets[row.asset_key] = { draft: JSON.parse(row.draft_json), published: row.published_json ? JSON.parse(row.published_json) : null, updatedAt: row.updated_at, publishedAt: row.published_at };
-      else if (row.published_json) assets[row.asset_key] = JSON.parse(row.published_json);
+      else if (row.published_json) assets[row.asset_key] = publicSafeMedia(row.asset_key, row.published_json);
     }
     return json({ success: true, assets, previewMode });
   } catch { return json({ success: false, error: 'Could not load media settings.' }, 500); }
