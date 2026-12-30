@@ -13,7 +13,7 @@ interface Props {
   introVideo?: any;
 }
 
-const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description:string; onAction?: (action:'guide'|'pay'|'questions') => void }> = ({ side, image, title, description, onAction }) => (
+const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description?:string; onAction?: (action:'guide'|'pay'|'questions') => void }> = ({ side, image, title, description, onAction }) => (
   <article data-vlc-video-reveal className={`vlc-video-reveal vlc-guide-card vlc-guide-card-${side} group relative mx-auto flex w-full max-w-[220px] aspect-[9/16] flex-col overflow-hidden rounded-[1.4rem] border p-2.5 sm:p-3 text-left shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 hover:-translate-y-2 hover:scale-[1.025] ${side==='left'?'border-amber-300/70 bg-gradient-to-br from-[#fff8e7] via-[#fffdf7] to-[#f8e7d1] hover:border-amber-200 hover:shadow-[0_16px_38px_rgba(217,119,6,.25)] ':'border-rose-300/45 bg-gradient-to-br from-[#17101b] via-[#171321] to-[#241326] hover:border-pink-300/80 hover:shadow-[0_16px_38px_rgba(244,63,94,.22)] '}`}>
     <div aria-hidden="true" className={`pointer-events-none absolute inset-2 rounded-[1.05rem] border ${side==='left'?'border-amber-200/50':'border-rose-100/20'}`} />
     <div className={`relative z-[1] mx-1 mt-1 rounded-xl border p-[3px] shadow-[0_13px_24px_rgba(0,0,0,.32),0_3px_0_rgba(255,255,255,.75)] transition-transform duration-500 group-hover:-translate-y-1 ${side==='left'?'border-amber-200/90 bg-gradient-to-br from-white via-amber-100 to-orange-200':'border-rose-200/55 bg-gradient-to-br from-white/25 via-rose-200/20 to-amber-200/20'}`}>
