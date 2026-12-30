@@ -57,6 +57,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
   }, []);
 
   const [activeTab, setActiveTab] = useState<'overview' | 'manage' | 'add' | 'purchases' | 'csp-customers' | 'homepage' | 'media' | 'academy-finance' | 'contact-access' | 'free-intro' | 'premium-guides'>('overview');
+  const [mediaShortcut, setMediaShortcut] = useState('all');
   const [videos, setVideos] = useState<VideoGuide[]>(LATEST_VIDEOS);
   const [purchases, setPurchases] = useState<CustomerPurchaseRecord[]>([]);
   const [cspCustomers, setCspCustomers] = useState<any[]>([]);
@@ -569,12 +570,18 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
               <span>Premium Guides</span>
             </button>
             <button
-              onClick={() => { setActiveTab('media'); window.requestAnimationFrame(() => { const main = document.getElementById('admin-main-content'); if (main) main.scrollTo({ top: 0, behavior: 'smooth' }); }); }}
+              onClick={() => { setMediaShortcut('all'); setActiveTab('media'); window.requestAnimationFrame(() => { const main = document.getElementById('admin-main-content'); if (main) main.scrollTo({ top: 0, behavior: 'smooth' }); }); }}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${activeTab === 'media' ? 'bg-violet-700 text-white shadow-sm' : 'text-slate-400 hover:text-white hover:bg-slate-900'}`}
             >
               <ImageIcon className="w-4 h-4" />
               <span>Media Studio</span>
             </button>
+            {activeTab === 'media' && <div className="mx-1 my-3 rounded-xl border border-violet-700/70 bg-slate-900/90 p-2.5 shadow-inner">
+              <div className="mb-2 flex items-center justify-between gap-2 px-1"><span className="text-[9px] font-black tracking-[0.16em] text-violet-200">MEDIA QUICK NAV</span><span className="rounded bg-violet-950 px-1.5 py-0.5 text-[8px] font-bold text-violet-200">SCROLL</span></div>
+              <div className="max-h-[42dvh] space-y-1 overflow-y-auto overscroll-contain pr-1">
+                {[['all','All Media'],['Logos','Logo'],['Brand Photos','Brand Photos'],['Homepage','Homepage'],['Video Learning Center','Video Learning Center'],['Academy','Academy'],['Premium Guides','Premium Guides'],['Featured Tools','Featured Tools'],['CSC & Cyber Cafe Toolkit','CSC & Cyber Cafe Toolkit'],['Tools','Tools'],['Government Services','Government Services'],['Government Schemes','Government Schemes'],['Government Services Guide','Government Services Guide']].map(([value,label])=><button key={value} type="button" onClick={()=>{setMediaShortcut(value);setActiveTab('media');window.requestAnimationFrame(()=>{const main=document.getElementById('admin-main-content');if(main)main.scrollTo({top:0,behavior:'smooth'});});}} className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[10px] font-bold transition ${mediaShortcut===value?'bg-violet-600 text-white shadow-md ring-1 ring-violet-300':'text-slate-300 hover:bg-slate-800 hover:text-white'}`}><span>{label}</span><span className="text-[9px] opacity-70">↗</span></button>)}
+              </div>
+            </div>}
 
             <button
               onClick={() => setActiveTab('academy-finance')}
@@ -616,7 +623,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
       {/* Main Content Area */}
       <main id="admin-main-content" className="admin-dashboard-main flex-1 min-w-0 min-h-0 p-4 sm:p-6 lg:p-8 overflow-y-auto overscroll-contain">
         {activeTab === 'homepage' && <HomepageEditor />}
-        {activeTab === 'media' && <MediaStudio />}
+        {activeTab === 'media' && <MediaStudio initialCategory={mediaShortcut} />}
         {activeTab === 'academy-finance' && <AcademyFinancePreview />}
         {activeTab === 'free-intro' && <FreeIntroVideoManager />}
 
