@@ -116,22 +116,40 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
     return () => window.removeEventListener('scroll', update);
   }, []);
   useEffect(() => {
-    const sections = Array.from(document.querySelectorAll<HTMLElement>('.doc-library-reveal'));
-    if (!sections.length) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
-      sections.forEach(section => section.classList.add('is-page-visible'));
+    const root = document.querySelector('main');
+    if (!root) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const revealTargets = new Set<HTMLElement>();
+    if (reducedMotion || !('IntersectionObserver' in window)) {
+      root.querySelectorAll<HTMLElement>('.doc-library-reveal').forEach(section => section.classList.add('is-page-visible'));
       return;
     }
     const observer = new IntersectionObserver(entries => entries.forEach(entry => {
       if (entry.isIntersecting) {
-        entry.target.classList.add('is-page-visible');
-        observer.unobserve(entry.target);
+        const target = entry.target as HTMLElement;
+        target.classList.add('is-page-visible');
+        observer.unobserve(target);
+        revealTargets.delete(target);
       }
-    }), { threshold: 0, rootMargin: '0px 0px -6% 0px' });
-    sections.forEach(section => observer.observe(section));
+    }), { threshold: 0.08, rootMargin: '0px 0px -10% 0px' });
+    const observeNewSections = (scope: ParentNode) => {
+      scope.querySelectorAll<HTMLElement>('.doc-library-reveal:not(.is-page-visible)').forEach(section => {
+        if (!revealTargets.has(section)) { revealTargets.add(section); observer.observe(section); }
+      });
+      if (scope instanceof HTMLElement && scope.matches('.doc-library-reveal:not(.is-page-visible)') && !revealTargets.has(scope)) {
+        revealTargets.add(scope); observer.observe(scope);
+      }
+    };
+    observeNewSections(root);
+    const mutations = new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => {
+      if (node instanceof HTMLElement) observeNewSections(node);
+    })));
+    mutations.observe(root, { childList: true, subtree: true });
     return () => {
+      mutations.disconnect();
       observer.disconnect();
-      sections.forEach(section => section.classList.remove('is-page-visible'));
+      revealTargets.forEach(section => section.classList.remove('is-page-visible'));
+      revealTargets.clear();
     };
   }, []);
   useEffect(() => { smoothScrollTo(0, 850); }, []);
@@ -178,7 +196,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
   return <div className="min-h-screen overflow-x-clip bg-[#f4f6fa] text-slate-900">
     <style>{`
       html{scroll-behavior:smooth}
-      .doc-library-reveal{opacity:0;transform:translate3d(0,22px,0);transition:opacity 1.05s cubic-bezier(.2,.75,.25,1),transform 1.05s cubic-bezier(.2,.75,.25,1)}.doc-library-reveal.is-page-visible{opacity:1;transform:translate3d(0,0,0)}.doc-library-reveal.is-page-visible svg{animation:doc-library-icon-arrive .68s cubic-bezier(.2,.8,.2,1) both}@keyframes doc-library-icon-arrive{0%{opacity:0;transform:translateY(7px) scale(.72) rotate(-10deg)}70%{opacity:1;transform:translateY(-1px) scale(1.08) rotate(2deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+      .doc-library-reveal{opacity:0;transform:translate3d(0,34px,0);transition:opacity 1.35s cubic-bezier(.2,.75,.25,1),transform 1.35s cubic-bezier(.2,.75,.25,1);will-change:opacity,transform}.doc-library-reveal.is-page-visible{opacity:1;transform:translate3d(0,0,0)}.doc-library-reveal.is-page-visible>article,.doc-library-reveal.is-page-visible>div,.doc-library-reveal.is-page-visible>section{animation:doc-library-content-rise .9s cubic-bezier(.2,.75,.25,1) both}.doc-library-reveal.is-page-visible>article:nth-child(2),.doc-library-reveal.is-page-visible>div:nth-child(2),.doc-library-reveal.is-page-visible>section:nth-child(2){animation-delay:.12s}.doc-library-reveal.is-page-visible>article:nth-child(3),.doc-library-reveal.is-page-visible>div:nth-child(3),.doc-library-reveal.is-page-visible>section:nth-child(3){animation-delay:.24s}.doc-library-reveal.is-page-visible>article:nth-child(4),.doc-library-reveal.is-page-visible>div:nth-child(4),.doc-library-reveal.is-page-visible>section:nth-child(4){animation-delay:.36s}@keyframes doc-library-content-rise{from{opacity:.35;transform:translate3d(0,18px,0)}to{opacity:1;transform:translate3d(0,0,0)}}.doc-library-reveal.is-page-visible svg{animation:doc-library-icon-arrive .68s cubic-bezier(.2,.8,.2,1) both}@keyframes doc-library-icon-arrive{0%{opacity:0;transform:translateY(7px) scale(.72) rotate(-10deg)}70%{opacity:1;transform:translateY(-1px) scale(1.08) rotate(2deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
       .doc-library-grid{isolation:isolate;background-color:#fffaf3;background-image:linear-gradient(rgba(190,160,125,.105) 1px,transparent 1px),linear-gradient(90deg,rgba(190,160,125,.105) 1px,transparent 1px);background-size:10px 10px}
       .doc-library-grid::before,.doc-library-grid::after{content:"";position:absolute;width:220px;height:220px;border:1px solid; border-radius:9999px;pointer-events:none;z-index:0}
       .doc-library-grid::before{left:-80px;bottom:-120px;border-color:rgba(56,189,248,.32)}
@@ -318,6 +336,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
               <div className="mt-3 text-3xl font-black text-amber-300">₹{GUIDE_PRICES[selectedId]} <span className="text-[10px] font-bold text-slate-300">{hi?'एक बार · हमेशा के लिए':'one-time · lifetime access'}</span></div>
               <button type="button" onClick={()=>setCheckoutOpen(true)} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-400 px-5 py-4 text-sm font-black text-slate-950 shadow-[0_10px_30px_rgba(251,191,36,.18)] transition hover:brightness-105 sm:w-auto"><LockKeyhole size={17}/>{hi?'अभी Pay Now करें':'Pay Now · Unlock Full Guide'} · ₹{GUIDE_PRICES[selectedId]}</button>
               <p className="mt-3 text-[9px] leading-5 text-slate-400">{hi?'सफल और सत्यापित भुगतान के बाद Tanshu Online की PDF रसीद मिलेगी। पहले खरीदी गाइड के लिए Restore Payment चुनें।':'A Tanshu Online PDF receipt is provided after verified payment. Choose Restore Payment if you have already purchased this guide.'}</p>
+              <p className="mx-auto mt-3 max-w-2xl rounded-xl border border-rose-200/20 bg-white/5 px-3 py-2 text-[9px] leading-5 text-slate-300">{hi?'यह राशि केवल चुनी हुई जानकारीपूर्ण गाइड की लाइफटाइम एक्सेस फीस है। यह सरकारी आवेदन या विभागीय फीस नहीं है। किसी वैकल्पिक दस्तावेज़-सहायता या बाहरी शुल्क की जानकारी और लागू राशि आगे बढ़ने से पहले स्पष्ट की जाएगी।':'This fee covers lifetime access to the selected informational guide only; it is not a government application or department fee. Any optional preparation assistance or external charge, including the applicable amount, will be disclosed before you choose to proceed.'}</p>
             </div>
             {publicDocuments.length > 0 && <section className="mt-5 rounded-2xl border border-cyan-200/30 bg-white p-4 text-slate-900 shadow-lg sm:p-5">
               <div className="mb-4"><p className="text-[9px] font-black tracking-[.18em] text-cyan-800">{hi?'रास्ता 2 · सिर्फ दस्तावेज़ चाहिए?':'OPTION 2 · NEED ONLY ONE DOCUMENT?'}</p><h4 className="mt-1 text-lg font-black text-slate-950">{hi?'सीधे अपना दस्तावेज़ बनवाने में सहायता लें':'Get help with an individual document directly'}</h4><p className="mt-1 text-[10px] leading-5 text-slate-600">{hi?'इसके लिए पूरी गाइड खरीदना जरूरी नहीं है। नीचे से किसी खास दस्तावेज़ का विकल्प चुनें या उसका सीधा लिंक ग्राहक को भेजें।':'No full-guide purchase is required. Choose a specific document below, or copy its direct link and send it to a customer.'}</p></div>
@@ -328,7 +347,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
                   <div className="mt-2 flex flex-wrap gap-3 text-[10px] font-bold"><button type="button" onClick={()=>void copyDirectDocumentLink(document.id,'DEMO')} className="text-cyan-800 underline underline-offset-2">{hi?'₹10 नमूने का सीधा लिंक कॉपी करें':'Copy ₹10 demo link'}</button><button type="button" onClick={()=>void copyDirectDocumentLink(document.id,'CUSTOM_ASSISTANCE')} className="text-cyan-800 underline underline-offset-2">{hi?'₹149 सहायता का सीधा लिंक कॉपी करें':'Copy ₹149 assistance link'}</button></div>
                 </div>
               </article>)}</div>
-              <p className="mt-3 text-[9px] leading-5 text-slate-500">{hi?'₹10 केवल DEMO / SAMPLE के लिए है। ₹149 वैध विवरण के आधार पर तैयारी-सहायता है; Tanshu Online सरकारी दस्तावेज़ जारी नहीं करता।':'₹10 is for a DEMO / SAMPLE only. ₹149 is lawful preparation assistance; Tanshu Online does not issue government documents.'}</p>
+              <div className="mt-3 rounded-xl border border-rose-100 bg-rose-50/70 p-3 text-[10px] leading-5 text-slate-700"><p>{hi?'₹10 केवल DEMO / SAMPLE के लिए है। ₹149 केवल Tanshu Online की सेवा फीस है; यह सरकारी या बाहरी शुल्क शामिल नहीं करती।':'₹10 is for a DEMO / SAMPLE only. ₹149 is Tanshu Online’s service fee only and does not include government or external charges.'}</p><p className="mt-1">{hi?'यदि किसी दस्तावेज़ की प्रक्रिया में अतिरिक्त शुल्क लागू होगा, तो उपलब्ध जानकारी और राशि आवेदन से पहले बताई जाएगी। लागू अतिरिक्त शुल्क संबंधित विभाग/सेवा प्रदाता को अलग से देना होगा।':'If additional charges apply to a document process, the available details and amount will be disclosed before the application proceeds. Applicable external charges are payable separately to the relevant department or service provider.'}</p></div>
             </section>}
           </div>
         </div>}
