@@ -42,6 +42,7 @@ export async function getDocumentGuideCashfreeSnapshot(
   };
   const orderResponse = await fetch(base + encodeURIComponent(orderId), { headers });
   const order = await orderResponse.json().catch(() => ({})) as any;
+  if (orderResponse.status === 404) return { order, attempts: [], successfulPayment: null, status: 'ORDER_NOT_FOUND' as const };
   if (!orderResponse.ok || String(order.order_id || '') !== orderId) throw new Error('Cashfree order verification unavailable');
   const amountMatches = Math.abs(Number(order.order_amount) - expectedAmount) <= 0.01;
   const currencyMatches = String(order.order_currency || '').toUpperCase() === 'INR';
