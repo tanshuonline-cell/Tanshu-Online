@@ -1,6 +1,7 @@
 -- 0036_document_guide_paid_access.sql
--- Preview-first, isolated one-time lifetime access for Document Guidance Library.
--- Apply ONLY to the dedicated Preview DB binding after code review.
+-- Isolated 365-day paid access for the Document Guidance Library.
+-- Preview first. Apply to a target D1 database only after verifying its current schema
+-- and migration state; production application is part of the approved release procedure.
 -- Does not alter Video Learning Center, Digital Seva, Premium Guides, or existing payment tables.
 
 CREATE TABLE IF NOT EXISTS document_guide_payment_orders (
