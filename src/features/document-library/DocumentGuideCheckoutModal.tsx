@@ -6,13 +6,13 @@ import { useSiteMedia } from '../../context/SiteMediaContext';
 type GuideId = 'address-update' | 'father-name-update' | 'co-update';
 type ReceiptData = { customerName: string; customerPhone: string; orderId: string; amount: number; paymentDate: string; guideTitle: string; accessType: string; cfPaymentId?: string };
 type OrderRow = { orderId: string; amount: number; status: string; createdAt?: string; paymentAttempts?: Array<{ status: string; amount: number; currency: string; paymentTime?: string | null }> };
-type Props = { guideId: GuideId; guideTitle: string; amount: number; onClose: () => void; onAccessGranted: () => void };
+type Props = { guideId: GuideId; guideTitle: string; amount: number; initialTab?: 'purchase' | 'restore'; onClose: () => void; onAccessGranted: () => void };
 
 const formatDate = (value: string) => { const date = new Date(value); return Number.isNaN(date.getTime()) ? value : date.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }); };
 
-export const DocumentGuideCheckoutModal: React.FC<Props> = ({ guideId, guideTitle, amount, onClose, onAccessGranted }) => {
+export const DocumentGuideCheckoutModal: React.FC<Props> = ({ guideId, guideTitle, amount, initialTab = 'purchase', onClose, onAccessGranted }) => {
   const { media } = useSiteMedia();
-  const [tab, setTab] = useState<'purchase' | 'restore'>('purchase');
+  const [tab, setTab] = useState<'purchase' | 'restore'>(initialTab);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
