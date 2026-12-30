@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Lock, Clock, ArrowRight, GraduationCap, Play, FileText, ClipboardCheck, BookOpen, MessageCircle, CheckCircle2 } from 'lucide-react';
+import { Lock, Clock, ArrowRight, GraduationCap, Play, FileText, ClipboardCheck, BookOpen, MessageCircle, CheckCircle2, MousePointerClick } from 'lucide-react';
 import { VideoGuide } from '../../types';
 import { FreeIntroVideoCard } from './FreeIntroVideoCard';
 import { LATEST_VIDEOS } from '../../data/videosData';
@@ -40,7 +40,7 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:stri
           <div className="mt-1 flex items-start gap-1.5 text-[7.5px] font-semibold leading-[1.35] text-slate-700"><CheckCircle2 className="mt-[1px] h-3 w-3 shrink-0 text-emerald-600"/><span>{isHindi ? "सही सहायक दस्तावेज़ चुनने के लिए पूरी दस्तावेज़ सूची देखें।" : "All Document List to find the right supporting documents."}</span></div>
         </div>
         <div className="mt-auto grid grid-cols-3 gap-1 border-t border-sky-200/20 pt-1">
-          <button type="button" onClick={()=>onAction?.('guide')} className="inline-flex min-h-[32px] flex-col items-center justify-center rounded-lg border border-rose-200 bg-gradient-to-b from-rose-50 to-white px-0.5 py-1.5 text-center text-[7px] font-black leading-tight text-rose-800 shadow-sm transition hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-rose-300"><BookOpen className="h-3 w-3"/><span className="mt-0.5">{isHindi ? "गाइड खोलें" : "Open Guide"}</span></button>
+          <button type="button" onClick={()=>onAction?.('guide')} className="group/open-guide relative z-10 inline-flex min-h-[32px] flex-col items-center justify-center rounded-lg border border-emerald-200 bg-white px-0.5 py-1.5 text-center text-[7px] font-black leading-tight text-emerald-700 shadow-[0_2px_7px_rgba(16,185,129,.16)] transition-all duration-300 hover:-translate-y-1 hover:scale-[1.04] hover:border-emerald-400 hover:bg-white hover:text-emerald-800 hover:shadow-[0_8px_16px_rgba(16,185,129,.24)] focus:outline-none focus:ring-2 focus:ring-emerald-300"><MousePointerClick className="h-3.5 w-3.5 transition-transform duration-300 group-hover/open-guide:scale-110"/><span className="mt-0.5 whitespace-nowrap">{isHindi ? "गाइड खोलें" : "OPEN GUIDE"}</span></button>
           <button type="button" onClick={()=>onAction?.('pay')} className="inline-flex min-h-[32px] flex-col items-center justify-center rounded-lg border border-amber-300 bg-gradient-to-b from-[#fff1b8] via-[#f5cf67] to-[#d99a22] px-0.5 py-1.5 text-center text-[7px] font-black leading-tight text-[#513300] shadow-[0_5px_13px_rgba(180,120,20,.22),inset_0_1px_0_rgba(255,255,255,.9)] transition hover:-translate-y-0.5 hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-amber-400"><Lock className="h-3 w-3"/><span className="mt-0.5">{isHindi ? "अभी भुगतान करें" : "Pay Now"}</span></button>
           <button type="button" onClick={()=>onAction?.('questions')} className="inline-flex min-h-[32px] flex-col items-center justify-center rounded-lg border border-sky-200 bg-gradient-to-b from-sky-50 to-white px-0.5 py-1.5 text-center text-[7.5px] font-black leading-tight text-sky-800 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-sky-300"><MessageCircle className="h-3 w-3"/><span className="mt-0.5">{isHindi ? "अपने सवाल पूछें" : "Your Questions"}</span></button>
         </div>
@@ -142,6 +142,10 @@ export const VideoLearningCenter: React.FC<Props> = ({
 .vlc-video-reveal { opacity: 0; transition: opacity .65s ease; }
 .vlc-video-reveal.is-vlc-video-visible { opacity: 1; }
 @media (hover: hover) and (pointer: fine) { .vlc-thumbnail:hover .vlc-thumbnail-play { opacity: 1; } .vlc-thumbnail:hover .vlc-thumbnail-play span { border-color: rgb(253 230 138); background: rgb(251 191 36); color: rgb(15 23 42); box-shadow: 0 0 0 3px rgb(251 191 36 / 18%), 0 10px 28px rgb(0 0 0 / 35%); transform: scale(1.08); } }
+.vlc-center-video .vlc-intro-play-button span { opacity:0; transform:translateY(9px) scale(.86); transition:opacity .32s ease, transform .42s cubic-bezier(.2,.8,.2,1), box-shadow .32s ease; }
+@media (hover: hover) and (pointer: fine) { .vlc-center-video:hover .vlc-intro-play-button span, .vlc-center-video:focus-within .vlc-intro-play-button span { opacity:1; transform:translateY(0) scale(1); box-shadow:0 12px 30px rgba(0,0,0,.42),0 0 0 4px rgba(16,185,129,.16); } }
+@media (hover: none), (pointer: coarse) { .vlc-center-video .vlc-intro-play-button span { opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce) { .vlc-center-video .vlc-intro-play-button span { transition:none; } }
 @media (hover: none), (pointer: coarse) { .vlc-thumbnail-play { display: none; } }
 @media (prefers-reduced-motion: reduce) { .vlc-video-reveal, .vlc-video-reveal.is-vlc-video-visible { opacity: 1; transition: none; } }
 @keyframes premium-border-flow { 0% { background-position: -110% 0, 110% 100%, 0 110%, 100% -110%; } 100% { background-position: 110% 0, -110% 100%, 0 -110%, 100% 110%; } }
@@ -177,7 +181,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                 
                 onAction={openDocumentLibrary}
               />
-              <div data-vlc-video-reveal className="vlc-video-reveal flex w-full max-w-[220px] justify-center">
+              <div data-vlc-video-reveal className="vlc-video-reveal vlc-center-video flex w-full max-w-[220px] justify-center">
                 <FreeIntroVideoCard video={introVideo} variant="portrait" />
               </div>
               <GuideTeaserCard
