@@ -32,9 +32,9 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     }
 
     const previous = await env.DB.prepare(`SELECT * FROM document_guide_document_payment_orders
-      WHERE customer_phone=? AND guide_id=? AND document_id=? AND order_type=?
+      WHERE customer_phone=? AND customer_name_normalized=? AND guide_id=? AND document_id=? AND order_type=?
       ORDER BY created_at DESC`)
-      .bind(customer.customerPhone, guideId, documentId, orderType).all();
+      .bind(customer.customerPhone, customer.normalizedName, guideId, documentId, orderType).all();
     const base = cashfreeOrdersBase(env);
     for (const row of previous.results || []) {
       if (String(row.customer_name_normalized || '') !== customer.normalizedName) {
@@ -87,7 +87,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       order_amount: amount,
       order_currency: 'INR',
       customer_details: {
-        customer_id: 'dgd_' + customer.customerPhone,
+        customer_id: 'dgd_' + customer.customerPhone + '_' + customer.normalizedName.replace(/[^a-z0-9]/g, '').slice(0, 24),
         customer_phone: customer.customerPhone,
         customer_name: customer.customerName,
         ...(customer.customerEmail ? { customer_email: customer.customerEmail } : {}),
