@@ -83,7 +83,7 @@ const AdminImagePicker: React.FC<{ label: string; disabled?: boolean; className?
   </>;
 };
 
-export const MediaStudio: React.FC<{ initialCategory?: string }> = ({ initialCategory = 'all' }) => {
+export const MediaStudio: React.FC<{ initialCategory?: string; onCategoryChange?: (category: string) => void }> = ({ initialCategory = 'all', onCategoryChange }) => {
   const [assets, setAssets] = useState<Record<string, any>>({});
   const [videos, setVideos] = useState<any[]>([]);
   const [homepageSections, setHomepageSections] = useState<any[]>([]);
@@ -96,6 +96,7 @@ export const MediaStudio: React.FC<{ initialCategory?: string }> = ({ initialCat
   const [category, setCategory] = useState(initialCategory);
   const previousCategory = useRef(category);
   useEffect(() => { setCategory(initialCategory); setQuery(''); setEditingKey(''); }, [initialCategory]);
+  useEffect(() => { onCategoryChange?.(category); }, [category, onCategoryChange]);
   useEffect(() => {
     if (previousCategory.current === category) return;
     previousCategory.current = category;
