@@ -23,8 +23,6 @@ export const DocumentGuideCheckoutModal: React.FC<Props> = ({ guideId, guideTitl
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [orders, setOrders] = useState<OrderRow[]>([]);
-  const [activeOrderId, setActiveOrderId] = useState('');
-  const [environment, setEnvironment] = useState<'PRODUCTION' | 'SANDBOX'>('SANDBOX');
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
   const validPhone = phone.replace(/\\D/g, '').slice(-10);
 
@@ -73,7 +71,6 @@ export const DocumentGuideCheckoutModal: React.FC<Props> = ({ guideId, guideTitl
         if (data.recoveryRequired || data.alreadyPurchased) { setTab('restore'); await findOrders(); }
         throw new Error(data.error || 'Payment order नहीं बन पाया।');
       }
-      setActiveOrderId(data.orderId); setEnvironment(data.environment === 'PRODUCTION' ? 'PRODUCTION' : 'SANDBOX');
       setMessage('Cashfree checkout खुल रहा है…');
       launchCashfree(data.paymentSessionId, data.orderId, data.environment === 'PRODUCTION' ? 'PRODUCTION' : 'SANDBOX');
     } catch (e: any) { setBusy(false); setError(e?.message || 'Checkout शुरू नहीं हुआ।'); }
