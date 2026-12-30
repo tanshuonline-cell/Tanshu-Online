@@ -501,8 +501,8 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
               onClick={() => setActiveTab('overview')}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                 activeTab === 'overview'
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                  ? 'border border-blue-300 bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-950/40 ring-1 ring-blue-300/30'
+                  : 'border border-slate-800 bg-slate-900/70 text-slate-200 hover:border-blue-500/60 hover:bg-slate-800'
               }`}
             >
               <LayoutDashboard className="w-4 h-4" />
@@ -513,15 +513,15 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
               onClick={() => setActiveTab('manage')}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                 activeTab === 'manage'
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                  ? 'border border-violet-300 bg-gradient-to-r from-violet-500 to-indigo-600 text-white shadow-lg shadow-violet-950/40 ring-1 ring-violet-300/30'
+                  : 'border border-slate-800 bg-slate-900/70 text-slate-200 hover:border-violet-500/60 hover:bg-slate-800'
               }`}
             >
               <Video className="w-4 h-4" />
               <span>Manage Videos ({videos.length})</span>
             </button>
 
-            <button onClick={() => setActiveTab('free-intro')} className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${activeTab === 'free-intro' ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-400 hover:text-white hover:bg-slate-900'}`}>
+            <button onClick={() => setActiveTab('free-intro')} className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${activeTab === 'free-intro' ? 'border border-emerald-300 bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-950/40 ring-1 ring-emerald-300/30' : 'border border-slate-800 bg-slate-900/70 text-slate-200 hover:border-emerald-500/60 hover:bg-slate-800'}`}>
               <Play className="w-4 h-4" /><span>Manage Free Intro Video</span>
             </button>
 
@@ -529,8 +529,8 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
               onClick={handleOpenAddVideo}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                 activeTab === 'add'
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                  ? 'border border-cyan-300 bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-950/40 ring-1 ring-cyan-300/30'
+                  : 'border border-slate-800 bg-slate-900/70 text-slate-200 hover:border-cyan-500/60 hover:bg-slate-800'
               }`}
             >
               <PlusCircle className="w-4 h-4" />
@@ -541,8 +541,8 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
               onClick={() => setActiveTab('purchases')}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                 activeTab === 'purchases'
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                  ? 'border border-amber-300 bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 shadow-lg shadow-amber-950/40 ring-1 ring-amber-300/30'
+                  : 'border border-slate-800 bg-slate-900/70 text-slate-200 hover:border-amber-500/60 hover:bg-slate-800'
               }`}
             >
               <Users className="w-4 h-4" />
