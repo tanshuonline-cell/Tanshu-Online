@@ -70,7 +70,7 @@ export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
         <div className="csc-lab-grid grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-[repeat(16,minmax(0,1fr))]">
           <article className="group flex w-full min-w-0 xl:col-span-4 flex-col overflow-hidden rounded-2xl border border-rose-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-rose-400 hover:shadow-xl">
             <div className="aspect-[4/3] overflow-hidden bg-slate-100">
-              <img src={toolImage('advanced-passport-photo-studio', 'Instant Passport Photo Studio', 'Photo Studio')} alt="Instant Passport Photo Studio" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
+              <img data-visual-editor-key="tool.image.advanced-passport-photo-studio" src={toolImage('advanced-passport-photo-studio', 'Instant Passport Photo Studio', 'Photo Studio')} alt="Instant Passport Photo Studio" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
             </div>
             <div className="flex flex-1 flex-col p-3.5">
               <div className="mb-2 flex items-center gap-2 text-rose-700"><Camera className="h-4 w-4" /><span className="text-[10px] font-bold uppercase tracking-wide">New Studio</span></div>
@@ -89,7 +89,7 @@ export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
             </div>
           </article>
           <article className="group flex w-full min-w-0 xl:col-span-4 flex-col overflow-hidden rounded-2xl border border-emerald-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-emerald-400 hover:shadow-xl">
-            <div className="aspect-[4/3] overflow-hidden bg-slate-100"><img src={getToolPreviewImage('whatsapp-selfie-passport-photo', 'WhatsApp Selfie to Passport Photo', 'Photo Studio')} alt="WhatsApp Selfie to Passport Photo" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" /></div>
+            <div className="aspect-[4/3] overflow-hidden bg-slate-100"><img data-visual-editor-key="tool.image.whatsapp-selfie-passport-photo" src={toolImage('whatsapp-selfie-passport-photo', 'WhatsApp Selfie to Passport Photo', 'Photo Studio')} alt="WhatsApp Selfie to Passport Photo" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" /></div>
             <div className="flex flex-1 flex-col p-3.5">
               <div className="mb-2 flex items-center gap-2 text-emerald-700"><Smartphone className="h-4 w-4" /><span className="text-[10px] font-bold uppercase tracking-wide">New Studio</span></div>
               <h3 className="mb-1 text-sm font-extrabold leading-snug text-slate-900">WHATSAPP SELFIE TO PASSPORT PHOTO</h3>
@@ -98,7 +98,7 @@ export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
             </div>
           </article>
           <article className="group flex w-full min-w-0 xl:col-span-4 flex-col overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-400 hover:shadow-xl">
-            <div className="aspect-[4/3] overflow-hidden bg-slate-100"><img src={getToolPreviewImage('instant-multi-customer-photo-maker', 'Instant Multi Customer Photo Maker', 'Photo Studio')} alt="Instant Multi Customer Photo Maker" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" /></div>
+            <div className="aspect-[4/3] overflow-hidden bg-slate-100"><img data-visual-editor-key="tool.image.instant-multi-customer-photo-maker" src={toolImage('instant-multi-customer-photo-maker', 'Instant Multi Customer Photo Maker', 'Photo Studio')} alt="Instant Multi Customer Photo Maker" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" /></div>
             <div className="flex flex-1 flex-col p-3.5">
               <div className="mb-2 flex items-center gap-2 text-sky-700"><Camera className="h-4 w-4" /><span className="text-[10px] font-bold uppercase tracking-wide">New Studio</span></div>
               <h3 className="mb-1 text-sm font-extrabold leading-snug text-slate-900">INSTANT MULTI CUSTOMER PHOTO MAKER</h3>
@@ -112,7 +112,7 @@ export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
             return (
               <article key={tool.id} className="group flex w-full min-w-0 xl:col-span-4 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-rose-300 hover:shadow-xl">
                 <div className="aspect-[4/3] overflow-hidden bg-slate-100">
-                  <img src={preview} alt={details?.title || tool.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
+                  <img data-visual-editor-key={`tool.image.${tool.id}`} src={toolImage(tool.id, tool.name, tool.categoryLabel)} alt={details?.title || tool.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
                 </div>
                 <div className="flex flex-1 flex-col p-3.5">
                   <div className="mb-2 flex items-center gap-2 text-rose-700">
