@@ -76,7 +76,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       order_amount: guide.amount,
       order_currency: 'INR',
       customer_details: { customer_id: 'dg_' + phone, customer_phone: phone, customer_name: customerName, ...(email ? { customer_email: email } : {}) },
-      order_meta: { return_url: origin + '/?document_guide_order_id={order_id}&guide_id=' + encodeURIComponent(guideId) + '&payment_status=check' },
+      order_meta: { return_url: origin + '/document-library?topic=' + encodeURIComponent(guideId) + '&document_guide_order_id={order_id}&payment_status=check' },
       order_note: 'Tanshu Online informational document guidance access. Lifetime access to ' + guide.title + '.',
     };
 
