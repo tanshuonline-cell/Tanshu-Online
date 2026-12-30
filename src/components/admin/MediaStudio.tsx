@@ -17,6 +17,21 @@ type Value = { documentTopics?: any[]; items?: Array<{id:string;title:string;hin
 const SERVICES: Record<string,string> = { 'aadhaar-services':'Aadhaar Services','pan-card-services':'PAN Card Services','voter-services':'Voter ID Services','parivahan-services':'Driving Licence Services','passport-seva':'Passport Seva','edistrict-certificates':'eDistrict Certificates' };
 const SCHEMES: Record<string,string> = { 'pm-kisan':'PM-Kisan','ayushman-bharat':'Ayushman Bharat','pm-awas-yojana':'PM Awas Yojana','pm-vishwakarma':'PM Vishwakarma','e-shram-card':'e-Shram','sukanya-samriddhi':'Sukanya Samriddhi' };
 const field = 'block w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white';
+const MEDIA_SEARCH_ALIASES:Record<string,string[]> = {
+  'homepage.hero':['Your next step starts with the right place','Explore what’s possible','Homepage Hero','Main Hero Banner'],
+  'homepage.premium-guides':['Practical Video Guides','Premium Guides','Learn with Practical Video Guides'],
+  'homepage.document-learning-showcase':['Document and Learning','Document & Learning','All Document List'],
+  'homepage.explore-possible-videos':['Explore what’s possible','Explore What’s Possible','Digital Services & Tools'],
+  'homepage.learn-grow-videos':['Learn & Grow','Learn and Earn Academy','सीखो और कमाओ'],
+  'business-app-solutions':['Explore Apps & Software Ideas','Digital Product Studio','App Posters'],
+  'logo.homepage.header':['Main Tanshu Online Logo','Tanshu Online Main Logo','Website Header Logo'],
+  'logo.digital-seva.header':['Digital Seva Center Logo','Digital Seva Homepage Logo'],
+  'logo.digital-seva.receipt':['Digital Seva Form Logo','Digital Seva Application Form Logo','Digital Seva Receipt Logo'],
+  'logo.digital-seva.completion':['Digital Seva Completion Form Logo','Digital Seva Completion Receipt'],
+  'logo.admin.dashboard':['Admin Dashboard Logo','Main Admin Logo'],
+  'logo.video.receipt':['Video Learning Center Receipt Logo','VLC Payment Receipt Logo']
+};
+
 
 const resolveDriveImageUrl = (raw?: string) => {
   if (!raw) return '';
@@ -198,7 +213,7 @@ export const MediaStudio: React.FC = () => {
   const searchCorpus = (item:Asset) => {
     const stored = values[item.key] || assets[item.key]?.draft || assets[item.key]?.published || {};
     const relatedVideo = item.key.startsWith('video:') ? videos.find(video=>video.id===item.key.slice(6)) : undefined;
-    return normalizeMediaSearch([item.title,item.location,item.key,item.category,item.aspect,JSON.stringify(stored),relatedVideo?JSON.stringify(relatedVideo):''].join(' '));
+    return normalizeMediaSearch([item.title,item.location,item.key,item.category,item.aspect,(MEDIA_SEARCH_ALIASES[item.key]||[]).join(' '),JSON.stringify(stored),relatedVideo?JSON.stringify(relatedVideo):''].join(' '));
   };
   const searchScore = (item:Asset, raw:string) => {
     const needle=normalizeMediaSearch(raw); if(!needle)return 0;
