@@ -27,7 +27,8 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
   });
   const [unlockedGuide, setUnlockedGuide] = useState<PrivateGuide | null>(null);
   const [loadingGuide, setLoadingGuide] = useState(false);
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const returnedFromPayment = new URLSearchParams(window.location.search).has('document_guide_order_id');
+  const [checkoutOpen, setCheckoutOpen] = useState(returnedFromPayment);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const hi = isHindi;
   const topics = DEFAULT_DOCUMENT_TOPICS.filter(topic => topic.enabled) as PublicTopic[];
@@ -120,6 +121,6 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
     </main>
     <button type="button" onClick={()=>showScrollTop?window.scrollTo({top:0,behavior:'smooth'}):scrollToBottom()} aria-label={showScrollTop?'Go to top':'Go to bottom'} className="fixed bottom-5 right-4 z-50 inline-flex items-center gap-2 rounded-full border border-amber-300 bg-slate-950 px-4 py-3 text-xs font-extrabold text-white shadow-lg sm:bottom-7 sm:right-7">{showScrollTop?<ArrowUp size={16}/>:<ArrowDown size={16}/>}<span>{showScrollTop?(hi?'ऊपर जाएँ':'Back to top'):(hi?'नीचे जाएँ':'Go to bottom')}</span></button>
     <footer id="document-library-bottom" className="border-t border-slate-200 bg-white px-4 py-6 text-center text-[9px] text-slate-500">© TANSHU ONLINE · DOCUMENT GUIDANCE LIBRARY · Always verify the latest rules on UIDAI.</footer>
-    {checkoutOpen&&<DocumentGuideCheckoutModal guideId={selectedId} guideTitle={titleOf(selected)} amount={GUIDE_PRICES[selectedId]} onClose={()=>setCheckoutOpen(false)} onAccessGranted={()=>{void loadProtectedGuide(selectedId);}}/>}
+    {checkoutOpen&&<DocumentGuideCheckoutModal guideId={selectedId} guideTitle={titleOf(selected)} amount={GUIDE_PRICES[selectedId]} initialTab={returnedFromPayment?'restore':'purchase'} onClose={()=>setCheckoutOpen(false)} onAccessGranted={()=>{void loadProtectedGuide(selectedId);}}/>}
   </div>;
 };
