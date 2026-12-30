@@ -31,7 +31,7 @@ export const DEFAULT_DOCUMENT_TOPICS: DocumentLibraryTopic[] = [
     hindiTitle: 'दस्तावेज़ के आधार पर एड्रेस अपडेट',
     description: 'Preview the purpose of the guide, then unlock the complete document-wise address guidance.',
     hindiDescription: 'गाइड का उद्देश्य समझें और भुगतान के बाद दस्तावेज़ के अनुसार पूरी एड्रेस अपडेट जानकारी प्राप्त करें।',
-    intro: 'An address update must be supported by a document accepted by UIDAI for Proof of Address. Check that the applicant's name and intended address match the document and that the scan is clear. The paid guide explains each document and its conditions.',
+    intro: 'An address update must be supported by a document accepted by UIDAI for Proof of Address. Check that the applicant\'s name and intended address match the document and that the scan is clear. The paid guide explains each document and its conditions.',
     hindiIntro: 'Address Update के लिए UIDAI द्वारा स्वीकार्य Proof of Address जरूरी है। दस्तावेज़ में आवेदक का नाम और इच्छित पता मेल खाना चाहिए तथा scan साफ होना चाहिए। Paid guide में हर दस्तावेज़ और उसकी शर्तें विस्तार से हैं।',
     officialUrl: 'https://uidai.gov.in/en/enrolment-and-updates',
     enabled: true,
