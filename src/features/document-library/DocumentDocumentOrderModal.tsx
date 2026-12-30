@@ -8,10 +8,11 @@ type Props = {
   documentTitle: string;
   hindiDocumentTitle: string;
   orderType: 'DEMO' | 'CUSTOM_ASSISTANCE';
+  initialOrderId?: string;
   onClose: () => void;
 };
 
-export const DocumentDocumentOrderModal: React.FC<Props> = ({ guideId, guideTitle, documentId, documentTitle, hindiDocumentTitle, orderType, onClose }) => {
+export const DocumentDocumentOrderModal: React.FC<Props> = ({ guideId, guideTitle, documentId, documentTitle, hindiDocumentTitle, orderType, initialOrderId = '', onClose }) => {
   const amount = orderType === 'DEMO' ? 10 : 149;
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -19,7 +20,7 @@ export const DocumentDocumentOrderModal: React.FC<Props> = ({ guideId, guideTitl
   const [terms, setTerms] = useState(false);
   const [refund, setRefund] = useState(false);
   const [purpose, setPurpose] = useState(false);
-  const [orderId, setOrderId] = useState('');
+  const [orderId, setOrderId] = useState(initialOrderId);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
