@@ -82,12 +82,14 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     }
 
     const origin = new URL(request.url).origin;
+    const customerDigest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(customer.customerPhone + '|' + customer.normalizedName));
+    const customerKey = Array.from(new Uint8Array(customerDigest)).slice(0, 8).map((value) => value.toString(16).padStart(2, '0')).join('');
     const payload = {
       order_id: orderId,
       order_amount: amount,
       order_currency: 'INR',
       customer_details: {
-        customer_id: 'dgd_' + customer.customerPhone + '_' + customer.normalizedName.replace(/[^a-z0-9]/g, '').slice(0, 24),
+        customer_id: 'dgd_' + customer.customerPhone + '_' + customerKey,
         customer_phone: customer.customerPhone,
         customer_name: customer.customerName,
         ...(customer.customerEmail ? { customer_email: customer.customerEmail } : {}),
