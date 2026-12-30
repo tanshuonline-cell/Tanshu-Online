@@ -93,7 +93,7 @@ export const Hero: React.FC<Props> = ({ onSearch, onSelectTool, onSelectService,
   return (
     <section ref={heroSectionRef} id="home" className={`relative isolate w-full overflow-hidden border-b border-slate-900 bg-[#06132c] text-white ${heroMotionActive ? 'hero-motion-active' : ''}`}>
       <div className="absolute inset-0 -z-20">
-        <img src={heroImage} alt="" aria-hidden="true" className="absolute right-0 top-0 h-[230px] w-full object-contain object-right sm:h-full" fetchPriority="high" />
+        <img data-visual-editor-key="homepage.hero.image" src={heroImage} alt="" aria-hidden="true" className="absolute right-0 top-0 h-[230px] w-full object-contain object-right sm:h-full" fetchPriority="high" />
       </div>
       {/* Subtle technical graph grid sits behind the transparent portrait PNG. */}
       <div
