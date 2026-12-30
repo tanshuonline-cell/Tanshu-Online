@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { Play, X } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 type Intro = {title:string;description?:string;youtubeUrl:string;thumbnailUrl?:string;duration?:string;isActive:boolean};
 const youtubeId=(url:string)=>{try{const u=new URL(url);const h=u.hostname.toLowerCase().replace(/^www\./,'');const id=h==='youtu.be'?u.pathname.split('/').filter(Boolean)[0]:u.searchParams.get('v')||u.pathname.match(/\/(?:embed|shorts|live)\/([\w-]{11})/)?.[1];return ['youtube.com','youtube-nocookie.com','youtu.be'].includes(h)&&id&&/^[\w-]{11}$/.test(id)?id:null;}catch{return null;}};
 export const FreeIntroVideoCard:React.FC<{video:Intro}>=({video})=>{
   const [playing,setPlaying]=useState(false);
+  const {isHindi}=useLanguage();
   const id=youtubeId(video.youtubeUrl);
   if(!id||!video.isActive)return null;
   const thumb=video.thumbnailUrl||'https://img.youtube.com/vi/'+id+'/hqdefault.jpg';
@@ -18,8 +20,8 @@ export const FreeIntroVideoCard:React.FC<{video:Intro}>=({video})=>{
       </div>
       <div className="flex flex-[1] flex-col items-center justify-center px-1 pb-1 pt-3 text-center">
         <span className="mb-2 inline-flex rounded-full border border-amber-300 bg-gradient-to-r from-amber-100 via-yellow-200 to-amber-100 px-3 py-1 text-[9px] font-black tracking-wider text-amber-950 shadow-sm">FREE INTRO VIDEO</span>
-        <h3 className="line-clamp-2 text-sm font-extrabold leading-snug text-slate-950">{video.title || 'Welcome to Tanshu Online Digital Academy'}</h3>
-        <p className="mt-1 line-clamp-2 text-[10px] leading-relaxed text-slate-600">{video.description || 'Welcome! Learn practical digital skills with Tanshu Online.'}</p>
+        <h3 className="line-clamp-2 text-sm font-extrabold leading-snug text-slate-950">{isHindi ? 'Tanshu Online में आपका स्वागत है' : 'Welcome to Tanshu Online'}</h3>
+        <p className="mt-1 line-clamp-2 text-[10px] leading-relaxed text-slate-600">{isHindi ? 'इस मुफ्त परिचय वीडियो से अपनी डिजिटल स्किल सीखने की शुरुआत करें।' : 'Start your digital learning journey with this free introduction.'}</p>
         <button type="button" onClick={()=>setPlaying(true)} className="mt-3 inline-flex items-center gap-2 rounded-full border border-emerald-200/50 bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 px-4 py-2 text-[10px] font-extrabold text-white shadow-lg transition-transform hover:scale-105"><Play className="h-3 w-3 fill-current"/> Watch Free Intro</button>
       </div>
     </div>
