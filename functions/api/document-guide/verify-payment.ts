@@ -20,7 +20,10 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       VALUES (?, ?, ?, ?, ?, 0)
       ON CONFLICT(customer_phone, guide_id) DO UPDATE SET customer_name_normalized=excluded.customer_name_normalized, order_id=excluded.order_id, is_revoked=0, revocation_reason=NULL, updated_at=CURRENT_TIMESTAMP`)
       .bind('dgacc_' + crypto.randomUUID(), phone, name.toLocaleLowerCase('en-IN'), order.guide_id, orderId).run();
-    const session = await signDocumentGuideSession(phone, String(order.guide_id), env.ADMIN_SECRET_TOKEN || '');\n    const response = documentGuideJson({ success: true, paid: true, accessGranted: true, guideId: order.guide_id, guideTitle: order.guide_title, receipt: { customerName: order.customer_name, customerPhone: phone, orderId, amount: Number(order.order_amount), paymentDate: paidAt, cfPaymentId: payment.cfPaymentId, guideTitle: order.guide_title, accessType: 'Lifetime access' } });\n    response.headers.append('Set-Cookie', `tanshu_document_guide_${order.guide_id}_access=${session}; Path=/api/document-guide; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`);\n    return response;
+    const session = await signDocumentGuideSession(phone, String(order.guide_id), env.ADMIN_SECRET_TOKEN || '');
+    const response = documentGuideJson({ success: true, paid: true, accessGranted: true, guideId: order.guide_id, guideTitle: order.guide_title, receipt: { customerName: order.customer_name, customerPhone: phone, orderId, amount: Number(order.order_amount), paymentDate: paidAt, cfPaymentId: payment.cfPaymentId, guideTitle: order.guide_title, accessType: 'Lifetime access' } });
+    response.headers.append('Set-Cookie', `tanshu_document_guide_${order.guide_id}_access=${session}; Path=/api/document-guide; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`);
+    return response;
   } catch (error) {
     console.error('Document guide payment verification failed', error);
     return documentGuideJson({ success: false, error: 'Payment could not be verified right now. Access remains locked; use Restore Payment later.' }, 502);
