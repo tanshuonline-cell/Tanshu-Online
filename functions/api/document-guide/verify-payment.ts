@@ -1,5 +1,5 @@
-import { cashfreeOrdersBase, documentGuideJson, getDocumentGuideCashfreeSnapshot, normalizeDocumentGuideName, normalizeDocumentGuidePhone } from '../../_lib/documentGuidePayment';
-interface Env { DB?: any; CASHFREE_APP_ID?: string; CASHFREE_SECRET_KEY?: string; CASHFREE_ENVIRONMENT?: string; }
+import { cashfreeOrdersBase, documentGuideJson, getDocumentGuideCashfreeSnapshot, normalizeDocumentGuideName, normalizeDocumentGuidePhone, signDocumentGuideSession } from '../../_lib/documentGuidePayment';
+interface Env { DB?: any; CASHFREE_APP_ID?: string; CASHFREE_SECRET_KEY?: string; CASHFREE_ENVIRONMENT?: string; ADMIN_SECRET_TOKEN?: string; }
 export async function onRequestPost({ request, env }: { request: Request; env: Env }): Promise<Response> {
   try {
     const body = await request.json().catch(() => ({})) as any;
@@ -7,7 +7,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     const phone = normalizeDocumentGuidePhone(body.customerPhone);
     const name = normalizeDocumentGuideName(body.customerName);
     if (!orderId || orderId.length > 64 || phone.length !== 10 || !name) return documentGuideJson({ success: false, error: 'Order reference, customer name and registered 10-digit mobile number are required.' }, 400);
-    if (!env.DB || !env.CASHFREE_APP_ID || !env.CASHFREE_SECRET_KEY) return documentGuideJson({ success: false, error: 'Payment verification is temporarily unavailable.' }, 503);
+    if (!env.DB || !env.CASHFREE_APP_ID || !env.CASHFREE_SECRET_KEY || !env.ADMIN_SECRET_TOKEN) return documentGuideJson({ success: false, error: 'Payment verification is temporarily unavailable.' }, 503);
     const order = await env.DB.prepare('SELECT * FROM document_guide_payment_orders WHERE order_id=?').bind(orderId).first();
     if (!order || String(order.customer_phone) !== phone || String(order.customer_name_normalized) !== name.toLocaleLowerCase('en-IN')) return documentGuideJson({ success: false, error: 'Order reference, customer name or registered mobile number does not match.' }, 403);
     const snapshot = await getDocumentGuideCashfreeSnapshot(cashfreeOrdersBase(env), orderId, env, Number(order.order_amount));
@@ -20,7 +20,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       VALUES (?, ?, ?, ?, ?, 0)
       ON CONFLICT(customer_phone, guide_id) DO UPDATE SET customer_name_normalized=excluded.customer_name_normalized, order_id=excluded.order_id, is_revoked=0, revocation_reason=NULL, updated_at=CURRENT_TIMESTAMP`)
       .bind('dgacc_' + crypto.randomUUID(), phone, name.toLocaleLowerCase('en-IN'), order.guide_id, orderId).run();
-    return documentGuideJson({ success: true, paid: true, accessGranted: true, guideId: order.guide_id, guideTitle: order.guide_title, receipt: { customerName: order.customer_name, customerPhone: phone, orderId, amount: Number(order.order_amount), paymentDate: paidAt, cfPaymentId: payment.cfPaymentId, guideTitle: order.guide_title, accessType: 'Lifetime access' } });
+    const session = await signDocumentGuideSession(phone, String(order.guide_id), env.ADMIN_SECRET_TOKEN || '');\n    const response = documentGuideJson({ success: true, paid: true, accessGranted: true, guideId: order.guide_id, guideTitle: order.guide_title, receipt: { customerName: order.customer_name, customerPhone: phone, orderId, amount: Number(order.order_amount), paymentDate: paidAt, cfPaymentId: payment.cfPaymentId, guideTitle: order.guide_title, accessType: 'Lifetime access' } });\n    response.headers.append('Set-Cookie', `tanshu_document_guide_${order.guide_id}_access=${session}; Path=/api/document-guide; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`);\n    return response;
   } catch (error) {
     console.error('Document guide payment verification failed', error);
     return documentGuideJson({ success: false, error: 'Payment could not be verified right now. Access remains locked; use Restore Payment later.' }, 502);
