@@ -1,4 +1,4 @@
-import { DOCUMENT_GUIDE_CATALOG, cashfreeOrdersBase, documentGuideJson, getDocumentGuideCashfreeSnapshot, normalizeDocumentGuideName, normalizeDocumentGuidePhone, type DocumentGuideId } from '../../_lib/documentGuidePayment';
+import { DOCUMENT_GUIDE_CATALOG, cashfreeOrdersBase, documentGuideJson, getDocumentGuideCashfreeSnapshot, terminateDocumentGuideOrder, normalizeDocumentGuideName, normalizeDocumentGuidePhone, type DocumentGuideId } from '../../_lib/documentGuidePayment';
 
 interface Env { DB?: any; CASHFREE_APP_ID?: string; CASHFREE_SECRET_KEY?: string; CASHFREE_ENVIRONMENT?: string; }
 
@@ -22,7 +22,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     if (existingAccess?.order_id) return documentGuideJson({ success: false, alreadyPurchased: true, orderId: existingAccess.order_id, error: 'Lifetime access already exists for this guide. Restore it instead of paying again.' }, 409);
 
     const previous = await env.DB.prepare(
-      'SELECT order_id, customer_name_normalized, order_amount, order_status FROM document_guide_payment_orders WHERE customer_phone = ? AND guide_id = ? ORDER BY created_at DESC LIMIT 20'
+      'SELECT order_id, customer_name_normalized, order_amount, order_status FROM document_guide_payment_orders WHERE customer_phone = ? AND guide_id = ? ORDER BY created_at DESC'
     ).bind(phone, guideId).all();
     const base = cashfreeOrdersBase(env);
     for (const row of previous.results || []) {
@@ -37,11 +37,18 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
           .bind(snapshot.successfulPayment?.cfPaymentId || null, snapshot.successfulPayment?.paymentTime || new Date().toISOString(), row.order_id).run();
         return documentGuideJson({ success: false, alreadyPurchased: true, recoveryRequired: true, orderId: row.order_id, error: 'Cashfree confirms a previous successful payment. Restore access; do not pay again.' }, 409);
       }
-      if (!['EXPIRED', 'TERMINATED'].includes(snapshot.status)) {
-        return documentGuideJson({ success: false, recoveryRequired: true, orderId: row.order_id, previousStatus: snapshot.status, error: 'A previous payment is pending, active, or not conclusively closed. No new payment was created. Check/restore this order first.' }, 409);
+      let finalStatus = snapshot.status;
+      if (['ACTIVE', 'TERMINAL_ATTEMPTS_ACTIVE'].includes(snapshot.status)) {
+        const terminated = await terminateDocumentGuideOrder(base, String(row.order_id), env);
+        if (terminated === 'PAID') return documentGuideJson({ success: false, alreadyPurchased: true, recoveryRequired: true, orderId: row.order_id, error: 'Cashfree reports this previous order as paid. Restore it; no new payment was created.' }, 409);
+        if (terminated !== 'TERMINATED') return documentGuideJson({ success: false, recoveryRequired: true, orderId: row.order_id, error: 'Cashfree has not confirmed the earlier order is closed. No new payment was created; try restore/check again shortly.' }, 409);
+        finalStatus = 'TERMINATED';
+      }
+      if (!['EXPIRED', 'TERMINATED'].includes(finalStatus)) {
+        return documentGuideJson({ success: false, recoveryRequired: true, orderId: row.order_id, previousStatus: finalStatus, error: 'A previous payment is pending or not conclusively closed. No new payment was created. Check/restore this order first.' }, 409);
       }
       await env.DB.prepare('UPDATE document_guide_payment_orders SET order_status=?, updated_at=CURRENT_TIMESTAMP WHERE order_id=?')
-        .bind(snapshot.status, row.order_id).run();
+        .bind(finalStatus, row.order_id).run();
     }
 
     const orderId = 'TANSHU_DG_' + Date.now() + '_' + crypto.randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase();
