@@ -1,0 +1,137 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Eye, MousePointer2, Save, Rocket, RefreshCw, Monitor, Smartphone, Image as ImageIcon, ExternalLink, ShieldCheck } from 'lucide-react';
+
+type HeroMedia = { imageUrl?: string; [key: string]: unknown };
+type MediaResponse = { success?: boolean; assets?: Record<string, { draft?: HeroMedia; published?: HeroMedia } | HeroMedia>; error?: string };
+
+const DEFAULT_HERO = 'https://i.ibb.co/GfvxN8Dm/Tanshu-Online-Digital-Studio-Hero.jpg';
+
+export const LiveWebsiteVisualEditor: React.FC = () => {
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const [heroImage, setHeroImage] = useState(DEFAULT_HERO);
+  const [selected, setSelected] = useState<'homepage.hero.image' | null>(null);
+  const [editMode, setEditMode] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState('वेबसाइट लोड हो रही है…');
+  const [frameUrl, setFrameUrl] = useState('/');
+  const [viewport, setViewport] = useState<'desktop' | 'mobile'>('desktop');
+  const [hasDraft, setHasDraft] = useState(false);
+
+  const load = useCallback(async () => {
+    setBusy(true);
+    try {
+      const response = await fetch('/api/site-media', { credentials: 'include', cache: 'no-store' });
+      const data = await response.json() as MediaResponse;
+      if (!response.ok || !data.success) throw new Error(data.error || 'Media settings लोड नहीं हो सकीं।');
+      const asset = data.assets?.['homepage.hero'];
+      const draft = asset && 'draft' in asset ? asset.draft : asset as HeroMedia | undefined;
+      const published = asset && 'published' in asset ? asset.published : undefined;
+      const value = draft?.imageUrl || published?.imageUrl || DEFAULT_HERO;
+      setHeroImage(value);
+      setHasDraft(Boolean(draft?.imageUrl));
+      setStatus('Homepage Hero image की मौजूदा setting लोड हो गई।');
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Settings लोड नहीं हो सकीं।');
+    } finally { setBusy(false); }
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const attachSelection = useCallback(() => {
+    const doc = frameRef.current?.contentDocument;
+    if (!doc) return;
+    const handler = (event: MouseEvent) => {
+      if (!editMode) return;
+      const target = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-visual-editor-key]');
+      if (!target) return;
+      const key = target.dataset.visualEditorKey;
+      if (key === 'homepage.hero.image') {
+        event.preventDefault();
+        event.stopPropagation();
+        setSelected('homepage.hero.image');
+        setStatus('Hero image चुनी गई। दाईं ओर URL बदलकर Save Preview करें।');
+      }
+    };
+    doc.addEventListener('click', handler, true);
+    const style = doc.createElement('style');
+    style.dataset.visualEditorOverlay = 'true';
+    style.textContent = editMode ? '[data-visual-editor-key]{outline:2px dashed #fbbf24!important;outline-offset:3px;cursor:crosshair!important}[data-visual-editor-key]:hover{outline:3px solid #34d399!important;outline-offset:4px}' : '';
+    doc.head.appendChild(style);
+    return () => { doc.removeEventListener('click', handler, true); style.remove(); };
+  }, [editMode]);
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    frame.addEventListener('load', attachSelection);
+    return () => frame.removeEventListener('load', attachSelection);
+  }, [attachSelection]);
+
+  const save = async (action: 'draft' | 'publish') => {
+    if (!heroImage.trim()) { setStatus('पहले Hero image URL भरें।'); return; }
+    if (action === 'publish' && !window.confirm('क्या आप Homepage Hero image को अभी Live प्रकाशित करना चाहते हैं?')) return;
+    setBusy(true);
+    try {
+      const response = await fetch('/api/site-media', {
+        method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: 'homepage.hero', value: { imageUrl: heroImage.trim() }, action })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.error || 'Save नहीं हुआ।');
+      setHasDraft(true);
+      setStatus(action === 'publish' ? 'Hero image प्रकाशित हो गई।' : 'Draft सुरक्षित सेव हो गया। अब Preview Draft खोल सकते हैं।');
+      if (action === 'publish') setFrameUrl('/');
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Save नहीं हुआ।');
+    } finally { setBusy(false); }
+  };
+
+  const previewDraft = async () => {
+    setBusy(true);
+    try {
+      const response = await fetch('/api/site-media', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'preview-token' }) });
+      const data = await response.json();
+      if (!response.ok || !data.success || !data.previewToken) throw new Error(data.error || 'Preview token नहीं मिला।');
+      setFrameUrl('/?mediaPreview=1&previewToken=' + encodeURIComponent(data.previewToken));
+      setStatus('सुरक्षित Draft Preview खुल रहा है। यह public visitors को नहीं दिखता।');
+    } catch (error) { setStatus(error instanceof Error ? error.message : 'Preview नहीं खुला।'); }
+    finally { setBusy(false); }
+  };
+
+  return <div className="space-y-4 text-slate-100">
+    <header className="flex flex-wrap items-start justify-between gap-3">
+      <div><h2 className="text-xl font-black tracking-tight">LIVE WEBSITE VISUAL EDITOR</h2><p className="mt-1 max-w-3xl text-xs leading-5 text-slate-400">असली customer website पर समर्थित element चुनें, उसका content बदलें, Draft सेव करें और अलग Preview में जाँचें। पुराने Admin managers स्वतंत्र रहेंगे।</p></div>
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-950/40 px-3 py-1.5 text-[10px] font-bold text-emerald-200"><ShieldCheck size={13}/> EXISTING ADMIN SESSION</span>
+    </header>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950 p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={()=>setEditMode(true)} className={`rounded-lg px-3 py-2 text-xs font-bold ${editMode?'bg-amber-500 text-slate-950':'bg-slate-800 text-slate-300'}`}><MousePointer2 className="mr-1 inline h-3.5 w-3.5"/> Edit on Website</button>
+        <button type="button" onClick={()=>setEditMode(false)} className={`rounded-lg px-3 py-2 text-xs font-bold ${!editMode?'bg-cyan-600 text-white':'bg-slate-800 text-slate-300'}`}><Eye className="mr-1 inline h-3.5 w-3.5"/> Normal View</button>
+        <button type="button" onClick={()=>setViewport('desktop')} className={`rounded-lg p-2 ${viewport==='desktop'?'bg-slate-700 text-white':'text-slate-400'}`} aria-label="Desktop view"><Monitor size={16}/></button>
+        <button type="button" onClick={()=>setViewport('mobile')} className={`rounded-lg p-2 ${viewport==='mobile'?'bg-slate-700 text-white':'text-slate-400'}`} aria-label="Mobile view"><Smartphone size={16}/></button>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" disabled={busy} onClick={()=>void load()} className="rounded-lg border border-slate-700 px-3 py-2 text-xs font-bold text-slate-300 disabled:opacity-50"><RefreshCw className="mr-1 inline h-3.5 w-3.5"/> Reload</button>
+        <button type="button" disabled={busy||!hasDraft} onClick={()=>void previewDraft()} className="rounded-lg bg-cyan-700 px-3 py-2 text-xs font-bold text-white disabled:opacity-40"><Eye className="mr-1 inline h-3.5 w-3.5"/> Preview Draft</button>
+      </div>
+    </div>
+    <div className="grid min-w-0 gap-4 2xl:grid-cols-[minmax(0,1fr)_330px]">
+      <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-700 bg-slate-950">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-800 px-3 py-2"><span className="text-[10px] font-black tracking-widest text-slate-400">CUSTOMER WEBSITE CANVAS</span><a href="/" target="_blank" rel="noreferrer" className="text-[10px] font-bold text-cyan-300">Open website <ExternalLink className="ml-1 inline h-3 w-3"/></a></div>
+        <div className="flex justify-center overflow-auto bg-slate-900 p-2 sm:p-4">
+          <div className={`h-[68vh] min-h-[520px] overflow-hidden rounded-lg border border-slate-700 bg-white shadow-2xl transition-all ${viewport==='mobile'?'w-[390px] max-w-full':'w-full'}`}>
+            <iframe ref={frameRef} title="Live customer website visual editor canvas" src={frameUrl} onLoad={attachSelection} className="h-full w-full border-0" />
+          </div>
+        </div>
+      </section>
+      <aside className="space-y-3">
+        <section className="rounded-2xl border border-slate-700 bg-slate-950 p-4">
+          <div className="mb-3 flex items-center gap-2"><ImageIcon className="h-4 w-4 text-amber-300"/><h3 className="text-sm font-extrabold">Selected Element</h3></div>
+          {selected ? <><p className="mb-3 rounded-lg bg-slate-900 p-2 text-[11px] font-bold text-amber-200">Homepage · Hero Background Image</p><label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-300">Image URL</span><input value={heroImage} onChange={e=>setHeroImage(e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white" placeholder="https://…"/></label><div className="mt-3 aspect-video overflow-hidden rounded-lg border border-slate-700 bg-slate-900">{heroImage?<img src={heroImage} alt="Hero image preview" className="h-full w-full object-contain"/>:null}</div><div className="mt-3 grid grid-cols-2 gap-2"><button type="button" disabled={busy} onClick={()=>void save('draft')} className="rounded-lg bg-blue-600 px-3 py-2.5 text-xs font-extrabold text-white disabled:opacity-50"><Save className="mr-1 inline h-3.5 w-3.5"/> Save Preview</button><button type="button" disabled={busy} onClick={()=>void save('publish')} className="rounded-lg bg-emerald-600 px-3 py-2.5 text-xs font-extrabold text-white disabled:opacity-50"><Rocket className="mr-1 inline h-3.5 w-3.5"/> Go Live</button></div></> : <p className="rounded-lg border border-dashed border-slate-700 p-4 text-xs leading-5 text-slate-400">वेबसाइट में पीले dashed outline वाला समर्थित element क्लिक करें। फिलहाल पहले चरण में Homepage Hero image जुड़ी है।</p>}
+        </section>
+        <section className="rounded-xl border border-amber-500/20 bg-amber-950/20 p-3"><h3 className="text-[11px] font-black text-amber-200">COVERAGE STATUS</h3><p className="mt-1 text-[11px] leading-5 text-slate-400">अभी 1 inline-edit adapter जुड़ा है: Homepage Hero image। बाकी headings, text, buttons, header/footer और अन्य sections को उनके वास्तविक data source/API से जोड़ना बाकी है। असमर्थित या payment/access वाले controls यहाँ से edit नहीं होंगे।</p></section>
+        <p role="status" className="min-h-10 text-[11px] leading-5 text-cyan-200">{status}</p>
+      </aside>
+    </div>
+  </div>;
+};
