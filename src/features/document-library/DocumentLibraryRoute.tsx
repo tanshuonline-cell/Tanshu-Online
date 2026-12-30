@@ -268,7 +268,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
         </section> : null}
         <a href={selected.officialUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-xs font-extrabold text-cyan-800 underline underline-offset-4">{hi?'UIDAI का आधिकारिक स्रोत खोलें':'Open official UIDAI reference'} <ExternalLink size={12}/></a>
 
-        {isUnlocked ? <div className="mt-6 rounded-2xl border border-emerald-200 bg-white p-4 sm:p-6">
+        {isUnlocked ? <div className="doc-library-reveal mt-6 rounded-2xl border border-emerald-200 bg-white p-4 sm:p-6">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2 text-sm font-black text-emerald-800"><CheckCircle2 size={18}/> {hi?'आपकी पूरी गाइड खुल गई है':'Your full guide is unlocked'}</div><span className="rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-bold text-emerald-800">{hi?'365 दिनों का एक्सेस':'365 days access'}</span></div>
           {(hi ? unlockedGuide.hindiIntro : unlockedGuide.intro) && <div className="mb-5 rounded-xl border border-cyan-200 bg-cyan-50/60 p-4"><h3 className="text-sm font-black text-slate-900">{hi?'पूरी गाइड और जरूरी नियम':'Complete guide and important rules'}</h3><p className="mt-2 whitespace-pre-line text-xs leading-7 text-slate-700">{hi ? unlockedGuide.hindiIntro : unlockedGuide.intro}</p></div>}
           {unlockedGuide.documents?.map((doc,index)=><article key={doc.id} className="grid gap-5 border-t border-slate-200 py-6 lg:grid-cols-2">
