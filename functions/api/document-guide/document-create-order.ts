@@ -92,7 +92,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
         customer_name: customer.customerName,
         ...(customer.customerEmail ? { customer_email: customer.customerEmail } : {}),
       },
-      order_meta: { return_url: origin + '/document-library?topic=' + encodeURIComponent(guideId) + '&document_order_id={order_id}&payment_status=check' },
+      order_meta: { return_url: origin + '/document-library?topic=' + encodeURIComponent(guideId) + '&document_order_id={order_id}&document_id=' + encodeURIComponent(documentId) + '&order_type=' + encodeURIComponent(orderType) + '&payment_status=check' },
       order_note: (orderType === 'DEMO' ? '₹10 demo sample only. ' : '₹149 lawful custom assistance. ') + document.documentTitle,
     };
     let response: Response;
