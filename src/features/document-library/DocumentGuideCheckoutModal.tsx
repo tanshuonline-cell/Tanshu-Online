@@ -103,19 +103,21 @@ export const DocumentGuideCheckoutModal: React.FC<Props> = ({ guideId, guideTitl
     if (!receipt) return;
     const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
     const w = pdf.internal.pageSize.getWidth(), m = 16;
-    pdf.setTextColor(10, 19, 36); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(19);
-    pdf.text('TANSHU', m, 17); const tw = pdf.getTextWidth('TANSHU'); pdf.setTextColor(37, 99, 235); pdf.text('ONLINE', m + tw + 2, 17);
-    pdf.setFontSize(8); pdf.setTextColor(71, 85, 105); pdf.text('DOCUMENT GUIDANCE LIBRARY  |  PAYMENT RECEIPT', m, 25);
+    pdf.setFillColor(142, 18, 42); pdf.rect(0, 0, w, 37, 'F');
+    pdf.setFillColor(178, 34, 58); pdf.rect(0, 34, w, 3, 'F');
+    pdf.setTextColor(255, 255, 255); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(19);
+    pdf.text('TANSHU', m, 17); const tw = pdf.getTextWidth('TANSHU'); pdf.setTextColor(255, 220, 225); pdf.text('ONLINE', m + tw + 2, 17);
+    pdf.setFontSize(8); pdf.setTextColor(255, 238, 240); pdf.text('DOCUMENT GUIDANCE LIBRARY  |  PAYMENT RECEIPT', m, 25);
     const logoUrl = media['logo.video.receipt']?.imageUrl || '';
     if (logoUrl) {
       try { const res = await fetch(logoUrl, { credentials: 'same-origin' }); if (res.ok) { const blob = await res.blob(); const dataUrl = await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(); reader.onerror = () => reject(); reader.readAsDataURL(blob); }); pdf.addImage(dataUrl, 'PNG', 174, 9, 18, 18, undefined, 'FAST'); } } catch { /* branded text header remains */ }
     }
-    pdf.setFillColor(255,153,51); pdf.rect(0,37,w/3,2,'F'); pdf.setFillColor(255,255,255); pdf.rect(w/3,37,w/3,2,'F'); pdf.setFillColor(19,136,8); pdf.rect(w*2/3,37,w/3,2,'F');
-    pdf.setFont('helvetica','bold'); pdf.setFontSize(15); pdf.setTextColor(10,19,36); pdf.text('Payment receipt',m,52);
-    pdf.setFontSize(9); pdf.setTextColor(5,150,105); pdf.text('PAYMENT VERIFIED  •  SUCCESSFUL',m,60);
-    pdf.setDrawColor(226,232,240); pdf.setFillColor(250,251,253); pdf.roundedRect(14,68,182,75,3,3,'FD');
+    pdf.setFillColor(225, 29, 72); pdf.rect(m, 43, 34, 1.5, 'F');
+    pdf.setFont('helvetica','bold'); pdf.setFontSize(15); pdf.setTextColor(10,19,36); pdf.text('Payment receipt',m,57);
+    pdf.setFontSize(9); pdf.setTextColor(5,150,105); pdf.text('PAYMENT VERIFIED  •  SUCCESSFUL',m,65);
+    pdf.setDrawColor(226,232,240); pdf.setFillColor(250,251,253); pdf.roundedRect(14,73,182,75,3,3,'FD');
     const rows: Array<[string,string]> = [['Customer name',receipt.customerName],['Registered mobile','+91 '+receipt.customerPhone],['Cashfree order reference',receipt.orderId],['Payment date',formatDate(receipt.paymentDate)],['Amount paid','INR '+Number(receipt.amount).toFixed(2)]];
-    let y=80; rows.forEach(([label,value])=>{pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.setTextColor(100,116,139);pdf.text(label,20,y);pdf.setFont('helvetica','bold');pdf.setTextColor(15,23,42);pdf.text(value,83,y);y+=11;});
+    let y=85; rows.forEach(([label,value])=>{pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.setTextColor(100,116,139);pdf.text(label,20,y);pdf.setFont('helvetica','bold');pdf.setTextColor(15,23,42);pdf.text(value,83,y);y+=11;});
     pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.setTextColor(10,19,36);pdf.text('Purchased informational guide',m,157);
     pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(51,65,85);pdf.text(pdf.splitTextToSize(receipt.guideTitle,178),m,165);
     pdf.setFont('helvetica','bold');pdf.setFontSize(9);pdf.setTextColor(10,19,36);pdf.text('Access granted',m,184);
@@ -140,6 +142,7 @@ export const DocumentGuideCheckoutModal: React.FC<Props> = ({ guideId, guideTitl
           <button type="button" onClick={onClose} className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold text-slate-700">Continue to guide</button>
         </> : <>
           <div className="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 p-3"><div className="flex items-center gap-2 text-xs font-bold text-amber-950"><LockKeyhole size={16}/> One-time lifetime access</div><strong className="text-xl font-black text-rose-700">₹{amount}</strong></div>
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] leading-5 text-slate-700">This payment covers lifetime access to the selected informational learning guide only. It is not a government application fee or a payment to a government department. Any optional document-preparation assistance or external charges, if applicable, are separate and will be clearly explained with the applicable amount before you choose to proceed.</div>
           <div className="grid grid-cols-2 gap-2"><button type="button" onClick={()=>{setTab('purchase');setError('');}} className={tab==='purchase'?'rounded-xl bg-slate-950 px-3 py-2 text-xs font-black text-white':'rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600'}>Buy guide</button><button type="button" onClick={()=>{setTab('restore');setError('');}} className={tab==='restore'?'rounded-xl bg-slate-950 px-3 py-2 text-xs font-black text-white':'rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600'}>Restore payment</button></div>
           <div className="grid gap-3"><label className="text-xs font-bold text-slate-700">Customer name<input value={name} onChange={e=>setName(e.target.value)} maxLength={100} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-amber-500" placeholder="Enter name used for payment"/></label><label className="text-xs font-bold text-slate-700">Mobile number<input value={phone} onChange={e=>setPhone(e.target.value.replace(/\D/g,'').slice(0,10))} inputMode="numeric" maxLength={10} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-amber-500" placeholder="10-digit mobile number"/></label>
           {tab==='purchase' && <label className="text-xs font-bold text-slate-700">Email (optional)<input value={email} onChange={e=>setEmail(e.target.value)} type="email" className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-amber-500" placeholder="Email address"/></label>}</div>
