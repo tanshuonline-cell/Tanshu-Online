@@ -631,7 +631,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
 
       {/* Main Content Area */}
       <main id="admin-main-content" className="admin-dashboard-main flex-1 min-w-0 min-h-0 p-4 sm:p-6 lg:p-8 overflow-y-auto overscroll-contain">
-        {activeTab === 'visual-editor' && <LiveWebsiteVisualEditor onOpenManager={(tab) => { if (tab === 'free-practical-preview') { setMediaShortcut('Academy'); setMediaSectionShortcut('media-manager-academy-public-intros'); setActiveTab('media'); return; } if (tab === 'academy-all-courses') { setMediaShortcut('Academy'); setMediaSectionShortcut('media-manager-academy-course-content'); setActiveTab('media'); return; } setActiveTab(tab); }} />}
+        {activeTab === 'visual-editor' && <LiveWebsiteVisualEditor onOpenManager={(tab) => { if (tab === 'free-practical-preview') { setMediaShortcut('all'); setMediaSectionShortcut('media-manager-academy-public-intros'); setActiveTab('media'); return; } if (tab === 'academy-all-courses') { setMediaShortcut('all'); setMediaSectionShortcut('media-manager-academy-course-content'); setActiveTab('media'); return; } setActiveTab(tab); }} />}
         {activeTab === 'homepage' && <HomepageEditor />}
         {activeTab === 'media' && <MediaStudio initialCategory={mediaShortcut} initialSection={mediaSectionShortcut} onCategoryChange={setMediaShortcut} />}
         {activeTab === 'academy-finance' && <AcademyFinancePreview />}
