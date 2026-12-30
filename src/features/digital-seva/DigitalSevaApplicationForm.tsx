@@ -7,6 +7,7 @@ import BookingPolicyConsent, { TERMS_POLICY_VERSION, REFUND_POLICY_VERSION } fro
 import { deleteDigitalSevaDraft, loadDigitalSevaDraft, saveDigitalSevaDraft } from './digitalSevaDraftStore';
 import { getAutoPaymentQuote } from './autoPaymentPricing';
 import type { PrepaidDigitalSevaPayment } from './DigitalSevaPayNow';
+import { useSiteMedia } from '../../context/SiteMediaContext';
 
 type RequesterType = 'DIRECT_CUSTOMER' | 'CYBER_CAFE' | 'CSC_CENTER' | 'INDEPENDENT_AGENT';
 type ApplicationFor = 'SELF' | 'CUSTOMER';
@@ -46,6 +47,8 @@ const COMPACT_NAME_FIELD_SERVICES = new Set(['aadhaar-co', 'aadhaar-mobile', 'aa
 
 export default function DigitalSevaApplicationForm({ service, language, prepaidPayment, recoveredDraft, onSubmitted }: Props) {
   const hi = language === 'hi';
+  const { media } = useSiteMedia();
+  const applicationFormLogo = media['logo.digital-seva.form']?.imageUrl;
   const [step, setStep] = useState(0);
   const [requesterType, setRequesterType] = useState<RequesterType | ''>('');
   const [applicationFor, setApplicationFor] = useState<ApplicationFor>('SELF');
@@ -823,6 +826,7 @@ export default function DigitalSevaApplicationForm({ service, language, prepaidP
   if (!draftReady) return <div className="ds-application-upload-notice" role="status">{hi ? 'आपका सुरक्षित किया गया फॉर्म खोला जा रहा है…' : 'Restoring your saved application…'}</div>;
 
   if (prepaidPayment) return <form className="ds-booking-form ds-application-form ds-quick-payment-request" onSubmit={submitQuickRequest} noValidate>
+    <div className="ds-application-form-brand" style={{display:'flex',alignItems:'center',gap:12,marginBottom:16,padding:'10px 12px',border:'1px solid #e2e8f0',borderRadius:12,background:'#fff'}}>{applicationFormLogo && <img src={applicationFormLogo} alt="TANSHU ONLINE Digital Seva application form logo" style={{width:44,height:44,objectFit:'contain',borderRadius:8,background:'#fff'}} />}<div><strong style={{display:'block',fontSize:13,letterSpacing:'.04em',color:'#0f172a'}}>TANSHU ONLINE</strong><span style={{fontSize:11,color:'#64748b'}}>{hi ? 'डिजिटल सेवा आवेदन फॉर्म' : 'Digital Seva Application Form'}</span></div></div>
     <div className="ds-application-step">
       <span className="ds-kicker">{hi ? 'भुगतान सफल' : 'PAYMENT CONFIRMED'}</span>
       <h3>{hi ? 'अब बस अपना काम टिक करके चुनें' : 'Just tick the work you need'}</h3>
@@ -923,6 +927,7 @@ export default function DigitalSevaApplicationForm({ service, language, prepaidP
   </form>;
 
   return <form ref={formRef} className="ds-booking-form ds-application-form" onSubmit={submit} noValidate>
+    <div className="ds-application-form-brand" style={{display:'flex',alignItems:'center',gap:12,marginBottom:16,padding:'10px 12px',border:'1px solid #e2e8f0',borderRadius:12,background:'#fff'}}>{applicationFormLogo && <img src={applicationFormLogo} alt="TANSHU ONLINE Digital Seva application form logo" style={{width:44,height:44,objectFit:'contain',borderRadius:8,background:'#fff'}} />}<div><strong style={{display:'block',fontSize:13,letterSpacing:'.04em',color:'#0f172a'}}>TANSHU ONLINE</strong><span style={{fontSize:11,color:'#64748b'}}>{hi ? 'डिजिटल सेवा आवेदन फॉर्म' : 'Digital Seva Application Form'}</span></div></div>
     {draftRestored && <div className="ds-application-upload-notice" role="status">
       <span>{hi ? 'आपका पिछला अधूरा फॉर्म इसी ब्राउज़र में वापस खुला है। आप जानकारी बदल सकते हैं। यदि यह नया ग्राहक है, तो नया आवेदन शुरू करें।' : 'Your previous unfinished application has been restored on this device. You can edit any details.'}</span>
       <button type="button" className="ds-application-copy" onClick={startNewApplication}>{hi ? 'नया आवेदन शुरू करें' : 'Start a new application'}</button>
