@@ -95,8 +95,19 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     }
     const cf = await response.json().catch(() => ({})) as any;
     if (!response.ok || !cf.payment_session_id) {
-      await env.DB.prepare("UPDATE document_guide_payment_orders SET order_status='FAILED', updated_at=CURRENT_TIMESTAMP WHERE order_id=? AND order_status='PENDING'").bind(orderId).run();
-      return documentGuideJson({ success: false, error: cf.message || 'Cashfree could not create the payment order.' }, 502);
+      // A non-2xx response or missing session ID is not proof that Cashfree did
+      // not create the order. Keep the reservation PENDING. The next attempt
+      // must first query this exact order; only a confirmed Cashfree 404 can
+      // safely close it and permit a fresh order.
+      console.error('Cashfree create-order did not return a usable session; reservation retained', {
+        orderId, httpStatus: response.status, responseMessage: cf.message || null,
+      });
+      return documentGuideJson({
+        success: false,
+        recoveryRequired: true,
+        orderId,
+        error: 'Cashfree से payment session की पुष्टि नहीं मिली। Duplicate charge रोकने के लिए यह order सुरक्षित रखा गया है। थोड़ी देर बाद Restore Payment से status जाँचें; अभी नया payment न बनाएँ।',
+      }, 503);
     }
 
     try {
