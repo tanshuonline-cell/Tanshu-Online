@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Lock, Clock, ArrowRight, ArrowUpRight, GraduationCap, Play, FileText, ClipboardCheck } from 'lucide-react';
+import { Lock, Clock, ArrowRight, GraduationCap, Play, FileText, ClipboardCheck, BookOpen, MessageCircle } from 'lucide-react';
 import { VideoGuide } from '../../types';
 import { FreeIntroVideoCard } from './FreeIntroVideoCard';
 import { LATEST_VIDEOS } from '../../data/videosData';
@@ -13,25 +13,40 @@ interface Props {
   introVideo?: any;
 }
 
-const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description:string; actionLabel?:string; onClick?: () => void }> = ({ side, image, title, description, actionLabel, onClick }) => (
-  <button type="button" onClick={onClick} disabled={!onClick} aria-label={onClick ? `${title} — ${actionLabel || 'Explore guides'}` : title} title={onClick ? (actionLabel || 'Explore guides') : title} data-vlc-video-reveal className={`vlc-video-reveal vlc-guide-card vlc-guide-card-${side} group relative mx-auto flex w-full max-w-[220px] aspect-[9/16] flex-col overflow-hidden rounded-[1.4rem] border p-2.5 sm:p-3 text-left shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 hover:-translate-y-2 hover:scale-[1.025] ${side==='left'?'border-amber-300/70 bg-gradient-to-br from-[#fff8e7] via-[#fffdf7] to-[#f8e7d1] hover:border-amber-200 hover:shadow-[0_16px_38px_rgba(217,119,6,.25)] ':'border-cyan-300/45 bg-gradient-to-br from-[#101b3b] via-[#11152e] to-[#29142f] hover:border-fuchsia-300/80 hover:shadow-[0_16px_38px_rgba(34,211,238,.2)] '}`}>
-    <div aria-hidden="true" className={`pointer-events-none absolute inset-2 rounded-[1.05rem] border ${side==='left'?'border-amber-200/50':'border-cyan-100/20'}`} />
-    <div className={`relative z-[1] mx-1 mt-1 overflow-hidden rounded-xl border shadow-[0_10px_24px_rgba(0,0,0,.3)] transition-transform duration-500 group-hover:-translate-y-1 ${side==='left'?'border-amber-200/80 bg-gradient-to-br from-amber-100 via-white to-orange-100':'border-cyan-200/50 bg-gradient-to-br from-slate-800 via-indigo-950 to-fuchsia-950'}`}>
-      <div className="relative aspect-[5/4] overflow-hidden">
-        {image ? <img src={image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/> : <div className={`grid h-full w-full place-items-center ${side==='left'?'bg-gradient-to-br from-amber-100 via-orange-50 to-yellow-200 text-amber-700':'bg-gradient-to-br from-indigo-950 via-slate-900 to-fuchsia-950 text-cyan-100'}`}>{side==='left'?<FileText className="h-14 w-14 opacity-80"/>:<ClipboardCheck className="h-14 w-14 opacity-80"/>}</div>}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/30 via-transparent to-white/5"/>
+const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description:string; onAction?: (action:'guide'|'pay'|'questions') => void }> = ({ side, image, title, description, onAction }) => (
+  <article data-vlc-video-reveal className={`vlc-video-reveal vlc-guide-card vlc-guide-card-${side} group relative mx-auto flex w-full max-w-[220px] aspect-[9/16] flex-col overflow-hidden rounded-[1.4rem] border p-2.5 sm:p-3 text-left shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 hover:-translate-y-2 hover:scale-[1.025] ${side==='left'?'border-amber-300/70 bg-gradient-to-br from-[#fff8e7] via-[#fffdf7] to-[#f8e7d1] hover:border-amber-200 hover:shadow-[0_16px_38px_rgba(217,119,6,.25)] ':'border-rose-300/45 bg-gradient-to-br from-[#17101b] via-[#171321] to-[#241326] hover:border-pink-300/80 hover:shadow-[0_16px_38px_rgba(244,63,94,.22)] '}`}>
+    <div aria-hidden="true" className={`pointer-events-none absolute inset-2 rounded-[1.05rem] border ${side==='left'?'border-amber-200/50':'border-rose-100/20'}`} />
+    <div className={`relative z-[1] mx-1 mt-1 overflow-hidden rounded-xl border shadow-[0_10px_24px_rgba(0,0,0,.3)] transition-transform duration-500 group-hover:-translate-y-1 ${side==='left'?'border-amber-200/80 bg-gradient-to-br from-amber-100 via-white to-orange-100':'border-rose-200/40 bg-gradient-to-br from-slate-800 via-slate-950 to-rose-950'}`}>
+      <div className="relative aspect-video overflow-hidden">
+        {image ? <img src={image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/> : <div className={`grid h-full w-full place-items-center ${side==='left'?'bg-gradient-to-br from-amber-100 via-orange-50 to-yellow-200 text-amber-700':'bg-gradient-to-br from-slate-950 via-rose-950 to-amber-950 text-amber-100'}`}>{side==='left'?<FileText className="h-10 w-10 opacity-80"/>:<ClipboardCheck className="h-10 w-10 opacity-80"/>}</div>}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/25 via-transparent to-white/5"/>
       </div>
     </div>
-    <div className="relative z-[1] flex min-h-0 flex-1 flex-col px-2 pb-2 pt-4 text-center">
-      <span className={`mb-2 text-[9px] font-black tracking-[.13em] ${side==='left'?'text-amber-700':'text-amber-200'}`}>{side==='left'?'DOCUMENT WISE GUIDES':'PRACTICAL LEARNING PATH'}</span>
-      <h3 className={`text-base font-extrabold leading-snug sm:text-lg ${side==='left'?'text-slate-950':'text-white'}`}>{title}</h3>
-      <p className={`mt-2 text-[10px] leading-relaxed sm:text-xs ${side==='left'?'text-slate-700':'text-slate-200'}`}>{description}</p>
-      {side==='left' ? <div className="mt-3 space-y-1 rounded-lg border border-amber-300/70 bg-white/75 px-2 py-2 text-left text-[8px] font-extrabold leading-snug text-amber-950"><div>DOCUMENT WISE ADDRESS UPDATE <span className="whitespace-nowrap text-amber-700">· REAL METHOD 01</span></div><div>DOCUMENT WISE FATHER NAME UPDATE <span className="whitespace-nowrap text-amber-700">· REAL METHOD 02</span></div><div>DOCUMENT WISE C/O UPDATE <span className="whitespace-nowrap text-amber-700">· REAL METHOD 03</span></div></div> : <div className="mt-3 rounded-lg border border-cyan-200/30 bg-slate-950/35 px-2 py-2 text-[9px] font-semibold text-cyan-50">Clear steps for understanding the complete application process</div>}
-      <div className="mt-auto w-full pt-3">
-        {onClick ? <span className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-amber-200 bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-200 px-4 py-2 text-[10px] font-black tracking-wide text-amber-950 shadow-lg transition-all group-hover:scale-105">{actionLabel || 'EXPLORE GUIDES'} <ArrowUpRight className="h-3.5 w-3.5"/></span> : <span className="inline-flex rounded-full border border-cyan-200/50 bg-slate-950/70 px-3 py-2 text-[9px] font-black tracking-wider text-cyan-100">COMING SOON</span>}
+    {side==='left' ? (
+      <div className="relative z-[1] flex min-h-0 flex-1 flex-col px-1 pb-1 pt-3">
+        <div className="grid grid-cols-4 gap-1" aria-label="Four document guidance options">
+          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[7px] font-black leading-tight text-rose-800">ADDRESS</span>
+          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[6.5px] font-black leading-tight text-rose-800">FATHER / HUSBAND</span>
+          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[7px] font-black leading-tight text-rose-800">C/O</span>
+          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-amber-200 bg-amber-50 px-0.5 text-center text-[7px] font-black leading-tight text-amber-900">ALL DOCS</span>
+        </div>
+        <h3 className="mt-2.5 text-center text-[13px] font-extrabold leading-snug text-slate-950">{title}</h3>
+        <p className="mt-2 rounded-xl border border-amber-200/90 bg-gradient-to-r from-amber-50 via-white to-rose-50 px-2.5 py-2.5 text-[9px] font-medium leading-[1.55] text-slate-700 shadow-[inset_3px_0_0_rgba(217,119,6,.55)]">{description}</p>
+        <div className="mt-auto grid grid-cols-3 gap-1 border-t border-amber-200/70 pt-2.5">
+          <button type="button" onClick={()=>onAction?.('guide')} className="inline-flex min-h-[42px] flex-col items-center justify-center rounded-lg border border-rose-200 bg-gradient-to-b from-rose-50 to-white px-0.5 py-1.5 text-center text-[7.5px] font-black leading-tight text-rose-800 shadow-sm transition hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-rose-300"><BookOpen className="h-3.5 w-3.5"/><span className="mt-1">Open Guide</span></button>
+          <button type="button" onClick={()=>onAction?.('pay')} className="inline-flex min-h-[42px] flex-col items-center justify-center rounded-lg border border-amber-300 bg-gradient-to-b from-[#fff1b8] via-[#f5cf67] to-[#d99a22] px-0.5 py-1.5 text-center text-[7.5px] font-black leading-tight text-[#513300] shadow-[0_5px_13px_rgba(180,120,20,.22),inset_0_1px_0_rgba(255,255,255,.9)] transition hover:-translate-y-0.5 hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-amber-400"><Lock className="h-3.5 w-3.5"/><span className="mt-1">Pay Now</span></button>
+          <button type="button" onClick={()=>onAction?.('questions')} className="inline-flex min-h-[42px] flex-col items-center justify-center rounded-lg border border-sky-200 bg-gradient-to-b from-sky-50 to-white px-0.5 py-1.5 text-center text-[7.5px] font-black leading-tight text-sky-800 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-sky-300"><MessageCircle className="h-3.5 w-3.5"/><span className="mt-1">Your Questions</span></button>
+        </div>
       </div>
-    </div>
-  </button>
+    ) : (
+      <div className="relative z-[1] flex min-h-0 flex-1 flex-col px-2 pb-2 pt-4 text-center">
+        <span className="mb-2 text-[9px] font-black tracking-[.13em] text-amber-200">STEP BY STEP GUIDE</span>
+        <h3 className="text-base font-extrabold leading-snug text-white sm:text-lg">{title}</h3>
+        <p className="mt-2 text-[10px] leading-relaxed text-slate-200 sm:text-xs">{description}</p>
+        <div className="mt-auto w-full pt-3"><span className="inline-flex rounded-full border border-rose-200/50 bg-slate-950/70 px-3 py-2 text-[9px] font-black tracking-wider text-rose-100">COMING SOON</span></div>
+      </div>
+    )}
+  </article>
 );
 
 export const VideoLearningCenter: React.FC<Props> = ({
@@ -42,6 +57,14 @@ export const VideoLearningCenter: React.FC<Props> = ({
 }) => {
   const { t, isHindi } = useLanguage();
   const { media } = useSiteMedia();
+
+  const openDocumentLibrary = (action:'guide'|'pay'|'questions') => {
+    const url = new URL('/document-library', window.location.origin);
+    url.searchParams.set('topic', 'address-update');
+    url.searchParams.set('vlc_action', action);
+    window.history.pushState({}, '', url.pathname + url.search);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  };
 
   // Keep the free intro frame and every paid video card on the same slow, independent scroll-reveal.
   // Derive a stable key so the observer reattaches when the live paid catalog changes.
@@ -75,8 +98,8 @@ export const VideoLearningCenter: React.FC<Props> = ({
   }, [introVideo?.isActive, introVideo?.youtubeUrl, paidVideoRevealKey]);
 
   return (
-    <section id="video-learning-center" className="relative isolate overflow-hidden border-y border-amber-300/25 bg-gradient-to-br from-[#080f25] via-[#121c3b] to-[#24143d] py-10 sm:py-14">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60"><div className="absolute -left-24 top-0 h-72 w-72 rounded-full bg-cyan-500/10 blur-3xl"/><div className="absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-fuchsia-500/10 blur-3xl"/></div>
+    <section id="video-learning-center" className="relative isolate overflow-hidden border-y border-rose-300/25 bg-gradient-to-br from-[#09090d] via-[#17121b] to-[#21131b] py-10 sm:py-14">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60"><div className="absolute -left-24 top-0 h-72 w-72 rounded-full bg-rose-700/15 blur-3xl"/><div className="absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-amber-500/10 blur-3xl"/></div>
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="relative mb-6 flex flex-col items-center justify-center gap-3 text-center">
@@ -116,28 +139,28 @@ export const VideoLearningCenter: React.FC<Props> = ({
 @media (prefers-reduced-motion: reduce) { .vlc-video-reveal, .vlc-video-reveal.is-vlc-video-visible { opacity: 1; transform: none; transition: none; will-change: auto; } }
 @keyframes premium-border-flow { 0% { background-position: -110% 0, 110% 100%, 0 110%, 100% -110%; } 100% { background-position: 110% 0, -110% 100%, 0 -110%, 100% 110%; } }
 @keyframes premium-halo-pulse { from { opacity: .32; filter: blur(10px); } to { opacity: .68; filter: blur(16px); } }
-.future-tool-glow, .video39-active-glow { position: relative; isolation: isolate; border-color: rgba(103,232,249,.78) !important; box-shadow: 0 0 0 1px rgba(103,232,249,.16), 0 0 22px rgba(34,211,238,.18), 0 0 38px rgba(168,85,247,.12); }
-.future-tool-glow::before, .video39-active-glow::before { content: ""; position: absolute; inset: -5px; z-index: -1; border-radius: inherit; background: linear-gradient(115deg, rgba(34,211,238,.62), rgba(167,139,250,.52), rgba(244,114,182,.42), rgba(56,189,248,.58)); animation: premium-halo-pulse 3.6s ease-in-out infinite alternate; pointer-events: none; }
+.future-tool-glow, .video39-active-glow { position: relative; isolation: isolate; border-color: rgba(103,232,249,.78) !important; box-shadow: 0 0 0 1px rgba(103,232,249,.16), 0 0 22px rgba(190,24,93,.18), 0 0 38px rgba(168,85,247,.12); }
+.future-tool-glow::before, .video39-active-glow::before { content: ""; position: absolute; inset: -5px; z-index: -1; border-radius: inherit; background: linear-gradient(115deg, rgba(190,24,93,.62), rgba(167,139,250,.52), rgba(244,114,182,.42), rgba(56,189,248,.58)); animation: premium-halo-pulse 3.6s ease-in-out infinite alternate; pointer-events: none; }
 .future-tool-glow::after, .video39-active-glow::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; padding: 2px; background-image: linear-gradient(90deg, transparent 0%, rgba(34,211,238,.98) 24%, rgba(167,139,250,.98) 62%, transparent 100%), linear-gradient(270deg, transparent 0%, rgba(244,114,182,.98) 28%, rgba(56,189,248,.98) 70%, transparent 100%), linear-gradient(180deg, transparent 0%, rgba(167,139,250,.98) 28%, rgba(34,211,238,.98) 70%, transparent 100%), linear-gradient(0deg, transparent 0%, rgba(103,232,249,.98) 28%, rgba(192,132,252,.98) 70%, transparent 100%); background-size: 220% 2px, 220% 2px, 2px 220%, 2px 220%; background-position: -110% 0, 110% 100%, 0 110%, 100% -110%; background-repeat: no-repeat; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: premium-border-flow 5.2s linear infinite; pointer-events: none; }
-.future-tool-glow:hover, .video39-active-glow:hover { box-shadow: 0 0 0 1px rgba(103,232,249,.28), 0 0 30px rgba(34,211,238,.28), 0 0 44px rgba(192,132,252,.18); }
+.future-tool-glow:hover, .video39-active-glow:hover { box-shadow: 0 0 0 1px rgba(103,232,249,.28), 0 0 30px rgba(190,24,93,.28), 0 0 44px rgba(192,132,252,.18); }
 .vlc-web-corner { position:absolute; top:0; bottom:0; width:24%; opacity:.28; background-image: repeating-linear-gradient(32deg, transparent 0 23px, rgba(244,63,94,.34) 24px 25px, transparent 26px 48px), repeating-linear-gradient(148deg, transparent 0 23px, rgba(251,191,36,.25) 24px 25px, transparent 26px 48px); mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent); }
 .vlc-web-left { left:0; } .vlc-web-right { right:0; transform:scaleX(-1); }
 @keyframes vlc-web-glint { 0%,100% { opacity:.18; } 50% { opacity:.55; } }
-.vlc-guide-card::before { content:""; position:absolute; inset:-3px; z-index:-1; border-radius:inherit; background:linear-gradient(135deg,rgba(34,211,238,.55),transparent 42%,rgba(217,70,239,.42)); filter:blur(9px); opacity:.35; transition:opacity .4s ease; }
+.vlc-guide-card::before { content:""; position:absolute; inset:-3px; z-index:-1; border-radius:inherit; background:linear-gradient(135deg,rgba(190,24,93,.58),transparent 42%,rgba(217,70,239,.42)); filter:blur(9px); opacity:.35; transition:opacity .4s ease; }
 @keyframes vlc-guide-sway { 0%,100% { translate:0 0; } 50% { translate:3px 0; } }
 .vlc-guide-card { animation:vlc-guide-sway 6.2s ease-in-out infinite; }\n.vlc-guide-card.vlc-video-reveal { transition-delay: 0ms; }\n@media (min-width:640px) { .vlc-guide-card-left, .vlc-guide-card-right { max-width:220px; } }
-.vlc-guide-card-right { animation-delay:-3.1s; }\n/* Two subtle animated bridges connect the three equal portrait cards. */\n.vlc-connector { display:none; position:absolute; z-index:0; top:50%; height:2px; overflow:visible; border-radius:999px; background:linear-gradient(90deg,rgba(251,191,36,.08),rgba(103,232,249,.9),rgba(192,132,252,.75),rgba(251,191,36,.08)); background-size:200% 100%; box-shadow:0 0 9px rgba(244,63,94,.25),0 0 18px rgba(251,191,36,.14); animation:vlc-connector-flow 3.8s ease-in-out infinite; pointer-events:none; }\n.vlc-connector-left { left:calc(33.333% - 44px); width:88px; }\n.vlc-connector-right { left:calc(66.666% - 44px); width:88px; animation-delay:-1.9s; }\n.vlc-connector span { position:absolute; top:50%; left:0; width:7px; height:7px; margin-top:-3.5px; border-radius:50%; background:#fde68a; box-shadow:0 0 8px 2px rgba(103,232,249,.65),0 0 16px rgba(192,132,252,.4); animation:vlc-connector-pulse 3.8s ease-in-out infinite; }\n.vlc-connector-right span { animation-delay:-1.9s; }\n@keyframes vlc-connector-flow { 0%,100% { opacity:.28; background-position:0% 50%; } 50% { opacity:.95; background-position:100% 50%; } }\n@keyframes vlc-connector-pulse { 0% { left:0; opacity:0; transform:scale(.7); } 12% { opacity:1; } 88% { opacity:1; } 100% { left:calc(100% - 7px); opacity:0; transform:scale(1.15); } }\n@media (min-width:1024px) { .vlc-connector { display:block; } }
+.vlc-guide-card-right { animation-delay:-3.1s; }\n/* Two subtle animated bridges connect the three equal portrait cards. */\n.vlc-connector { display:none; position:absolute; z-index:0; top:50%; height:2px; overflow:visible; border-radius:999px; background:linear-gradient(90deg,rgba(251,191,36,.08),rgba(251,191,36,.9),rgba(244,114,182,.78),rgba(251,191,36,.08)); background-size:200% 100%; box-shadow:0 0 9px rgba(244,63,94,.25),0 0 18px rgba(251,191,36,.14); animation:vlc-connector-flow 3.8s ease-in-out infinite; pointer-events:none; }\n.vlc-connector-left { left:calc(33.333% - 44px); width:88px; }\n.vlc-connector-right { left:calc(66.666% - 44px); width:88px; animation-delay:-1.9s; }\n.vlc-connector span { position:absolute; top:50%; left:0; width:7px; height:7px; margin-top:-3.5px; border-radius:50%; background:#fde68a; box-shadow:0 0 8px 2px rgba(251,191,36,.7),0 0 16px rgba(192,132,252,.4); animation:vlc-connector-pulse 3.8s ease-in-out infinite; }\n.vlc-connector-right span { animation-delay:-1.9s; }\n@keyframes vlc-connector-flow { 0%,100% { opacity:.28; background-position:0% 50%; } 50% { opacity:.95; background-position:100% 50%; } }\n@keyframes vlc-connector-pulse { 0% { left:0; opacity:0; transform:scale(.7); } 12% { opacity:1; } 88% { opacity:1; } 100% { left:calc(100% - 7px); opacity:0; transform:scale(1.15); } }\n@media (min-width:1024px) { .vlc-connector { display:block; } }
 .vlc-guide-card:hover { animation-play-state:paused; }
 .vlc-guide-card:hover::before { opacity:.85; animation:vlc-web-glint 1.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .vlc-guide-card, .vlc-guide-card::before, .vlc-connector, .vlc-connector span { transition:none; animation:none; translate:none; } .vlc-connector { opacity:.45; } }
 @media (prefers-reduced-motion: reduce) { .future-tool-glow::before, .video39-active-glow::before, .future-tool-glow::after, .video39-active-glow::after { animation: none; } }
       `}</style>
         {introVideo?.isActive && introVideo?.youtubeUrl && (
-          <div className="relative mb-6 rounded-2xl border border-cyan-300/20 bg-slate-950/25 px-3 py-5 sm:px-5 sm:py-6">
+          <div className="relative mb-6 rounded-2xl border border-rose-300/20 bg-slate-950/30 px-3 py-5 sm:px-5 sm:py-6">
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl opacity-70">
               <div className="vlc-web-corner vlc-web-left" />
               <div className="vlc-web-corner vlc-web-right" />
-              <div className="absolute inset-x-1/4 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/40 to-transparent" />
+              <div className="absolute inset-x-1/4 top-0 h-px bg-gradient-to-r from-transparent via-rose-300/50 to-transparent" />
             </div>
             <div className="vlc-showcase-grid relative grid grid-cols-1 items-center justify-items-center gap-4 sm:grid-cols-3 sm:gap-5">
               <span aria-hidden="true" className="vlc-connector vlc-connector-left"><span /></span>
@@ -145,10 +168,9 @@ export const VideoLearningCenter: React.FC<Props> = ({
               <GuideTeaserCard
                 side="left"
                 image={media['vlc-guide:documents']?.imageUrl}
-                title={isHindi ? (media['vlc-guide:documents']?.hindiTitle || 'All Document List') : (media['vlc-guide:documents']?.title || 'All Document List')}
-                description={isHindi ? 'एड्रेस, पिता / पति का नाम और C/O अपडेट के लिए तीन आसान तरीके एक ही जगह।' : 'Three practical methods for address, father or husband name, and C/O updates — all in one place.'}
-                actionLabel={isHindi ? 'गाइड देखें' : 'OPEN GUIDE'}
-                onClick={() => { window.history.pushState({}, '', '/document-library' + window.location.search); window.dispatchEvent(new PopStateEvent('popstate')); }}
+                title={isHindi ? '3 अपडेट तरीके और सभी दस्तावेज़ों की सूची' : '3 Update Methods & All Document List'}
+                description={isHindi ? 'एड्रेस, पिता / पति के नाम और C/O अपडेट के तीन रियल मेथड देखें। साथ में सही सपोर्टिंग दस्तावेज़ों की पूरी सूची समझें।' : 'Explore three practical methods for Address, Father / Husband Name and C/O updates, plus the All Document List to choose the right supporting documents.'}
+                onAction={openDocumentLibrary}
               />
               <div data-vlc-video-reveal className="vlc-video-reveal flex w-full max-w-[220px] justify-center">
                 <FreeIntroVideoCard video={introVideo} />
