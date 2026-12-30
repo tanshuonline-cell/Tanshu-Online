@@ -13,7 +13,7 @@ interface Props {
   introVideo?: any;
 }
 
-const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description?:string; onAction?: (action:'guide'|'pay'|'questions') => void }> = ({ side, image, title, description, onAction }) => (
+const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description?:string; isHindi:boolean; onAction?: (action:'guide'|'pay'|'questions') => void }> = ({ side, image, title, description, isHindi, onAction }) => (
   <article data-vlc-video-reveal className={`vlc-video-reveal vlc-guide-card vlc-guide-card-${side} group relative mx-auto flex w-full max-w-[220px] aspect-[9/16] flex-col overflow-hidden rounded-[1.4rem] border p-2.5 sm:p-3 text-left shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 hover:-translate-y-2 hover:scale-[1.025] ${side==='left'?'border-sky-300/45 bg-gradient-to-br from-[#101b31] via-[#17172b] to-[#241326] hover:border-cyan-200/80 hover:shadow-[0_16px_38px_rgba(56,189,248,.22)] ':'border-rose-300/45 bg-gradient-to-br from-[#17101b] via-[#171321] to-[#241326] hover:border-pink-300/80 hover:shadow-[0_16px_38px_rgba(244,63,94,.22)] '}`}>
     <div aria-hidden="true" className={`pointer-events-none absolute inset-2 rounded-[1.05rem] border ${side==='left'?'border-sky-200/25':'border-rose-100/20'}`} />
     <div className={`relative z-[1] mx-1 mt-1 rounded-xl border p-[3px] shadow-[0_13px_24px_rgba(0,0,0,.32),0_3px_0_rgba(255,255,255,.75)] transition-transform duration-500 group-hover:-translate-y-1 ${side==='left'?'border-amber-200/90 bg-gradient-to-br from-white via-amber-100 to-orange-200':'border-rose-200/55 bg-gradient-to-br from-white/25 via-rose-200/20 to-amber-200/20'}`}>
@@ -25,32 +25,32 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:stri
     {side==='left' ? (
       <div className="relative z-[1] flex min-h-0 flex-1 flex-col px-0.5 pb-0.5 pt-2">
         <div className="grid grid-cols-4 gap-1" aria-label="Four document guidance options">
-          <span className="flex min-h-[24px] items-center justify-center rounded-md border border-sky-300/70 bg-gradient-to-b from-sky-700 to-blue-950 px-0.5 text-center text-[6.5px] font-extrabold leading-[1.1] text-white shadow-[0_2px_7px_rgba(2,132,199,.25)]">ADDRESS<br/>UPDATE</span>
-          <span className="flex min-h-[24px] items-center justify-center rounded-md border border-teal-300/70 bg-gradient-to-b from-teal-700 to-emerald-950 px-0.5 text-center text-[6px] font-extrabold leading-[1.1] text-white shadow-[0_2px_7px_rgba(13,148,136,.25)]">FATHER /<br/>HUSBAND</span>
-          <span className="flex min-h-[24px] items-center justify-center rounded-md border border-violet-300/70 bg-gradient-to-b from-violet-700 to-fuchsia-950 px-0.5 text-center text-[6.5px] font-extrabold leading-[1.1] text-white shadow-[0_2px_7px_rgba(139,92,246,.25)]">C/O<br/>UPDATE</span>
-          <span className="flex min-h-[24px] items-center justify-center rounded-md border border-amber-300/80 bg-gradient-to-b from-amber-500 to-yellow-700 px-0.5 text-center text-[6.5px] font-extrabold leading-[1.1] text-slate-950 shadow-[0_2px_7px_rgba(217,119,6,.25)]">ALL DOC<br/>LIST</span>
+          <span className="flex min-h-[24px] items-center justify-center rounded-md border border-sky-300/70 bg-gradient-to-b from-sky-700 to-blue-950 px-0.5 text-center text-[6.5px] font-extrabold leading-[1.1] text-white shadow-[0_2px_7px_rgba(2,132,199,.25)]">{isHindi ? <>पता<br/>अपडेट</> : <>ADDRESS<br/>UPDATE</>}</span>
+          <span className="flex min-h-[24px] items-center justify-center rounded-md border border-teal-300/70 bg-gradient-to-b from-teal-700 to-emerald-950 px-0.5 text-center text-[6px] font-extrabold leading-[1.1] text-white shadow-[0_2px_7px_rgba(13,148,136,.25)]">{isHindi ? <>पिता /<br/>पति का नाम</> : <>FATHER /<br/>HUSBAND</>}</span>
+          <span className="flex min-h-[24px] items-center justify-center rounded-md border border-violet-300/70 bg-gradient-to-b from-violet-700 to-fuchsia-950 px-0.5 text-center text-[6.5px] font-extrabold leading-[1.1] text-white shadow-[0_2px_7px_rgba(139,92,246,.25)]">{isHindi ? <>C/O<br/>अपडेट</> : <>C/O<br/>UPDATE</>}</span>
+          <span className="flex min-h-[24px] items-center justify-center rounded-md border border-amber-300/80 bg-gradient-to-b from-amber-500 to-yellow-700 px-0.5 text-center text-[6.5px] font-extrabold leading-[1.1] text-slate-950 shadow-[0_2px_7px_rgba(217,119,6,.25)]">{isHindi ? <>सभी दस्तावेज़<br/>सूची</> : <>ALL DOC<br/>LIST</>}</span>
         </div>
         <div className="mt-1.5 flex items-center justify-center gap-1.5">
-          <span className="rounded-full border border-emerald-300/60 bg-gradient-to-r from-emerald-950 to-teal-900 px-2 py-1 text-[7px] font-black tracking-wide text-emerald-100 shadow-[0_2px_8px_rgba(16,185,129,.16)]">3 REAL METHODS</span>
-          <span className="rounded-full border border-amber-300/60 bg-gradient-to-r from-amber-950 to-yellow-900 px-2 py-1 text-[7px] font-black tracking-wide text-amber-100 shadow-[0_2px_8px_rgba(245,158,11,.16)]">STEP BY STEP</span>
+          <span className="rounded-full border border-emerald-300/60 bg-gradient-to-r from-emerald-950 to-teal-900 px-2 py-1 text-[7px] font-black tracking-wide text-emerald-100 shadow-[0_2px_8px_rgba(16,185,129,.16)]">{isHindi ? "3 असली तरीके" : "3 REAL METHODS"}</span>
+          <span className="rounded-full border border-amber-300/60 bg-gradient-to-r from-amber-950 to-yellow-900 px-2 py-1 text-[7px] font-black tracking-wide text-amber-100 shadow-[0_2px_8px_rgba(245,158,11,.16)]">{isHindi ? "चरण-दर-चरण" : "STEP BY STEP"}</span>
         </div>
         <h3 className="mt-2 whitespace-nowrap text-center text-[11px] font-extrabold leading-tight tracking-tight text-white drop-shadow-[0_1px_4px_rgba(0,0,0,.45)]">{title}</h3>
         <div className="mt-1.5 rounded-lg border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-sky-50 px-2 py-2 shadow-[inset_3px_0_0_rgba(13,148,136,.65)]">
-          <div className="flex items-start gap-1.5 text-[8px] font-semibold leading-[1.35] text-slate-700"><CheckCircle2 className="mt-[1px] h-3 w-3 shrink-0 text-emerald-600"/><span>3 practical methods for Address, Father / Husband Name and C/O updates.</span></div>
-          <div className="mt-1.5 flex items-start gap-1.5 text-[8px] font-semibold leading-[1.35] text-slate-700"><CheckCircle2 className="mt-[1px] h-3 w-3 shrink-0 text-emerald-600"/><span>All Document List to find the right supporting documents.</span></div>
+          <div className="flex items-start gap-1.5 text-[8px] font-semibold leading-[1.35] text-slate-700"><CheckCircle2 className="mt-[1px] h-3 w-3 shrink-0 text-emerald-600"/><span>{isHindi ? "पता, पिता / पति के नाम और C/O अपडेट करने के 3 आसान तरीके।" : "3 practical methods for Address, Father / Husband Name and C/O updates."}</span></div>
+          <div className="mt-1.5 flex items-start gap-1.5 text-[8px] font-semibold leading-[1.35] text-slate-700"><CheckCircle2 className="mt-[1px] h-3 w-3 shrink-0 text-emerald-600"/><span>{isHindi ? "सही सहायक दस्तावेज़ चुनने के लिए पूरी दस्तावेज़ सूची देखें।" : "All Document List to find the right supporting documents."}</span></div>
         </div>
         <div className="mt-auto grid grid-cols-3 gap-1 border-t border-sky-200/20 pt-1.5">
-          <button type="button" onClick={()=>onAction?.('guide')} className="inline-flex min-h-[36px] flex-col items-center justify-center rounded-lg border border-rose-200 bg-gradient-to-b from-rose-50 to-white px-0.5 py-1.5 text-center text-[7px] font-black leading-tight text-rose-800 shadow-sm transition hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-rose-300"><BookOpen className="h-3.5 w-3.5"/><span className="mt-0.5">Open Guide</span></button>
-          <button type="button" onClick={()=>onAction?.('pay')} className="inline-flex min-h-[36px] flex-col items-center justify-center rounded-lg border border-amber-300 bg-gradient-to-b from-[#fff1b8] via-[#f5cf67] to-[#d99a22] px-0.5 py-1.5 text-center text-[7px] font-black leading-tight text-[#513300] shadow-[0_5px_13px_rgba(180,120,20,.22),inset_0_1px_0_rgba(255,255,255,.9)] transition hover:-translate-y-0.5 hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-amber-400"><Lock className="h-3.5 w-3.5"/><span className="mt-0.5">Pay Now</span></button>
-          <button type="button" onClick={()=>onAction?.('questions')} className="inline-flex min-h-[42px] flex-col items-center justify-center rounded-lg border border-sky-200 bg-gradient-to-b from-sky-50 to-white px-0.5 py-1.5 text-center text-[7.5px] font-black leading-tight text-sky-800 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-sky-300"><MessageCircle className="h-3.5 w-3.5"/><span className="mt-0.5">Your Questions</span></button>
+          <button type="button" onClick={()=>onAction?.('guide')} className="inline-flex min-h-[36px] flex-col items-center justify-center rounded-lg border border-rose-200 bg-gradient-to-b from-rose-50 to-white px-0.5 py-1.5 text-center text-[7px] font-black leading-tight text-rose-800 shadow-sm transition hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-rose-300"><BookOpen className="h-3.5 w-3.5"/><span className="mt-0.5">{isHindi ? "गाइड खोलें" : "Open Guide"}</span></button>
+          <button type="button" onClick={()=>onAction?.('pay')} className="inline-flex min-h-[36px] flex-col items-center justify-center rounded-lg border border-amber-300 bg-gradient-to-b from-[#fff1b8] via-[#f5cf67] to-[#d99a22] px-0.5 py-1.5 text-center text-[7px] font-black leading-tight text-[#513300] shadow-[0_5px_13px_rgba(180,120,20,.22),inset_0_1px_0_rgba(255,255,255,.9)] transition hover:-translate-y-0.5 hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-amber-400"><Lock className="h-3.5 w-3.5"/><span className="mt-0.5">{isHindi ? "अभी भुगतान करें" : "Pay Now"}</span></button>
+          <button type="button" onClick={()=>onAction?.('questions')} className="inline-flex min-h-[42px] flex-col items-center justify-center rounded-lg border border-sky-200 bg-gradient-to-b from-sky-50 to-white px-0.5 py-1.5 text-center text-[7.5px] font-black leading-tight text-sky-800 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-sky-300"><MessageCircle className="h-3.5 w-3.5"/><span className="mt-0.5">{isHindi ? "अपने सवाल पूछें" : "Your Questions"}</span></button>
         </div>
       </div>
     ) : (
       <div className="relative z-[1] flex min-h-0 flex-1 flex-col px-1 pb-0.5 pt-2 text-center">
-        <span className="mb-1 text-[8px] font-black tracking-[.1em] text-amber-200">STEP BY STEP GUIDE</span>
+        <span className="mb-1 text-[8px] font-black tracking-[.1em] text-amber-200">{isHindi ? "चरण-दर-चरण गाइड" : "STEP BY STEP GUIDE"}</span>
         <h3 className="mt-1 text-[13px] font-extrabold leading-tight text-white">{title}</h3>
         <p className="mt-2 rounded-lg border border-rose-200/15 bg-white/[.04] px-2.5 py-2 text-[9px] leading-[1.45] text-slate-200 line-clamp-4">{description}</p>
-        <div className="mt-auto w-full border-t border-rose-200/15 pt-2"><span className="inline-flex rounded-full border border-rose-200/50 bg-slate-950/70 min-h-[36px] w-full justify-center px-3 py-1.5 text-[9px] font-black tracking-wider text-rose-100">COMING SOON</span></div>
+        <div className="mt-auto w-full border-t border-rose-200/15 pt-2"><span className="inline-flex rounded-full border border-rose-200/50 bg-slate-950/70 min-h-[36px] w-full justify-center px-3 py-1.5 text-[9px] font-black tracking-wider text-rose-100">{isHindi ? "जल्द आ रहा है" : "COMING SOON"}</span></div>
       </div>
     )}
   </article>
@@ -175,7 +175,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
               <GuideTeaserCard
                 side="left"
                 image={media['vlc-guide:documents']?.imageUrl}
-                title={isHindi ? 'डॉक्यूमेंट-वाइज गाइड' : 'Document-Based Guide'}
+                title={isHindi ? 'दस्तावेज़ के अनुसार गाइड' : 'Document-Based Guide'}
                 
                 onAction={openDocumentLibrary}
               />
