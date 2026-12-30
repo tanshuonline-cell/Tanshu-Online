@@ -175,21 +175,50 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
   };
   const startQuestionsAudio = () => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window) || !selected.customerQuestions?.length) return;
-    window.speechSynthesis.cancel();
+    const synthesis = window.speechSynthesis;
+    synthesis.cancel();
+    questionsUtteranceRef.current = null;
     const text = (hi ? selected.customerQuestions.map(item => item.hi) : selected.customerQuestions.map(item => item.en)).join('. ');
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = hi ? 'hi-IN' : 'en-IN'; utterance.rate = 0.92;
-    utterance.onend = () => { setSpeakingQuestions(false); setQuestionsPaused(false); questionsUtteranceRef.current = null; };
-    utterance.onerror = () => { setSpeakingQuestions(false); setQuestionsPaused(false); questionsUtteranceRef.current = null; };
-    questionsUtteranceRef.current = utterance; setSpeakingQuestions(true); setQuestionsPaused(false); window.speechSynthesis.speak(utterance);
+    utterance.lang = hi ? 'hi-IN' : 'en-IN';
+    utterance.rate = 0.92;
+    utterance.onend = () => {
+      if (questionsUtteranceRef.current !== utterance) return;
+      questionsUtteranceRef.current = null;
+      setSpeakingQuestions(false);
+      setQuestionsPaused(false);
+    };
+    utterance.onerror = () => {
+      if (questionsUtteranceRef.current !== utterance) return;
+      questionsUtteranceRef.current = null;
+      setSpeakingQuestions(false);
+      setQuestionsPaused(false);
+    };
+    questionsUtteranceRef.current = utterance;
+    setSpeakingQuestions(true);
+    setQuestionsPaused(false);
+    synthesis.speak(utterance);
   };
   const toggleQuestionsPlayback = () => {
-    if (!speakingQuestions) { startQuestionsAudio(); return; }
-    if (window.speechSynthesis.paused) { window.speechSynthesis.resume(); setQuestionsPaused(false); }
-    else { window.speechSynthesis.pause(); setQuestionsPaused(true); }
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const synthesis = window.speechSynthesis;
+    if (!speakingQuestions || !questionsUtteranceRef.current) {
+      startQuestionsAudio();
+      return;
+    }
+    if (synthesis.paused || questionsPaused) {
+      synthesis.resume();
+      setQuestionsPaused(false);
+    } else {
+      synthesis.pause();
+      setQuestionsPaused(true);
+    }
   };
   const stopQuestionsAudio = () => {
-    window.speechSynthesis.cancel(); questionsUtteranceRef.current = null; setSpeakingQuestions(false); setQuestionsPaused(false);
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    questionsUtteranceRef.current = null;
+    setSpeakingQuestions(false);
+    setQuestionsPaused(false);
   };
 
   return <div className="min-h-screen overflow-x-clip bg-[#f4f6fa] text-slate-900">
@@ -244,8 +273,8 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
                 <span className="mr-1 text-[10px] font-bold text-rose-700">{questionsPaused?(hi?'रुका हुआ':'Paused'):(hi?'सुन रहे हैं':'Speaking')}</span>
                 {[0,1,2,3,4].map((bar)=><span key={bar} className={`w-1 rounded-full bg-rose-500 ${questionsPaused?'h-1':'doc-audio-wave'}`} style={{animationDelay:`${bar*110}ms`}}/>)}
               </div>}
-              <button type="button" onClick={toggleQuestionsPlayback} className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-800 transition hover:bg-rose-100 focus:outline-none focus:ring-2 focus:ring-rose-300"><span className="grid h-5 w-5 place-items-center rounded-full bg-rose-600 text-white">{speakingQuestions&&!questionsPaused?<Pause size={11} fill="currentColor"/>:<Play size={11} fill="currentColor"/>}</span>{speakingQuestions?(questionsPaused?(hi?'फिर सुनें':'Resume'):(hi?'रोकें':'Pause')):(hi?'सवाल सुनें':'Listen to questions')}</button>
-              {speakingQuestions && <><button type="button" onClick={startQuestionsAudio} aria-label={hi?'दोबारा शुरू करें':'Restart'} title={hi?'दोबारा शुरू करें':'Restart'} className="grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-rose-200 hover:text-rose-700"><RotateCcw size={15}/></button><button type="button" onClick={stopQuestionsAudio} aria-label={hi?'बंद करें':'Stop'} title={hi?'बंद करें':'Stop'} className="grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-rose-200 hover:text-rose-700"><Square size={13} fill="currentColor"/></button></>}
+              <button type="button" onClick={toggleQuestionsPlayback} className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-800 transition hover:bg-rose-100 focus:outline-none focus:ring-2 focus:ring-rose-300"><span className="grid h-5 w-5 place-items-center rounded-full bg-rose-600 text-white">{speakingQuestions&&!questionsPaused?<Pause size={11} fill="currentColor"/>:<Play size={11} fill="currentColor"/>}</span>{speakingQuestions&&!questionsPaused?(hi?'रोकें':'Pause'):(hi?'प्ले करें':'Play')}</button>
+              <button type="button" onClick={stopQuestionsAudio} aria-label={hi?'रीसेट करें':'Reset'} title={hi?'रीसेट करें':'Reset'} className="grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-rose-200 hover:text-rose-700"><RotateCcw size={15}/></button>
             </div>}
           </div>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
