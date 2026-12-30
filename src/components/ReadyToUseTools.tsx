@@ -108,7 +108,6 @@ export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
           </article>
           {activeTools.map((tool) => {
             const details = TOOL_DETAILS[tool.id];
-            const preview = getToolPreviewImage(tool.id, tool.name, tool.categoryLabel);
             return (
               <article key={tool.id} className="group flex w-full min-w-0 xl:col-span-4 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-rose-300 hover:shadow-xl">
                 <div className="aspect-[4/3] overflow-hidden bg-slate-100">
