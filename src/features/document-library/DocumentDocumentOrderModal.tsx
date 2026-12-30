@@ -7,12 +7,13 @@ type Props = {
   documentId: string;
   documentTitle: string;
   hindiDocumentTitle: string;
+  isHindi: boolean;
   orderType: 'DEMO' | 'CUSTOM_ASSISTANCE';
   initialOrderId?: string;
   onClose: () => void;
 };
 
-export const DocumentDocumentOrderModal: React.FC<Props> = ({ guideId, guideTitle, documentId, documentTitle, hindiDocumentTitle, orderType, initialOrderId = '', onClose }) => {
+export const DocumentDocumentOrderModal: React.FC<Props> = ({ guideId, guideTitle, documentId, documentTitle, hindiDocumentTitle, isHindi, orderType, initialOrderId = '', onClose }) => {
   const amount = orderType === 'DEMO' ? 10 : 149;
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -52,9 +53,9 @@ export const DocumentDocumentOrderModal: React.FC<Props> = ({ guideId, guideTitl
       const sdk = (window as any).Cashfree?.({ mode: environment === 'PRODUCTION' ? 'production' : 'sandbox' });
       if (!sdk) { setBusy(false); setError('Cashfree checkout load नहीं हुआ। Order सुरक्षित है; Restore Payment से जाँचें।'); return; }
       sdk.checkout({ paymentSessionId: sessionId }).then(async (result: any) => {
-        if (result?.error) { setBusy(false); setError(result.error.message || 'Checkout बंद हुआ। Payment status restore से जाँचें।'); return; }
+        if (result?.error) { if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.close(); setBusy(false); setError(result.error.message || 'Checkout बंद हुआ। Payment status restore से जाँचें।'); return; }
         try { await verifyAndContinue(id); }
-        catch (e: any) { setError(e?.message || 'Payment verification pending है। Restore Payment से दोबारा जाँचें।'); }
+        catch (e: any) { if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.close(); setError(e?.message || 'Payment verification pending है। Restore Payment से दोबारा जाँचें।'); }
         finally { setBusy(false); }
       }).catch((e: any) => { setBusy(false); setError(e?.message || 'Cashfree checkout शुरू नहीं हो पाया।'); });
     };
@@ -63,11 +64,11 @@ export const DocumentDocumentOrderModal: React.FC<Props> = ({ guideId, guideTitl
     if ((window as any).Cashfree) { start(); return; }
     if (!script) {
       script = document.createElement('script'); script.id = idScript; script.src = 'https://sdk.cashfree.com/js/v3/cashfree.js';
-      script.onload = start; script.onerror = () => { setBusy(false); setError('Cashfree SDK लोड नहीं हुआ। Restore Payment से order जाँचें।'); };
+      script.onload = start; script.onerror = () => { if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.close(); setBusy(false); setError('Cashfree SDK लोड नहीं हुआ। Restore Payment से order जाँचें।'); };
       document.body.appendChild(script);
     } else {
       script.addEventListener('load', start, { once: true });
-      script.addEventListener('error', () => { setBusy(false); setError('Cashfree SDK लोड नहीं हुआ।'); }, { once: true });
+      script.addEventListener('error', () => { if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.close(); setBusy(false); setError('Cashfree SDK लोड नहीं हुआ।'); }, { once: true });
     }
   };
 
@@ -109,7 +110,7 @@ export const DocumentDocumentOrderModal: React.FC<Props> = ({ guideId, guideTitl
     } finally { setBusy(false); }
   };
 
-  const title = hindiDocumentTitle || documentTitle;
+  const title = isHindi ? (hindiDocumentTitle || documentTitle) : documentTitle;
   return <div className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/75 p-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Per-document checkout">
     <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-amber-200 bg-white shadow-2xl">
       <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-5 py-4">
