@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Lock, Clock, ArrowRight, GraduationCap, Play, FileText, ClipboardCheck, BookOpen, MessageCircle } from 'lucide-react';
+import { Lock, Clock, ArrowRight, GraduationCap, Play, FileText, ClipboardCheck, BookOpen, MessageCircle, CheckCircle2 } from 'lucide-react';
 import { VideoGuide } from '../../types';
 import { FreeIntroVideoCard } from './FreeIntroVideoCard';
 import { LATEST_VIDEOS } from '../../data/videosData';
