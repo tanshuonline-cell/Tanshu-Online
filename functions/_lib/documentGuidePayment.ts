@@ -67,8 +67,15 @@ export async function getDocumentGuideCashfreeSnapshot(
   return { order, attempts, successfulPayment: null, status: orderStatus === 'ACTIVE' ? 'ACTIVE' as const : 'UNKNOWN' as const };
 }
 
+export const DOCUMENT_GUIDE_ACCESS_DAYS = 365;
+export function documentGuideExpiry(paidAt: string): string {
+  const paidTime = new Date(paidAt).getTime();
+  const start = Number.isFinite(paidTime) ? paidTime : Date.now();
+  return new Date(start + DOCUMENT_GUIDE_ACCESS_DAYS * 24 * 60 * 60 * 1000).toISOString();
+}
+
 export async function signDocumentGuideSession(phone: string, guideId: string, secret: string): Promise<string> {
-  const payload = btoa(JSON.stringify({ p: phone, g: guideId, exp: Date.now() + 30 * 24 * 60 * 60 * 1000 }));
+  const payload = btoa(JSON.stringify({ p: phone, g: guideId, exp: Date.now() + DOCUMENT_GUIDE_ACCESS_DAYS * 24 * 60 * 60 * 1000 }));
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload));
   const hex = Array.from(new Uint8Array(signature)).map(b => b.toString(16).padStart(2, '0')).join('');
