@@ -105,6 +105,10 @@ function AppContent() {
   }, [currentPage]);
 
   const [selectedDetailVideo, setSelectedDetailVideo] = useState<VideoGuide | null>(null);
+  const [documentGuideReturnPath, setDocumentGuideReturnPath] = useState<string | null>(() => {
+    const returnTo = new URLSearchParams(window.location.search).get('returnTo');
+    return returnTo?.startsWith('/document-library') ? returnTo : null;
+  });
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
   const [adminCopyAllowed, setAdminCopyAllowed] = useState(false);
   const [paymentReturnNotice, setPaymentReturnNotice] = useState<{ type: 'success' | 'warning'; message: string } | null>(null);
@@ -451,11 +455,22 @@ function AppContent() {
     }
   };
 
-  const navigateToVideoDetail = (video: VideoGuide) => {
+  const navigateToVideoDetail = (video: VideoGuide, returnToGuide?: string) => {
     setSelectedDetailVideo(video);
+    setDocumentGuideReturnPath(returnToGuide || null);
     setCurrentPage('video-detail');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    window.history.pushState({}, '', `/video/${video.id}`);
+    const returnQuery = returnToGuide ? `?returnTo=${encodeURIComponent(returnToGuide)}` : '';
+    window.history.pushState({}, '', `/video/${video.id}${returnQuery}`);
+  };
+
+  const handleBackToDocumentGuide = () => {
+    const returnPath = documentGuideReturnPath;
+    if (!returnPath || !returnPath.startsWith('/document-library')) return;
+    setClientRoutePath('/document-library');
+    setCurrentPage('home');
+    window.history.pushState({}, '', returnPath);
+    window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
   };
 
   const handleAdminLogout = async () => {
@@ -536,7 +551,11 @@ function AppContent() {
 
   // Isolated customer-facing document guidance library opened from the VLC All Document List card.
   if (clientRoutePath === '/document-library') {
-    return <DocumentLibraryRoute />;
+    return <DocumentLibraryRoute videos={displayVideos} onSelectVideo={(video, topicId) => {
+      const returnPath = `/document-library?topic=${encodeURIComponent(topicId)}`;
+      setClientRoutePath(`/video/${video.id}`);
+      navigateToVideoDetail(video, returnPath);
+    }} />;
   }
 
   // ISOLATED DIGITAL SEVA ADMIN — separate route; uses the existing signed superadmin session.
@@ -647,6 +666,7 @@ function AppContent() {
           <VideoDetailPage
             video={selectedDetailVideo}
             onBack={() => navigateTo('videos', '/videos')}
+            onBackToGuide={documentGuideReturnPath ? handleBackToDocumentGuide : undefined}
             onNavigateHome={() => navigateTo('home', '/')}
             paymentReturnNotice={paymentReturnNotice}
           />

@@ -57,11 +57,12 @@ const parseStructuredDescription = (value: string): DescriptionSection[] => {
 interface Props {
   video: VideoGuide;
   onBack: () => void;
+  onBackToGuide?: () => void;
   onNavigateHome?: () => void;
   paymentReturnNotice?: { type: 'success' | 'warning'; message: string } | null;
 }
 
-export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack, onNavigateHome, paymentReturnNotice }) => {
+export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack, onBackToGuide, onNavigateHome, paymentReturnNotice }) => {
   const { media } = useSiteMedia();
   const video = { ...originalVideo, title: media['video:'+originalVideo.id]?.title || originalVideo.title, hindiTitle: media['video:'+originalVideo.id]?.hindiTitle || originalVideo.hindiTitle, thumbnailUrl: media['video:'+originalVideo.id]?.imageUrl || originalVideo.thumbnailUrl };
   const [isCheckoutOpen, setIsCheckoutOpen] = useState<boolean>(false);
@@ -147,6 +148,15 @@ export const VideoDetailPage: React.FC<Props> = ({ video: originalVideo, onBack,
               <ArrowLeft className="w-4 h-4" />
               <span>Back to Catalog</span>
             </button>
+            {onBackToGuide && (
+              <button
+                onClick={onBackToGuide}
+                className="p-2 bg-amber-50 hover:bg-amber-100 rounded-xl text-amber-900 border border-amber-200 transition-colors flex items-center gap-1.5 text-xs font-bold cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back to Guide</span>
+              </button>
+            )}
             {onNavigateHome && (
               <button
                 onClick={onNavigateHome}
