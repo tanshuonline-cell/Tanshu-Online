@@ -26,7 +26,7 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:stri
       <div className="relative z-[1] flex min-h-0 flex-1 flex-col px-0.5 pb-0.5 pt-2">
         <div className="grid grid-cols-4 gap-1" aria-label="Four document guidance options">
           <span className="flex min-h-[24px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[6px] font-extrabold leading-[1.1] text-rose-800">ADDRESS<br/>UPDATE</span>
-          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[5.7px] font-black leading-tight text-rose-800">FATHER /<br/>HUSBAND</span>
+          <span className="flex min-h-[24px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[5.7px] font-black leading-tight text-rose-800">FATHER /<br/>HUSBAND</span>
           <span className="flex min-h-[29px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[6px] font-black leading-tight text-rose-800">C/O<br/>UPDATE</span>
           <span className="flex min-h-[29px] items-center justify-center rounded-md border border-amber-200 bg-amber-50 px-0.5 text-center text-[6px] font-extrabold leading-[1.1] text-amber-900">ALL DOC<br/>LIST</span>
         </div>
@@ -35,10 +35,10 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:stri
           <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-[7px] font-black tracking-wide text-amber-800">STEP BY STEP</span>
         </div>
         <h3 className="mt-2 whitespace-nowrap text-center text-[11px] font-extrabold leading-tight tracking-tight text-slate-950">{title}</h3>
-        <p className="mt-1.5 rounded-lg border border-amber-200/90 bg-gradient-to-r from-amber-50 via-white to-rose-50 px-2 py-1.5 text-[8px] font-medium leading-[1.35] text-slate-700 shadow-[inset_3px_0_0_rgba(217,119,6,.55)]">{description}</p>
+        <p className="mt-1.5 rounded-lg border border-amber-200/90 bg-gradient-to-r from-amber-50 via-white to-rose-50 px-2 py-1.5 text-[8px] font-medium leading-[1.35] text-slate-700 line-clamp-3 shadow-[inset_3px_0_0_rgba(217,119,6,.55)]">{description}</p>
         <div className="mt-auto grid grid-cols-3 gap-1 border-t border-amber-200/70 pt-1.5">
           <button type="button" onClick={()=>onAction?.('guide')} className="inline-flex min-h-[36px] flex-col items-center justify-center rounded-lg border border-rose-200 bg-gradient-to-b from-rose-50 to-white px-0.5 py-1.5 text-center text-[7px] font-black leading-tight text-rose-800 shadow-sm transition hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-rose-300"><BookOpen className="h-3.5 w-3.5"/><span className="mt-0.5">Open Guide</span></button>
-          <button type="button" onClick={()=>onAction?.('pay')} className="inline-flex min-h-[42px] flex-col items-center justify-center rounded-lg border border-amber-300 bg-gradient-to-b from-[#fff1b8] via-[#f5cf67] to-[#d99a22] px-0.5 py-1.5 text-center text-[7.5px] font-black leading-tight text-[#513300] shadow-[0_5px_13px_rgba(180,120,20,.22),inset_0_1px_0_rgba(255,255,255,.9)] transition hover:-translate-y-0.5 hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-amber-400"><Lock className="h-3.5 w-3.5"/><span className="mt-0.5">Pay Now</span></button>
+          <button type="button" onClick={()=>onAction?.('pay')} className="inline-flex min-h-[36px] flex-col items-center justify-center rounded-lg border border-amber-300 bg-gradient-to-b from-[#fff1b8] via-[#f5cf67] to-[#d99a22] px-0.5 py-1.5 text-center text-[7px] font-black leading-tight text-[#513300] shadow-[0_5px_13px_rgba(180,120,20,.22),inset_0_1px_0_rgba(255,255,255,.9)] transition hover:-translate-y-0.5 hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-amber-400"><Lock className="h-3.5 w-3.5"/><span className="mt-0.5">Pay Now</span></button>
           <button type="button" onClick={()=>onAction?.('questions')} className="inline-flex min-h-[42px] flex-col items-center justify-center rounded-lg border border-sky-200 bg-gradient-to-b from-sky-50 to-white px-0.5 py-1.5 text-center text-[7.5px] font-black leading-tight text-sky-800 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-sky-300"><MessageCircle className="h-3.5 w-3.5"/><span className="mt-0.5">Your Questions</span></button>
         </div>
       </div>
@@ -46,7 +46,7 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:stri
       <div className="relative z-[1] flex min-h-0 flex-1 flex-col px-1 pb-0.5 pt-2 text-center">
         <span className="mb-1 text-[8px] font-black tracking-[.1em] text-amber-200">STEP BY STEP GUIDE</span>
         <h3 className="mt-1 text-[13px] font-extrabold leading-tight text-white">{title}</h3>
-        <p className="mt-2 rounded-lg border border-rose-200/15 bg-white/[.04] px-2.5 py-2 text-[9px] leading-[1.45] text-slate-200">{description}</p>
+        <p className="mt-2 rounded-lg border border-rose-200/15 bg-white/[.04] px-2.5 py-2 text-[9px] leading-[1.45] text-slate-200 line-clamp-4">{description}</p>
         <div className="mt-auto w-full border-t border-rose-200/15 pt-2"><span className="inline-flex rounded-full border border-rose-200/50 bg-slate-950/70 min-h-[36px] w-full justify-center px-3 py-1.5 text-[9px] font-black tracking-wider text-rose-100">COMING SOON</span></div>
       </div>
     )}
