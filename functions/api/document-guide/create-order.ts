@@ -58,7 +58,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       order_amount: guide.amount,
       order_currency: 'INR',
       customer_details: { customer_id: 'dg_' + phone, customer_phone: phone, customer_name: customerName, ...(email ? { customer_email: email } : {}) },
-      order_meta: { return_url: origin + '/?document_guide_order_id={order_id}&guide_id=' + encodeURIComponent(guideId) + '&payment_status=check', notify_url: origin + '/api/document-guide/webhook' },
+      order_meta: { return_url: origin + '/?document_guide_order_id={order_id}&guide_id=' + encodeURIComponent(guideId) + '&payment_status=check' },
       order_note: 'Tanshu Online informational document guidance access. Lifetime access to ' + guide.title + '.',
     };
     const response = await fetch(base.replace(/\/$/, ''), {
@@ -77,7 +77,12 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     } catch (error) {
       console.error('Document guide order persistence failed', error);
       // Do not expose a session if its order cannot be durably recorded.
-      return documentGuideJson({ success: false, error: 'The payment order could not be saved securely. Do not complete payment; contact support if Cashfree opened.' }, 503);
+      // Close the Cashfree order and confirm closure so no orphan checkout remains payable.
+      const terminated = await terminateDocumentGuideOrder(base, orderId, env);
+      if (terminated === 'PAID') {
+        return documentGuideJson({ success: false, recoveryRequired: true, orderId, error: 'Cashfree reports that this order was paid while saving failed. Contact support with this order reference; do not pay again.' }, 503);
+      }
+      return documentGuideJson({ success: false, recoveryRequired: terminated !== 'TERMINATED', orderId, error: terminated === 'TERMINATED' ? 'The payment order could not be saved and has been safely closed. Please retry.' : 'The payment order could not be saved. Cashfree closure is not confirmed; do not retry payment yet. Contact support with this order reference.' }, 503);
     }
     return documentGuideJson({ success: true, orderId, paymentSessionId: cf.payment_session_id, amount: guide.amount, title: guide.title, environment: env.CASHFREE_ENVIRONMENT === 'PRODUCTION' ? 'PRODUCTION' : 'SANDBOX' });
   } catch (error) {
