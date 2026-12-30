@@ -35,7 +35,10 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     if (action === 'restore_by_order') {
       const paid = orders.find(item => item.orderId === orderId && item.status === 'PAID_CONFIRMED');
       if (!paid) return documentGuideJson({ success: false, authorized: false, orders, error: 'Cashfree has not confirmed this order as paid. No access was restored.' }, 409);
-      const session = await signDocumentGuideSession(phone, guideId, env.ADMIN_SECRET_TOKEN || '');\n      const response = documentGuideJson({ success: true, authorized: true, guideId, receipt: paid.receipt, message: 'Cashfree payment re-verified and lifetime guide access restored.' });\n      response.headers.append('Set-Cookie', `tanshu_document_guide_${guideId}_access=${session}; Path=/api/document-guide; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`);\n      return response;
+      const session = await signDocumentGuideSession(phone, guideId, env.ADMIN_SECRET_TOKEN || '');
+      const response = documentGuideJson({ success: true, authorized: true, guideId, receipt: paid.receipt, message: 'Cashfree payment re-verified and lifetime guide access restored.' });
+      response.headers.append('Set-Cookie', `tanshu_document_guide_${guideId}_access=${session}; Path=/api/document-guide; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`);
+      return response;
     }
     return documentGuideJson({ success: true, orders });
   } catch (error) {
