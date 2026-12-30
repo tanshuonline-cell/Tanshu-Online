@@ -25,9 +25,9 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:stri
     {side==='left' ? (
       <div className="relative z-[1] flex min-h-0 flex-1 flex-col px-1 pb-1 pt-3">
         <div className="grid grid-cols-4 gap-1" aria-label="Four document guidance options">
-          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[7px] font-black leading-tight text-rose-800">ADDRESS UPDATE</span>
-          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[6.5px] font-black leading-tight text-rose-800">FATHER / HUSBAND NAME</span>
-          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[7px] font-black leading-tight text-rose-800">C/O UPDATE</span>
+          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[6px] font-black leading-tight text-rose-800">ADDRESS UPDATE<br/>REAL METHOD 01</span>
+          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[5.7px] font-black leading-tight text-rose-800">FATHER / HUSBAND<br/>NAME · METHOD 02</span>
+          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[6px] font-black leading-tight text-rose-800">C/O UPDATE<br/>REAL METHOD 03</span>
           <span className="flex min-h-[29px] items-center justify-center rounded-md border border-amber-200 bg-amber-50 px-0.5 text-center text-[7px] font-black leading-tight text-amber-900">ALL DOCUMENT LIST</span>
         </div>
         <div className="mt-1.5 flex items-center justify-between gap-1">
