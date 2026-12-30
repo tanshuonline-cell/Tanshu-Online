@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpRight, BookOpen, CheckCircle2, Clock, ExternalLink, FileText, LockKeyhole, MessageCircle, Play, ShieldCheck, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpRight, BookOpen, CheckCircle2, Clock, ExternalLink, FileText, LockKeyhole, MessageCircle, Play, ShieldCheck, Sparkles, Volume2 } from 'lucide-react';
 import { VideoGuide } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
 import { DEFAULT_DOCUMENT_TOPICS } from './documentLibraryDefaults';
 import { DocumentGuideCheckoutModal } from './DocumentGuideCheckoutModal';
 
 type GuideId = 'address-update' | 'father-name-update' | 'co-update';
-type PublicTopic = { id: GuideId; title: string; hindiTitle: string; description: string; hindiDescription: string; intro?: string; hindiIntro?: string; officialUrl?: string; enabled: boolean };
+type PublicTopic = { id: GuideId; title: string; hindiTitle: string; description: string; hindiDescription: string; intro?: string; hindiIntro?: string; customerQuestions?: Array<{ en: string; hi: string }>; officialUrl?: string; enabled: boolean };
 type PrivateDocument = { id: string; title: string; hindiTitle: string; description: string; hindiDescription: string; imageUrl?: string; officialUrl?: string };
 type PrivateGuide = PublicTopic & { documents: PrivateDocument[] };
 type Props = { videos: VideoGuide[]; onSelectVideo: (video: VideoGuide, topicId: string) => void };
