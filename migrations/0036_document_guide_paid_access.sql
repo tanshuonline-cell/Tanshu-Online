@@ -29,6 +29,11 @@ CREATE INDEX IF NOT EXISTS idx_document_guide_orders_customer_guide
 CREATE INDEX IF NOT EXISTS idx_document_guide_orders_status
   ON document_guide_payment_orders(order_status, updated_at DESC);
 
+-- A customer can have only one active, unresolved checkout for each guide.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_document_guide_one_pending_per_customer
+  ON document_guide_payment_orders(customer_phone, guide_id)
+  WHERE order_status = 'PENDING';
+
 CREATE TABLE IF NOT EXISTS customer_document_guide_access (
   id TEXT PRIMARY KEY,
   customer_phone TEXT NOT NULL CHECK (length(customer_phone) = 10),
