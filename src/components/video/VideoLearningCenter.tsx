@@ -14,35 +14,36 @@ interface Props {
 }
 
 const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description:string; actionLabel?:string; highlights?:string[]; showGuideLabel?:boolean; onClick?: () => void }> = ({ side, image, title, description, actionLabel, highlights, showGuideLabel, onClick }) => (
-  <button type="button" onClick={onClick} disabled={!onClick} aria-label={onClick ? `${title} — ${actionLabel || 'Open now'}` : title} title={onClick ? (actionLabel || 'Open now') : title} className={`vlc-guide-card vlc-guide-card-${side} text-left group relative mx-auto w-full max-w-[200px] overflow-visible rounded-[1.15rem] border border-cyan-300/45 bg-gradient-to-br from-[#101b3b] via-[#11152e] to-[#29142f] p-2 shadow-[0_12px_32px_rgba(0,0,0,.35)] transition-all duration-500 hover:-translate-y-2 hover:scale-[1.025] hover:border-fuchsia-300/80 hover:shadow-[0_16px_38px_rgba(34,211,238,.2)] ${side==='left'?'sm:rotate-[-2deg]':'sm:rotate-[2deg]'}`}>
-    <div aria-hidden="true" className="pointer-events-none absolute -inset-2 -z-10 rounded-[1.35rem] border border-cyan-300/20 opacity-70 transition duration-500 group-hover:border-fuchsia-300/50 group-hover:shadow-[0_0_22px_rgba(34,211,238,.22)]" />
-    <div className="relative aspect-video overflow-hidden rounded-xl border border-white/15 bg-gradient-to-br from-blue-950 via-slate-900 to-fuchsia-950">
-      {image ? <img src={image} alt={title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"/> : <div className="grid h-full place-items-center text-cyan-100/70"><span className="text-4xl">{side==='left'?'▤':'✦'}</span></div>}
-      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-blue-950/10"/>
+  <button type="button" onClick={onClick} disabled={!onClick} aria-label={onClick ? `${title} — ${actionLabel || 'Open now'}` : title} title={onClick ? (actionLabel || 'Open now') : title} className={`vlc-guide-card vlc-guide-card-${side} text-left group relative mx-auto w-full max-w-[200px] overflow-visible rounded-[1.15rem] border p-2 shadow-[0_12px_32px_rgba(0,0,0,.35)] transition-all duration-500 hover:-translate-y-2 hover:scale-[1.025] ${side==='left'?'border-amber-300/70 bg-gradient-to-br from-[#fff8e7] via-[#fffdf7] to-[#f8e7d1] hover:border-amber-200 hover:shadow-[0_16px_38px_rgba(217,119,6,.25)] sm:rotate-[-2deg]':'border-cyan-300/45 bg-gradient-to-br from-[#101b3b] via-[#11152e] to-[#29142f] hover:border-fuchsia-300/80 hover:shadow-[0_16px_38px_rgba(34,211,238,.2)] sm:rotate-[2deg]'}`}>
+    <div aria-hidden="true" className={`pointer-events-none absolute -inset-2 -z-10 rounded-[1.35rem] border opacity-70 transition duration-500 ${side==='left'?'border-amber-300/40 group-hover:border-amber-200/80 group-hover:shadow-[0_0_22px_rgba(217,119,6,.2)]':'border-cyan-300/20 group-hover:border-fuchsia-300/50 group-hover:shadow-[0_0_22px_rgba(34,211,238,.22)]'}`} />
+    <div className={`relative aspect-video overflow-hidden rounded-xl border shadow-[0_10px_18px_rgba(15,23,42,.22)] ${side==='left'?'border-amber-100 bg-gradient-to-br from-amber-100 via-white to-rose-100 ring-1 ring-amber-200':'border-white/15 bg-gradient-to-br from-blue-950 via-slate-900 to-fuchsia-950'}`}>
+      {image ? <img src={image} alt={title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"/> : <div className={`grid h-full place-items-center ${side==='left'?'text-amber-800':'text-cyan-100/70'}`}><span className="text-4xl">{side==='left'?'▤':'✦'}</span></div>}
+      <div className={`absolute inset-0 ${side==='left'?'bg-gradient-to-t from-slate-950/65 via-transparent to-amber-950/5':'bg-gradient-to-t from-slate-950/80 via-transparent to-blue-950/10'}`}/>
+      {side==='left' && <span className="absolute left-2 top-2 rounded-full border border-amber-100/80 bg-slate-950/85 px-2 py-1 text-[7px] font-black tracking-[.12em] text-amber-100 shadow-md">3 REAL METHODS</span>}
     </div>
     <div className="px-1 pb-1 pt-2">
-      <h3 className="line-clamp-2 text-[11px] font-extrabold leading-snug text-white sm:text-xs">{title}</h3>
-      <p className={`mt-1 ${highlights?.length ? 'line-clamp-1 text-[8px] sm:text-[9px]' : 'line-clamp-2 text-[9px] sm:text-[10px]'} leading-relaxed text-slate-300`}>{description}</p>
+      <h3 className={`line-clamp-2 text-[11px] font-extrabold leading-snug sm:text-xs ${side==='left'?'text-slate-950':'text-white'}`}>{title}</h3>
+      <p className={`mt-1 ${highlights?.length ? 'line-clamp-1 text-[8px] sm:text-[9px]' : 'line-clamp-2 text-[9px] sm:text-[10px]'} leading-relaxed ${side==='left'?'text-slate-700':'text-slate-300'}`}>{description}</p>
       {highlights?.length ? (
-        <div className="mt-1.5 w-full min-w-0 overflow-hidden rounded-md border border-amber-200/30 bg-slate-950/45 px-1.5 py-1.5">
+        <div className={`mt-1.5 w-full min-w-0 overflow-hidden rounded-md border px-1.5 py-1.5 ${side==='left'?'border-amber-200 bg-gradient-to-r from-amber-50 via-white to-rose-50 shadow-[inset_3px_0_0_rgba(217,119,6,.45)]':'border-amber-200/30 bg-slate-950/45'}`}>
           <div className="grid w-full min-w-0 grid-cols-3 gap-1">
             {highlights.map((item, index) => (
-              <span key={item} title={item} className={`block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap rounded-full border px-1 py-1 text-center text-[6.5px] font-extrabold leading-none tracking-tight ${index===0?'border-cyan-200/35 bg-cyan-300/10 text-cyan-100':index===1?'border-amber-200/35 bg-amber-300/10 text-amber-100':'border-fuchsia-200/35 bg-fuchsia-300/10 text-fuchsia-100'}`}>{item}</span>
+              <span key={item} title={item} className={`block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap rounded-full border px-1 py-1 text-center text-[6.5px] font-extrabold leading-none tracking-tight ${side==='left'?(index===0?'border-rose-200 bg-rose-50 text-rose-800':index===1?'border-amber-200 bg-amber-50 text-amber-900':'border-indigo-200 bg-indigo-50 text-indigo-800'):(index===0?'border-cyan-200/35 bg-cyan-300/10 text-cyan-100':index===1?'border-amber-200/35 bg-amber-300/10 text-amber-100':'border-fuchsia-200/35 bg-fuchsia-300/10 text-fuchsia-100')}`}>{item}</span>
             ))}
           </div>
-          <p className="mt-1 w-full overflow-hidden text-center text-[6px] leading-tight text-slate-300 line-clamp-1">Real document samples · Complete supporting-document checklist</p>
+          <p className={`mt-1 w-full overflow-hidden text-center text-[6px] leading-tight line-clamp-1 ${side==='left'?'text-slate-600':'text-slate-300'}`}>{side==='left'?'Address · Father Name · C/O Update':'Real document samples · Complete supporting-document checklist'}</p>
         </div>
       ) : null}
       <div className="mt-3 flex items-center justify-between gap-2">
         {onClick ? (
-          <span className="relative inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-gradient-to-r from-emerald-300 via-lime-200 to-cyan-200 px-3 py-1.5 text-[9px] font-black tracking-wide text-slate-950 shadow-[0_4px_16px_rgba(45,212,191,.28)] transition-all duration-300 group-hover:translate-x-0.5 group-hover:shadow-[0_6px_24px_rgba(45,212,191,.5)]">
-            <span aria-hidden="true" className="absolute -right-1.5 -top-3 rounded-full border border-emerald-100 bg-white px-1.5 py-0.5 text-[7px] font-black text-emerald-800 shadow-md animate-bounce">TAP</span>
+          <span className={`relative inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[9px] font-black tracking-wide shadow-[0_4px_16px_rgba(45,212,191,.2)] transition-all duration-300 group-hover:translate-x-0.5 ${side==='left'?'border-amber-200 bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-200 text-amber-950 group-hover:shadow-[0_6px_24px_rgba(217,119,6,.3)]':'border-emerald-100 bg-gradient-to-r from-emerald-300 via-lime-200 to-cyan-200 text-slate-950 group-hover:shadow-[0_6px_24px_rgba(45,212,191,.5)]'}`}>
+            <span aria-hidden="true" className={`absolute -right-1.5 -top-3 rounded-full border bg-white px-1.5 py-0.5 text-[7px] font-black shadow-md animate-bounce ${side==='left'?'border-amber-200 text-amber-800':'border-emerald-100 text-emerald-800'}`}>TAP</span>
             {actionLabel || 'OPEN NOW'} <ArrowUpRight className="h-3.5 w-3.5 animate-pulse" />
           </span>
         ) : (
           <><span className="text-[8px] font-bold uppercase tracking-wider text-cyan-200/90">COMING SOON</span><span className="grid h-6 w-6 place-items-center rounded-full border border-cyan-200/50 bg-cyan-300/10 text-sm text-cyan-100">↗</span></>
         )}
-        {showGuideLabel && <span className="inline-flex items-center rounded-full border border-cyan-200/50 bg-slate-950/65 px-2.5 py-1.5 text-[8px] font-black tracking-wider text-cyan-100">GUIDE</span>}
+        {showGuideLabel && <span className={`inline-flex items-center rounded-full border px-2.5 py-1.5 text-[8px] font-black tracking-wider ${side==='left'?'border-amber-300 bg-white/90 text-amber-900':'border-cyan-200/50 bg-slate-950/65 text-cyan-100'}`}>GUIDE</span>}
       </div>
       {!onClick && <span className="pointer-events-none absolute -top-8 left-1/2 z-20 -translate-x-1/2 translate-y-1 rounded-lg border border-cyan-200/30 bg-slate-950 px-2.5 py-1.5 text-[9px] font-bold text-white opacity-0 shadow-xl transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">गाइड जल्द उपलब्ध होगी</span>}
     </div>
