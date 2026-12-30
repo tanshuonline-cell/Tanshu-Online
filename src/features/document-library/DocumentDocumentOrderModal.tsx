@@ -1,0 +1,146 @@
+import React, { useRef, useState } from 'react';
+import { AlertCircle, CheckCircle2, CreditCard, MessageCircle, RefreshCw, X } from 'lucide-react';
+
+type Props = {
+  guideId: string;
+  guideTitle: string;
+  documentId: string;
+  documentTitle: string;
+  hindiDocumentTitle: string;
+  orderType: 'DEMO' | 'CUSTOM_ASSISTANCE';
+  onClose: () => void;
+};
+
+export const DocumentDocumentOrderModal: React.FC<Props> = ({ guideId, guideTitle, documentId, documentTitle, hindiDocumentTitle, orderType, onClose }) => {
+  const amount = orderType === 'DEMO' ? 10 : 149;
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [terms, setTerms] = useState(false);
+  const [refund, setRefund] = useState(false);
+  const [purpose, setPurpose] = useState(false);
+  const [orderId, setOrderId] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [paid, setPaid] = useState(false);
+  const whatsappWindow = useRef<Window | null>(null);
+  const validPhone = phone.replace(/\D/g, '').slice(-10);
+
+  const openWhatsApp = (url: string) => {
+    if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.location.href = url;
+    else window.open(url, '_blank', 'noopener,noreferrer');
+    setPaid(true);
+    setMessage('Payment verified. WhatsApp में आपका order message तैयार है।');
+  };
+
+  const verifyAndContinue = async (id: string, restore = false) => {
+    const response = await fetch(restore ? '/api/document-guide/document-restore-payment' : '/api/document-guide/document-verify-payment', {
+      method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderId: id, customerName: name.trim(), customerPhone: validPhone }),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success || !data.paid || !data.whatsappUrl) throw new Error(data.error || 'Cashfree payment is not confirmed. WhatsApp remains locked.');
+    setOrderId(id);
+    openWhatsApp(data.whatsappUrl);
+  };
+
+  const launchCashfree = (sessionId: string, id: string, environment: 'PRODUCTION' | 'SANDBOX') => {
+    const start = () => {
+      const sdk = (window as any).Cashfree?.({ mode: environment === 'PRODUCTION' ? 'production' : 'sandbox' });
+      if (!sdk) { setBusy(false); setError('Cashfree checkout load नहीं हुआ। Order सुरक्षित है; Restore Payment से जाँचें।'); return; }
+      sdk.checkout({ paymentSessionId: sessionId }).then(async (result: any) => {
+        if (result?.error) { setBusy(false); setError(result.error.message || 'Checkout बंद हुआ। Payment status restore से जाँचें।'); return; }
+        try { await verifyAndContinue(id); }
+        catch (e: any) { setError(e?.message || 'Payment verification pending है। Restore Payment से दोबारा जाँचें।'); }
+        finally { setBusy(false); }
+      }).catch((e: any) => { setBusy(false); setError(e?.message || 'Cashfree checkout शुरू नहीं हो पाया।'); });
+    };
+    const idScript = 'cashfree-js-sdk-v3';
+    let script = document.getElementById(idScript) as HTMLScriptElement | null;
+    if ((window as any).Cashfree) { start(); return; }
+    if (!script) {
+      script = document.createElement('script'); script.id = idScript; script.src = 'https://sdk.cashfree.com/js/v3/cashfree.js';
+      script.onload = start; script.onerror = () => { setBusy(false); setError('Cashfree SDK लोड नहीं हुआ। Restore Payment से order जाँचें।'); };
+      document.body.appendChild(script);
+    } else {
+      script.addEventListener('load', start, { once: true });
+      script.addEventListener('error', () => { setBusy(false); setError('Cashfree SDK लोड नहीं हुआ।'); }, { once: true });
+    }
+  };
+
+  const startPurchase = async (event: React.FormEvent) => {
+    event.preventDefault(); setError('');
+    if (name.trim().length < 2 || validPhone.length !== 10 || !terms || !refund || !purpose) {
+      setError('नाम, 10-digit मोबाइल और सभी declarations स्वीकार करना जरूरी है।'); return;
+    }
+    // Reserve a user-gesture tab now; navigate it to WhatsApp only after server verification.
+    whatsappWindow.current = window.open('about:blank', '_blank');
+    setBusy(true); setMessage('पुराने order और Cashfree payment status जाँचे जा रहे हैं…');
+    try {
+      const response = await fetch('/api/document-guide/document-create-order', {
+        method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ guideId, documentId, orderType, customerName: name.trim(), customerPhone: validPhone, customerEmail: email.trim() || undefined, informationalPurposeAccepted: purpose, termsAccepted: terms, refundPolicyAccepted: refund }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.error || 'Order नहीं बन पाया।');
+      setOrderId(data.orderId || '');
+      if (data.alreadyPaid && data.whatsappUrl) { openWhatsApp(data.whatsappUrl); setBusy(false); return; }
+      setMessage('Cashfree secure checkout खुल रहा है…');
+      launchCashfree(data.paymentSessionId, data.orderId, data.environment === 'PRODUCTION' ? 'PRODUCTION' : 'SANDBOX');
+    } catch (e: any) {
+      if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.close();
+      setBusy(false); setError(e?.message || 'Checkout शुरू नहीं हुआ।');
+    }
+  };
+
+  const restorePayment = async () => {
+    setError('');
+    if (!orderId.trim() || name.trim().length < 2 || validPhone.length !== 10) { setError('Restore के लिए order reference, वही customer name और registered mobile number भरें।'); return; }
+    whatsappWindow.current = window.open('about:blank', '_blank');
+    setBusy(true); setMessage('Cashfree से पुराने order का payment फिर verify हो रहा है…');
+    try { await verifyAndContinue(orderId.trim(), true); }
+    catch (e: any) {
+      if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.close();
+      setError(e?.message || 'Order restore नहीं हुआ।');
+    } finally { setBusy(false); }
+  };
+
+  const title = hindiDocumentTitle || documentTitle;
+  return <div className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/75 p-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Per-document checkout">
+    <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-amber-200 bg-white shadow-2xl">
+      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-5 py-4">
+        <div><p className="text-[10px] font-black tracking-[.16em] text-rose-700">TANSHU ONLINE · DOCUMENT ORDER</p><h2 className="mt-1 text-base font-black text-slate-950">{title}</h2></div>
+        <button type="button" onClick={onClose} className="rounded-full border border-slate-200 p-2 text-slate-600" aria-label="Close"><X size={18}/></button>
+      </div>
+      <div className="space-y-4 p-5">
+        {paid ? <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-center"><CheckCircle2 className="mx-auto h-9 w-9 text-emerald-600"/><h3 className="mt-2 text-sm font-black text-emerald-900">Cashfree payment verified</h3><p className="mt-1 text-xs leading-6 text-emerald-800">WhatsApp में order message खुल गया है। Tanshu Online टीम आगे आपसे संपर्क करेगी।</p><p className="mt-2 break-all text-[10px] text-emerald-800">Order: {orderId}</p><button type="button" onClick={onClose} className="mt-3 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-black text-white">Close</button></div> : <>
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
+            <div className="flex items-center justify-between gap-3"><div className="text-xs font-bold text-amber-950">{orderType === 'DEMO' ? 'सिर्फ नमूना देखना है · DEMO SAMPLE' : 'अपने नाम से बनवाने में सहायता · CUSTOM ASSISTANCE'}</div><strong className="text-2xl font-black text-rose-700">₹{amount}</strong></div>
+            {orderType === 'DEMO' ? <p className="mt-2 text-[11px] leading-5 text-amber-950">₹10 में केवल काल्पनिक जानकारी वाला DEMO / SAMPLE मिलेगा। यह सरकारी जारी दस्तावेज़/प्रमाणपत्र नहीं है और किसी आधिकारिक काम में उपयोग नहीं किया जा सकता।</p> : <p className="mt-2 text-[11px] leading-5 text-amber-950">₹149 में आपके वैध विवरण के आधार पर दस्तावेज़ तैयार करने में सहायता मिलेगी। Tanshu Online सरकारी दस्तावेज़/प्रमाणपत्र जारी नहीं करता। नकली, जाली या गलत सरकारी दस्तावेज़ नहीं बनाए जाते।</p>}
+          </div>
+          <div className="grid gap-3">
+            <label className="text-xs font-bold text-slate-700">Customer name<input value={name} onChange={e=>setName(e.target.value)} maxLength={100} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" placeholder="नाम लिखें"/></label>
+            <label className="text-xs font-bold text-slate-700">Mobile number<input value={phone} onChange={e=>setPhone(e.target.value.replace(/\D/g,'').slice(0,10))} inputMode="numeric" maxLength={10} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" placeholder="10-digit मोबाइल"/></label>
+            <label className="text-xs font-bold text-slate-700">Email (optional)<input value={email} onChange={e=>setEmail(e.target.value)} type="email" className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" placeholder="Email"/></label>
+          </div>
+          <form onSubmit={startPurchase} className="space-y-3 rounded-xl border border-slate-200 p-3">
+            <label className="flex items-start gap-2 text-[11px] leading-5 text-slate-700"><input type="checkbox" checked={purpose} onChange={e=>setPurpose(e.target.checked)} className="mt-1 h-4 w-4 accent-slate-900"/><span>मैं समझता/समझती हूँ कि यह केवल informational/demo या lawful preparation assistance है, सरकारी जारी दस्तावेज़ नहीं। कोई नकली/जाली दस्तावेज़ नहीं माँगूँगा/माँगूँगी।</span></label>
+            <label className="flex items-start gap-2 text-[11px] leading-5 text-slate-700"><input type="checkbox" checked={terms} onChange={e=>setTerms(e.target.checked)} className="mt-1 h-4 w-4 accent-slate-900"/><span>मैं <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer" className="font-bold text-blue-700 underline">Terms & Conditions</a> स्वीकार करता/करती हूँ।</span></label>
+            <label className="flex items-start gap-2 text-[11px] leading-5 text-slate-700"><input type="checkbox" checked={refund} onChange={e=>setRefund(e.target.checked)} className="mt-1 h-4 w-4 accent-slate-900"/><span>मैं <a href="/refund-policy" target="_blank" rel="noopener noreferrer" className="font-bold text-blue-700 underline">Refund Policy</a> स्वीकार करता/करती हूँ।</span></label>
+            <button disabled={busy} type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-700 px-4 py-3 text-sm font-black text-white disabled:opacity-60"><CreditCard size={16}/> Pay ₹{amount} securely</button>
+          </form>
+          <div className="rounded-xl border border-slate-200 p-3">
+            <p className="text-xs font-black text-slate-900">पहले भुगतान किया था? Restore करें</p>
+            <label className="mt-2 block text-[11px] font-bold text-slate-700">Cashfree order reference<input value={orderId} onChange={e=>setOrderId(e.target.value)} maxLength={64} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" placeholder="TANSHU_DGD_…"/></label>
+            <button type="button" disabled={busy} onClick={restorePayment} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-black text-slate-800 disabled:opacity-60"><RefreshCw size={14} className="mr-1 inline"/> Restore payment & open WhatsApp</button>
+          </div>
+        </>}
+        {busy && <p className="flex items-center gap-2 text-xs font-semibold text-slate-600"><RefreshCw size={14} className="animate-spin"/>{message || 'Please wait…'}</p>}
+        {!busy && message && !paid && <p className="text-xs text-slate-600">{message}</p>}
+        {error && <p className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-800"><AlertCircle size={15} className="mt-0.5 shrink-0"/>{error}</p>}
+        <p className="text-[10px] leading-5 text-slate-500">Guide: {guideTitle} · Document ID: {documentId}. Payment for this document does not unlock any other document or the complete guide. No customer documents are uploaded to or stored on this website; share details only through the agreed WhatsApp process.</p>
+      </div>
+    </div>
+  </div>;
+};
