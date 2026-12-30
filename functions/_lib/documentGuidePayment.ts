@@ -86,3 +86,22 @@ export async function verifyDocumentGuideSession(token: string, secret: string, 
     return String(data.p);
   } catch { return null; }
 }
+
+export async function terminateDocumentGuideOrder(base: string, orderId: string, env: { CASHFREE_APP_ID?: string; CASHFREE_SECRET_KEY?: string }): Promise<'TERMINATED' | 'PAID' | 'UNCONFIRMED'> {
+  const headers = { 'x-api-version': '2023-08-01', 'x-client-id': env.CASHFREE_APP_ID || '', 'x-client-secret': env.CASHFREE_SECRET_KEY || '', 'Content-Type': 'application/json' };
+  try {
+    const response = await fetch(base + encodeURIComponent(orderId), { method: 'PATCH', headers, body: JSON.stringify({ order_status: 'TERMINATE' }) });
+    if (!response.ok) return 'UNCONFIRMED';
+    for (let poll = 0; poll < 7; poll++) {
+      if (poll) await new Promise(resolve => setTimeout(resolve, 1000));
+      const check = await fetch(base + encodeURIComponent(orderId), { headers });
+      const data = await check.json().catch(() => ({})) as any;
+      if (!check.ok || String(data.order_id || '') !== orderId) return 'UNCONFIRMED';
+      const status = String(data.order_status || '').toUpperCase();
+      if (status === 'PAID') return 'PAID';
+      if (status === 'TERMINATED') return 'TERMINATED';
+      if (!['ACTIVE', 'TERMINATION_REQUESTED'].includes(status)) return 'UNCONFIRMED';
+    }
+  } catch { return 'UNCONFIRMED'; }
+  return 'UNCONFIRMED';
+}
