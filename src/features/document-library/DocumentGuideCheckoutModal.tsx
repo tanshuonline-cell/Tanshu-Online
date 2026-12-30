@@ -122,7 +122,7 @@ export const DocumentGuideCheckoutModal: React.FC<Props> = ({ guideId, guideTitl
     pdf.setFont('helvetica','bold');pdf.setFontSize(9);pdf.setTextColor(10,19,36);pdf.text('Access granted',m,184);
     pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(51,65,85);pdf.text(receipt.accessType || 'Lifetime access to this guide',m,192);
     pdf.setFontSize(8);pdf.setTextColor(71,85,105);pdf.text(pdf.splitTextToSize('This receipt confirms payment for informational document-guidance content published by Tanshu Online. It is not a government fee receipt and does not represent an Aadhaar application submission or approval.',178),m,207);
-    pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(154,52,18);pdf.text('Access is delivered after verified payment. Any access-delivery issue will be handled under Tanshu Online's Refund Policy and applicable consumer law.',m,233);
+    pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(154,52,18);pdf.text('Access is delivered after verified payment. Any access-delivery issue will be handled under Tanshu Online\'s Refund Policy and applicable consumer law.',m,233);
     pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.setTextColor(100,116,139);pdf.text('Support: tanshuonline@gmail.com  |  Keep your order reference for assistance.',m,270);
     pdf.save('Tanshu-Online-Document-Guide-Receipt-'+receipt.orderId+'.pdf');
   };
