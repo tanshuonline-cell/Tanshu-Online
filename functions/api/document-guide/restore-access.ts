@@ -24,11 +24,15 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
         await env.DB.prepare("UPDATE document_guide_payment_orders SET order_status='PAID', cf_payment_id=?, raw_verification_json=?, paid_at=COALESCE(paid_at, ?), updated_at=CURRENT_TIMESTAMP WHERE order_id=?")
           .bind(snapshot.successfulPayment.cfPaymentId, JSON.stringify({ order: snapshot.order, payment: snapshot.successfulPayment }), paidAt, row.order_id).run();
         const expiresAt = documentGuideExpiry(paidAt);
+        if (new Date(expiresAt).getTime() <= Date.now()) {
+          orders.push({ orderId: row.order_id, amount: Number(row.order_amount), status: 'ACCESS_EXPIRED', createdAt: row.created_at, paymentAttempts: snapshot.attempts, expiresAt });
+          continue;
+        }
         await env.DB.prepare(`INSERT INTO customer_document_guide_access (id, customer_phone, customer_name_normalized, guide_id, order_id, expires_at, is_revoked)
           VALUES (?, ?, ?, ?, ?, ?, 0)
           ON CONFLICT(customer_phone, guide_id) DO UPDATE SET customer_name_normalized=excluded.customer_name_normalized, order_id=excluded.order_id, expires_at=excluded.expires_at, is_revoked=0, revocation_reason=NULL, updated_at=CURRENT_TIMESTAMP`)
           .bind('dgacc_' + crypto.randomUUID(), phone, normalized, guideId, row.order_id, expiresAt).run();
-        orders.push({ orderId: row.order_id, amount: Number(row.order_amount), status: 'PAID_CONFIRMED', createdAt: row.created_at, paymentAttempts: snapshot.attempts, receipt: { customerName: row.customer_name, customerPhone: phone, orderId: row.order_id, amount: Number(row.order_amount), paymentDate: paidAt, cfPaymentId: snapshot.successfulPayment.cfPaymentId, guideTitle: row.guide_title, accessType: 'One-time payment · 365 days access' } });
+        orders.push({ orderId: row.order_id, amount: Number(row.order_amount), status: 'PAID_CONFIRMED', createdAt: row.created_at, paymentAttempts: snapshot.attempts, expiresAt, receipt: { customerName: row.customer_name, customerPhone: phone, orderId: row.order_id, amount: Number(row.order_amount), paymentDate: paidAt, cfPaymentId: snapshot.successfulPayment.cfPaymentId, guideTitle: row.guide_title, accessType: 'One-time payment · 365 days access' } });
       } else {
         orders.push({ orderId: row.order_id, amount: Number(row.order_amount), status: snapshot.status, createdAt: row.created_at, paymentAttempts: snapshot.attempts });
       }
@@ -37,7 +41,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
       const paid = orders.find(item => item.orderId === orderId && item.status === 'PAID_CONFIRMED');
       if (!paid) return documentGuideJson({ success: false, authorized: false, orders, error: 'Cashfree has not confirmed this order as paid. No access was restored.' }, 409);
       const session = await signDocumentGuideSession(phone, guideId, env.ADMIN_SECRET_TOKEN || '');
-      const response = documentGuideJson({ success: true, authorized: true, guideId, receipt: paid.receipt, message: 'Cashfree payment re-verified and lifetime guide access restored.' });
+      const response = documentGuideJson({ success: true, authorized: true, guideId, receipt: paid.receipt, message: 'Cashfree payment re-verified and 365-day guide access restored.' });
       response.headers.append('Set-Cookie', `tanshu_document_guide_${guideId}_access=${session}; Path=/api/document-guide; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000`);
       return response;
     }
