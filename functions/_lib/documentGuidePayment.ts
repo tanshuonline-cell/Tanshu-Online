@@ -65,3 +65,24 @@ export async function getDocumentGuideCashfreeSnapshot(
   if (attempts.length && attempts.every((p: any) => ['FAILED', 'USER_DROPPED', 'VOID', 'CANCELLED'].includes(p.status))) return { order, attempts, successfulPayment: null, status: 'TERMINAL_ATTEMPTS_ACTIVE' as const };
   return { order, attempts, successfulPayment: null, status: orderStatus === 'ACTIVE' ? 'ACTIVE' as const : 'UNKNOWN' as const };
 }
+
+export async function signDocumentGuideSession(phone: string, guideId: string, secret: string): Promise<string> {
+  const payload = btoa(JSON.stringify({ p: phone, g: guideId, exp: Date.now() + 30 * 24 * 60 * 60 * 1000 }));
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload));
+  const hex = Array.from(new Uint8Array(signature)).map(b => b.toString(16).padStart(2, '0')).join('');
+  return payload + '.' + hex;
+}
+export async function verifyDocumentGuideSession(token: string, secret: string, guideId: string): Promise<string | null> {
+  try {
+    const [payload, signature] = token.split('.');
+    if (!payload || !signature) return null;
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+    const bytes = new Uint8Array(signature.match(/.{2}/g)?.map(part => parseInt(part, 16)) || []);
+    const valid = await crypto.subtle.verify('HMAC', key, bytes, new TextEncoder().encode(payload));
+    if (!valid) return null;
+    const data = JSON.parse(atob(payload));
+    if (data.g !== guideId || !data.p || Number(data.exp) < Date.now()) return null;
+    return String(data.p);
+  } catch { return null; }
+}
