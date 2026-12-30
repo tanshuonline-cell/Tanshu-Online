@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { jsPDF } from 'jspdf';
-import { AlertCircle, CheckCircle2, CreditCard, Download, ExternalLink, LockKeyhole, RefreshCw, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, CreditCard, ChevronDown, Download, ExternalLink, LockKeyhole, RefreshCw, X } from 'lucide-react';
 import { useSiteMedia } from '../../context/SiteMediaContext';
 
 type GuideId = 'address-update' | 'father-name-update' | 'co-update';
@@ -19,6 +19,7 @@ export const DocumentGuideCheckoutModal: React.FC<Props> = ({ guideId, guideTitl
   const [terms, setTerms] = useState(false);
   const [refund, setRefund] = useState(false);
   const [informationalPurpose, setInformationalPurpose] = useState(false);
+  const [detailsExpanded, setDetailsExpanded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -142,8 +143,18 @@ export const DocumentGuideCheckoutModal: React.FC<Props> = ({ guideId, guideTitl
           <button type="button" onClick={downloadReceipt} className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 py-3 text-sm font-black text-white"><Download size={16}/> Download branded PDF receipt</button>
           <button type="button" onClick={onClose} className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold text-slate-700">Continue to guide</button>
         </> : <>
-          <div className="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 p-3"><div className="flex items-center gap-2 text-xs font-bold text-amber-950"><LockKeyhole size={16}/> One-time payment · 365 days access</div><strong className="text-xl font-black text-rose-700">₹{amount}</strong></div>
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] leading-5 text-slate-700">This one-time payment provides 365 days of access to the selected informational learning guide only. It is not a government application fee or a payment to a government department. Any optional document-preparation assistance or external charges, if applicable, are separate and will be clearly explained with the applicable amount before you choose to proceed.</div>
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
+            <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-2 text-xs font-bold text-amber-950"><LockKeyhole size={16}/> 365-day access to this guide</div><strong className="text-xl font-black text-rose-700">₹{amount}</strong></div>
+            <button type="button" onClick={() => setDetailsExpanded(value => !value)} aria-expanded={detailsExpanded} className="mt-2 flex w-full items-center justify-between border-t border-amber-200 pt-2 text-left text-xs font-bold text-slate-700 hover:text-rose-700">
+              <span>Payment details</span><ChevronDown size={16} className={detailsExpanded ? 'rotate-180 transition-transform' : 'transition-transform'}/>
+            </button>
+            {detailsExpanded && <div className="mt-2 space-y-1.5 text-[11px] leading-5 text-slate-700">
+              <p>• One payment gives 365 days of access to this selected learning guide.</p>
+              <p>• This is not a government fee or a government application.</p>
+              <p>• Optional document-preparation help and any external charges are separate. Applicable amounts will be disclosed before you choose to proceed.</p>
+              <p>• The guide is for information only. Government eligibility and approval depend on the relevant authority.</p>
+            </div>}
+          </div>
           <div className="grid grid-cols-2 gap-2"><button type="button" onClick={()=>{setTab('purchase');setError('');}} className={tab==='purchase'?'rounded-xl bg-slate-950 px-3 py-2 text-xs font-black text-white':'rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600'}>Buy guide</button><button type="button" onClick={()=>{setTab('restore');setError('');}} className={tab==='restore'?'rounded-xl bg-slate-950 px-3 py-2 text-xs font-black text-white':'rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600'}>Restore payment</button></div>
           <div className="grid gap-3"><label className="text-xs font-bold text-slate-700">Customer name<input value={name} onChange={e=>setName(e.target.value)} maxLength={100} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-amber-500" placeholder="Enter name used for payment"/></label><label className="text-xs font-bold text-slate-700">Mobile number<input value={phone} onChange={e=>setPhone(e.target.value.replace(/\D/g,'').slice(0,10))} inputMode="numeric" maxLength={10} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-amber-500" placeholder="10-digit mobile number"/></label>
           {tab==='purchase' && <label className="text-xs font-bold text-slate-700">Email (optional)<input value={email} onChange={e=>setEmail(e.target.value)} type="email" className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-amber-500" placeholder="Email address"/></label>}</div>
@@ -153,7 +164,7 @@ export const DocumentGuideCheckoutModal: React.FC<Props> = ({ guideId, guideTitl
               <div className="border-t border-slate-100"/>
               <label className="flex cursor-pointer items-center gap-2.5 text-xs leading-5 text-slate-700"><input type="checkbox" checked={refund} onChange={e=>setRefund(e.target.checked)} className="h-4 w-4 shrink-0 accent-slate-900"/><span>I agree to the <a href="/refund-policy" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-bold text-blue-700 underline underline-offset-2">Refund Policy <ExternalLink size={12}/></a></span></label>
               <div className="border-t border-slate-100"/>
-              <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-5 text-slate-700"><input type="checkbox" checked={informationalPurpose} onChange={e=>setInformationalPurpose(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-slate-900"/><span>I understand this is an informational learning guide only, not a government service or official document, and payment does not guarantee any government approval.</span></label>
+              <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-5 text-slate-700"><input type="checkbox" checked={informationalPurpose} onChange={e=>setInformationalPurpose(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-slate-900"/><span>I understand this is a learning guide only, not a government service or official document.</span></label>
             </div>
             <button disabled={busy} type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-700 px-4 py-3 text-sm font-black text-white disabled:opacity-60"><CreditCard size={16}/> Pay ₹{amount} securely</button>
           </form> : <div className="space-y-3"><button type="button" disabled={busy} onClick={findOrders} className="w-full rounded-xl bg-slate-950 px-4 py-3 text-sm font-black text-white disabled:opacity-60">Find my payment attempts</button>
