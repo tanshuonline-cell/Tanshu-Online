@@ -16,38 +16,38 @@ interface Props {
 const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description:string; onAction?: (action:'guide'|'pay'|'questions') => void }> = ({ side, image, title, description, onAction }) => (
   <article data-vlc-video-reveal className={`vlc-video-reveal vlc-guide-card vlc-guide-card-${side} group relative mx-auto flex w-full max-w-[220px] aspect-[9/16] flex-col overflow-hidden rounded-[1.4rem] border p-2.5 sm:p-3 text-left shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 hover:-translate-y-2 hover:scale-[1.025] ${side==='left'?'border-amber-300/70 bg-gradient-to-br from-[#fff8e7] via-[#fffdf7] to-[#f8e7d1] hover:border-amber-200 hover:shadow-[0_16px_38px_rgba(217,119,6,.25)] ':'border-rose-300/45 bg-gradient-to-br from-[#17101b] via-[#171321] to-[#241326] hover:border-pink-300/80 hover:shadow-[0_16px_38px_rgba(244,63,94,.22)] '}`}>
     <div aria-hidden="true" className={`pointer-events-none absolute inset-2 rounded-[1.05rem] border ${side==='left'?'border-amber-200/50':'border-rose-100/20'}`} />
-    <div className={`relative z-[1] mx-1 mt-1 overflow-hidden rounded-xl border shadow-[0_10px_24px_rgba(0,0,0,.3)] transition-transform duration-500 group-hover:-translate-y-1 ${side==='left'?'border-amber-200/80 bg-gradient-to-br from-amber-100 via-white to-orange-100':'border-rose-200/40 bg-gradient-to-br from-slate-800 via-slate-950 to-rose-950'}`}>
-      <div className="relative aspect-video overflow-hidden">
+    <div className={`relative z-[1] mx-1 mt-1 rounded-xl border p-[3px] shadow-[0_13px_24px_rgba(0,0,0,.32),0_3px_0_rgba(255,255,255,.75)] transition-transform duration-500 group-hover:-translate-y-1 ${side==='left'?'border-amber-200/90 bg-gradient-to-br from-white via-amber-100 to-orange-200':'border-rose-200/55 bg-gradient-to-br from-white/25 via-rose-200/20 to-amber-200/20'}`}>
+      <div className="relative aspect-video overflow-hidden rounded-[.7rem]">
         {image ? <img src={image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/> : <div className={`grid h-full w-full place-items-center ${side==='left'?'bg-gradient-to-br from-amber-100 via-orange-50 to-yellow-200 text-amber-700':'bg-gradient-to-br from-slate-950 via-rose-950 to-amber-950 text-amber-100'}`}>{side==='left'?<FileText className="h-10 w-10 opacity-80"/>:<ClipboardCheck className="h-10 w-10 opacity-80"/>}</div>}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/25 via-transparent to-white/5"/>
       </div>
     </div>
     {side==='left' ? (
-      <div className="relative z-[1] flex min-h-0 flex-1 flex-col px-1 pb-1 pt-3">
+      <div className="relative z-[1] flex min-h-0 flex-1 flex-col px-0.5 pb-0.5 pt-2">
         <div className="grid grid-cols-4 gap-1" aria-label="Four document guidance options">
-          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[6px] font-black leading-tight text-rose-800">ADDRESS UPDATE<br/>REAL METHOD 01</span>
-          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[5.7px] font-black leading-tight text-rose-800">FATHER / HUSBAND<br/>NAME · METHOD 02</span>
-          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[6px] font-black leading-tight text-rose-800">C/O UPDATE<br/>REAL METHOD 03</span>
-          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-amber-200 bg-amber-50 px-0.5 text-center text-[7px] font-black leading-tight text-amber-900">ALL DOCUMENT LIST</span>
+          <span className="flex min-h-[24px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[6px] font-extrabold leading-[1.1] text-rose-800">ADDRESS<br/>UPDATE</span>
+          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[5.7px] font-black leading-tight text-rose-800">FATHER /<br/>HUSBAND</span>
+          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[6px] font-black leading-tight text-rose-800">C/O<br/>UPDATE</span>
+          <span className="flex min-h-[29px] items-center justify-center rounded-md border border-amber-200 bg-amber-50 px-0.5 text-center text-[6px] font-extrabold leading-[1.1] text-amber-900">ALL DOC<br/>LIST</span>
         </div>
-        <div className="mt-1.5 flex items-center justify-between gap-1">
-          <span className="rounded-full border border-rose-200 bg-rose-50 px-1.5 py-1 text-[7px] font-black tracking-wide text-rose-800">3 REAL METHODS</span>
-          <span className="rounded-full border border-amber-200 bg-amber-50 px-1.5 py-1 text-[7px] font-black tracking-wide text-amber-800">STEP BY STEP GUIDE</span>
+        <div className="mt-1.5 flex items-center justify-center gap-1">
+          <span className="rounded-full border border-rose-200 bg-rose-50 px-2 py-1 text-[7px] font-black tracking-wide text-rose-800">3 REAL METHODS</span>
+          <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-[7px] font-black tracking-wide text-amber-800">STEP BY STEP</span>
         </div>
-        <h3 className="mt-2 text-center text-[13px] font-extrabold leading-snug text-slate-950">{title}</h3>
-        <p className="mt-2 rounded-xl border border-amber-200/90 bg-gradient-to-r from-amber-50 via-white to-rose-50 px-2.5 py-2.5 text-[9px] font-medium leading-[1.55] text-slate-700 shadow-[inset_3px_0_0_rgba(217,119,6,.55)]">{description}</p>
-        <div className="mt-auto grid grid-cols-3 gap-1 border-t border-amber-200/70 pt-2.5">
-          <button type="button" onClick={()=>onAction?.('guide')} className="inline-flex min-h-[42px] flex-col items-center justify-center rounded-lg border border-rose-200 bg-gradient-to-b from-rose-50 to-white px-0.5 py-1.5 text-center text-[7.5px] font-black leading-tight text-rose-800 shadow-sm transition hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-rose-300"><BookOpen className="h-3.5 w-3.5"/><span className="mt-1">Open Guide</span></button>
-          <button type="button" onClick={()=>onAction?.('pay')} className="inline-flex min-h-[42px] flex-col items-center justify-center rounded-lg border border-amber-300 bg-gradient-to-b from-[#fff1b8] via-[#f5cf67] to-[#d99a22] px-0.5 py-1.5 text-center text-[7.5px] font-black leading-tight text-[#513300] shadow-[0_5px_13px_rgba(180,120,20,.22),inset_0_1px_0_rgba(255,255,255,.9)] transition hover:-translate-y-0.5 hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-amber-400"><Lock className="h-3.5 w-3.5"/><span className="mt-1">Pay Now</span></button>
-          <button type="button" onClick={()=>onAction?.('questions')} className="inline-flex min-h-[42px] flex-col items-center justify-center rounded-lg border border-sky-200 bg-gradient-to-b from-sky-50 to-white px-0.5 py-1.5 text-center text-[7.5px] font-black leading-tight text-sky-800 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-sky-300"><MessageCircle className="h-3.5 w-3.5"/><span className="mt-1">Your Questions</span></button>
+        <h3 className="mt-2 whitespace-nowrap text-center text-[11px] font-extrabold leading-tight tracking-tight text-slate-950">{title}</h3>
+        <p className="mt-1.5 rounded-lg border border-amber-200/90 bg-gradient-to-r from-amber-50 via-white to-rose-50 px-2 py-1.5 text-[8px] font-medium leading-[1.35] text-slate-700 shadow-[inset_3px_0_0_rgba(217,119,6,.55)]">{description}</p>
+        <div className="mt-auto grid grid-cols-3 gap-1 border-t border-amber-200/70 pt-1.5">
+          <button type="button" onClick={()=>onAction?.('guide')} className="inline-flex min-h-[36px] flex-col items-center justify-center rounded-lg border border-rose-200 bg-gradient-to-b from-rose-50 to-white px-0.5 py-1.5 text-center text-[7px] font-black leading-tight text-rose-800 shadow-sm transition hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-rose-300"><BookOpen className="h-3.5 w-3.5"/><span className="mt-0.5">Open Guide</span></button>
+          <button type="button" onClick={()=>onAction?.('pay')} className="inline-flex min-h-[42px] flex-col items-center justify-center rounded-lg border border-amber-300 bg-gradient-to-b from-[#fff1b8] via-[#f5cf67] to-[#d99a22] px-0.5 py-1.5 text-center text-[7.5px] font-black leading-tight text-[#513300] shadow-[0_5px_13px_rgba(180,120,20,.22),inset_0_1px_0_rgba(255,255,255,.9)] transition hover:-translate-y-0.5 hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-amber-400"><Lock className="h-3.5 w-3.5"/><span className="mt-0.5">Pay Now</span></button>
+          <button type="button" onClick={()=>onAction?.('questions')} className="inline-flex min-h-[42px] flex-col items-center justify-center rounded-lg border border-sky-200 bg-gradient-to-b from-sky-50 to-white px-0.5 py-1.5 text-center text-[7.5px] font-black leading-tight text-sky-800 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-sky-300"><MessageCircle className="h-3.5 w-3.5"/><span className="mt-0.5">Your Questions</span></button>
         </div>
       </div>
     ) : (
-      <div className="relative z-[1] flex min-h-0 flex-1 flex-col px-2 pb-2 pt-4 text-center">
-        <span className="mb-2 text-[9px] font-black tracking-[.13em] text-amber-200">STEP BY STEP GUIDE</span>
-        <h3 className="text-base font-extrabold leading-snug text-white sm:text-lg">{title}</h3>
-        <p className="mt-2 text-[10px] leading-relaxed text-slate-200 sm:text-xs">{description}</p>
-        <div className="mt-auto w-full pt-3"><span className="inline-flex rounded-full border border-rose-200/50 bg-slate-950/70 px-3 py-2 text-[9px] font-black tracking-wider text-rose-100">COMING SOON</span></div>
+      <div className="relative z-[1] flex min-h-0 flex-1 flex-col px-1 pb-0.5 pt-2 text-center">
+        <span className="mb-1 text-[8px] font-black tracking-[.1em] text-amber-200">STEP BY STEP GUIDE</span>
+        <h3 className="mt-1 text-[13px] font-extrabold leading-tight text-white">{title}</h3>
+        <p className="mt-2 rounded-lg border border-rose-200/15 bg-white/[.04] px-2.5 py-2 text-[9px] leading-[1.45] text-slate-200">{description}</p>
+        <div className="mt-auto w-full border-t border-rose-200/15 pt-2"><span className="inline-flex rounded-full border border-rose-200/50 bg-slate-950/70 min-h-[36px] w-full justify-center px-3 py-1.5 text-[9px] font-black tracking-wider text-rose-100">COMING SOON</span></div>
       </div>
     )}
   </article>
@@ -172,7 +172,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
               <GuideTeaserCard
                 side="left"
                 image={media['vlc-guide:documents']?.imageUrl}
-                title={isHindi ? '3 डॉक्यूमेंट अपडेट तरीके और सभी दस्तावेज़ों की सूची' : '3 Document Update Methods & All Document List'}
+                title={isHindi ? 'डॉक्यूमेंट अपडेट गाइड' : 'Document Update Guides'}
                 description={isHindi ? 'एड्रेस, पिता / पति के नाम और C/O अपडेट के तीन रियल मेथड देखें। साथ में सही सपोर्टिंग दस्तावेज़ों की पूरी सूची समझें।' : 'Explore three practical methods for Address, Father / Husband Name and C/O updates, plus the All Document List to choose the right supporting documents.'}
                 onAction={openDocumentLibrary}
               />
