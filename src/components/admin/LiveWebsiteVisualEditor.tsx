@@ -77,9 +77,8 @@ export const LiveWebsiteVisualEditor: React.FC = () => {
         if (config.kind === 'image') setHeroImage(imageUrl);
         void fetch('/api/site-media', { credentials: 'include', cache: 'no-store' }).then(r => r.json()).then((data: MediaResponse) => {
           const asset = data.assets?.[config.assetKey];
-          if (!asset) { setHeroMedia({ imageUrl }); return; }
-          const wrapped = 'draft' in asset || 'published' in asset;
-          const value = wrapped ? (asset as MediaAsset).draft || (asset as MediaAsset).published || {} : asset as HeroMedia;
+          const wrapped = Boolean(asset && ('draft' in asset || 'published' in asset));
+          const value = !asset ? {} : wrapped ? (asset as MediaAsset).draft || (asset as MediaAsset).published || {} : asset as HeroMedia;
           setHeroMedia(value);
           if (config.kind === 'image') setHeroImage(value.imageUrl || imageUrl);
           else {
