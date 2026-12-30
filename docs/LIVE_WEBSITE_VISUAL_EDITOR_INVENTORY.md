@@ -28,3 +28,37 @@ This inventory is conservative. A section is not marked fully editable merely be
 2. A generic click-to-edit DOM tool alone cannot safely update every setting. It could change the appearance while leaving the real source unchanged, or accidentally damage operational controls.
 3. The editor needs a visual layer plus an explicit per-setting registry. Supported visual fields can be edited inline; complex settings must open their existing secure manager in context.
 4. Further file-by-file inspection is required before claiming complete coverage. This document is an initial audit, not a statement that all settings are already mapped.
+
+## Verified implementation details (follow-up audit)
+
+### Homepage content API
+- File: `functions/api/homepage-content.ts`.
+- GET returns published content to the public site; the authenticated superadmin response additionally includes the saved draft and timestamps.
+- POST requires the existing signed superadmin session and accepts only `action: "draft"` or `action: "publish"`.
+- The accepted content shape is currently `heroTitle`, `heroSubtitle`, `heroImage`, `profilePhoto`, `logoText`, and up to 30 custom sections (`id`, `title`, `body`, optional `image`).
+- Draft save preserves the existing published JSON. Publish updates the published JSON. This is an existing safe adapter candidate, but visual controls must submit the complete validated content object rather than inventing partial writes.
+
+### Site media API
+- File: `functions/api/site-media.ts`.
+- GET has distinct public, authenticated-admin, and signed preview-token behavior. Public responses expose published assets only; authenticated admins receive draft/published metadata; preview-token responses expose draft assets in preview mode.
+- POST requires the existing signed superadmin session and accepts a media key, object value, and either draft or publish action. The endpoint has a 12,000-character serialized metadata limit.
+- A short-lived preview token is minted by an authenticated admin POST action and is valid for a maximum of 15 minutes.
+- The API explicitly strips legacy `vlc.document-library.documentTopics` from non-admin responses. The Visual Editor must not bypass this protection or expose protected document content through preview messages.
+
+### Existing Admin integration point
+- File: `src/components/admin/AdminDashboard.tsx`.
+- The Admin tab state is a closed union and the left navigation has a clear insertion point near Homepage Editor / Media Studio.
+- The existing Homepage Editor and Media Studio are mounted as separate tab components. The new editor can be added as a separate tab/component without changing their internal implementations.
+- The Admin dashboard already uses the protected Admin session; the visual editor should rely on the existing server-side API authorization, not a client-only role flag.
+
+### Actual website rendering
+- File: `src/App.tsx` renders the customer-facing routes and the Admin route in the same application. A same-origin website frame is technically possible, but an iframe by itself is not an editor.
+- To make click-to-edit reliable, public components need stable editor identifiers and an authenticated parent/preview bridge. Each identifier must resolve through an allowlisted registry to an authoritative existing API or an existing dedicated manager.
+- Until those adapters exist, changing iframe DOM text/styles would be temporary and would not constitute a saved draft. Such behavior is intentionally excluded.
+
+## Confirmed coverage status after follow-up audit
+- **Mapped to existing draft/publish APIs:** Homepage content fields and site-media asset records.
+- **Mapped to dedicated managers/APIs:** VLC, Academy, Premium Guides, Contact/Access, CSP membership/tools, Digital Seva and protected document flows.
+- **Not yet mapped to safe inline adapters:** Header/footer code-defined text, navigation labels/translations, Government Services/Schemes code-defined catalogs, legal-page copy, and several homepage/custom section details.
+- **Not yet implemented:** Visual Editor tab, actual-site canvas, stable element identifiers, selection bridge, contextual field panels, draft preview integration, undo/reset, and publish confirmation.
+- Therefore this audit does not claim complete visual-edit coverage or a working Visual Editor.
