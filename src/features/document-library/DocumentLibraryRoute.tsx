@@ -4,11 +4,15 @@ import { VideoGuide } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
 import { DEFAULT_DOCUMENT_TOPICS } from './documentLibraryDefaults';
 import { DocumentGuideCheckoutModal } from './DocumentGuideCheckoutModal';
+import { DocumentDocumentOrderModal } from './DocumentDocumentOrderModal';
 
 type GuideId = 'address-update' | 'father-name-update' | 'co-update';
 type PublicTopic = { id: GuideId; title: string; hindiTitle: string; description: string; hindiDescription: string; intro?: string; hindiIntro?: string; customerQuestions?: Array<{ en: string; hi: string }>; officialUrl?: string; enabled: boolean };
 type PrivateDocument = { id: string; title: string; hindiTitle: string; description: string; hindiDescription: string; imageUrl?: string; officialUrl?: string };
 type PrivateGuide = PublicTopic & { documents: PrivateDocument[] };
+type PublicDocument = { id: string; title: string; hindiTitle: string };
+type PublicDocumentGuide = { id: GuideId; title: string; hindiTitle: string; documents: PublicDocument[] };
+type DocumentOrderSelection = { documentId: string; orderType: 'DEMO' | 'CUSTOM_ASSISTANCE'; orderId?: string };
 type Props = { videos: VideoGuide[]; onSelectVideo: (video: VideoGuide, topicId: string) => void };
 const GUIDE_PRICES: Record<GuideId, number> = { 'address-update': 29, 'father-name-update': 49, 'co-update': 99 };
 const PRACTICAL_VIDEO_IDS: Record<GuideId, string[]> = { 'address-update': ['video_1793562264012', 'video_1796641398903'], 'father-name-update': ['video_1793562264012', 'video_1796641398903'], 'co-update': ['video_1796640844593', 'video_1796639402468'] };
@@ -27,7 +31,16 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
   });
   const [unlockedGuide, setUnlockedGuide] = useState<PrivateGuide | null>(null);
   const [loadingGuide, setLoadingGuide] = useState(false);
-  const returnedFromPayment = new URLSearchParams(window.location.search).has('document_guide_order_id');
+  const initialSearch = new URLSearchParams(window.location.search);
+  const returnedFromPayment = initialSearch.has('document_guide_order_id');
+  const [documentCatalog, setDocumentCatalog] = useState<PublicDocumentGuide[]>([]);
+  const [documentOrderSelection, setDocumentOrderSelection] = useState<DocumentOrderSelection | null>(() => {
+    const params = new URLSearchParams(window.location.search);
+    const documentId = params.get('document_id') || '';
+    const orderType = params.get('order_type');
+    const orderId = params.get('document_order_id') || '';
+    return documentId && (orderType === 'DEMO' || orderType === 'CUSTOM_ASSISTANCE') ? { documentId, orderType, orderId } : null;
+  });
   const [checkoutOpen, setCheckoutOpen] = useState(returnedFromPayment);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [speakingQuestions, setSpeakingQuestions] = useState(false);
@@ -40,6 +53,8 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
   const titleOf = (topic: PublicTopic) => hi ? topic.hindiTitle : topic.title;
   const introOf = (topic: PublicTopic) => hi ? (topic.hindiIntro || topic.hindiDescription) : (topic.intro || topic.description);
   const isUnlocked = unlockedGuide?.id === selectedId;
+  const publicDocuments = documentCatalog.find(guide => guide.id === selectedId)?.documents || [];
+  const selectedOrderDocument = publicDocuments.find(document => document.id === documentOrderSelection?.documentId);
   const relatedVideos = useMemo(() => (PRACTICAL_VIDEO_IDS[selectedId] || []).map(id => videos.find(video => video.id === id)).filter((video): video is VideoGuide => Boolean(video && (video as any).isActive !== false && (video.isPremium || video.accessType === 'premium'))), [selectedId, videos]);
 
   const loadProtectedGuide = useCallback(async (id: GuideId) => {
@@ -54,6 +69,14 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
   }, []);
 
   useEffect(() => { void loadProtectedGuide(selectedId); }, [selectedId, loadProtectedGuide]);
+  useEffect(() => {
+    let active = true;
+    fetch('/api/document-guide/catalog', { credentials: 'same-origin', cache: 'no-store' })
+      .then(response => response.json())
+      .then(data => { if (active && data.success && Array.isArray(data.guides)) setDocumentCatalog(data.guides as PublicDocumentGuide[]); })
+      .catch(() => { if (active) setDocumentCatalog([]); });
+    return () => { active = false; };
+  }, []);
   useEffect(() => { window.speechSynthesis?.cancel(); questionsUtteranceRef.current = null; setSpeakingQuestions(false); setQuestionsPaused(false); setShowAllCustomerQuestions(false); return () => window.speechSynthesis?.cancel(); }, [selectedId, hi]);
   useEffect(() => {
     const update = () => setShowScrollTop(window.scrollY > 240);
@@ -161,7 +184,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
           {(hi ? unlockedGuide.hindiIntro : unlockedGuide.intro) && <div className="mb-5 rounded-xl border border-cyan-200 bg-cyan-50/60 p-4"><h3 className="text-sm font-black text-slate-900">{hi?'पूरी गाइड और जरूरी नियम':'Complete guide and important rules'}</h3><p className="mt-2 whitespace-pre-line text-xs leading-7 text-slate-700">{hi ? unlockedGuide.hindiIntro : unlockedGuide.intro}</p></div>}
           {unlockedGuide.documents?.map((doc,index)=><article key={doc.id} className="grid gap-5 border-t border-slate-200 py-6 lg:grid-cols-2">
             <div className={`mx-auto w-full max-w-[390px] ${index%2?'lg:order-2':''}`}><div className="relative aspect-[210/297] overflow-hidden rounded-xl border-8 border-white bg-slate-100 shadow-xl">{doc.imageUrl?<img src={resolveDocumentImageUrl(doc.imageUrl)} alt={hi?doc.hindiTitle:doc.title} loading="lazy" className="h-full w-full object-contain"/>:<div className="grid h-full place-items-center p-6 text-center text-xs font-bold text-slate-400"><BookOpen size={40}/><span>A4 DOCUMENT SAMPLE</span></div>}</div></div>
-            <div className={`min-w-0 py-2 ${index%2?'lg:order-1':''}`}><span className="text-[9px] font-black tracking-widest text-amber-700">{hi?'दस्तावेज़':'DOCUMENT'} 0{index+1}</span><h3 className="mt-3 text-xl font-black leading-tight text-slate-950">{hi?doc.hindiTitle:doc.title}</h3><p className="mt-4 whitespace-pre-line text-sm leading-7 text-slate-700">{hi?doc.hindiDescription:doc.description}</p>{doc.officialUrl&&<a href={doc.officialUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-xs font-extrabold text-cyan-800 underline"><ExternalLink size={13}/>{hi?'आधिकारिक स्रोत खोलें':'Open official source'}</a>}</div>
+            <div className={`min-w-0 py-2 ${index%2?'lg:order-1':''}`}><span className="text-[9px] font-black tracking-widest text-amber-700">{hi?'दस्तावेज़':'DOCUMENT'} 0{index+1}</span><h3 className="mt-3 text-xl font-black leading-tight text-slate-950">{hi?doc.hindiTitle:doc.title}</h3><p className="mt-4 whitespace-pre-line text-sm leading-7 text-slate-700">{hi?doc.hindiDescription:doc.description}</p><div className="mt-5 flex flex-wrap gap-2"><button type="button" onClick={()=>setDocumentOrderSelection({documentId:doc.id,orderType:'DEMO'})} className="rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2.5 text-[10px] font-black text-emerald-800">{hi?'सिर्फ नमूना देखना है – ₹10':'Demo Sample – ₹10'}</button><button type="button" onClick={()=>setDocumentOrderSelection({documentId:doc.id,orderType:'CUSTOM_ASSISTANCE'})} className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-[10px] font-black text-amber-900">{hi?'अपने नाम से बनवाने में सहायता – ₹149':'Custom Assistance – ₹149'}</button></div>{doc.officialUrl&&<a href={doc.officialUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-xs font-extrabold text-cyan-800 underline"><ExternalLink size={13}/>{hi?'आधिकारिक स्रोत खोलें':'Open official source'}</a>}</div>
           </article>)}
         </div> : <div className="mt-6 overflow-hidden rounded-[1.6rem] border border-amber-300/70 bg-[#0b1222] text-white shadow-[0_24px_70px_rgba(15,23,42,.25)]">
           <div className="relative overflow-hidden bg-gradient-to-r from-[#111a31] via-[#271a36] to-[#172b35] p-5 sm:p-7">
@@ -214,6 +237,15 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
               </div>
               <p className="mt-3 text-center text-[9px] font-semibold text-slate-400">{hi?'बाईं-दाईं तरफ फोटो और जानकारी वाला A4 लेआउट · केवल सुरक्षित नमूना':'Alternating photo-and-guidance A4 layout · safe illustrative preview only'}</p>
             </article>)}
+            {publicDocuments.length > 0 && <section className="rounded-2xl border border-amber-200/25 bg-slate-950/50 p-4 sm:p-5">
+              <div className="mb-4"><p className="text-[9px] font-black tracking-[.18em] text-amber-200">{hi?'हर दस्तावेज़ का अलग ऑर्डर':'ORDER ANY DOCUMENT SEPARATELY'}</p><h4 className="mt-1 text-lg font-black text-white">{hi?'अपना दस्तावेज़ चुनें':'Choose an individual document'}</h4><p className="mt-1 text-[10px] leading-5 text-slate-300">{hi?'₹10 में केवल Demo Sample या ₹149 में वैध जानकारी के आधार पर सहायता। किसी एक दस्तावेज़ का भुगतान दूसरे दस्तावेज़ को अनलॉक नहीं करता।':'₹10 buys a demo sample only; ₹149 buys lawful preparation assistance. Each payment applies only to the selected document.'}</p></div>
+              <div className="space-y-3">{publicDocuments.map((document,index)=><article key={document.id} className="grid gap-3 rounded-xl border border-white/10 bg-white/5 p-3 sm:grid-cols-[92px_1fr] sm:items-center">
+                <div className="mx-auto flex aspect-[210/297] w-[76px] flex-col justify-between rounded-sm border-[5px] border-white bg-[#fffdf8] p-2 shadow-lg"><span className="h-1 w-4/5 rounded bg-slate-500/70"/><span className="space-y-1"><span className="block h-1 rounded bg-slate-300"/><span className="block h-1 w-4/5 rounded bg-slate-300"/><span className="block h-1 w-3/5 rounded bg-slate-300"/></span><span className="text-center text-[6px] font-black text-rose-700">SAMPLE</span></div>
+                <div className="min-w-0"><p className="text-[8px] font-black tracking-widest text-amber-200">DOCUMENT {String(index+1).padStart(2,'0')}</p><h5 className="mt-1 text-xs font-black leading-5 text-white">{hi?document.hindiTitle:document.title}</h5>
+                  <div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={()=>setDocumentOrderSelection({documentId:document.id,orderType:'DEMO'})} className="rounded-lg border border-emerald-300/50 bg-emerald-400/10 px-3 py-2 text-[10px] font-black text-emerald-100">{hi?'सिर्फ नमूना देखना है – ₹10':'Demo Sample – ₹10'}</button><button type="button" onClick={()=>setDocumentOrderSelection({documentId:document.id,orderType:'CUSTOM_ASSISTANCE'})} className="rounded-lg border border-amber-300/50 bg-amber-300/10 px-3 py-2 text-[10px] font-black text-amber-100">{hi?'अपने नाम से बनवाने में सहायता – ₹149':'Custom Assistance – ₹149'}</button></div>
+                </div>
+              </article>)}</div>
+            </section>}
             <div className="rounded-2xl border border-amber-200/25 bg-gradient-to-r from-amber-200/10 to-rose-200/10 p-4 text-center sm:p-6">
               <div className="mx-auto grid h-11 w-11 place-items-center rounded-full border border-amber-200/30 bg-amber-200/10 text-amber-200"><ShieldCheck size={21}/></div>
               <h4 className="mt-3 text-lg font-black text-white">{hi?'अपनी पूरी गाइड अभी अनलॉक करें':'Unlock your complete guide'}</h4>
@@ -237,5 +269,6 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
     <button type="button" onClick={()=>showScrollTop?window.scrollTo({top:0,behavior:'smooth'}):scrollToBottom()} aria-label={showScrollTop?'Go to top':'Go to bottom'} className="fixed bottom-5 right-4 z-50 inline-flex items-center gap-2 rounded-full border border-amber-300 bg-slate-950 px-4 py-3 text-xs font-extrabold text-white shadow-lg sm:bottom-7 sm:right-7">{showScrollTop?<ArrowUp size={16}/>:<ArrowDown size={16}/>}<span>{showScrollTop?(hi?'ऊपर जाएँ':'Back to top'):(hi?'नीचे जाएँ':'Go to bottom')}</span></button>
     <footer id="document-library-bottom" className="border-t border-slate-200 bg-white px-4 py-6 text-center text-[9px] text-slate-500">© TANSHU ONLINE · DOCUMENT GUIDANCE LIBRARY · Always verify the latest rules on UIDAI.</footer>
     {checkoutOpen&&<DocumentGuideCheckoutModal guideId={selectedId} guideTitle={titleOf(selected)} amount={GUIDE_PRICES[selectedId]} initialTab={returnedFromPayment?'restore':'purchase'} onClose={()=>setCheckoutOpen(false)} onAccessGranted={()=>{void loadProtectedGuide(selectedId);}}/>}
+    {documentOrderSelection && selectedOrderDocument && <DocumentDocumentOrderModal guideId={selectedId} guideTitle={titleOf(selected)} documentId={selectedOrderDocument.id} documentTitle={selectedOrderDocument.title} hindiDocumentTitle={selectedOrderDocument.hindiTitle} orderType={documentOrderSelection.orderType} initialOrderId={documentOrderSelection.orderId} onClose={()=>setDocumentOrderSelection(null)}/>} 
   </div>;
 };
