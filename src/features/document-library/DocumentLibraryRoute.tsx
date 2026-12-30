@@ -5,9 +5,10 @@ import { useLanguage } from '../../context/LanguageContext';
 import { DEFAULT_DOCUMENT_TOPICS } from './documentLibraryDefaults';
 import { DocumentGuideCheckoutModal } from './DocumentGuideCheckoutModal';
 import { DocumentDocumentOrderModal } from './DocumentDocumentOrderModal';
+import { useSiteMedia } from '../../context/SiteMediaContext';
 
 type GuideId = 'address-update' | 'father-name-update' | 'co-update';
-type PublicTopic = { id: GuideId; title: string; hindiTitle: string; description: string; hindiDescription: string; intro?: string; hindiIntro?: string; customerQuestions?: Array<{ en: string; hi: string }>; officialUrl?: string; enabled: boolean };
+type PublicTopic = { id: GuideId; title: string; hindiTitle: string; description: string; hindiDescription: string; imageUrl?: string; intro?: string; hindiIntro?: string; customerQuestions?: Array<{ en: string; hi: string }>; officialUrl?: string; enabled: boolean };
 type PrivateDocument = { id: string; title: string; hindiTitle: string; description: string; hindiDescription: string; imageUrl?: string; officialUrl?: string };
 type PrivateGuide = PublicTopic & { documents: PrivateDocument[] };
 type PublicDocument = { id: string; title: string; hindiTitle: string };
@@ -49,6 +50,7 @@ const resolveDocumentImageUrl = (raw?: string) => {
 
 export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo }) => {
   const { isHindi, setLanguage } = useLanguage();
+  const { media } = useSiteMedia();
   const [selectedId, setSelectedId] = useState<GuideId>(() => {
     const requested = new URLSearchParams(window.location.search).get('topic');
     return requested === 'father-name-update' || requested === 'co-update' ? requested : 'address-update';
@@ -74,7 +76,11 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
   const accessRestoreRequestedRef = useRef(false);
   const [showAllCustomerQuestions, setShowAllCustomerQuestions] = useState(false);
   const hi = isHindi;
-  const topics = DEFAULT_DOCUMENT_TOPICS.filter(topic => topic.enabled) as PublicTopic[];
+  const cardMediaTopics = media['vlc.document-library-cards']?.topics || [];
+  const topics = DEFAULT_DOCUMENT_TOPICS.filter(topic => topic.enabled).map(topic => ({
+    ...topic,
+    ...(cardMediaTopics.find(card => card.id === topic.id) || {})
+  })) as PublicTopic[];
   const selected = topics.find(topic => topic.id === selectedId) || topics[0] || (DEFAULT_DOCUMENT_TOPICS[0] as PublicTopic);
   const titleOf = (topic: PublicTopic) => hi ? topic.hindiTitle : topic.title;
   const introOf = (topic: PublicTopic) => hi ? (topic.hindiIntro || topic.hindiDescription) : (topic.intro || topic.description);
@@ -252,12 +258,14 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
       </section>
 
       <section className="relative mt-8">
-        <div className="mb-4"><p className="text-[9px] font-black tracking-[.2em] text-rose-700">{hi?'अपना विषय चुनें':'SELECT YOUR TOPIC'}</p><h2 className="mt-1 text-xl font-black text-slate-950 sm:text-2xl">{hi?'आप किस प्रकार का अपडेट करना चाहते हैं?':'What do you need help updating?'}</h2></div>
-        <div className="grid gap-3 md:grid-cols-3">
-          {topics.map((topic,index)=> <button key={topic.id} type="button" onClick={()=>{setSelectedId(topic.id);setUnlockedGuide(null);setShowAllCustomerQuestions(false);}} className={`doc-library-topic-enter group relative overflow-hidden rounded-2xl border p-4 text-left transition hover:-translate-y-1.5 ${selectedId===topic.id?'border-amber-400 bg-gradient-to-br from-amber-50 to-rose-50 shadow-lg':'border-slate-200 bg-white shadow-sm hover:border-rose-300'}`}>
-            <div className="flex items-center justify-between"><span className="grid h-9 w-9 place-items-center rounded-xl border border-cyan-200 bg-cyan-50 text-cyan-800"><FileText size={17}/></span><span className="text-[9px] font-black tracking-widest text-slate-500">0{index+1}</span></div>
-            <h3 className="mt-4 text-sm font-extrabold leading-6 text-slate-900">{titleOf(topic)}</h3><p className="mt-2 line-clamp-3 text-[11px] leading-5 text-slate-600">{hi?topic.hindiDescription:topic.description}</p>
-            <div className="mt-4 flex items-center justify-between text-[10px] font-extrabold text-rose-700"><span>{hi?'गाइड देखें':'View guide'}</span><span>₹{GUIDE_PRICES[topic.id]} <ArrowUpRight size={13} className="inline"/></span></div>
+        <div className="mb-5 rounded-2xl border border-slate-200 bg-gradient-to-r from-white via-amber-50 to-rose-50 p-4 shadow-[0_10px_30px_rgba(15,23,42,.08)] sm:p-5">
+          <div className="flex flex-wrap items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl border border-amber-300 bg-white text-amber-700 shadow-sm"><FileText size={19}/></span><div className="min-w-0 flex-1"><p className="text-[9px] font-black tracking-[.2em] text-rose-700">{hi?'अपनी जरूरत के अनुसार गाइड चुनें':'CHOOSE THE RIGHT GUIDANCE'}</p><h2 className="mt-1 text-xl font-black tracking-tight text-slate-950 sm:text-2xl">{hi?'आप किस प्रकार का अपडेट करना चाहते हैं?':'What do you need help updating?'}</h2></div><span className="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-[9px] font-extrabold text-emerald-700">{hi?'3 स्टेप-बाय-स्टेप गाइड':'3 STEP-BY-STEP GUIDES'}</span></div>
+          <div className="mt-3 h-1 overflow-hidden rounded-full bg-slate-200"><div className="h-full w-1/3 rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-500"/></div>
+        </div>
+        <div className="grid gap-5 md:grid-cols-3">
+          {topics.map((topic,index)=> <button key={topic.id} type="button" onClick={()=>{setSelectedId(topic.id);setUnlockedGuide(null);setShowAllCustomerQuestions(false);}} className={`doc-library-topic-enter group relative rounded-2xl border p-3 text-left transition duration-300 hover:-translate-y-1.5 ${selectedId===topic.id?'border-amber-400 bg-gradient-to-br from-amber-50 to-rose-50 shadow-[0_18px_34px_rgba(180,83,9,.18)]':'border-slate-200 bg-white shadow-[0_10px_24px_rgba(15,23,42,.09)] hover:border-rose-300 hover:shadow-[0_18px_34px_rgba(15,23,42,.16)]'}`}>
+            <div className="relative mx-1 mt-1"><div className="absolute inset-1 translate-x-1.5 translate-y-2 rotate-2 rounded-xl bg-gradient-to-br from-amber-300 via-rose-300 to-indigo-300 opacity-70 blur-[1px] transition duration-300 group-hover:translate-x-2 group-hover:translate-y-3"/><div className="relative aspect-video overflow-hidden rounded-xl border border-white/80 bg-gradient-to-br from-slate-100 to-amber-50 shadow-[0_10px_18px_rgba(15,23,42,.22)] ring-1 ring-slate-200 transition duration-300 group-hover:-translate-y-1 group-hover:rotate-[.5deg]">{topic.imageUrl?<img src={topic.imageUrl} alt={titleOf(topic)} loading="lazy" className="h-full w-full object-cover"/>:<div className="flex h-full items-center justify-center bg-[radial-gradient(circle_at_30%_20%,#fff_0%,#fef3c7_42%,#e2e8f0_100%)]"><div className="rounded-xl border border-white/80 bg-white/75 px-4 py-3 text-center shadow-lg"><FileText size={25} className="mx-auto text-amber-700"/><span className="mt-1 block text-[9px] font-black tracking-widest text-slate-600">16:9 GUIDE THUMBNAIL</span></div></div>}<span className="absolute left-2 top-2 rounded-full border border-white/60 bg-slate-950/75 px-2.5 py-1 text-[8px] font-black tracking-wider text-white shadow">GUIDE 0{index+1}</span><span className="absolute bottom-2 right-2 rounded-full border border-white/70 bg-amber-300 px-2.5 py-1 text-[8px] font-black text-slate-950 shadow">{hi?'स्टेप-बाय-स्टेप':'STEP BY STEP'}</span></div></div>
+            <div className="px-1 pb-1 pt-4"><h3 className="text-sm font-extrabold leading-6 text-slate-950">{titleOf(topic)}</h3><p className="mt-2 line-clamp-3 min-h-[3.75rem] text-[11px] leading-5 text-slate-600">{hi?topic.hindiDescription:topic.description}</p><div className="mt-4 flex items-center justify-between border-t border-slate-200/80 pt-3 text-[10px] font-extrabold text-rose-700"><span>{hi?'गाइड खोलें':'Explore guide'} <ArrowUpRight size={13} className="ml-0.5 inline"/></span><span className="rounded-lg bg-slate-950 px-2.5 py-1.5 text-white">₹{GUIDE_PRICES[topic.id]}</span></div></div>
           </button>)}
         </div>
       </section>
