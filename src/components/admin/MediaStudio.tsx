@@ -342,13 +342,13 @@ export const MediaStudio: React.FC = () => {
       try {
         const url = new URL(draft.youtubeUrl.trim());
         if (url.protocol !== 'https:') return false;
-        const host = url.hostname.toLowerCase().replace(/^www\\./, '');
+        const host = url.hostname.toLowerCase().replace(/^www\./, '');
         if (['youtube.com','m.youtube.com','music.youtube.com','youtu.be'].includes(host)) {
-          const id = host === 'youtu.be' ? url.pathname.split('/').filter(Boolean)[0] : url.pathname === '/watch' ? url.searchParams.get('v') : url.pathname.match(/^\\/(?:embed|shorts)\\/([^/]+)/)?.[1];
+          const id = host === 'youtu.be' ? url.pathname.split('/').filter(Boolean)[0] : url.pathname === '/watch' ? url.searchParams.get('v') : url.pathname.match(/^\/(?:embed|shorts)\/([^/]+)/)?.[1];
           return /^[A-Za-z0-9_-]{11}$/.test(id || '');
         }
         if (host === 'drive.google.com') {
-          const id = url.pathname.match(/^\\/file\\/d\\/([A-Za-z0-9_-]{10,200})(?:\\/|$)/)?.[1] || (['/open','/uc'].includes(url.pathname) ? url.searchParams.get('id') || '' : '');
+          const id = url.pathname.match(/^\/file\/d\/([A-Za-z0-9_-]{10,200})(?:\/|$)/)?.[1] || (['/open','/uc'].includes(url.pathname) ? url.searchParams.get('id') || '' : '');
           return /^[A-Za-z0-9_-]{10,200}$/.test(id);
         }
         return false;
