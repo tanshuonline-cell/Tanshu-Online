@@ -48,8 +48,8 @@ export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
           <p className="mb-1 text-[10px] font-extrabold uppercase tracking-[.24em] text-amber-400">
             TANSHU ONLINE · DIGITAL WORKSPACE
           </p>
-          <h2 id="ready-tools-title" className="text-2xl font-black tracking-tight text-white drop-shadow-[0_2px_12px_rgba(245,158,11,0.18)] sm:text-3xl">
-            TANSHU ONLINE LAB
+          <h2 id="ready-tools-title" data-visual-editor-key="homepage.heading.ready-tools" className="text-2xl font-black tracking-tight text-white drop-shadow-[0_2px_12px_rgba(245,158,11,0.18)] sm:text-3xl">
+            {isHindi?(media['homepage.section-headings']?.readyTools?.hindiTitle||'TANSHU ONLINE LAB'):(media['homepage.section-headings']?.readyTools?.title||'TANSHU ONLINE LAB')}
           </h2>
           <p className="mt-2 text-sm font-extrabold tracking-wide text-amber-100 sm:text-base">
             Explore All Seven CSC &amp; Cyber Cafe Tools
