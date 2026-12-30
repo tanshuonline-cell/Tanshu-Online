@@ -244,6 +244,7 @@ export const HomepageIntroOverview: React.FC<{
  onRestoreDigitalSeva: () => void;
 }> = ({ onOpenVideoLearning, onOpenAcademy, onOpenAcademyCourse, introVideo, onOpenQuickGovernmentServices, onRestoreDigitalSeva }) => {
  const { isHindi } = useLanguage();
+ const { media } = useSiteMedia();
  React.useEffect(() => {
   const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-overview-card]'));
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { cards.forEach(card => card.classList.add('is-visible')); return; }
