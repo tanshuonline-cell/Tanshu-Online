@@ -12,7 +12,9 @@ export const LiveWebsiteVisualEditor: React.FC = () => {
   const selectionCleanupRef = useRef<(() => void) | null>(null);
   const [heroImage, setHeroImage] = useState(DEFAULT_HERO);
   const [heroMedia, setHeroMedia] = useState<HeroMedia>({ imageUrl: DEFAULT_HERO });
-  const [selected, setSelected] = useState<'homepage.hero.image' | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [selectedMediaKey, setSelectedMediaKey] = useState('homepage.hero');
+  const [selectedLabel, setSelectedLabel] = useState('Homepage · Hero Background Image');
   const [editMode, setEditMode] = useState(true);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('वेबसाइट लोड हो रही है…');
@@ -51,11 +53,31 @@ export const LiveWebsiteVisualEditor: React.FC = () => {
       const target = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-visual-editor-key]');
       if (!target) return;
       const key = target.dataset.visualEditorKey;
-      if (key === 'homepage.hero.image') {
+      const supported: Record<string, { assetKey: string; label: string }> = {
+        'homepage.hero.image': { assetKey: 'homepage.hero', label: 'Homepage · Hero Background Image' },
+        'brand.header.image': { assetKey: 'brand.header', label: 'Header · Brand Profile Image' },
+        'brand.footer.image': { assetKey: 'brand.footer', label: 'Footer · Profile Image' },
+        'brand.footer-logo.image': { assetKey: 'brand.footer-logo', label: 'Footer · Brand Logo' },
+      };
+      const config = key ? supported[key] : undefined;
+      if (config && key) {
         event.preventDefault();
         event.stopPropagation();
-        setSelected('homepage.hero.image');
-        setStatus('Hero image चुनी गई। दाईं ओर URL बदलकर Save Preview करें।');
+        const image = target instanceof HTMLImageElement ? target : target.querySelector('img');
+        const imageUrl = image?.currentSrc || image?.src || '';
+        setSelected(key);
+        setSelectedMediaKey(config.assetKey);
+        setSelectedLabel(config.label);
+        setHeroImage(imageUrl);
+        void fetch('/api/site-media', { credentials: 'include', cache: 'no-store' }).then(r => r.json()).then((data: MediaResponse) => {
+          const asset = data.assets?.[config.assetKey];
+          if (!asset) { setHeroMedia({ imageUrl }); return; }
+          const wrapped = 'draft' in asset || 'published' in asset;
+          const value = wrapped ? (asset as MediaAsset).draft || (asset as MediaAsset).published || {} : asset as HeroMedia;
+          setHeroMedia(value);
+          if (value.imageUrl) setHeroImage(value.imageUrl);
+        }).catch(() => setHeroMedia({ imageUrl }));
+        setStatus(config.label + ' चुनी गई। URL बदलकर Save Preview करें।');
       }
     };
     doc.addEventListener('click', handler, true);
@@ -82,13 +104,13 @@ export const LiveWebsiteVisualEditor: React.FC = () => {
     try {
       const response = await fetch('/api/site-media', {
         method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key: 'homepage.hero', value: { ...heroMedia, imageUrl: heroImage.trim() }, action })
+        body: JSON.stringify({ key: selectedMediaKey, value: { ...heroMedia, imageUrl: heroImage.trim() }, action })
       });
       const data = await response.json();
       if (!response.ok || !data.success) throw new Error(data.error || 'Save नहीं हुआ।');
       setHeroMedia(current => ({ ...current, imageUrl: heroImage.trim() }));
       setHasDraft(true);
-      setStatus(action === 'publish' ? 'Hero image प्रकाशित हो गई।' : 'Draft सुरक्षित सेव हो गया। अब Preview Draft खोल सकते हैं।');
+      setStatus(action === 'publish' ? 'चुनी गई image प्रकाशित हो गई।' : 'Draft सुरक्षित सेव हो गया। अब Preview Draft खोल सकते हैं।');
       if (action === 'publish') setFrameUrl('/');
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Save नहीं हुआ।');
@@ -136,9 +158,9 @@ export const LiveWebsiteVisualEditor: React.FC = () => {
       <aside className="space-y-3">
         <section className="rounded-2xl border border-slate-700 bg-slate-950 p-4">
           <div className="mb-3 flex items-center gap-2"><ImageIcon className="h-4 w-4 text-amber-300"/><h3 className="text-sm font-extrabold">Selected Element</h3></div>
-          {selected ? <><p className="mb-3 rounded-lg bg-slate-900 p-2 text-[11px] font-bold text-amber-200">Homepage · Hero Background Image</p><label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-300">Image URL</span><input value={heroImage} onChange={e=>setHeroImage(e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white" placeholder="https://…"/></label><div className="mt-3 aspect-video overflow-hidden rounded-lg border border-slate-700 bg-slate-900">{heroImage?<img src={heroImage} alt="Hero image preview" className="h-full w-full object-contain"/>:null}</div><div className="mt-3 grid grid-cols-2 gap-2"><button type="button" disabled={busy} onClick={()=>void save('draft')} className="rounded-lg bg-blue-600 px-3 py-2.5 text-xs font-extrabold text-white disabled:opacity-50"><Save className="mr-1 inline h-3.5 w-3.5"/> Save Preview</button><button type="button" disabled={busy} onClick={()=>void save('publish')} className="rounded-lg bg-emerald-600 px-3 py-2.5 text-xs font-extrabold text-white disabled:opacity-50"><Rocket className="mr-1 inline h-3.5 w-3.5"/> Go Live</button></div></> : <p className="rounded-lg border border-dashed border-slate-700 p-4 text-xs leading-5 text-slate-400">वेबसाइट में पीले dashed outline वाला समर्थित element क्लिक करें। फिलहाल पहले चरण में Homepage Hero image जुड़ी है।</p>}
+          {selected ? <><p className="mb-3 rounded-lg bg-slate-900 p-2 text-[11px] font-bold text-amber-200">{selectedLabel}</p><label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-300">Image URL</span><input value={heroImage} onChange={e=>setHeroImage(e.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white" placeholder="https://…"/></label><div className="mt-3 aspect-video overflow-hidden rounded-lg border border-slate-700 bg-slate-900">{heroImage?<img src={heroImage} alt="Hero image preview" className="h-full w-full object-contain"/>:null}</div><div className="mt-3 grid grid-cols-2 gap-2"><button type="button" disabled={busy} onClick={()=>void save('draft')} className="rounded-lg bg-blue-600 px-3 py-2.5 text-xs font-extrabold text-white disabled:opacity-50"><Save className="mr-1 inline h-3.5 w-3.5"/> Save Preview</button><button type="button" disabled={busy} onClick={()=>void save('publish')} className="rounded-lg bg-emerald-600 px-3 py-2.5 text-xs font-extrabold text-white disabled:opacity-50"><Rocket className="mr-1 inline h-3.5 w-3.5"/> Go Live</button></div></> : <p className="rounded-lg border border-dashed border-slate-700 p-4 text-xs leading-5 text-slate-400">वेबसाइट में पीले dashed outline वाला समर्थित element क्लिक करें। अभी Hero, Header profile, Footer profile और Footer logo image adapters जुड़े हैं।</p>}
         </section>
-        <section className="rounded-xl border border-amber-500/20 bg-amber-950/20 p-3"><h3 className="text-[11px] font-black text-amber-200">COVERAGE STATUS</h3><p className="mt-1 text-[11px] leading-5 text-slate-400">अभी 1 inline-edit adapter जुड़ा है: Homepage Hero image। बाकी headings, text, buttons, header/footer और अन्य sections को उनके वास्तविक data source/API से जोड़ना बाकी है। असमर्थित या payment/access वाले controls यहाँ से edit नहीं होंगे।</p></section>
+        <section className="rounded-xl border border-amber-500/20 bg-amber-950/20 p-3"><h3 className="text-[11px] font-black text-amber-200">COVERAGE STATUS</h3><p className="mt-1 text-[11px] leading-5 text-slate-400">अभी 4 image adapters जुड़े हैं: Homepage Hero, Header profile, Footer profile और Footer logo। बाकी headings, text, buttons, cards, header/footer copy और अन्य sections को उनके वास्तविक data source/API से जोड़ना बाकी है। असमर्थित या payment/access वाले controls यहाँ से edit नहीं होंगे।</p></section>
         <p role="status" className="min-h-10 text-[11px] leading-5 text-cyan-200">{status}</p>
       </aside>
     </div>
