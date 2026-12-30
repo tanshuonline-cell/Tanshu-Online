@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpRight, BookOpen, CheckCircle2, Clock, ExternalLink, FileText, LockKeyhole, MessageCircle, Play, ShieldCheck, Sparkles, Volume2 } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpRight, ChevronDown, ChevronUp, BookOpen, CheckCircle2, Clock, ExternalLink, FileText, LockKeyhole, MessageCircle, Play, ShieldCheck, Sparkles, Volume2 } from 'lucide-react';
 import { VideoGuide } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
 import { DEFAULT_DOCUMENT_TOPICS } from './documentLibraryDefaults';
@@ -31,6 +31,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
   const [checkoutOpen, setCheckoutOpen] = useState(returnedFromPayment);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [speakingQuestions, setSpeakingQuestions] = useState(false);
+  const [showAllCustomerQuestions, setShowAllCustomerQuestions] = useState(false);
   const hi = isHindi;
   const topics = DEFAULT_DOCUMENT_TOPICS.filter(topic => topic.enabled) as PublicTopic[];
   const selected = topics.find(topic => topic.id === selectedId) || topics[0] || (DEFAULT_DOCUMENT_TOPICS[0] as PublicTopic);
@@ -51,7 +52,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
   }, []);
 
   useEffect(() => { void loadProtectedGuide(selectedId); }, [selectedId, loadProtectedGuide]);
-  useEffect(() => { window.speechSynthesis?.cancel(); setSpeakingQuestions(false); return () => window.speechSynthesis?.cancel(); }, [selectedId, hi]);
+  useEffect(() => { window.speechSynthesis?.cancel(); setSpeakingQuestions(false); setShowAllCustomerQuestions(false); return () => window.speechSynthesis?.cancel(); }, [selectedId, hi]);
   useEffect(() => {
     const update = () => setShowScrollTop(window.scrollY > 240);
     update(); window.addEventListener('scroll', update, { passive: true });
@@ -96,7 +97,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
       <section className="doc-library-reveal relative mt-8">
         <div className="mb-4"><p className="text-[9px] font-black tracking-[.2em] text-rose-700">{hi?'अपना विषय चुनें':'SELECT YOUR TOPIC'}</p><h2 className="mt-1 text-xl font-black text-slate-950 sm:text-2xl">{hi?'आप किस प्रकार का अपडेट करना चाहते हैं?':'What do you need help updating?'}</h2></div>
         <div className="grid gap-3 md:grid-cols-3">
-          {topics.map((topic,index)=> <button key={topic.id} type="button" onClick={()=>{setSelectedId(topic.id);setUnlockedGuide(null);window.requestAnimationFrame(()=>document.getElementById('document-library-selected-guide')?.scrollIntoView({behavior:'smooth',block:'start'}));}} className={`group relative overflow-hidden rounded-2xl border p-4 text-left transition hover:-translate-y-1.5 ${selectedId===topic.id?'border-amber-400 bg-gradient-to-br from-amber-50 to-rose-50 shadow-lg':'border-slate-200 bg-white shadow-sm hover:border-rose-300'}`}>
+          {topics.map((topic,index)=> <button key={topic.id} type="button" onClick={()=>{setSelectedId(topic.id);setUnlockedGuide(null);setShowAllCustomerQuestions(false);window.requestAnimationFrame(()=>document.getElementById('document-library-selected-guide')?.scrollIntoView({behavior:'smooth',block:'start'}));}} className={`group relative overflow-hidden rounded-2xl border p-4 text-left transition hover:-translate-y-1.5 ${selectedId===topic.id?'border-amber-400 bg-gradient-to-br from-amber-50 to-rose-50 shadow-lg':'border-slate-200 bg-white shadow-sm hover:border-rose-300'}`}>
             <div className="flex items-center justify-between"><span className="grid h-9 w-9 place-items-center rounded-xl border border-cyan-200 bg-cyan-50 text-cyan-800"><FileText size={17}/></span><span className="text-[9px] font-black tracking-widest text-slate-500">0{index+1}</span></div>
             <h3 className="mt-4 text-sm font-extrabold leading-6 text-slate-900">{titleOf(topic)}</h3><p className="mt-2 line-clamp-3 text-[11px] leading-5 text-slate-600">{hi?topic.hindiDescription:topic.description}</p>
             <div className="mt-4 flex items-center justify-between text-[10px] font-extrabold text-rose-700"><span>{hi?'गाइड देखें':'View guide'}</span><span>₹{GUIDE_PRICES[topic.id]} <ArrowUpRight size={13} className="inline"/></span></div>
@@ -113,8 +114,22 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
             {typeof window !== 'undefined' && 'speechSynthesis' in window && <button type="button" onClick={speakCustomerQuestions} className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-800 hover:bg-rose-100"><Volume2 size={15}/>{speakingQuestions?(hi?'सुनना बंद करें':'Stop listening'):(hi?'सवाल सुनें':'Listen to questions')}</button>}
           </div>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
-            {selected.customerQuestions.map((question,index)=><div key={index} className="flex items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50 px-3 py-3 text-xs leading-5 text-slate-700"><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-rose-100 text-[10px] font-black text-rose-700">{index+1}</span><span>{hi?question.hi:question.en}</span></div>)}
+            {selected.customerQuestions.slice(0,4).map((question,index)=><div key={index} className="flex items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50 px-3 py-3 text-xs leading-5 text-slate-700"><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-rose-100 text-[10px] font-black text-rose-700">{index+1}</span><span>{hi?question.hi:question.en}</span></div>)}
           </div>
+          {selected.customerQuestions.length>4 && <>
+            <div className={`grid transition-[grid-template-rows,opacity] duration-500 ease-in-out ${showAllCustomerQuestions?'grid-rows-[1fr] opacity-100':'grid-rows-[0fr] opacity-0'}`}>
+              <div className="min-h-0 overflow-hidden">
+                <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                  {selected.customerQuestions.slice(4).map((question,index)=><div key={index+4} className="flex items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50 px-3 py-3 text-xs leading-5 text-slate-700"><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-rose-100 text-[10px] font-black text-rose-700">{index+5}</span><span>{hi?question.hi:question.en}</span></div>)}
+                </div>
+              </div>
+            </div>
+            <div className="mt-3 flex justify-center">
+              <button type="button" aria-expanded={showAllCustomerQuestions} onClick={()=>setShowAllCustomerQuestions(value=>!value)} className="group inline-flex min-w-[190px] items-center justify-center gap-2 rounded-full border border-rose-200 bg-gradient-to-r from-rose-50 to-amber-50 px-5 py-2.5 text-xs font-extrabold text-rose-800 shadow-sm transition hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-rose-300">
+                {showAllCustomerQuestions?<><ChevronUp size={16}/>{hi?'कम सवाल दिखाएँ':'Show fewer questions'}</>:<><ChevronDown size={16}/>{hi?`और ${selected.customerQuestions.length-4} सवाल देखें`:`View ${selected.customerQuestions.length-4} more questions`}</>}
+              </button>
+            </div>
+          </>
         </section> : null}
         <a href={selected.officialUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-xs font-extrabold text-cyan-800 underline underline-offset-4">{hi?'UIDAI का आधिकारिक स्रोत खोलें':'Open official UIDAI reference'} <ExternalLink size={12}/></a>
 
