@@ -47,12 +47,15 @@ const resolveDocumentImageUrl = (raw?: string) => {
   return raw;
 };
 
-type DocumentLibraryRouteProps = { videos: VideoGuide[]; onSelectVideo: (video: VideoGuide) => void; };
+type DocumentLibraryRouteProps = { videos: VideoGuide[]; onSelectVideo: (video: VideoGuide, topicId: string) => void; };
 
 export const DocumentLibraryRoute: React.FC<DocumentLibraryRouteProps> = ({ videos, onSelectVideo }) => {
   const { isHindi, setLanguage } = useLanguage();
   const { media } = useSiteMedia();
-  const [selectedId, setSelectedId] = useState('address-update');
+  const [selectedId, setSelectedId] = useState(() => {
+    const requestedTopic = new URLSearchParams(window.location.search).get('topic');
+    return requestedTopic || 'address-update';
+  });
   const configured = media['vlc.document-library']?.documentTopics;
   const topics = useMemo(() => {
     const saved = Array.isArray(configured) ? configured : [];
@@ -263,7 +266,7 @@ export const DocumentLibraryRoute: React.FC<DocumentLibraryRouteProps> = ({ vide
                     {originalPrice > price && <span className="text-xs font-semibold text-slate-300 line-through">₹{originalPrice}</span>}
                     {discountPercent > 0 && <span className="rounded-md border border-emerald-300/25 bg-emerald-300/10 px-2 py-1 text-[9px] font-black text-emerald-200">{discountPercent}% OFF</span>}
                   </div>
-                  <button type="button" onClick={() => onSelectVideo(video)} aria-label={`${displayTitle} — ₹${price}, ${hi ? 'विवरण देखें और खरीदें' : 'View details and buy'}`} className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-amber-200/35 bg-gradient-to-r from-amber-300/15 to-orange-300/10 px-3 py-3 text-xs font-black text-amber-100 transition-all duration-300 hover:gap-3 hover:border-amber-200/70 hover:bg-amber-200/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300">{hi ? 'वीडियो विवरण देखें और खरीदें' : 'View Video Details & Buy'} <ArrowUpRight className="h-4 w-4"/></button>
+                  <button type="button" onClick={() => onSelectVideo(video, selected.id)} aria-label={`${displayTitle} — ₹${price}, ${hi ? 'विवरण देखें और खरीदें' : 'View details and buy'}`} className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-amber-200/35 bg-gradient-to-r from-amber-300/15 to-orange-300/10 px-3 py-3 text-xs font-black text-amber-100 transition-all duration-300 hover:gap-3 hover:border-amber-200/70 hover:bg-amber-200/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300">{hi ? 'वीडियो विवरण देखें और खरीदें' : 'View Video Details & Buy'} <ArrowUpRight className="h-4 w-4"/></button>
                 </article>
               );
             })}
