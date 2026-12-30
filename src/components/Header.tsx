@@ -60,6 +60,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
           >
             <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border-2 border-[#D8B96D] bg-[#13243A] shadow-[0_0_0_3px_rgba(216,185,109,.12),0_5px_15px_rgba(0,0,0,.25)] sm:h-10 sm:w-10">
               <img
+                data-visual-editor-key="brand.header.image"
                 src={media['brand.header']?.imageUrl || homepageBrand.profilePhoto || TANSHU_PROFILE_PHOTO}
                 alt="Tanshu Online Founder & Instructor"
                 className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
