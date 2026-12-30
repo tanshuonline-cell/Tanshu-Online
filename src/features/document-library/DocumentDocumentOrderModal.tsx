@@ -21,6 +21,7 @@ export const DocumentDocumentOrderModal: React.FC<Props> = ({ guideId, guideTitl
   const [terms, setTerms] = useState(false);
   const [refund, setRefund] = useState(false);
   const [purpose, setPurpose] = useState(false);
+  const [feeDisclosureAccepted, setFeeDisclosureAccepted] = useState(false);
   const [orderId, setOrderId] = useState(initialOrderId);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -90,8 +91,8 @@ export const DocumentDocumentOrderModal: React.FC<Props> = ({ guideId, guideTitl
 
   const startPurchase = async (event: React.FormEvent) => {
     event.preventDefault(); setError('');
-    if (name.trim().length < 2 || validPhone.length !== 10 || !terms || !refund || !purpose) {
-      setError('नाम, 10-digit मोबाइल और सभी declarations स्वीकार करना जरूरी है।'); return;
+    if (name.trim().length < 2 || validPhone.length !== 10 || !terms || !refund || !purpose || (orderType === 'CUSTOM_ASSISTANCE' && !feeDisclosureAccepted)) {
+      setError(orderType === 'CUSTOM_ASSISTANCE' ? 'नाम, मोबाइल और सभी सेवा-शुल्क संबंधी घोषणाएँ स्वीकार करना जरूरी है।' : 'नाम, 10-digit मोबाइल और सभी declarations स्वीकार करना जरूरी है।'); return;
     }
     // Reserve a user-gesture tab now; navigate it to WhatsApp only after server verification.
     setBusy(true); setMessage('पुराने order और Cashfree payment status जाँचे जा रहे हैं…');
@@ -135,7 +136,7 @@ export const DocumentDocumentOrderModal: React.FC<Props> = ({ guideId, guideTitl
         {paid ? <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-center"><CheckCircle2 className="mx-auto h-9 w-9 text-emerald-600"/><h3 className="mt-2 text-sm font-black text-emerald-900">Cashfree payment verified</h3><p className="mt-1 text-xs leading-6 text-emerald-800">WhatsApp में order message खुल गया है। Tanshu Online टीम आगे आपसे संपर्क करेगी।</p><p className="mt-2 break-all text-[10px] text-emerald-800">Order: {orderId}</p><a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#20c96b] px-4 py-2.5 text-xs font-black text-white"><MessageCircle size={15}/> WhatsApp खोलें</a><button type="button" onClick={onClose} className="mt-3 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-black text-white">Close</button></div> : <>
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
             <div className="flex items-center justify-between gap-3"><div className="text-xs font-bold text-amber-950">{orderType === 'DEMO' ? 'सिर्फ नमूना देखना है · DEMO SAMPLE' : 'अपने नाम से तैयार करवाने में मदद'}</div><strong className="text-2xl font-black text-rose-700">₹{amount}</strong></div>
-            {orderType === 'DEMO' ? <p className="mt-2 text-[11px] leading-5 text-amber-950">₹10 में केवल काल्पनिक जानकारी वाला DEMO / SAMPLE मिलेगा। यह सरकारी जारी दस्तावेज़/प्रमाणपत्र नहीं है और किसी आधिकारिक काम में उपयोग नहीं किया जा सकता।</p> : <p className="mt-2 text-[11px] leading-5 text-amber-950">₹149 में आपके सही और वैध विवरण के आधार पर दस्तावेज़ तैयार करने में मदद मिलेगी। Tanshu Online सरकारी दस्तावेज़/प्रमाणपत्र जारी नहीं करता। नकली, जाली या गलत सरकारी दस्तावेज़ नहीं बनाए जाते।</p>}
+            {orderType === 'DEMO' ? <p className="mt-2 text-[11px] leading-5 text-amber-950">₹10 में केवल काल्पनिक जानकारी वाला DEMO / SAMPLE मिलेगा। यह सरकारी जारी दस्तावेज़/प्रमाणपत्र नहीं है और किसी आधिकारिक काम में उपयोग नहीं किया जा सकता।</p> : <div className="mt-3 space-y-2 text-[11px] leading-5 text-slate-800"><p>₹149 केवल <strong>Tanshu Online की सेवा फीस</strong> है। इसमें सरकारी विभाग, आधिकारिक पोर्टल या किसी अन्य सेवा प्रदाता द्वारा निर्धारित अतिरिक्त शुल्क शामिल नहीं हैं।</p><p>यदि इस प्रक्रिया में कोई अतिरिक्त शुल्क लागू होता है, तो उसकी उपलब्ध जानकारी और राशि आपको आवेदन या आगे की प्रक्रिया शुरू करने से पहले स्पष्ट रूप से बताई जाएगी। कुछ शुल्क संबंधित विभाग/सेवा प्रदाता के नियमों या आपके मामले के अनुसार बदल सकते हैं। ऐसे शुल्क का भुगतान आप सीधे संबंधित विभाग या सेवा प्रदाता को करेंगे, जहाँ लागू हो।</p><p className="font-semibold">आपकी सहमति के बिना कोई अतिरिक्त भुगतान या वैकल्पिक प्रक्रिया आगे नहीं बढ़ाई जाएगी। Tanshu Online सरकारी दस्तावेज़/प्रमाणपत्र जारी नहीं करता।</p></div>}
           </div>
           <div className="grid gap-3">
             <label className="text-xs font-bold text-slate-700">Customer name<input value={name} onChange={e=>setName(e.target.value)} maxLength={100} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" placeholder="नाम लिखें"/></label>
@@ -144,6 +145,7 @@ export const DocumentDocumentOrderModal: React.FC<Props> = ({ guideId, guideTitl
           </div>
           <form onSubmit={startPurchase} className="space-y-3 rounded-xl border border-slate-200 p-3">
             <label className="flex items-start gap-2 text-[11px] leading-5 text-slate-700"><input type="checkbox" checked={purpose} onChange={e=>setPurpose(e.target.checked)} className="mt-1 h-4 w-4 accent-slate-900"/><span>मैं समझता/समझती हूँ कि यह केवल informational/demo या lawful preparation assistance है, सरकारी जारी दस्तावेज़ नहीं। कोई नकली/जाली दस्तावेज़ नहीं माँगूँगा/माँगूँगी।</span></label>
+            {orderType === 'CUSTOM_ASSISTANCE' && <label className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-[11px] leading-5 text-slate-800"><input type="checkbox" checked={feeDisclosureAccepted} onChange={e=>setFeeDisclosureAccepted(e.target.checked)} className="mt-1 h-4 w-4 accent-rose-700"/><span>मैंने पुष्टि की है कि ₹149 केवल Tanshu Online की सेवा फीस है। संभावित अतिरिक्त सरकारी/बाहरी शुल्क अलग हो सकते हैं और उनकी जानकारी आवेदन से पहले दी जाएगी। लागू अतिरिक्त शुल्क संबंधित विभाग/सेवा प्रदाता को अलग से देना होगा।</span></label>}
             <label className="flex items-start gap-2 text-[11px] leading-5 text-slate-700"><input type="checkbox" checked={terms} onChange={e=>setTerms(e.target.checked)} className="mt-1 h-4 w-4 accent-slate-900"/><span>मैं <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer" className="font-bold text-blue-700 underline">Terms & Conditions</a> स्वीकार करता/करती हूँ।</span></label>
             <label className="flex items-start gap-2 text-[11px] leading-5 text-slate-700"><input type="checkbox" checked={refund} onChange={e=>setRefund(e.target.checked)} className="mt-1 h-4 w-4 accent-slate-900"/><span>मैं <a href="/refund-policy" target="_blank" rel="noopener noreferrer" className="font-bold text-blue-700 underline">Refund Policy</a> स्वीकार करता/करती हूँ।</span></label>
             <button disabled={busy} type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-700 px-4 py-3 text-sm font-black text-white disabled:opacity-60"><CreditCard size={16}/> Pay ₹{amount} securely</button>
