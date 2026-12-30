@@ -10,13 +10,14 @@ type PublicTopic = { id: GuideId; title: string; hindiTitle: string; description
 type PrivateDocument = { id: string; title: string; hindiTitle: string; description: string; hindiDescription: string; imageUrl?: string; officialUrl?: string };
 type PrivateGuide = PublicTopic & { documents: PrivateDocument[] };
 type Props = { videos: VideoGuide[]; onSelectVideo: (video: VideoGuide, topicId: string) => void };
-const GUIDE_PRICES: Record<GuideId, number> = { 'address-update': 29, 'father-name-update': 49, 'co-update': 99 };\nconst PRACTICAL_VIDEO_IDS: Record<GuideId, string[]> = { 'address-update': ['video_1793562264012', 'video_1796641398903'], 'father-name-update': ['video_1793562264012', 'video_1796641398903'], 'co-update': ['video_1796640844593', 'video_1796639402468'] };
+const GUIDE_PRICES: Record<GuideId, number> = { 'address-update': 29, 'father-name-update': 49, 'co-update': 99 };
+const PRACTICAL_VIDEO_IDS: Record<GuideId, string[]> = { 'address-update': ['video_1793562264012', 'video_1796641398903'], 'father-name-update': ['video_1793562264012', 'video_1796641398903'], 'co-update': ['video_1796640844593', 'video_1796639402468'] };
 
 const resolveDocumentImageUrl = (raw?: string) => {
   if (!raw) return '';
   try { const url = new URL(raw); if (url.hostname === 'drive.google.com' || url.hostname === 'docs.google.com') { const id = url.pathname.split('/').filter(Boolean)[2] || url.searchParams.get('id'); if (id) return 'https://drive.google.com/uc?export=view&id=' + encodeURIComponent(id); } } catch {}
   return raw;
-};
+  }, []);
 
 export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo }) => {
   const { isHindi, setLanguage } = useLanguage();
@@ -30,15 +31,10 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
   const [showScrollTop, setShowScrollTop] = useState(false);
   const hi = isHindi;
   const topics = DEFAULT_DOCUMENT_TOPICS.filter(topic => topic.enabled) as PublicTopic[];
-  const selected = topics.find(topic => topic.id === selectedId) || topics[0] || DEFAULT_DOCUMENT_TOPICS[0] as PublicTopic;
+  const selected = topics.find(topic => topic.id === selectedId) || topics[0] || (DEFAULT_DOCUMENT_TOPICS[0] as PublicTopic);
   const titleOf = (topic: PublicTopic) => hi ? topic.hindiTitle : topic.title;
   const introOf = (topic: PublicTopic) => hi ? (topic.hindiIntro || topic.hindiDescription) : (topic.intro || topic.description);
   const isUnlocked = unlockedGuide?.id === selectedId;
-  const PRACTICAL_VIDEO_IDS: Record<GuideId, string[]> = {
-    'address-update': ['video_1793562264012', 'video_1796641398903'],
-    'father-name-update': ['video_1793562264012', 'video_1796641398903'],
-    'co-update': ['video_1796640844593', 'video_1796639402468']
-  };
   const relatedVideos = useMemo(() => (PRACTICAL_VIDEO_IDS[selectedId] || []).map(id => videos.find(video => video.id === id)).filter((video): video is VideoGuide => Boolean(video && (video as any).isActive !== false && (video.isPremium || video.accessType === 'premium'))), [selectedId, videos]);
 
   const loadProtectedGuide = useCallback(async (id: GuideId) => {
@@ -52,7 +48,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
     finally { setLoadingGuide(false); }
   };
 
-  useEffect(() => { void loadProtectedGuide(selectedId); }, [selectedId]);
+  useEffect(() => { void loadProtectedGuide(selectedId); }, [selectedId, loadProtectedGuide]);
   useEffect(() => {
     const update = () => setShowScrollTop(window.scrollY > 240);
     update(); window.addEventListener('scroll', update, { passive: true });
