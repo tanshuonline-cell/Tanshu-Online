@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Lock, Clock, ArrowRight, ArrowUpRight, GraduationCap, Play } from 'lucide-react';
+import { Lock, Clock, ArrowRight, GraduationCap, Play, FileText, ClipboardCheck, BookOpen, MessageCircle, CheckCircle2, MousePointerClick } from 'lucide-react';
 import { VideoGuide } from '../../types';
 import { FreeIntroVideoCard } from './FreeIntroVideoCard';
 import { LATEST_VIDEOS } from '../../data/videosData';
@@ -13,40 +13,47 @@ interface Props {
   introVideo?: any;
 }
 
-const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description:string; actionLabel?:string; highlights?:string[]; showGuideLabel?:boolean; onClick?: () => void }> = ({ side, image, title, description, actionLabel, highlights, showGuideLabel, onClick }) => (
-  <button type="button" onClick={onClick} disabled={!onClick} aria-label={onClick ? `${title} — ${actionLabel || 'Open now'}` : title} title={onClick ? (actionLabel || 'Open now') : title} className={`vlc-guide-card vlc-guide-card-${side} text-left group relative mx-auto w-full max-w-[200px] overflow-visible rounded-[1.15rem] border border-cyan-300/45 bg-gradient-to-br from-[#101b3b] via-[#11152e] to-[#29142f] p-2 shadow-[0_12px_32px_rgba(0,0,0,.35)] transition-all duration-500 hover:-translate-y-2 hover:scale-[1.025] hover:border-fuchsia-300/80 hover:shadow-[0_16px_38px_rgba(34,211,238,.2)] ${side==='left'?'sm:rotate-[-2deg]':'sm:rotate-[2deg]'}`}>
-    <div aria-hidden="true" className="pointer-events-none absolute -inset-2 -z-10 rounded-[1.35rem] border border-cyan-300/20 opacity-70 transition duration-500 group-hover:border-fuchsia-300/50 group-hover:shadow-[0_0_22px_rgba(34,211,238,.22)]" />
-    <div className="relative aspect-video overflow-hidden rounded-xl border border-white/15 bg-gradient-to-br from-blue-950 via-slate-900 to-fuchsia-950">
-      {image ? <img src={image} alt={title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"/> : <div className="grid h-full place-items-center text-cyan-100/70"><span className="text-4xl">{side==='left'?'▤':'✦'}</span></div>}
-      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-blue-950/10"/>
-    </div>
-    <div className="px-1 pb-1 pt-2">
-      <h3 className="line-clamp-2 text-[11px] font-extrabold leading-snug text-white sm:text-xs">{title}</h3>
-      <p className={`mt-1 ${highlights?.length ? 'line-clamp-1 text-[8px] sm:text-[9px]' : 'line-clamp-2 text-[9px] sm:text-[10px]'} leading-relaxed text-slate-300`}>{description}</p>
-      {highlights?.length ? (
-        <div className="mt-1.5 w-full min-w-0 overflow-hidden rounded-md border border-amber-200/30 bg-slate-950/45 px-1.5 py-1.5">
-          <div className="grid w-full min-w-0 grid-cols-3 gap-1">
-            {highlights.map((item, index) => (
-              <span key={item} title={item} className={`block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap rounded-full border px-1 py-1 text-center text-[6.5px] font-extrabold leading-none tracking-tight ${index===0?'border-cyan-200/35 bg-cyan-300/10 text-cyan-100':index===1?'border-amber-200/35 bg-amber-300/10 text-amber-100':'border-fuchsia-200/35 bg-fuchsia-300/10 text-fuchsia-100'}`}>{item}</span>
-            ))}
-          </div>
-          <p className="mt-1 w-full overflow-hidden text-center text-[6px] leading-tight text-slate-300 line-clamp-1">Real document samples · Complete supporting-document checklist</p>
-        </div>
-      ) : null}
-      <div className="mt-3 flex items-center justify-between gap-2">
-        {onClick ? (
-          <span className="relative inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-gradient-to-r from-emerald-300 via-lime-200 to-cyan-200 px-3 py-1.5 text-[9px] font-black tracking-wide text-slate-950 shadow-[0_4px_16px_rgba(45,212,191,.28)] transition-all duration-300 group-hover:translate-x-0.5 group-hover:shadow-[0_6px_24px_rgba(45,212,191,.5)]">
-            <span aria-hidden="true" className="absolute -right-1.5 -top-3 rounded-full border border-emerald-100 bg-white px-1.5 py-0.5 text-[7px] font-black text-emerald-800 shadow-md animate-bounce">TAP</span>
-            {actionLabel || 'OPEN NOW'} <ArrowUpRight className="h-3.5 w-3.5 animate-pulse" />
-          </span>
-        ) : (
-          <><span className="text-[8px] font-bold uppercase tracking-wider text-cyan-200/90">COMING SOON</span><span className="grid h-6 w-6 place-items-center rounded-full border border-cyan-200/50 bg-cyan-300/10 text-sm text-cyan-100">↗</span></>
-        )}
-        {showGuideLabel && <span className="inline-flex items-center rounded-full border border-cyan-200/50 bg-slate-950/65 px-2.5 py-1.5 text-[8px] font-black tracking-wider text-cyan-100">GUIDE</span>}
+const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description?:string; isHindi:boolean; onAction?: (action:'guide'|'pay'|'questions') => void }> = ({ side, image, title, description, isHindi, onAction }) => (
+  <article data-vlc-video-reveal className={`vlc-video-reveal vlc-guide-card vlc-guide-card-${side} group relative mx-auto flex w-full max-w-[220px] aspect-[3/4] flex-col overflow-hidden rounded-[1.4rem] border p-2.5 sm:p-3 text-left shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 ${side==='left'?'border-sky-300/45 bg-gradient-to-br from-[#101b31] via-[#17172b] to-[#241326] hover:border-cyan-200/80 hover:shadow-[0_16px_38px_rgba(56,189,248,.22)] ':'border-rose-300/45 bg-gradient-to-br from-[#17101b] via-[#171321] to-[#241326] hover:border-pink-300/80 hover:shadow-[0_16px_38px_rgba(244,63,94,.22)] '}`}>
+    <div aria-hidden="true" className={`pointer-events-none absolute inset-2 rounded-[1.05rem] border ${side==='left'?'border-sky-200/25':'border-rose-100/20'}`} />
+    <div className={`relative z-[1] mx-1 mt-1 rounded-xl border p-[3px] shadow-[0_13px_24px_rgba(0,0,0,.32),0_3px_0_rgba(255,255,255,.75)] transition-shadow duration-300 ${side==='left'?'border-amber-200/90 bg-gradient-to-br from-white via-amber-100 to-orange-200':'border-rose-200/55 bg-gradient-to-br from-white/25 via-rose-200/20 to-amber-200/20'}`}>
+      <div className="relative aspect-[2.2/1] overflow-hidden rounded-[.7rem]">
+        {image ? <img src={image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/> : <div className={`grid h-full w-full place-items-center ${side==='left'?'bg-gradient-to-br from-amber-100 via-orange-50 to-yellow-200 text-amber-700':'bg-gradient-to-br from-slate-950 via-rose-950 to-amber-950 text-amber-100'}`}>{side==='left'?<FileText className="h-10 w-10 opacity-80"/>:<ClipboardCheck className="h-10 w-10 opacity-80"/>}</div>}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/25 via-transparent to-white/5"/>
       </div>
-      {!onClick && <span className="pointer-events-none absolute -top-8 left-1/2 z-20 -translate-x-1/2 translate-y-1 rounded-lg border border-cyan-200/30 bg-slate-950 px-2.5 py-1.5 text-[9px] font-bold text-white opacity-0 shadow-xl transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">गाइड जल्द उपलब्ध होगी</span>}
     </div>
-  </button>
+    {side==='left' ? (
+      <div className="relative z-[1] flex min-h-0 flex-1 flex-col px-0.5 pb-0.5 pt-2">
+        <div className="grid grid-cols-4 gap-1" aria-label="Four document guidance options">
+          <span className="flex min-h-[24px] items-center justify-center rounded-md border border-sky-300/70 bg-gradient-to-b from-sky-700 to-blue-950 px-0.5 text-center text-[6.5px] font-extrabold leading-[1.1] text-white shadow-[0_2px_7px_rgba(2,132,199,.25)]">{isHindi ? <>पता<br/>अपडेट</> : <>ADDRESS<br/>UPDATE</>}</span>
+          <span className="flex min-h-[24px] items-center justify-center rounded-md border border-teal-300/70 bg-gradient-to-b from-teal-700 to-emerald-950 px-0.5 text-center text-[6px] font-extrabold leading-[1.1] text-white shadow-[0_2px_7px_rgba(13,148,136,.25)]">{isHindi ? <>पिता /<br/>पति का नाम</> : <>FATHER /<br/>HUSBAND</>}</span>
+          <span className="flex min-h-[24px] items-center justify-center rounded-md border border-violet-300/70 bg-gradient-to-b from-violet-700 to-fuchsia-950 px-0.5 text-center text-[6.5px] font-extrabold leading-[1.1] text-white shadow-[0_2px_7px_rgba(139,92,246,.25)]">{isHindi ? <>C/O<br/>अपडेट</> : <>C/O<br/>UPDATE</>}</span>
+          <span className="flex min-h-[24px] items-center justify-center rounded-md border border-amber-300/80 bg-gradient-to-b from-amber-500 to-yellow-700 px-0.5 text-center text-[6.5px] font-extrabold leading-[1.1] text-slate-950 shadow-[0_2px_7px_rgba(217,119,6,.25)]">{isHindi ? <>सभी दस्तावेज़<br/>सूची</> : <>ALL DOC<br/>LIST</>}</span>
+        </div>
+        <div className="mt-1 flex items-center justify-center gap-1.5">
+          <span className="rounded-full border border-emerald-300/60 bg-gradient-to-r from-emerald-950 to-teal-900 px-2 py-0.5 text-[7px] font-black tracking-wide text-emerald-100 shadow-[0_2px_8px_rgba(16,185,129,.16)]">{isHindi ? "3 असली तरीके" : "3 REAL METHODS"}</span>
+          <span className="rounded-full border border-amber-300/60 bg-gradient-to-r from-amber-950 to-yellow-900 px-2 py-0.5 text-[7px] font-black tracking-wide text-amber-100 shadow-[0_2px_8px_rgba(245,158,11,.16)]">{isHindi ? "चरण-दर-चरण" : "STEP BY STEP"}</span>
+        </div>
+        <h3 className="mt-1 whitespace-nowrap text-center text-[11px] font-extrabold leading-tight tracking-tight text-white drop-shadow-[0_1px_4px_rgba(0,0,0,.45)]">{title}</h3>
+        <div className="mt-1 rounded-lg border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-sky-50 px-2 py-1.5 shadow-[inset_3px_0_0_rgba(13,148,136,.65)]">
+          <div className="flex items-start gap-1.5 text-[8px] font-semibold leading-[1.35] text-slate-700"><CheckCircle2 className="mt-[1px] h-3 w-3 shrink-0 text-emerald-600"/><span>{isHindi ? "पता, पिता / पति के नाम और C/O अपडेट करने के 3 आसान तरीके।" : "3 practical methods for Address, Father / Husband Name and C/O updates."}</span></div>
+          <div className="mt-1 flex items-start gap-1.5 text-[7.5px] font-semibold leading-[1.35] text-slate-700"><CheckCircle2 className="mt-[1px] h-3 w-3 shrink-0 text-emerald-600"/><span>{isHindi ? "सही सहायक दस्तावेज़ चुनने के लिए पूरी दस्तावेज़ सूची देखें।" : "All Document List to find the right supporting documents."}</span></div>
+        </div>
+        <div className="mt-auto grid grid-cols-3 gap-1 border-t border-sky-200/20 pt-1">
+          <button type="button" onClick={()=>onAction?.('guide')} className="group/open-guide relative z-10 inline-flex min-h-[32px] flex-col items-center justify-center rounded-lg border border-emerald-200 bg-white px-0.5 py-1.5 text-center text-[7px] font-black leading-tight text-emerald-700 shadow-[0_2px_7px_rgba(16,185,129,.16)] transition-all duration-300 hover:-translate-y-1 hover:scale-[1.04] hover:border-emerald-400 hover:bg-white hover:text-emerald-800 hover:shadow-[0_8px_16px_rgba(16,185,129,.24)] focus:outline-none focus:ring-2 focus:ring-emerald-300"><MousePointerClick className="h-3.5 w-3.5 transition-transform duration-300 group-hover/open-guide:scale-110"/><span className="mt-0.5 whitespace-nowrap">{isHindi ? "गाइड खोलें" : "OPEN GUIDE"}</span></button>
+          <button type="button" onClick={()=>onAction?.('pay')} className="inline-flex min-h-[32px] flex-col items-center justify-center rounded-lg border border-amber-300 bg-gradient-to-b from-[#fff1b8] via-[#f5cf67] to-[#d99a22] px-0.5 py-1.5 text-center text-[7px] font-black leading-tight text-[#513300] shadow-[0_5px_13px_rgba(180,120,20,.22),inset_0_1px_0_rgba(255,255,255,.9)] transition hover:-translate-y-0.5 hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-amber-400"><Lock className="h-3 w-3"/><span className="mt-0.5">{isHindi ? "अभी भुगतान करें" : "Pay Now"}</span></button>
+          <button type="button" onClick={()=>onAction?.('questions')} className="inline-flex min-h-[32px] flex-col items-center justify-center rounded-lg border border-sky-200 bg-gradient-to-b from-sky-50 to-white px-0.5 py-1.5 text-center text-[7.5px] font-black leading-tight text-sky-800 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-sky-300"><MessageCircle className="h-3 w-3"/><span className="mt-0.5">{isHindi ? "अपने सवाल पूछें" : "Your Questions"}</span></button>
+        </div>
+      </div>
+    ) : (
+      <div className="relative z-[1] flex min-h-0 flex-1 flex-col px-1 pb-0.5 pt-2 text-center">
+        <span className="mb-1 text-[8px] font-black tracking-[.1em] text-amber-200">{isHindi ? "चरण-दर-चरण गाइड" : "STEP BY STEP GUIDE"}</span>
+        <h3 className="mt-1 text-[13px] font-extrabold leading-tight text-white">{title}</h3>
+        <p className="mt-2 rounded-lg border border-rose-200/15 bg-white/[.04] px-2.5 py-2 text-[9px] leading-[1.45] text-slate-200 line-clamp-4">{description}</p>
+        <div className="mt-auto w-full border-t border-rose-200/15 pt-2"><span className="inline-flex rounded-full border border-rose-200/50 bg-slate-950/70 min-h-[36px] w-full justify-center px-3 py-1.5 text-[9px] font-black tracking-wider text-rose-100">{isHindi ? "जल्द आ रहा है" : "COMING SOON"}</span></div>
+      </div>
+    )}
+  </article>
 );
 
 export const VideoLearningCenter: React.FC<Props> = ({
@@ -57,6 +64,14 @@ export const VideoLearningCenter: React.FC<Props> = ({
 }) => {
   const { t, isHindi } = useLanguage();
   const { media } = useSiteMedia();
+
+  const openDocumentLibrary = (action:'guide'|'pay'|'questions') => {
+    const url = new URL('/document-library', window.location.origin);
+    url.searchParams.set('topic', 'address-update');
+    url.searchParams.set('vlc_action', action);
+    window.history.pushState({}, '', url.pathname + url.search);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  };
 
   // Keep the free intro frame and every paid video card on the same slow, independent scroll-reveal.
   // Derive a stable key so the observer reattaches when the live paid catalog changes.
@@ -85,27 +100,27 @@ export const VideoLearningCenter: React.FC<Props> = ({
         }
       });
     }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
-    targets.forEach(target => observer.observe(target));
+    targets.forEach((target, index) => { if (target.classList.contains('vlc-guide-card')) target.style.transitionDelay = `${index * 140}ms`; observer.observe(target); });
     return () => observer.disconnect();
   }, [introVideo?.isActive, introVideo?.youtubeUrl, paidVideoRevealKey]);
 
   return (
-    <section id="video-learning-center" className="relative isolate overflow-hidden border-y border-amber-300/25 bg-gradient-to-br from-[#080f25] via-[#121c3b] to-[#24143d] py-10 sm:py-14">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60"><div className="absolute -left-24 top-0 h-72 w-72 rounded-full bg-cyan-500/10 blur-3xl"/><div className="absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-fuchsia-500/10 blur-3xl"/></div>
+    <section id="video-learning-center" className="relative isolate overflow-hidden border-y border-rose-300/25 bg-gradient-to-br from-[#09090d] via-[#17121b] to-[#21131b] py-10 sm:py-14">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60"><div className="absolute -left-24 top-0 h-72 w-72 rounded-full bg-rose-700/15 blur-3xl"/><div className="absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-amber-500/10 blur-3xl"/></div>
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+        <div className="relative mb-6 flex flex-col items-center justify-center gap-3 text-center">
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-1 flex items-center gap-1.5">
+            <div className="mb-1 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-[.16em] text-amber-300">
               <GraduationCap className="w-3.5 h-3.5 text-amber-300" />
-              <span>{t('vlc.kicker', 'Practical Training & CSC Masterclasses')}</span>
+              <span>{t('vlc.kicker', 'DIGITAL SKILLS · CSC & GOVERNMENT SERVICE GUIDES')}</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            <h2 className="text-center text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
               {t('vlc.title', 'Video Learning Center')}
             </h2>
           </div>
-          <div className="flex items-center gap-3">
-            <p className="text-xs sm:text-sm text-slate-300 hidden md:block max-w-sm">
+          <div className="flex flex-col items-center gap-3">
+            <p className="hidden max-w-xl text-xs text-slate-300 sm:text-sm md:block">
               {t(
                 'vlc.desc',
                 'Step-by-step video masterclasses and quick guides for daily cyber cafe operations and government portals.'
@@ -113,7 +128,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
             </p>
             <button
               onClick={onOpenCatalog}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-100 hover:text-white bg-white/10 border border-amber-300/40 hover:border-amber-200 hover:bg-white/15 px-3.5 py-2 rounded-xl shadow-lg hover:shadow-amber-900/30 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer shrink-0"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-amber-300/40 bg-white/10 px-3.5 py-2 text-xs font-bold text-amber-100 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-200 hover:bg-white/15 hover:text-white hover:shadow-amber-900/30"
             >
               <span>{t('vlc.viewAll', 'View All Videos')}</span>
               <ArrowRight className="w-3.5 h-3.5 tanshu-cta-arrow" />
@@ -124,52 +139,54 @@ export const VideoLearningCenter: React.FC<Props> = ({
         {/* Public catalog shows paid videos only. */}
         {/* Visual-only highlight for the ₹39 Aadhaar offer card. Payment and playback components remain untouched. */}
         <style>{`
-.vlc-video-reveal { opacity: 0; transform: translate3d(0,30px,0) scale(.985); transition: opacity 1.15s cubic-bezier(.2,.75,.25,1), transform 1.15s cubic-bezier(.2,.75,.25,1); will-change: opacity, transform; }
-.vlc-video-reveal.is-vlc-video-visible { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+.vlc-video-reveal { opacity: 0; transition: opacity .65s ease; }
+.vlc-video-reveal.is-vlc-video-visible { opacity: 1; }
 @media (hover: hover) and (pointer: fine) { .vlc-thumbnail:hover .vlc-thumbnail-play { opacity: 1; } .vlc-thumbnail:hover .vlc-thumbnail-play span { border-color: rgb(253 230 138); background: rgb(251 191 36); color: rgb(15 23 42); box-shadow: 0 0 0 3px rgb(251 191 36 / 18%), 0 10px 28px rgb(0 0 0 / 35%); transform: scale(1.08); } }
+.vlc-center-video .vlc-intro-play-button span { opacity:0; transform:translateY(9px) scale(.86); transition:opacity .32s ease, transform .42s cubic-bezier(.2,.8,.2,1), box-shadow .32s ease; }
+@media (hover: hover) and (pointer: fine) { .vlc-center-video:hover .vlc-intro-play-button span, .vlc-center-video:focus-within .vlc-intro-play-button span { opacity:1; transform:translateY(0) scale(1); box-shadow:0 12px 30px rgba(0,0,0,.42),0 0 0 4px rgba(16,185,129,.16); } }
+@media (hover: none), (pointer: coarse) { .vlc-center-video .vlc-intro-play-button span { opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce) { .vlc-center-video .vlc-intro-play-button span { transition:none; } }
 @media (hover: none), (pointer: coarse) { .vlc-thumbnail-play { display: none; } }
-@media (prefers-reduced-motion: reduce) { .vlc-video-reveal, .vlc-video-reveal.is-vlc-video-visible { opacity: 1; transform: none; transition: none; will-change: auto; } }
+@media (prefers-reduced-motion: reduce) { .vlc-video-reveal, .vlc-video-reveal.is-vlc-video-visible { opacity: 1; transition: none; } }
 @keyframes premium-border-flow { 0% { background-position: -110% 0, 110% 100%, 0 110%, 100% -110%; } 100% { background-position: 110% 0, -110% 100%, 0 -110%, 100% 110%; } }
 @keyframes premium-halo-pulse { from { opacity: .32; filter: blur(10px); } to { opacity: .68; filter: blur(16px); } }
-.future-tool-glow, .video39-active-glow { position: relative; isolation: isolate; border-color: rgba(103,232,249,.78) !important; box-shadow: 0 0 0 1px rgba(103,232,249,.16), 0 0 22px rgba(34,211,238,.18), 0 0 38px rgba(168,85,247,.12); }
-.future-tool-glow::before, .video39-active-glow::before { content: ""; position: absolute; inset: -5px; z-index: -1; border-radius: inherit; background: linear-gradient(115deg, rgba(34,211,238,.62), rgba(167,139,250,.52), rgba(244,114,182,.42), rgba(56,189,248,.58)); animation: premium-halo-pulse 3.6s ease-in-out infinite alternate; pointer-events: none; }
+.future-tool-glow, .video39-active-glow { position: relative; isolation: isolate; border-color: rgba(103,232,249,.78) !important; box-shadow: 0 0 0 1px rgba(103,232,249,.16), 0 0 22px rgba(190,24,93,.18), 0 0 38px rgba(168,85,247,.12); }
+.future-tool-glow::before, .video39-active-glow::before { content: ""; position: absolute; inset: -5px; z-index: -1; border-radius: inherit; background: linear-gradient(115deg, rgba(190,24,93,.62), rgba(167,139,250,.52), rgba(244,114,182,.42), rgba(56,189,248,.58)); animation: premium-halo-pulse 3.6s ease-in-out infinite alternate; pointer-events: none; }
 .future-tool-glow::after, .video39-active-glow::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; padding: 2px; background-image: linear-gradient(90deg, transparent 0%, rgba(34,211,238,.98) 24%, rgba(167,139,250,.98) 62%, transparent 100%), linear-gradient(270deg, transparent 0%, rgba(244,114,182,.98) 28%, rgba(56,189,248,.98) 70%, transparent 100%), linear-gradient(180deg, transparent 0%, rgba(167,139,250,.98) 28%, rgba(34,211,238,.98) 70%, transparent 100%), linear-gradient(0deg, transparent 0%, rgba(103,232,249,.98) 28%, rgba(192,132,252,.98) 70%, transparent 100%); background-size: 220% 2px, 220% 2px, 2px 220%, 2px 220%; background-position: -110% 0, 110% 100%, 0 110%, 100% -110%; background-repeat: no-repeat; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: premium-border-flow 5.2s linear infinite; pointer-events: none; }
-.future-tool-glow:hover, .video39-active-glow:hover { box-shadow: 0 0 0 1px rgba(103,232,249,.28), 0 0 30px rgba(34,211,238,.28), 0 0 44px rgba(192,132,252,.18); }
-.vlc-web-corner { position:absolute; top:0; bottom:0; width:24%; opacity:.28; background-image: repeating-linear-gradient(32deg, transparent 0 23px, rgba(103,232,249,.35) 24px 25px, transparent 26px 48px), repeating-linear-gradient(148deg, transparent 0 23px, rgba(192,132,252,.28) 24px 25px, transparent 26px 48px); mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent); }
+.future-tool-glow:hover, .video39-active-glow:hover { box-shadow: 0 0 0 1px rgba(103,232,249,.28), 0 0 30px rgba(190,24,93,.28), 0 0 44px rgba(192,132,252,.18); }
+.vlc-web-corner { position:absolute; top:0; bottom:0; width:24%; opacity:.28; background-image: repeating-linear-gradient(32deg, transparent 0 23px, rgba(244,63,94,.34) 24px 25px, transparent 26px 48px), repeating-linear-gradient(148deg, transparent 0 23px, rgba(251,191,36,.25) 24px 25px, transparent 26px 48px); mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent); }
 .vlc-web-left { left:0; } .vlc-web-right { right:0; transform:scaleX(-1); }
-@keyframes vlc-web-glint { 0%,100% { opacity:.18; } 50% { opacity:.55; } }
-.vlc-guide-card::before { content:""; position:absolute; inset:-3px; z-index:-1; border-radius:inherit; background:linear-gradient(135deg,rgba(34,211,238,.55),transparent 42%,rgba(217,70,239,.42)); filter:blur(9px); opacity:.35; transition:opacity .4s ease; }
-@keyframes vlc-guide-sway { 0%,100% { translate:0 0; } 50% { translate:3px 0; } }
-.vlc-guide-card { animation:vlc-guide-sway 6.2s ease-in-out infinite; }
-.vlc-guide-card-right { animation-delay:-3.1s; }
-.vlc-guide-card:hover { animation-play-state:paused; }
-.vlc-guide-card:hover::before { opacity:.85; animation:vlc-web-glint 1.8s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .vlc-guide-card, .vlc-guide-card::before { transition:none; animation:none; translate:none; } }
+/* Keep both guide cards perfectly still so their text is crisp even without hover. */
+.vlc-guide-card { animation:none; transform:translateZ(0); backface-visibility:hidden; }\n.vlc-guide-card.vlc-video-reveal { transition-delay: 0ms; }\n@media (min-width:640px) { .vlc-guide-card-left, .vlc-guide-card-right { max-width:220px; } }
+.vlc-guide-card-right { animation:none; }\n/* Two subtle animated bridges connect the three equal portrait cards. */\n.vlc-connector { display:none; position:absolute; z-index:0; top:50%; height:2px; overflow:visible; border-radius:999px; background:linear-gradient(90deg,rgba(251,191,36,.08),rgba(251,191,36,.9),rgba(244,114,182,.78),rgba(251,191,36,.08)); background-size:200% 100%; box-shadow:0 0 9px rgba(244,63,94,.25),0 0 18px rgba(251,191,36,.14); animation:vlc-connector-flow 3.8s ease-in-out infinite; pointer-events:none; }\n.vlc-connector-left { left:calc(33.333% - 44px); width:88px; }\n.vlc-connector-right { left:calc(66.666% - 44px); width:88px; animation-delay:-1.9s; }\n.vlc-connector span { position:absolute; top:50%; left:0; width:7px; height:7px; margin-top:-3.5px; border-radius:50%; background:#fde68a; box-shadow:0 0 8px 2px rgba(251,191,36,.7),0 0 16px rgba(192,132,252,.4); animation:vlc-connector-pulse 3.8s ease-in-out infinite; }\n.vlc-connector-right span { animation-delay:-1.9s; }\n@keyframes vlc-connector-flow { 0%,100% { opacity:.28; background-position:0% 50%; } 50% { opacity:.95; background-position:100% 50%; } }\n@keyframes vlc-connector-pulse { 0% { left:0; opacity:0; transform:scale(.7); } 12% { opacity:1; } 88% { opacity:1; } 100% { left:calc(100% - 7px); opacity:0; transform:scale(1.15); } }\n@media (min-width:1024px) { .vlc-connector { display:block; } }
+.vlc-guide-card:hover { animation:none; }
+@media (prefers-reduced-motion: reduce) { .vlc-guide-card, .vlc-guide-card::before, .vlc-connector, .vlc-connector span { transition:none; animation:none; translate:none; } .vlc-connector { opacity:.45; } }
 @media (prefers-reduced-motion: reduce) { .future-tool-glow::before, .video39-active-glow::before, .future-tool-glow::after, .video39-active-glow::after { animation: none; } }
       `}</style>
         {introVideo?.isActive && introVideo?.youtubeUrl && (
-          <div className="relative mb-6 rounded-2xl border border-cyan-300/20 bg-slate-950/25 px-3 py-5 sm:px-5 sm:py-6">
+          <div className="relative mb-6 rounded-2xl border border-rose-300/20 bg-slate-950/30 px-3 py-5 sm:px-5 sm:py-6">
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl opacity-70">
               <div className="vlc-web-corner vlc-web-left" />
               <div className="vlc-web-corner vlc-web-right" />
-              <div className="absolute inset-x-1/4 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/40 to-transparent" />
+              <div className="absolute inset-x-1/4 top-0 h-px bg-gradient-to-r from-transparent via-rose-300/50 to-transparent" />
             </div>
-            <div className="relative grid grid-cols-1 items-center gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.55fr)_minmax(0,1fr)] sm:gap-5">
+            <div className="vlc-showcase-grid relative grid grid-cols-1 items-center justify-items-center gap-4 sm:grid-cols-3 sm:gap-5">
+              <span aria-hidden="true" className="vlc-connector vlc-connector-left"><span /></span>
+              <span aria-hidden="true" className="vlc-connector vlc-connector-right"><span /></span>
               <GuideTeaserCard
                 side="left"
+                isHindi={isHindi}
                 image={media['vlc-guide:documents']?.imageUrl}
-                title={isHindi ? (media['vlc-guide:documents']?.hindiTitle || 'All Document List') : (media['vlc-guide:documents']?.title || 'All Document List')}
-                description={isHindi ? 'एड्रेस, पिता का नाम और C/O अपडेट' : 'Address, Father Name & C/O Update'}
-                highlights={isHindi ? ['एड्रेस अपडेट', 'पिता का नाम', 'C/O अपडेट'] : ['Address Update', 'Father Name', 'C/O Update']}
-                actionLabel={isHindi ? 'अभी खोलें' : 'OPEN NOW'}
-                showGuideLabel
-                onClick={() => { window.history.pushState({}, '', '/document-library' + window.location.search); window.dispatchEvent(new PopStateEvent('popstate')); }}
+                title={isHindi ? 'दस्तावेज़ के अनुसार गाइड' : 'Document-Based Guide'}
+                
+                onAction={openDocumentLibrary}
               />
-              <div data-vlc-video-reveal className="vlc-video-reveal flex justify-center">
-                <FreeIntroVideoCard video={introVideo} />
+              <div data-vlc-video-reveal className="vlc-video-reveal vlc-center-video flex w-full max-w-[220px] justify-center">
+                <FreeIntroVideoCard video={introVideo} variant="portrait" />
               </div>
               <GuideTeaserCard
                 side="right"
+                isHindi={isHindi}
                 image={media['vlc-guide:steps']?.imageUrl}
                 title={isHindi ? (media['vlc-guide:steps']?.hindiTitle || 'Step-by-Step Guide') : (media['vlc-guide:steps']?.title || 'Step-by-Step Guide')}
                 description={isHindi ? (media['vlc-guide:steps']?.hindiDescription || 'आवेदन की पूरी प्रक्रिया आसान भाषा में') : (media['vlc-guide:steps']?.description || 'Understand the complete application process')}
