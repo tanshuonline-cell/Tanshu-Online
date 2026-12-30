@@ -21,6 +21,7 @@ export const Footer: React.FC<Props> = ({ onNavigate }) => {
               {/* Slightly larger circular profile photo using exact original image */}
               <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-blue-500/60 shadow-md shrink-0 bg-slate-900">
                 <img
+                  data-visual-editor-key="brand.footer.image"
                   src={media['brand.footer']?.imageUrl || TANSHU_PROFILE_PHOTO}
                   alt="Tanshu Online Founder & Trainer"
                   className="w-full h-full object-cover object-center"
@@ -30,7 +31,7 @@ export const Footer: React.FC<Props> = ({ onNavigate }) => {
               </div>
 
               <div>
-                <div className="flex items-center gap-2">{media['brand.footer-logo']?.imageUrl && <img src={media['brand.footer-logo'].imageUrl} alt="TANSHU ONLINE brand symbol" className="h-7 w-7 shrink-0 object-contain" />}<span className="text-base font-black tracking-tight text-white">TANSHU</span><span className="-ml-2 text-base font-black tracking-tight text-blue-500">ONLINE</span></div>
+                <div className="flex items-center gap-2">{media['brand.footer-logo']?.imageUrl && <img data-visual-editor-key="brand.footer-logo.image" src={media['brand.footer-logo'].imageUrl} alt="TANSHU ONLINE brand symbol" className="h-7 w-7 shrink-0 object-contain" />}<span className="text-base font-black tracking-tight text-white">TANSHU</span><span className="-ml-2 text-base font-black tracking-tight text-blue-500">ONLINE</span></div>
                 <p className="text-[11px] text-slate-400 font-medium mt-0.5">
                   {isHindi ? 'डिजिटल सार्वजनिक सेवाएँ और प्रशिक्षण' : 'Digital Public Services & Training'}
                 </p>
