@@ -2,12 +2,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Eye, MousePointer2, Save, Rocket, RefreshCw, Monitor, Smartphone, Image as ImageIcon, ExternalLink, ShieldCheck } from 'lucide-react';
 
 type HeroMedia = { imageUrl?: string; [key: string]: unknown };
-type MediaResponse = { success?: boolean; assets?: Record<string, { draft?: HeroMedia; published?: HeroMedia } | HeroMedia>; error?: string };
+type MediaAsset = { draft?: HeroMedia | null; published?: HeroMedia | null };
+type MediaResponse = { success?: boolean; assets?: Record<string, MediaAsset | HeroMedia>; error?: string };
 
 const DEFAULT_HERO = 'https://i.ibb.co/GfvxN8Dm/Tanshu-Online-Digital-Studio-Hero.jpg';
 
 export const LiveWebsiteVisualEditor: React.FC = () => {
   const frameRef = useRef<HTMLIFrameElement>(null);
+  const selectionCleanupRef = useRef<(() => void) | null>(null);
   const [heroImage, setHeroImage] = useState(DEFAULT_HERO);
   const [heroMedia, setHeroMedia] = useState<HeroMedia>({ imageUrl: DEFAULT_HERO });
   const [selected, setSelected] = useState<'homepage.hero.image' | null>(null);
@@ -25,8 +27,9 @@ export const LiveWebsiteVisualEditor: React.FC = () => {
       const data = await response.json() as MediaResponse;
       if (!response.ok || !data.success) throw new Error(data.error || 'Media settings लोड नहीं हो सकीं।');
       const asset = data.assets?.['homepage.hero'];
-      const draft = asset && 'draft' in asset ? asset.draft : asset as HeroMedia | undefined;
-      const published = asset && 'published' in asset ? asset.published : undefined;
+      const wrapped = Boolean(asset && ('draft' in asset || 'published' in asset));
+      const draft = wrapped ? (asset as MediaAsset).draft || undefined : asset as HeroMedia | undefined;
+      const published = wrapped ? (asset as MediaAsset).published || undefined : undefined;
       const source = draft?.imageUrl ? draft : published?.imageUrl ? published : { imageUrl: DEFAULT_HERO };
       const value = source.imageUrl || DEFAULT_HERO;
       setHeroMedia(source);
@@ -66,8 +69,10 @@ export const LiveWebsiteVisualEditor: React.FC = () => {
   useEffect(() => {
     const frame = frameRef.current;
     if (!frame) return;
-    frame.addEventListener('load', attachSelection);
-    return () => frame.removeEventListener('load', attachSelection);
+    const onLoad = () => { selectionCleanupRef.current?.(); selectionCleanupRef.current = attachSelection() || null; };
+    frame.addEventListener('load', onLoad);
+    if (frame.contentDocument?.readyState === 'complete') onLoad();
+    return () => { frame.removeEventListener('load', onLoad); selectionCleanupRef.current?.(); selectionCleanupRef.current = null; };
   }, [attachSelection]);
 
   const save = async (action: 'draft' | 'publish') => {
@@ -124,7 +129,7 @@ export const LiveWebsiteVisualEditor: React.FC = () => {
         <div className="flex items-center justify-between gap-2 border-b border-slate-800 px-3 py-2"><span className="text-[10px] font-black tracking-widest text-slate-400">CUSTOMER WEBSITE CANVAS</span><a href="/" target="_blank" rel="noreferrer" className="text-[10px] font-bold text-cyan-300">Open website <ExternalLink className="ml-1 inline h-3 w-3"/></a></div>
         <div className="flex justify-center overflow-auto bg-slate-900 p-2 sm:p-4">
           <div className={`h-[68vh] min-h-[520px] overflow-hidden rounded-lg border border-slate-700 bg-white shadow-2xl transition-all ${viewport==='mobile'?'w-[390px] max-w-full':'w-full'}`}>
-            <iframe ref={frameRef} title="Live customer website visual editor canvas" src={frameUrl} onLoad={attachSelection} className="h-full w-full border-0" />
+            <iframe ref={frameRef} title="Live customer website visual editor canvas" src={frameUrl} className="h-full w-full border-0" />
           </div>
         </div>
       </section>
