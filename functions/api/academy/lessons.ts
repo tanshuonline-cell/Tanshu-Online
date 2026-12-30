@@ -37,12 +37,12 @@ function validYouTubeUrl(raw: string) {
   try {
     const url = new URL(raw);
     if (url.protocol !== 'https:') return false;
-    const host = url.hostname.replace(/^www\\./, '').toLowerCase();
+    const host = url.hostname.replace(/^www\./, '').toLowerCase();
     let id = '';
     if (host === 'youtu.be') id = url.pathname.split('/').filter(Boolean)[0] || '';
     else if (['youtube.com', 'm.youtube.com', 'music.youtube.com'].includes(host)) {
       if (url.pathname === '/watch') id = url.searchParams.get('v') || '';
-      else if (/^\\/(embed|shorts)\\//.test(url.pathname)) id = url.pathname.split('/')[2] || '';
+      else if (/^\/(embed|shorts)\//.test(url.pathname)) id = url.pathname.split('/')[2] || '';
     }
     return /^[A-Za-z0-9_-]{11}$/.test(id);
   } catch { return false; }
@@ -51,7 +51,7 @@ function validGoogleDriveVideoUrl(raw: string) {
   try {
     const url = new URL(raw);
     if (url.protocol !== 'https:' || url.hostname.toLowerCase() !== 'drive.google.com') return false;
-    const id = url.pathname.match(/^\\/file\\/d\\/([A-Za-z0-9_-]{10,200})(?:\\/|$)/)?.[1]
+    const id = url.pathname.match(/^\/file\/d\/([A-Za-z0-9_-]{10,200})(?:\/|$)/)?.[1]
       || (['/open', '/uc'].includes(url.pathname) ? url.searchParams.get('id') || '' : '');
     return /^[A-Za-z0-9_-]{10,200}$/.test(id);
   } catch { return false; }
