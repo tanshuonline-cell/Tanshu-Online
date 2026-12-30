@@ -225,42 +225,46 @@ export const DocumentLibraryRoute: React.FC<DocumentLibraryRouteProps> = ({ vide
       </section>
 
       {relatedVideos.length > 0 && (
-        <section data-document-reveal className="doc-library-reveal mt-8 overflow-hidden rounded-2xl border border-amber-200 bg-gradient-to-r from-slate-950 via-[#17213b] to-[#251b36] p-3.5 shadow-lg shadow-slate-900/10 sm:p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-[8px] font-black tracking-[.16em] text-amber-300">{hi ? 'TANSHU ONLINE · PRACTICAL VIDEO' : 'TANSHU ONLINE · PRACTICAL VIDEO'}</p>
-              <h2 className="mt-1 text-base font-extrabold leading-tight text-white sm:text-lg">{hi ? 'पूरी प्रक्रिया वीडियो में देखें' : 'See the Complete Process in a Practical Video'}</h2>
+        <section data-document-reveal className="doc-library-reveal mt-8 overflow-hidden rounded-2xl border border-amber-200/25 bg-gradient-to-br from-[#0c1428] via-[#17213b] to-[#21152f] p-4 shadow-[0_18px_45px_-28px_rgba(15,23,42,.9)] sm:p-6">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-3">
+            <div>
+              <p className="mb-1 text-[9px] font-black uppercase tracking-[.2em] text-amber-300">TANSHU ONLINE · PRACTICAL VIDEO LEARNING</p>
+              <h2 className="inline-flex rounded-lg border border-amber-300/40 bg-gradient-to-r from-[#4b1d39]/80 via-[#39243b]/90 to-[#57351f]/75 px-3 py-2 text-lg font-black text-amber-100 shadow-[0_9px_26px_-16px_rgba(245,190,75,.45)] sm:text-xl">{hi ? 'पूरी प्रक्रिया प्रैक्टिकल वीडियो में देखें' : 'Learn the Complete Process with Practical Videos'}</h2>
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-amber-300/30 bg-amber-300/10 px-2.5 py-1 text-[9px] font-bold text-amber-100"><Play className="h-3 w-3 fill-current"/>{hi ? 'लाइव डेमो · स्टेप-बाय-स्टेप' : 'Live demo · Step by step'}</span>
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-amber-300/30 bg-amber-300/10 px-3 py-1.5 text-[9px] font-bold text-amber-100"><Play className="h-3 w-3 fill-current"/>{hi ? 'लाइव डेमो · स्टेप-बाय-स्टेप' : 'Live demo · Step by step'}</span>
           </div>
-          <p className="mt-1.5 max-w-3xl text-[10px] leading-5 text-slate-300 sm:text-[11px]">
+          <p className="mb-5 max-w-3xl text-xs font-semibold leading-6 text-sky-100 sm:text-sm">
             {hi
-              ? 'लाइव आवेदन, जरूरी दस्तावेज़ और पूरा प्रैक्टिकल तरीका स्क्रीन पर देखकर समझें।'
-              : 'Understand the live application, required documents and complete practical process on screen.'}
+              ? 'लाइव आवेदन, जरूरी दस्तावेज़, स्क्रीन पर प्रैक्टिकल डेमो और पूरी प्रक्रिया को एक-एक स्टेप में समझें।'
+              : 'See the live application, required documents, on-screen practical demonstration and the complete process explained step by step.'}
           </p>
-          <div className={`mt-3 grid gap-2.5 ${relatedVideos.length > 1 ? 'sm:grid-cols-2' : 'sm:grid-cols-1'}`}>
-            {relatedVideos.map(video => {
+          <div className={`grid gap-4 sm:gap-5 ${relatedVideos.length > 1 ? 'sm:grid-cols-2' : 'sm:grid-cols-1'}`}>
+            {relatedVideos.map((video, index) => {
               const displayTitle = hi && video.hindiTitle ? video.hindiTitle : video.title;
               const price = Number(video.price || 0);
               const originalPrice = Number((video as any).originalPrice || 0);
               const discountPercent = originalPrice > price ? Math.round((1 - price / originalPrice) * 100) : 0;
               return (
-                <button key={video.id} type="button" onClick={() => onSelectVideo(video)} aria-label={`${displayTitle} — ₹${price}, ${hi ? 'विवरण देखें और खरीदें' : 'View details and buy'}`} className="group flex min-w-0 items-center gap-2.5 rounded-xl border border-white/10 bg-white/[.07] p-2 text-left transition hover:border-amber-300/60 hover:bg-white/[.11] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300">
-                  <div className="relative h-[76px] w-[112px] shrink-0 overflow-hidden rounded-lg bg-slate-800 sm:h-[82px] sm:w-[124px]">
-                    <img src={video.thumbnailUrl || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=640&q=80'} alt={displayTitle} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"/>
-                    <span className="absolute bottom-1 right-1 inline-flex items-center gap-1 rounded bg-black/80 px-1.5 py-0.5 text-[8px] font-mono font-bold text-white"><Clock className="h-2.5 w-2.5"/>{video.duration || (hi ? 'वीडियो' : 'Video')}</span>
-                    <span className="absolute inset-0 grid place-items-center"><span className="grid h-7 w-7 place-items-center rounded-full border border-white/70 bg-slate-950/65 text-white shadow"><Play className="ml-0.5 h-3 w-3 fill-current"/></span></span>
+                <article key={video.id} className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-amber-100/20 bg-gradient-to-br from-[#1b2d4b] via-[#25213f] to-[#421f39] p-3.5 shadow-[0_16px_35px_-24px_rgba(0,0,0,.9)] transition duration-300 hover:-translate-y-1 hover:border-amber-200/70 hover:shadow-amber-950/30 sm:p-4" data-side={index % 2 === 0 ? 'left' : 'right'}>
+                  <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-amber-200/20 bg-slate-900">
+                    <img src={video.thumbnailUrl || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=960&q=80'} alt={displayTitle} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105"/>
+                    <span className="absolute left-2 top-2 rounded-full border border-amber-200/35 bg-slate-950/85 px-2.5 py-1 text-[8px] font-black tracking-wider text-amber-200">{hi ? 'प्रैक्टिकल वीडियो' : 'PRACTICAL VIDEO'} {index + 1}</span>
+                    <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-md bg-black/85 px-2 py-1 text-[10px] font-mono font-bold text-white"><Clock className="h-3 w-3"/>{video.duration || (hi ? 'वीडियो' : 'Video')}</span>
+                    <span className="absolute inset-0 grid place-items-center"><span className="grid h-11 w-11 place-items-center rounded-full border border-white/70 bg-slate-950/65 text-white shadow-lg transition group-hover:scale-110"><Play className="ml-0.5 h-5 w-5 fill-current"/></span></span>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="line-clamp-2 text-[11px] font-extrabold leading-snug text-white transition-colors group-hover:text-amber-200 sm:text-xs">{displayTitle}</h3>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="text-sm font-black text-amber-300">₹{price}</span>
-                      {originalPrice > price && <span className="text-[9px] text-slate-400 line-through">₹{originalPrice}</span>}
-                      {discountPercent > 0 && <span className="rounded bg-emerald-400/15 px-1.5 py-0.5 text-[8px] font-extrabold text-emerald-300">{discountPercent}% OFF</span>}
-                    </div>
-                    <span className="mt-1.5 inline-flex items-center gap-1 text-[9px] font-extrabold text-amber-200">{hi ? 'वीडियो विवरण देखें' : 'View video details'} <ArrowUpRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"/></span>
+                  <h3 className="mt-4 min-h-[3.25rem] text-base font-black leading-6 text-amber-200 transition-colors group-hover:text-amber-100 sm:text-lg">{displayTitle}</h3>
+                  <p className="mt-2 text-xs font-semibold leading-6 text-sky-100">{hi ? 'इस वीडियो में वास्तविक प्रक्रिया, जरूरी जानकारी और हर स्टेप का प्रैक्टिकल तरीका देखें।' : 'Follow the real process, understand the required information and see each step demonstrated in practice.'}</p>
+                  <ul className="mt-3 space-y-2 text-xs font-medium leading-5 text-slate-100">
+                    <li className="flex items-start gap-2"><span className="mt-0.5 text-amber-300">✓</span><span>{hi ? 'लाइव आवेदन और स्क्रीन पर पूरा डेमो' : 'Live application and complete on-screen demo'}</span></li>
+                    <li className="flex items-start gap-2"><span className="mt-0.5 text-amber-300">✓</span><span>{hi ? 'जरूरी दस्तावेज़ और स्टेप-बाय-स्टेप जानकारी' : 'Required documents and step-by-step guidance'}</span></li>
+                  </ul>
+                  <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-white/10 pt-3 mt-4">
+                    <span className="text-xl font-black text-amber-200">₹{price}</span>
+                    {originalPrice > price && <span className="text-xs font-semibold text-slate-300 line-through">₹{originalPrice}</span>}
+                    {discountPercent > 0 && <span className="rounded-md border border-emerald-300/25 bg-emerald-300/10 px-2 py-1 text-[9px] font-black text-emerald-200">{discountPercent}% OFF</span>}
                   </div>
-                </button>
+                  <button type="button" onClick={() => onSelectVideo(video)} aria-label={`${displayTitle} — ₹${price}, ${hi ? 'विवरण देखें और खरीदें' : 'View details and buy'}`} className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-amber-200/35 bg-gradient-to-r from-amber-300/15 to-orange-300/10 px-3 py-3 text-xs font-black text-amber-100 transition-all duration-300 hover:gap-3 hover:border-amber-200/70 hover:bg-amber-200/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300">{hi ? 'वीडियो विवरण देखें और खरीदें' : 'View Video Details & Buy'} <ArrowUpRight className="h-4 w-4"/></button>
+                </article>
               );
             })}
           </div>
