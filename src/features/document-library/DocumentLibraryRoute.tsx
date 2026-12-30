@@ -284,7 +284,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
                 <button type="button" onClick={()=>{pendingCustomerQuestionScrollRef.current=true;setTopicSelectionVersion(version=>version+1);setSelectedId(topic.id);setUnlockedGuide(null);setShowAllCustomerQuestions(false);}} className="inline-flex min-h-[46px] flex-col items-center justify-center rounded-xl border border-sky-200 bg-gradient-to-b from-sky-50 to-white px-1 py-2 text-center text-[9px] font-black leading-tight text-sky-800 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-sky-300"><MessageCircle size={15}/><span className="mt-1">{hi?'आपका सवाल':'Your questions'}</span></button>
               </div>
             </div>
-          </article>)}}
+          </article>)}
         </div>
       </section>
 
