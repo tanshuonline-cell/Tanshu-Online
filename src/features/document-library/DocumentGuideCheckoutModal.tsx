@@ -18,6 +18,7 @@ export const DocumentGuideCheckoutModal: React.FC<Props> = ({ guideId, guideTitl
   const [email, setEmail] = useState('');
   const [terms, setTerms] = useState(false);
   const [refund, setRefund] = useState(false);
+  const [informationalPurpose, setInformationalPurpose] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -61,10 +62,10 @@ export const DocumentGuideCheckoutModal: React.FC<Props> = ({ guideId, guideTitl
 
   const startPurchase = async (event: React.FormEvent) => {
     event.preventDefault(); setError('');
-    if (!name.trim() || validPhone.length !== 10 || !terms || !refund) { setError('नाम, सही 10-digit मोबाइल और दोनों policies स्वीकार करना जरूरी है।'); return; }
+    if (!name.trim() || validPhone.length !== 10 || !terms || !refund || !informationalPurpose) { setError('नाम, सही 10-digit मोबाइल और तीनों सहमतियाँ स्वीकार करना जरूरी है।'); return; }
     setBusy(true); setMessage('पहले पुराने payment attempts जाँचे जा रहे हैं…');
     try {
-      const response = await fetch('/api/document-guide/create-order', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ guideId, customerName: name.trim(), customerPhone: validPhone, customerEmail: email.trim() || undefined, informationalPurposeAccepted: true, termsAccepted: terms, refundPolicyAccepted: refund }) });
+      const response = await fetch('/api/document-guide/create-order', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ guideId, customerName: name.trim(), customerPhone: validPhone, customerEmail: email.trim() || undefined, informationalPurposeAccepted: informationalPurpose, termsAccepted: terms, refundPolicyAccepted: refund }) });
       const data = await response.json();
       if (!response.ok || !data.success) {
         if (data.recoveryRequired || data.alreadyPurchased) { setTab('restore'); await findOrders(); }
@@ -151,6 +152,8 @@ export const DocumentGuideCheckoutModal: React.FC<Props> = ({ guideId, guideTitl
               <label className="flex cursor-pointer items-center gap-2.5 text-xs leading-5 text-slate-700"><input type="checkbox" checked={terms} onChange={e=>setTerms(e.target.checked)} className="h-4 w-4 shrink-0 accent-slate-900"/><span>I agree to the <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-bold text-blue-700 underline underline-offset-2">Terms &amp; Conditions <ExternalLink size={12}/></a></span></label>
               <div className="border-t border-slate-100"/>
               <label className="flex cursor-pointer items-center gap-2.5 text-xs leading-5 text-slate-700"><input type="checkbox" checked={refund} onChange={e=>setRefund(e.target.checked)} className="h-4 w-4 shrink-0 accent-slate-900"/><span>I agree to the <a href="/refund-policy" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-bold text-blue-700 underline underline-offset-2">Refund Policy <ExternalLink size={12}/></a></span></label>
+              <div className="border-t border-slate-100"/>
+              <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-5 text-slate-700"><input type="checkbox" checked={informationalPurpose} onChange={e=>setInformationalPurpose(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-slate-900"/><span>I understand this is an informational learning guide only, not a government service or official document, and payment does not guarantee any government approval.</span></label>
             </div>
             <button disabled={busy} type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl bg-rose-700 px-4 py-3 text-sm font-black text-white disabled:opacity-60"><CreditCard size={16}/> Pay ₹{amount} securely</button>
           </form> : <div className="space-y-3"><button type="button" disabled={busy} onClick={findOrders} className="w-full rounded-xl bg-slate-950 px-4 py-3 text-sm font-black text-white disabled:opacity-60">Find my payment attempts</button>
