@@ -17,7 +17,7 @@ const resolveDocumentImageUrl = (raw?: string) => {
   if (!raw) return '';
   try { const url = new URL(raw); if (url.hostname === 'drive.google.com' || url.hostname === 'docs.google.com') { const id = url.pathname.split('/').filter(Boolean)[2] || url.searchParams.get('id'); if (id) return 'https://drive.google.com/uc?export=view&id=' + encodeURIComponent(id); } } catch {}
   return raw;
-  }, []);
+
 
 export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo }) => {
   const { isHindi, setLanguage } = useLanguage();
@@ -46,7 +46,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
       else setUnlockedGuide(current => current?.id === id ? null : current);
     } catch { setUnlockedGuide(current => current?.id === id ? null : current); }
     finally { setLoadingGuide(false); }
-  };
+  }, []);
 
   useEffect(() => { void loadProtectedGuide(selectedId); }, [selectedId, loadProtectedGuide]);
   useEffect(() => {
