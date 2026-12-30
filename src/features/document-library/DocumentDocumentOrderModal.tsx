@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { AlertCircle, CheckCircle2, CreditCard, MessageCircle, RefreshCw, X } from 'lucide-react';
 
 type Props = {
@@ -27,12 +27,12 @@ export const DocumentDocumentOrderModal: React.FC<Props> = ({ guideId, guideTitl
   const [error, setError] = useState('');
   const [paid, setPaid] = useState(false);
   const [whatsappUrl, setWhatsappUrl] = useState('');
-  const whatsappWindow = useRef<Window | null>(null);
   const validPhone = phone.replace(/\D/g, '').slice(-10);
 
   const openWhatsApp = (url: string) => {
     setWhatsappUrl(url);
-    if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.location.href = url;
+    // Navigate the current tab only after server-side Cashfree verification; no blank WhatsApp tab.
+    window.location.assign(url);
     setPaid(true);
     setMessage('Payment verified. WhatsApp में आपका order message तैयार है।');
   };
@@ -51,13 +51,13 @@ export const DocumentDocumentOrderModal: React.FC<Props> = ({ guideId, guideTitl
   const launchCashfree = (sessionId: string, id: string, environment: 'PRODUCTION' | 'SANDBOX') => {
     const start = async () => {
       const sdk = (window as any).Cashfree?.({ mode: environment === 'PRODUCTION' ? 'production' : 'sandbox' });
-      if (!sdk) { if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.close(); setBusy(false); setError('Cashfree checkout load नहीं हुआ। Order सुरक्षित है; Restore Payment से जाँचें।'); return; }
+      if (!sdk) { setBusy(false); setError('Cashfree checkout load नहीं हुआ। Order सुरक्षित है; Restore Payment से जाँचें।'); return; }
       try {
         // Popup checkout keeps this page alive so its promise can trigger server verification
         // and then navigate the user-gesture-reserved tab to WhatsApp.
         const result = await sdk.checkout({ paymentSessionId: sessionId, redirectTarget: '_modal' });
         if (result?.redirect) {
-          if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.close();
+          
           setBusy(false);
           setError('Cashfree ने सुरक्षित redirect fallback लिया है। वापस आने पर इसी order को Restore Payment से जाँचें; दोबारा भुगतान न करें।');
           return;
@@ -70,7 +70,7 @@ export const DocumentDocumentOrderModal: React.FC<Props> = ({ guideId, guideTitl
         // once before showing recovery, and never unlock WhatsApp from the browser result.
         try { await verifyAndContinue(id); }
         catch (verifyError: any) {
-          if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.close();
+          
           setError(verifyError?.message || e?.message || 'Payment verification pending है। Restore Payment से दोबारा जाँचें।');
         }
       } finally { setBusy(false); }
@@ -80,11 +80,11 @@ export const DocumentDocumentOrderModal: React.FC<Props> = ({ guideId, guideTitl
     if ((window as any).Cashfree) { void start(); return; }
     if (!script) {
       script = document.createElement('script'); script.id = idScript; script.src = 'https://sdk.cashfree.com/js/v3/cashfree.js';
-      script.onload = () => { void start(); }; script.onerror = () => { if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.close(); setBusy(false); setError('Cashfree SDK लोड नहीं हुआ। Restore Payment से order जाँचें।'); };
+      script.onload = () => { void start(); }; script.onerror = () => { setBusy(false); setError('Cashfree SDK लोड नहीं हुआ। Restore Payment से order जाँचें।'); };
       document.body.appendChild(script);
     } else {
       script.addEventListener('load', () => { void start(); }, { once: true });
-      script.addEventListener('error', () => { if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.close(); setBusy(false); setError('Cashfree SDK लोड नहीं हुआ।'); }, { once: true });
+      script.addEventListener('error', () => { setBusy(false); setError('Cashfree SDK लोड नहीं हुआ।'); }, { once: true });
     }
   };
 
@@ -94,7 +94,6 @@ export const DocumentDocumentOrderModal: React.FC<Props> = ({ guideId, guideTitl
       setError('नाम, 10-digit मोबाइल और सभी declarations स्वीकार करना जरूरी है।'); return;
     }
     // Reserve a user-gesture tab now; navigate it to WhatsApp only after server verification.
-    whatsappWindow.current = window.open('about:blank', '_blank');
     setBusy(true); setMessage('पुराने order और Cashfree payment status जाँचे जा रहे हैं…');
     try {
       const response = await fetch('/api/document-guide/document-create-order', {
@@ -109,7 +108,7 @@ export const DocumentDocumentOrderModal: React.FC<Props> = ({ guideId, guideTitl
       setMessage('Cashfree secure checkout खुल रहा है…');
       launchCashfree(data.paymentSessionId, data.orderId, data.environment === 'PRODUCTION' ? 'PRODUCTION' : 'SANDBOX');
     } catch (e: any) {
-      if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.close();
+      
       setBusy(false); setError(e?.message || 'Checkout शुरू नहीं हुआ।');
     }
   };
@@ -117,11 +116,10 @@ export const DocumentDocumentOrderModal: React.FC<Props> = ({ guideId, guideTitl
   const restorePayment = async () => {
     setError('');
     if (!orderId.trim() || name.trim().length < 2 || validPhone.length !== 10) { setError('Restore के लिए order reference, वही customer name और registered mobile number भरें।'); return; }
-    whatsappWindow.current = window.open('about:blank', '_blank');
     setBusy(true); setMessage('Cashfree से पुराने order का payment फिर verify हो रहा है…');
     try { await verifyAndContinue(orderId.trim(), true); }
     catch (e: any) {
-      if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.close();
+      
       setError(e?.message || 'Order restore नहीं हुआ।');
     } finally { setBusy(false); }
   };
