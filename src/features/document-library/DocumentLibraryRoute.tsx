@@ -118,25 +118,47 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
               {[hi?'दस्तावेज़ सूची':'Document list',hi?'जरूरी जाँच':'Key checks',hi?'आम गलतियाँ':'Common errors'].map((label,index)=><div key={index} className="rounded-xl border border-white/10 bg-white/5 px-2 py-3"><div className="text-lg font-black text-amber-200">0{index+1}</div><div className="mt-1 text-[9px] font-bold text-slate-200">{label}</div></div>)}
             </div>
           </div>
-          <div className="space-y-4 bg-gradient-to-b from-[#101a2d] to-[#0b1222] p-4 sm:p-6">
+          <div className="space-y-5 bg-gradient-to-b from-[#101a2d] to-[#0b1222] p-4 sm:p-6">
             {[
-              {en:'Understand the update requirements',hi:'अपडेट की जरूरत और नियम समझें',count:3},
-              {en:'Document-wise guidance and checklist',hi:'दस्तावेज़-वार जानकारी और चेकलिस्ट',count:4},
-              {en:'Important details to verify before applying',hi:'आवेदन से पहले जरूरी जानकारी की जाँच',count:3},
-              {en:'Common mistakes and helpful precautions',hi:'आम गलतियाँ और जरूरी सावधानियाँ',count:4},
-              {en:'Final preparation checklist',hi:'आवेदन से पहले अंतिम चेकलिस्ट',count:3}
-            ].map((section,index)=><article key={index} className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[.045] p-4 sm:p-5">
-              <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-amber-200/20 bg-amber-200/10 text-xs font-black text-amber-200">0{index+1}</span><div><h4 className="text-sm font-extrabold text-white">{hi?section.hi:section.en}</h4><p className="mt-1 text-[9px] font-semibold text-slate-400">{hi?'इस भाग में शामिल':'Included in this section'} · {section.count} {hi?'विषय':'topics'}</p></div></div><LockKeyhole size={15} className="shrink-0 text-amber-300"/></div>
-              <div aria-hidden="true" className="relative mt-4 space-y-2 overflow-hidden rounded-xl border border-white/5 bg-black/20 p-3">
-                {Array.from({length:section.count},(_,line)=><div key={line} className="flex items-center gap-2"><span className="h-2 w-2 shrink-0 rounded-full bg-amber-300/60"/><div className="h-2.5 rounded-full bg-slate-300/20 blur-[3px]" style={{width:line===section.count-1?'48%':line%2===0?'91%':'76%'}}/></div>)}
-                <div className="absolute inset-0 bg-slate-950/25 backdrop-blur-[5px]"/>
-                <span className="absolute right-3 top-3 rounded-full border border-amber-200/20 bg-slate-950/80 px-2 py-1 text-[8px] font-black tracking-wider text-amber-200">{hi?'भुगतान के बाद खुलेगा':'LOCKED CONTENT'}</span>
+              {en:'A4 DOCUMENT PAGE · 01',hi:'A4 दस्तावेज़ पेज · 01',side:'left'},
+              {en:'A4 DOCUMENT PAGE · 02',hi:'A4 दस्तावेज़ पेज · 02',side:'right'},
+              {en:'A4 DOCUMENT PAGE · 03',hi:'A4 दस्तावेज़ पेज · 03',side:'left'},
+              {en:'A4 DOCUMENT PAGE · 04',hi:'A4 दस्तावेज़ पेज · 04',side:'right'},
+              {en:'A4 DOCUMENT PAGE · 05',hi:'A4 दस्तावेज़ पेज · 05',side:'left'}
+            ].map((page,index)=><article key={index} className="relative mx-auto w-full max-w-[760px] overflow-hidden rounded-2xl border border-amber-200/20 bg-[#18243a] p-3 shadow-[0_18px_45px_rgba(0,0,0,.28)] sm:p-5">
+              <div className="mb-3 flex items-center justify-between gap-2"><span className="text-[9px] font-black tracking-[.16em] text-amber-200">{hi?page.hi:page.en}</span><span className="rounded-full border border-amber-200/20 bg-black/20 px-2 py-1 text-[8px] font-bold text-slate-300">A4 · 210 × 297 mm</span></div>
+              <div className="relative mx-auto aspect-[210/297] w-full max-w-[510px] overflow-hidden rounded-sm bg-[#fffdf8] p-[5%] shadow-2xl">
+                <div aria-hidden="true" className="h-full w-full blur-[3.5px]">
+                  <div className="flex items-center justify-between border-b-2 border-slate-300 pb-[3%]"><div className="h-[2.2%] w-[38%] rounded bg-slate-700/80"/><div className="h-[2.2%] w-[20%] rounded bg-amber-500/70"/></div>
+                  <div className="mt-[5%] h-[3.5%] w-[72%] rounded bg-slate-800/80"/>
+                  <div className={`mt-[5%] grid h-[54%] grid-cols-2 gap-[4%] ${page.side==='right'?'direction-rtl':''}`}>
+                    <div className={`flex flex-col gap-[4%] ${page.side==='right'?'order-2':''}`}>
+                      <div className="h-[66%] rounded border border-slate-300 bg-gradient-to-br from-slate-200 via-slate-100 to-amber-100 p-[4%]"><div className="h-full rounded border border-dashed border-slate-400/70 bg-slate-300/40"/></div>
+                      <div className="h-[7%] w-[82%] rounded bg-slate-400/70"/>
+                      <div className="h-[7%] w-[64%] rounded bg-slate-300"/>
+                    </div>
+                    <div className={`flex flex-col gap-[4%] ${page.side==='right'?'order-1':''}`}>
+                      <div className="h-[8%] w-[88%] rounded bg-slate-600/80"/>
+                      <div className="h-[5%] w-full rounded bg-slate-300"/>
+                      <div className="h-[5%] w-[94%] rounded bg-slate-300"/>
+                      <div className="h-[5%] w-[78%] rounded bg-slate-300"/>
+                      <div className="mt-[5%] h-[8%] w-[72%] rounded bg-amber-400/70"/>
+                      <div className="h-[5%] w-full rounded bg-slate-300"/>
+                      <div className="h-[5%] w-[88%] rounded bg-slate-300"/>
+                      <div className="h-[5%] w-[68%] rounded bg-slate-300"/>
+                    </div>
+                  </div>
+                  <div className="mt-[5%] space-y-[2.5%]"><div className="h-[1.2%] w-full rounded bg-slate-300"/><div className="h-[1.2%] w-[92%] rounded bg-slate-300"/><div className="h-[1.2%] w-[84%] rounded bg-slate-300"/></div>
+                  <div className="mt-[5%] flex justify-between border-t border-slate-300 pt-[3%]"><div className="h-[2%] w-[28%] rounded bg-slate-400"/><div className="h-[2%] w-[18%] rounded bg-slate-400"/></div>
+                </div>
+                <div className="absolute inset-0 grid place-items-center bg-slate-950/10 backdrop-blur-[2px]"><span className="rounded-full border border-amber-500/50 bg-slate-950/85 px-3 py-2 text-[9px] font-black tracking-wider text-amber-200 shadow-xl"><LockKeyhole size={12} className="mr-1 inline"/>{hi?'भुगतान के बाद साफ़ दिखेगा':'LOCKED · UNLOCK AFTER PAYMENT'}</span></div>
               </div>
+              <p className="mt-3 text-center text-[9px] font-semibold text-slate-400">{hi?'बाईं-दाईं तरफ फोटो और जानकारी वाला A4 लेआउट · केवल सुरक्षित नमूना':'Alternating photo-and-guidance A4 layout · safe illustrative preview only'}</p>
             </article>)}
             <div className="rounded-2xl border border-amber-200/25 bg-gradient-to-r from-amber-200/10 to-rose-200/10 p-4 text-center sm:p-6">
               <div className="mx-auto grid h-11 w-11 place-items-center rounded-full border border-amber-200/30 bg-amber-200/10 text-amber-200"><ShieldCheck size={21}/></div>
               <h4 className="mt-3 text-lg font-black text-white">{hi?'अपनी पूरी गाइड अभी अनलॉक करें':'Unlock your complete guide'}</h4>
-              <p className="mx-auto mt-2 max-w-xl text-[11px] leading-6 text-slate-300">{hi?'भुगतान से पहले केवल सुरक्षित प्रीव्यू उपलब्ध है। भुगतान सत्यापित होते ही पूरी गाइड इसी पेज पर खुल जाएगी।':'Only a safe preview is available before payment. Once payment is verified, the complete guide will open right here.'}</p>
+              <p className="mx-auto mt-2 max-w-xl text-[11px] leading-6 text-slate-300">{hi?'भुगतान से पहले केवल सुरक्षित A4 नमूना लेआउट दिखता है। असली दस्तावेज़ फोटो और पूरी जानकारी भुगतान सत्यापित होने के बाद ही खुलेंगे।':'Before payment, you see only safe A4 layout mockups. The real document photos and complete guidance are delivered only after payment is verified.'}</p>
               <div className="mt-3 text-3xl font-black text-amber-300">₹{GUIDE_PRICES[selectedId]} <span className="text-[10px] font-bold text-slate-300">{hi?'एक बार · हमेशा के लिए':'one-time · lifetime access'}</span></div>
               <button type="button" onClick={()=>setCheckoutOpen(true)} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-400 px-5 py-4 text-sm font-black text-slate-950 shadow-[0_10px_30px_rgba(251,191,36,.18)] transition hover:brightness-105 sm:w-auto"><LockKeyhole size={17}/>{hi?'अभी Pay Now करें':'Pay Now · Unlock Full Guide'} · ₹{GUIDE_PRICES[selectedId]}</button>
               <p className="mt-3 text-[9px] leading-5 text-slate-400">{hi?'सफल और सत्यापित भुगतान के बाद Tanshu Online की PDF रसीद मिलेगी। पहले खरीदी गाइड के लिए Restore Payment चुनें।':'A Tanshu Online PDF receipt is provided after verified payment. Choose Restore Payment if you have already purchased this guide.'}</p>
