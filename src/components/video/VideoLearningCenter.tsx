@@ -17,7 +17,7 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:stri
   <button type="button" onClick={onClick} disabled={!onClick} aria-label={onClick ? `${title} — ${actionLabel || 'Open now'}` : title} title={onClick ? (actionLabel || 'Open now') : title} data-vlc-video-reveal className={`vlc-video-reveal vlc-guide-card vlc-guide-card-${side} group relative mx-auto block w-full max-w-[280px] aspect-[9/16] overflow-hidden rounded-[1.4rem] border p-2.5 sm:p-3 text-left shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 hover:-translate-y-2 hover:scale-[1.025] ${side==='left'?'border-amber-300/70 bg-gradient-to-br from-[#fff8e7] via-[#fffdf7] to-[#f8e7d1] hover:border-amber-200 hover:shadow-[0_16px_38px_rgba(217,119,6,.25)] sm:rotate-[-1deg]':'border-cyan-300/45 bg-gradient-to-br from-[#101b3b] via-[#11152e] to-[#29142f] hover:border-fuchsia-300/80 hover:shadow-[0_16px_38px_rgba(34,211,238,.2)] sm:rotate-[1deg]'}`}>
     <div aria-hidden="true" className={`pointer-events-none absolute inset-2 rounded-[1.05rem] border ${side==='left'?'border-amber-200/50':'border-cyan-100/20'}`} />
     {image ? <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/> : <div className={`absolute inset-0 ${side==='left'?'bg-gradient-to-br from-amber-100 via-white to-rose-100':'bg-gradient-to-br from-blue-950 via-slate-900 to-fuchsia-950'}`}/>}
-    <div aria-hidden="true" className={`absolute inset-0 ${side==='left'?'bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-slate-950/5':'bg-gradient-to-t from-slate-950/95 via-slate-950/35 to-slate-950/10'}`}/>
+    <div aria-hidden="true" className={`absolute inset-0 ${side==='left'?'bg-gradient-to-t from-slate-950/95 via-slate-900/55 to-slate-950/25':'bg-gradient-to-t from-slate-950/95 via-slate-950/40 to-slate-950/15'}`}/>
     <div className="relative z-[1] flex h-full flex-col items-center justify-center px-2 pb-3 pt-2 text-center sm:px-3">
       <span className={`mb-4 grid h-12 w-12 place-items-center rounded-full border ${side==='left'?'border-amber-200/80 bg-amber-300/10 text-amber-200':'border-cyan-200/70 bg-cyan-300/10 text-cyan-100'} shadow-lg backdrop-blur-sm`}><Play className="h-5 w-5"/></span>
       <span className={`mb-3 text-[9px] font-black tracking-[.16em] ${side==='left'?'text-amber-200':'text-amber-200'}`}>{side==='left'?'DOCUMENT GUIDE · OPEN NOW':'STEP-BY-STEP · COMING SOON'}</span>
@@ -124,10 +124,10 @@ export const VideoLearningCenter: React.FC<Props> = ({
 .vlc-guide-card::before { content:""; position:absolute; inset:-3px; z-index:-1; border-radius:inherit; background:linear-gradient(135deg,rgba(34,211,238,.55),transparent 42%,rgba(217,70,239,.42)); filter:blur(9px); opacity:.35; transition:opacity .4s ease; }
 @keyframes vlc-guide-sway { 0%,100% { translate:0 0; } 50% { translate:3px 0; } }
 .vlc-guide-card { animation:vlc-guide-sway 6.2s ease-in-out infinite; }\n.vlc-guide-card.vlc-video-reveal { transition-delay: 0ms; }\n@media (min-width:640px) { .vlc-guide-card-left, .vlc-guide-card-right { max-width:280px; min-height:300px; } }
-.vlc-guide-card-right { animation-delay:-3.1s; }
+.vlc-guide-card-right { animation-delay:-3.1s; }\n/* Two subtle animated bridges connect the three equal portrait cards. */\n.vlc-connector { display:none; position:absolute; z-index:0; top:50%; height:2px; overflow:visible; border-radius:999px; background:linear-gradient(90deg,rgba(251,191,36,.08),rgba(103,232,249,.9),rgba(192,132,252,.75),rgba(251,191,36,.08)); background-size:200% 100%; box-shadow:0 0 9px rgba(103,232,249,.28),0 0 18px rgba(192,132,252,.16); animation:vlc-connector-flow 3.8s ease-in-out infinite; pointer-events:none; }\n.vlc-connector-left { left:calc(33.333% - 52px); width:104px; }\n.vlc-connector-right { left:calc(66.666% - 52px); width:104px; animation-delay:-1.9s; }\n.vlc-connector span { position:absolute; top:50%; left:0; width:7px; height:7px; margin-top:-3.5px; border-radius:50%; background:#fde68a; box-shadow:0 0 8px 2px rgba(103,232,249,.65),0 0 16px rgba(192,132,252,.4); animation:vlc-connector-pulse 3.8s ease-in-out infinite; }\n.vlc-connector-right span { animation-delay:-1.9s; }\n@keyframes vlc-connector-flow { 0%,100% { opacity:.28; background-position:0% 50%; } 50% { opacity:.95; background-position:100% 50%; } }\n@keyframes vlc-connector-pulse { 0% { left:0; opacity:0; transform:scale(.7); } 12% { opacity:1; } 88% { opacity:1; } 100% { left:calc(100% - 7px); opacity:0; transform:scale(1.15); } }\n@media (min-width:1024px) { .vlc-connector { display:block; } }
 .vlc-guide-card:hover { animation-play-state:paused; }
 .vlc-guide-card:hover::before { opacity:.85; animation:vlc-web-glint 1.8s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .vlc-guide-card, .vlc-guide-card::before { transition:none; animation:none; translate:none; } }
+@media (prefers-reduced-motion: reduce) { .vlc-guide-card, .vlc-guide-card::before, .vlc-connector, .vlc-connector span { transition:none; animation:none; translate:none; } .vlc-connector { opacity:.45; } }
 @media (prefers-reduced-motion: reduce) { .future-tool-glow::before, .video39-active-glow::before, .future-tool-glow::after, .video39-active-glow::after { animation: none; } }
       `}</style>
         {introVideo?.isActive && introVideo?.youtubeUrl && (
@@ -137,7 +137,9 @@ export const VideoLearningCenter: React.FC<Props> = ({
               <div className="vlc-web-corner vlc-web-right" />
               <div className="absolute inset-x-1/4 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/40 to-transparent" />
             </div>
-            <div className="relative grid grid-cols-1 items-center justify-items-center gap-4 sm:grid-cols-3 sm:gap-5">
+            <div className="vlc-showcase-grid relative grid grid-cols-1 items-center justify-items-center gap-4 sm:grid-cols-3 sm:gap-5">
+              <span aria-hidden="true" className="vlc-connector vlc-connector-left"><span /></span>
+              <span aria-hidden="true" className="vlc-connector vlc-connector-right"><span /></span>
               <GuideTeaserCard
                 side="left"
                 image={media['vlc-guide:documents']?.imageUrl}
