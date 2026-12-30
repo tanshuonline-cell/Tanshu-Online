@@ -98,7 +98,7 @@ export const MediaStudio: React.FC<{ initialCategory?: string; initialSection?: 
   useEffect(() => { setCategory(initialCategory); setQuery(''); setEditingKey(''); }, [initialCategory]);
   useEffect(() => { onCategoryChange?.(category); }, [category, onCategoryChange]);
   useEffect(() => {
-    if (!initialSection || category !== 'Academy') return;
+    if (!initialSection || category !== 'all') return;
     const timer = window.setTimeout(() => {
       const main = document.getElementById('admin-main-content');
       const target = document.getElementById(initialSection);
