@@ -318,7 +318,7 @@ export const MediaStudio: React.FC<{ initialCategory?: string; initialSection?: 
   const save = async (key:string, action:'draft'|'publish') => {
     const value = valueFor(key);
     if (key==='homepage.premium-guides' && value.videoUrl) { const videoPath=value.videoUrl.trim().split('?')[0].toLowerCase(); if (!value.videoUrl.trim().startsWith('https://') || (!videoPath.endsWith('.mp4') && !videoPath.endsWith('.webm'))) { setStatus('Video के लिए सीधे HTTPS .mp4 या .webm लिंक दें, या वीडियो URL खाली करें।'); return; } }
-    if (!value.imageUrl && !value.title && !value.hindiTitle && !value.videoUrl && !value.topics && !value.documentTopics && !value.items && !value.videos && !value.coursePrices && !value.comboPrices && value.allCoursesPrice == null) { setStatus('पहले कोई बदलाव करें।'); return; }
+    if (!value.imageUrl && !value.title && !value.hindiTitle && !value.videoUrl && !value.topics && !value.documentTopics && !value.items && !value.videos && !value.courses && !value.coursePrices && !value.comboPrices && value.allCoursesPrice == null) { setStatus('पहले कोई बदलाव करें।'); return; }
     setBusyKey(key); setSavedActions(prev => ({ ...prev, [key]: '' })); setStatus(action==='publish'?'Live प्रकाशित हो रहा है…':'Preview draft सेव हो रहा है…');
     try {
       const response = await fetch('/api/site-media',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,value,action})});
