@@ -3,7 +3,7 @@ import { Play, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 type Intro = {title:string;description?:string;youtubeUrl:string;thumbnailUrl?:string;duration?:string;isActive:boolean};
 type CardVariant = 'portrait' | 'compact';
-const youtubeId=(url:string)=>{try{const u=new URL(url);const h=u.hostname.toLowerCase().replace(/^www\\./,'');const id=h==='youtu.be'?u.pathname.split('/').filter(Boolean)[0]:u.searchParams.get('v')||u.pathname.match(/\\/(?:embed|shorts|live)\\/([\\w-]{11})/)?.[1];return ['youtube.com','youtube-nocookie.com','youtu.be'].includes(h)&&id&&/^[\\w-]{11}$/.test(id)?id:null;}catch{return null;}};
+const youtubeId=(url:string)=>{try{const u=new URL(url);const h=u.hostname.toLowerCase().replace(/^www\./,'');const id=h==='youtu.be'?u.pathname.split('/').filter(Boolean)[0]:u.searchParams.get('v')||u.pathname.match(/\/(?:embed|shorts|live)\/([\w-]{11})/)?.[1];return ['youtube.com','youtube-nocookie.com','youtu.be'].includes(h)&&id&&/^[\w-]{11}$/.test(id)?id:null;}catch{return null;}};
 export const FreeIntroVideoCard:React.FC<{video:Intro;variant?:CardVariant}>=({video,variant='portrait'})=>{
   const [playing,setPlaying]=useState(false);
   const {isHindi}=useLanguage();
