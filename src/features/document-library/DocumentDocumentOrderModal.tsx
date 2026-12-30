@@ -49,25 +49,41 @@ export const DocumentDocumentOrderModal: React.FC<Props> = ({ guideId, guideTitl
   };
 
   const launchCashfree = (sessionId: string, id: string, environment: 'PRODUCTION' | 'SANDBOX') => {
-    const start = () => {
+    const start = async () => {
       const sdk = (window as any).Cashfree?.({ mode: environment === 'PRODUCTION' ? 'production' : 'sandbox' });
       if (!sdk) { if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.close(); setBusy(false); setError('Cashfree checkout load नहीं हुआ। Order सुरक्षित है; Restore Payment से जाँचें।'); return; }
-      sdk.checkout({ paymentSessionId: sessionId }).then(async (result: any) => {
-        if (result?.error) { if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.close(); setBusy(false); setError(result.error.message || 'Checkout बंद हुआ। Payment status restore से जाँचें।'); return; }
+      try {
+        // Popup checkout keeps this page alive so its promise can trigger server verification
+        // and then navigate the user-gesture-reserved tab to WhatsApp.
+        const result = await sdk.checkout({ paymentSessionId: sessionId, redirectTarget: '_modal' });
+        if (result?.redirect) {
+          if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.close();
+          setBusy(false);
+          setError('Cashfree ने सुरक्षित redirect fallback लिया है। वापस आने पर इसी order को Restore Payment से जाँचें; दोबारा भुगतान न करें।');
+          return;
+        }
+        // paymentDetails means an attempt completed, not necessarily a successful payment.
+        // Always ask our server to verify the exact order with Cashfree before WhatsApp.
+        await verifyAndContinue(id);
+      } catch (e: any) {
+        // A checkout error/close can race with a successful authorization; check Cashfree
+        // once before showing recovery, and never unlock WhatsApp from the browser result.
         try { await verifyAndContinue(id); }
-        catch (e: any) { if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.close(); setError(e?.message || 'Payment verification pending है। Restore Payment से दोबारा जाँचें।'); }
-        finally { setBusy(false); }
-      }).catch((e: any) => { if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.close(); setBusy(false); setError(e?.message || 'Cashfree checkout शुरू नहीं हो पाया।'); });
+        catch (verifyError: any) {
+          if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.close();
+          setError(verifyError?.message || e?.message || 'Payment verification pending है। Restore Payment से दोबारा जाँचें।');
+        }
+      } finally { setBusy(false); }
     };
     const idScript = 'cashfree-js-sdk-v3';
     let script = document.getElementById(idScript) as HTMLScriptElement | null;
-    if ((window as any).Cashfree) { start(); return; }
+    if ((window as any).Cashfree) { void start(); return; }
     if (!script) {
       script = document.createElement('script'); script.id = idScript; script.src = 'https://sdk.cashfree.com/js/v3/cashfree.js';
-      script.onload = start; script.onerror = () => { if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.close(); setBusy(false); setError('Cashfree SDK लोड नहीं हुआ। Restore Payment से order जाँचें।'); };
+      script.onload = () => { void start(); }; script.onerror = () => { if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.close(); setBusy(false); setError('Cashfree SDK लोड नहीं हुआ। Restore Payment से order जाँचें।'); };
       document.body.appendChild(script);
     } else {
-      script.addEventListener('load', start, { once: true });
+      script.addEventListener('load', () => { void start(); }, { once: true });
       script.addEventListener('error', () => { if (whatsappWindow.current && !whatsappWindow.current.closed) whatsappWindow.current.close(); setBusy(false); setError('Cashfree SDK लोड नहीं हुआ।'); }, { once: true });
     }
   };
