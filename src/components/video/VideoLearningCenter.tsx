@@ -14,14 +14,14 @@ interface Props {
 }
 
 const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description:string; actionLabel?:string; highlights?:string[]; showGuideLabel?:boolean; onClick?: () => void }> = ({ side, image, title, description, actionLabel, highlights, showGuideLabel, onClick }) => (
-  <button type="button" onClick={onClick} disabled={!onClick} aria-label={onClick ? `${title} — ${actionLabel || 'Open now'}` : title} title={onClick ? (actionLabel || 'Open now') : title} className={`vlc-guide-card vlc-guide-card-${side} text-left group relative mx-auto w-full overflow-visible rounded-[1.15rem] border ${side==='left'?'p-3 sm:p-4':'max-w-[200px] p-2'} shadow-[0_12px_32px_rgba(0,0,0,.35)] transition-all duration-500 hover:-translate-y-2 hover:scale-[1.025] ${side==='left'?'border-amber-300/70 bg-gradient-to-br from-[#fff8e7] via-[#fffdf7] to-[#f8e7d1] hover:border-amber-200 hover:shadow-[0_16px_38px_rgba(217,119,6,.25)] sm:rotate-[-2deg]':'border-cyan-300/45 bg-gradient-to-br from-[#101b3b] via-[#11152e] to-[#29142f] hover:border-fuchsia-300/80 hover:shadow-[0_16px_38px_rgba(34,211,238,.2)] sm:rotate-[2deg]'}`}>
+  <button type="button" onClick={onClick} disabled={!onClick} aria-label={onClick ? `${title} — ${actionLabel || 'Open now'}` : title} title={onClick ? (actionLabel || 'Open now') : title} className={`vlc-guide-card vlc-guide-card-${side} text-left group relative mx-auto flex h-full w-full flex-col overflow-hidden rounded-[1.4rem] border p-2.5 sm:p-3 shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 [transform:perspective(1000px)_rotateX(1deg)] hover:-translate-y-2 hover:scale-[1.025] hover:[transform:perspective(1000px)_rotateX(0deg)_rotateY(-2deg)] ${side==='left'?'border-amber-300/70 bg-gradient-to-br from-[#fff8e7] via-[#fffdf7] to-[#f8e7d1] hover:border-amber-200 hover:shadow-[0_16px_38px_rgba(217,119,6,.25)] sm:rotate-[-2deg]':'border-cyan-300/45 bg-gradient-to-br from-[#101b3b] via-[#11152e] to-[#29142f] hover:border-fuchsia-300/80 hover:shadow-[0_16px_38px_rgba(34,211,238,.2)] sm:rotate-[2deg]'}`}>
     <div aria-hidden="true" className={`pointer-events-none absolute -inset-2 -z-10 rounded-[1.35rem] border opacity-70 transition duration-500 ${side==='left'?'border-amber-300/40 group-hover:border-amber-200/80 group-hover:shadow-[0_0_22px_rgba(217,119,6,.2)]':'border-cyan-300/20 group-hover:border-fuchsia-300/50 group-hover:shadow-[0_0_22px_rgba(34,211,238,.22)]'}`} />
-    <div className={`relative aspect-video overflow-hidden rounded-xl border shadow-[0_10px_18px_rgba(15,23,42,.22)] ${side==='left'?'border-amber-100 bg-gradient-to-br from-amber-100 via-white to-rose-100 ring-1 ring-amber-200':'border-white/15 bg-gradient-to-br from-blue-950 via-slate-900 to-fuchsia-950'}`}>
+    <div className={`relative aspect-[9/16] w-full overflow-hidden rounded-[1.05rem] border shadow-[0_10px_18px_rgba(15,23,42,.22)] ${side==='left'?'border-amber-100 bg-gradient-to-br from-amber-100 via-white to-rose-100 ring-1 ring-amber-200':'border-white/15 bg-gradient-to-br from-blue-950 via-slate-900 to-fuchsia-950'}`}>
       {image ? <img src={image} alt={title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"/> : <div className={`grid h-full place-items-center ${side==='left'?'text-amber-800':'text-cyan-100/70'}`}><span className="text-4xl">{side==='left'?'▤':'✦'}</span></div>}
       <div className={`absolute inset-0 ${side==='left'?'bg-gradient-to-t from-slate-950/65 via-transparent to-amber-950/5':'bg-gradient-to-t from-slate-950/80 via-transparent to-blue-950/10'}`}/>
-      {side==='left' && <span className="absolute left-2 top-2 rounded-full border border-amber-100/80 bg-slate-950/85 px-2 py-1 text-[7px] font-black tracking-[.12em] text-amber-100 shadow-md">3 REAL METHODS</span>}
     </div>
-    <div className="px-1 pb-1 pt-2">
+    <div className="flex flex-1 flex-col px-1 pb-1 pt-3">
+      {side==='left' && <span className="mb-2 inline-flex w-fit items-center rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-[8px] font-black tracking-[.12em] text-amber-900 shadow-sm sm:text-[9px]">3 REAL METHODS</span>}
       <h3 className={`line-clamp-2 ${side==='left'?'text-base sm:text-lg':'text-[11px] sm:text-xs'} font-extrabold leading-snug ${side==='left'?'text-slate-950':'text-white'}`}>{title}</h3>
       <p className={`mt-1 ${highlights?.length ? 'line-clamp-2 text-[10px] sm:text-xs' : 'line-clamp-2 text-[9px] sm:text-[10px]'} leading-relaxed ${side==='left'?'text-slate-700':'text-slate-300'}`}>{description}</p>
       {highlights?.length ? (
@@ -34,7 +34,7 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:stri
           <p className={`mt-1 w-full overflow-hidden text-center ${side==='left'?'text-[8px] sm:text-[9px]':'text-[6px]'} leading-tight line-clamp-1 ${side==='left'?'text-slate-600':'text-slate-300'}`}>{side==='left'?'Address · Father Name · C/O Update':'Real document samples · Complete supporting-document checklist'}</p>
         </div>
       ) : null}
-      <div className="mt-3 flex items-center justify-between gap-2">
+      <div className="mt-auto flex items-center justify-between gap-2 pt-4">
         {onClick ? (
           <span className={`relative inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-[10px] sm:text-xs font-black tracking-wide shadow-[0_4px_16px_rgba(45,212,191,.2)] transition-all duration-300 group-hover:translate-x-0.5 ${side==='left'?'border-amber-200 bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-200 text-amber-950 group-hover:shadow-[0_6px_24px_rgba(217,119,6,.3)]':'border-emerald-100 bg-gradient-to-r from-emerald-300 via-lime-200 to-cyan-200 text-slate-950 group-hover:shadow-[0_6px_24px_rgba(45,212,191,.5)]'}`}>
             <span aria-hidden="true" className={`absolute -right-1.5 -top-3 rounded-full border bg-white px-1.5 py-0.5 text-[7px] font-black shadow-md animate-bounce ${side==='left'?'border-amber-200 text-amber-800':'border-emerald-100 text-emerald-800'}`}>TAP</span>
@@ -155,7 +155,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
               <div className="vlc-web-corner vlc-web-right" />
               <div className="absolute inset-x-1/4 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/40 to-transparent" />
             </div>
-            <div className="relative grid grid-cols-1 items-center gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.55fr)_minmax(0,1fr)] sm:gap-5">
+            <div className="relative grid grid-cols-1 items-center gap-4 grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] sm:items-center sm:gap-5">
               <GuideTeaserCard
                 side="left"
                 image={media['vlc-guide:documents']?.imageUrl}
@@ -166,7 +166,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                 showGuideLabel
                 onClick={() => { window.history.pushState({}, '', '/document-library' + window.location.search); window.dispatchEvent(new PopStateEvent('popstate')); }}
               />
-              <div data-vlc-video-reveal className="vlc-video-reveal flex justify-center">
+              <div data-vlc-video-reveal className="vlc-video-reveal order-first col-span-2 flex justify-center sm:order-none sm:col-span-1">
                 <FreeIntroVideoCard video={introVideo} />
               </div>
               <GuideTeaserCard
