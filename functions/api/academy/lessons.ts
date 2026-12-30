@@ -37,15 +37,27 @@ function validYouTubeUrl(raw: string) {
   try {
     const url = new URL(raw);
     if (url.protocol !== 'https:') return false;
-    const host = url.hostname.replace(/^www\./, '').toLowerCase();
+    const host = url.hostname.replace(/^www\\./, '').toLowerCase();
     let id = '';
     if (host === 'youtu.be') id = url.pathname.split('/').filter(Boolean)[0] || '';
     else if (['youtube.com', 'm.youtube.com', 'music.youtube.com'].includes(host)) {
       if (url.pathname === '/watch') id = url.searchParams.get('v') || '';
-      else if (/^\/(embed|shorts)\//.test(url.pathname)) id = url.pathname.split('/')[2] || '';
+      else if (/^\\/(embed|shorts)\\//.test(url.pathname)) id = url.pathname.split('/')[2] || '';
     }
     return /^[A-Za-z0-9_-]{11}$/.test(id);
   } catch { return false; }
+}
+function validGoogleDriveVideoUrl(raw: string) {
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== 'https:' || url.hostname.toLowerCase() !== 'drive.google.com') return false;
+    const id = url.pathname.match(/^\\/file\\/d\\/([A-Za-z0-9_-]{10,200})(?:\\/|$)/)?.[1]
+      || (['/open', '/uc'].includes(url.pathname) ? url.searchParams.get('id') || '' : '');
+    return /^[A-Za-z0-9_-]{10,200}$/.test(id);
+  } catch { return false; }
+}
+function validLessonVideoUrl(raw: string) {
+  return validYouTubeUrl(raw) || validGoogleDriveVideoUrl(raw);
 }
 export async function onRequestGet({ request, env }: { request: Request; env: Env }): Promise<Response> {
   if (!env.DB) return json({ success: false, error: 'Academy database is not configured. Apply migrations 0024 and 0025.' }, 503);
@@ -84,8 +96,8 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   const descriptionEn = String(body.descriptionEn || '').trim();
   if (description.length > 1800 || descriptionEn.length > 1800) return json({ success: false, error: 'Lesson description must be 1800 characters or fewer.' }, 400);
   if (thumbnailUrl) { try { const image = new URL(thumbnailUrl); if (image.protocol !== 'https:' || image.hostname !== 'yhfkcsdtkwxwmrtiktkn.supabase.co' || !image.pathname.startsWith('/storage/v1/object/public/homepage-images/homepage/academy-paid-lesson/')) throw new Error('invalid thumbnail URL'); } catch { return json({ success: false, error: 'Choose a valid Academy thumbnail uploaded to the approved image storage.' }, 400); } }
-  if (!/^[A-Za-z0-9_-]{3,80}$/.test(id) || !/^[a-z0-9-]{2,50}$/.test(courseId) || !title || title.length > 180 || !validYouTubeUrl(youtubeUrl)) {
-    return json({ success: false, error: 'Provide a valid lesson ID, course, title and HTTPS YouTube URL.' }, 400);
+  if (!/^[A-Za-z0-9_-]{3,80}$/.test(id) || !/^[a-z0-9-]{2,50}$/.test(courseId) || !title || title.length > 180 || !validLessonVideoUrl(youtubeUrl)) {
+    return json({ success: false, error: 'Provide a valid lesson ID, course, title and HTTPS YouTube or Google Drive video URL.' }, 400);
   }
   const sortOrder = Number.isFinite(Number(body.sortOrder)) ? Math.max(0, Math.min(9999, Math.trunc(Number(body.sortOrder)))) : 0;
   const published = body.isPublished ? 1 : 0;
