@@ -85,6 +85,16 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
   }, []);
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, []);
   const scrollToBottom = () => document.getElementById('document-library-bottom')?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  const copyDirectDocumentLink = async (documentId: string, orderType: 'DEMO' | 'CUSTOM_ASSISTANCE') => {
+    const params = new URLSearchParams({ topic: selectedId, document_id: documentId, order_type: orderType });
+    const directUrl = window.location.origin + window.location.pathname + '?' + params.toString();
+    try {
+      await navigator.clipboard.writeText(directUrl);
+      window.alert(hi ? 'इस दस्तावेज़ का सीधा लिंक कॉपी हो गया है।' : 'Direct document order link copied.');
+    } catch {
+      window.prompt(hi ? 'इस लिंक को कॉपी करके ग्राहक को भेजें:' : 'Copy this direct order link and share it:', directUrl);
+    }
+  };
   const startQuestionsAudio = () => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window) || !selected.customerQuestions?.length) return;
     window.speechSynthesis.cancel();
@@ -237,16 +247,9 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
               </div>
               <p className="mt-3 text-center text-[9px] font-semibold text-slate-400">{hi?'बाईं-दाईं तरफ फोटो और जानकारी वाला A4 लेआउट · केवल सुरक्षित नमूना':'Alternating photo-and-guidance A4 layout · safe illustrative preview only'}</p>
             </article>)}
-            {publicDocuments.length > 0 && <section className="rounded-2xl border border-amber-200/25 bg-slate-950/50 p-4 sm:p-5">
-              <div className="mb-4"><p className="text-[9px] font-black tracking-[.18em] text-amber-200">{hi?'हर दस्तावेज़ का अलग ऑर्डर':'ORDER ANY DOCUMENT SEPARATELY'}</p><h4 className="mt-1 text-lg font-black text-white">{hi?'अपना दस्तावेज़ चुनें':'Choose an individual document'}</h4><p className="mt-1 text-[10px] leading-5 text-slate-300">{hi?'₹10 में केवल Demo Sample या ₹149 में वैध जानकारी के आधार पर सहायता। किसी एक दस्तावेज़ का भुगतान दूसरे दस्तावेज़ को अनलॉक नहीं करता।':'₹10 buys a demo sample only; ₹149 buys lawful preparation assistance. Each payment applies only to the selected document.'}</p></div>
-              <div className="space-y-3">{publicDocuments.map((document,index)=><article key={document.id} className="grid gap-3 rounded-xl border border-white/10 bg-white/5 p-3 sm:grid-cols-[92px_1fr] sm:items-center">
-                <div className="mx-auto flex aspect-[210/297] w-[76px] flex-col justify-between rounded-sm border-[5px] border-white bg-[#fffdf8] p-2 shadow-lg"><span className="h-1 w-4/5 rounded bg-slate-500/70"/><span className="space-y-1"><span className="block h-1 rounded bg-slate-300"/><span className="block h-1 w-4/5 rounded bg-slate-300"/><span className="block h-1 w-3/5 rounded bg-slate-300"/></span><span className="text-center text-[6px] font-black text-rose-700">DEMO / SAMPLE ONLY</span></div>
-                <div className="min-w-0"><p className="text-[8px] font-black tracking-widest text-amber-200">DOCUMENT {String(index+1).padStart(2,'0')}</p><h5 className="mt-1 text-xs font-black leading-5 text-white">{hi?document.hindiTitle:document.title}</h5>
-                  <div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={()=>setDocumentOrderSelection({documentId:document.id,orderType:'DEMO'})} className="rounded-lg border border-emerald-300/50 bg-emerald-400/10 px-3 py-2 text-[10px] font-black text-emerald-100">{hi?'सिर्फ नमूना देखना है – ₹10':'Demo Sample – ₹10'}</button><button type="button" onClick={()=>setDocumentOrderSelection({documentId:document.id,orderType:'CUSTOM_ASSISTANCE'})} className="rounded-lg border border-amber-300/50 bg-amber-300/10 px-3 py-2 text-[10px] font-black text-amber-100">{hi?'अपने नाम से बनवाने में सहायता – ₹149':'Custom Assistance – ₹149'}</button></div>
-                </div>
-              </article>)}</div>
-            </section>}
-            <div className="rounded-2xl border border-amber-200/25 bg-gradient-to-r from-amber-200/10 to-rose-200/10 p-4 text-center sm:p-6">
+
+            <div className="mb-3 text-center"><p className="text-[9px] font-black tracking-[.2em] text-amber-200">{hi?'रास्ता 1 · सीखने के लिए':'OPTION 1 · LEARN WITH THE FULL GUIDE'}</p><h4 className="mt-1 text-base font-black text-white">{hi?'पूरी गाइड खरीदें और सीखें':'Buy the complete guide and learn'}</h4><p className="mt-1 text-[10px] text-slate-300">{hi?'पूरी दस्तावेज़-वार जानकारी और नियम एक साथ अनलॉक करें।':'Unlock the complete document-wise explanations and guidance together.'}</p></div>
+              <div className="rounded-2xl border border-amber-200/25 bg-gradient-to-r from-amber-200/10 to-rose-200/10 p-4 text-center sm:p-6">
               <div className="mx-auto grid h-11 w-11 place-items-center rounded-full border border-amber-200/30 bg-amber-200/10 text-amber-200"><ShieldCheck size={21}/></div>
               <h4 className="mt-3 text-lg font-black text-white">{hi?'अपनी पूरी गाइड अभी अनलॉक करें':'Unlock your complete guide'}</h4>
               <p className="mx-auto mt-2 max-w-xl text-[11px] leading-6 text-slate-300">{hi?'भुगतान से पहले केवल सुरक्षित A4 नमूना लेआउट दिखता है। असली दस्तावेज़ फोटो और पूरी जानकारी भुगतान सत्यापित होने के बाद ही खुलेंगे।':'Before payment, you see only safe A4 layout mockups. The real document photos and complete guidance are delivered only after payment is verified.'}</p>
@@ -254,6 +257,17 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
               <button type="button" onClick={()=>setCheckoutOpen(true)} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-300 to-yellow-400 px-5 py-4 text-sm font-black text-slate-950 shadow-[0_10px_30px_rgba(251,191,36,.18)] transition hover:brightness-105 sm:w-auto"><LockKeyhole size={17}/>{hi?'अभी Pay Now करें':'Pay Now · Unlock Full Guide'} · ₹{GUIDE_PRICES[selectedId]}</button>
               <p className="mt-3 text-[9px] leading-5 text-slate-400">{hi?'सफल और सत्यापित भुगतान के बाद Tanshu Online की PDF रसीद मिलेगी। पहले खरीदी गाइड के लिए Restore Payment चुनें।':'A Tanshu Online PDF receipt is provided after verified payment. Choose Restore Payment if you have already purchased this guide.'}</p>
             </div>
+            {publicDocuments.length > 0 && <section className="mt-5 rounded-2xl border border-cyan-200/30 bg-white p-4 text-slate-900 shadow-lg sm:p-5">
+              <div className="mb-4"><p className="text-[9px] font-black tracking-[.18em] text-cyan-800">{hi?'रास्ता 2 · सिर्फ दस्तावेज़ चाहिए?':'OPTION 2 · NEED ONLY ONE DOCUMENT?'}</p><h4 className="mt-1 text-lg font-black text-slate-950">{hi?'सीधे अपना दस्तावेज़ बनवाने में सहायता लें':'Get help with an individual document directly'}</h4><p className="mt-1 text-[10px] leading-5 text-slate-600">{hi?'इसके लिए पूरी गाइड खरीदना जरूरी नहीं है। नीचे से किसी खास दस्तावेज़ का विकल्प चुनें या उसका सीधा लिंक ग्राहक को भेजें।':'No full-guide purchase is required. Choose a specific document below, or copy its direct link and send it to a customer.'}</p></div>
+              <div className="space-y-3">{publicDocuments.map((document,index)=><article key={document.id} className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-[76px_1fr] sm:items-center">
+                <div className="mx-auto flex aspect-[210/297] w-[66px] flex-col justify-between rounded-sm border-[5px] border-white bg-[#fffdf8] p-2 shadow"><span className="h-1 w-4/5 rounded bg-slate-500/70"/><span className="space-y-1"><span className="block h-1 rounded bg-slate-300"/><span className="block h-1 w-4/5 rounded bg-slate-300"/><span className="block h-1 w-3/5 rounded bg-slate-300"/></span><span className="text-center text-[6px] font-black text-rose-700">DEMO / SAMPLE ONLY</span></div>
+                <div className="min-w-0"><p className="text-[8px] font-black tracking-widest text-cyan-800">{hi?'दस्तावेज़':'DOCUMENT'} {String(index+1).padStart(2,'0')}</p><h5 className="mt-1 text-xs font-black leading-5 text-slate-950">{hi?document.hindiTitle:document.title}</h5>
+                  <div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={()=>setDocumentOrderSelection({documentId:document.id,orderType:'DEMO'})} className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-[10px] font-black text-emerald-800">{hi?'सिर्फ नमूना देखना है – ₹10':'Demo Sample – ₹10'}</button><button type="button" onClick={()=>setDocumentOrderSelection({documentId:document.id,orderType:'CUSTOM_ASSISTANCE'})} className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[10px] font-black text-amber-900">{hi?'अपने नाम से बनवाने में सहायता – ₹149':'Custom Assistance – ₹149'}</button></div>
+                  <div className="mt-2 flex flex-wrap gap-3 text-[10px] font-bold"><button type="button" onClick={()=>void copyDirectDocumentLink(document.id,'DEMO')} className="text-cyan-800 underline underline-offset-2">{hi?'₹10 नमूने का सीधा लिंक कॉपी करें':'Copy ₹10 demo link'}</button><button type="button" onClick={()=>void copyDirectDocumentLink(document.id,'CUSTOM_ASSISTANCE')} className="text-cyan-800 underline underline-offset-2">{hi?'₹149 सहायता का सीधा लिंक कॉपी करें':'Copy ₹149 assistance link'}</button></div>
+                </div>
+              </article>)}</div>
+              <p className="mt-3 text-[9px] leading-5 text-slate-500">{hi?'₹10 केवल DEMO / SAMPLE के लिए है। ₹149 वैध विवरण के आधार पर तैयारी-सहायता है; Tanshu Online सरकारी दस्तावेज़ जारी नहीं करता।':'₹10 is for a DEMO / SAMPLE only. ₹149 is lawful preparation assistance; Tanshu Online does not issue government documents.'}</p>
+            </section>}
           </div>
         </div>}
         {loadingGuide && <p className="mt-4 text-xs font-semibold text-slate-500">{hi?'खरीद की जाँच हो रही है…':'Checking your existing access…'}</p>}
