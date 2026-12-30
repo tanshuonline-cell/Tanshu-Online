@@ -30,7 +30,11 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:stri
           <span className="flex min-h-[29px] items-center justify-center rounded-md border border-rose-200 bg-rose-50 px-0.5 text-center text-[7px] font-black leading-tight text-rose-800">C/O UPDATE</span>
           <span className="flex min-h-[29px] items-center justify-center rounded-md border border-amber-200 bg-amber-50 px-0.5 text-center text-[7px] font-black leading-tight text-amber-900">ALL DOCUMENT LIST</span>
         </div>
-        <h3 className="mt-2.5 text-center text-[13px] font-extrabold leading-snug text-slate-950">{title}</h3>
+        <div className="mt-1.5 flex items-center justify-between gap-1">
+          <span className="rounded-full border border-rose-200 bg-rose-50 px-1.5 py-1 text-[7px] font-black tracking-wide text-rose-800">3 REAL METHODS</span>
+          <span className="rounded-full border border-amber-200 bg-amber-50 px-1.5 py-1 text-[7px] font-black tracking-wide text-amber-800">STEP BY STEP GUIDE</span>
+        </div>
+        <h3 className="mt-2 text-center text-[13px] font-extrabold leading-snug text-slate-950">{title}</h3>
         <p className="mt-2 rounded-xl border border-amber-200/90 bg-gradient-to-r from-amber-50 via-white to-rose-50 px-2.5 py-2.5 text-[9px] font-medium leading-[1.55] text-slate-700 shadow-[inset_3px_0_0_rgba(217,119,6,.55)]">{description}</p>
         <div className="mt-auto grid grid-cols-3 gap-1 border-t border-amber-200/70 pt-2.5">
           <button type="button" onClick={()=>onAction?.('guide')} className="inline-flex min-h-[42px] flex-col items-center justify-center rounded-lg border border-rose-200 bg-gradient-to-b from-rose-50 to-white px-0.5 py-1.5 text-center text-[7.5px] font-black leading-tight text-rose-800 shadow-sm transition hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-rose-300"><BookOpen className="h-3.5 w-3.5"/><span className="mt-1">Open Guide</span></button>
