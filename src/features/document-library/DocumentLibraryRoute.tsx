@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpRight, BookOpen, CheckCircle2, Clock, ExternalLink, FileText, LockKeyhole, MessageCircle, Play, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpRight, BookOpen, CheckCircle2, Clock, ExternalLink, FileText, LockKeyhole, MessageCircle, Play, ShieldCheck, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { VideoGuide } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
 import { DEFAULT_DOCUMENT_TOPICS } from './documentLibraryDefaults';
@@ -30,6 +30,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
   const returnedFromPayment = new URLSearchParams(window.location.search).has('document_guide_order_id');
   const [checkoutOpen, setCheckoutOpen] = useState(returnedFromPayment);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [speakingQuestions, setSpeakingQuestions] = useState(false);
   const hi = isHindi;
   const topics = DEFAULT_DOCUMENT_TOPICS.filter(topic => topic.enabled) as PublicTopic[];
   const selected = topics.find(topic => topic.id === selectedId) || topics[0] || (DEFAULT_DOCUMENT_TOPICS[0] as PublicTopic);
@@ -50,6 +51,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
   }, []);
 
   useEffect(() => { void loadProtectedGuide(selectedId); }, [selectedId, loadProtectedGuide]);
+  useEffect(() => { window.speechSynthesis?.cancel(); setSpeakingQuestions(false); return () => window.speechSynthesis?.cancel(); }, [selectedId, hi]);
   useEffect(() => {
     const update = () => setShowScrollTop(window.scrollY > 240);
     update(); window.addEventListener('scroll', update, { passive: true });
@@ -57,6 +59,16 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
   }, []);
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, []);
   const scrollToBottom = () => document.getElementById('document-library-bottom')?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  const speakCustomerQuestions = () => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !selected.customerQuestions?.length) return;
+    if (speakingQuestions) { window.speechSynthesis.cancel(); setSpeakingQuestions(false); return; }
+    window.speechSynthesis.cancel();
+    const text = (hi ? selected.customerQuestions.map(item => item.hi) : selected.customerQuestions.map(item => item.en)).join('. ');
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = hi ? 'hi-IN' : 'en-IN'; utterance.rate = 0.92;
+    utterance.onend = () => setSpeakingQuestions(false); utterance.onerror = () => setSpeakingQuestions(false);
+    setSpeakingQuestions(true); window.speechSynthesis.speak(utterance);
+  };
 
   return <div className="min-h-screen overflow-x-clip bg-[#f4f6fa] text-slate-900">
     <style>{`
@@ -95,6 +107,15 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
       <section id="document-library-selected-guide" className="doc-library-reveal relative mt-10 scroll-mt-24 overflow-hidden rounded-[1.75rem] border border-slate-200 bg-gradient-to-r from-white via-amber-50 to-rose-50 p-5 shadow-sm sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[9px] font-black tracking-[.2em] text-rose-700">{hi?'आपकी चुनी हुई गाइड':'YOUR SELECTED GUIDE'}</p><h2 className="mt-1 text-2xl font-black text-slate-950 sm:text-3xl">{titleOf(selected)}</h2></div><span className="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-[9px] font-extrabold text-emerald-800"><ShieldCheck size={12} className="mr-1 inline"/> UIDAI REFERENCES</span></div>
         <p className="mt-4 max-w-4xl whitespace-pre-line text-sm leading-7 text-slate-700">{introOf(selected)}</p>
+        {selected.customerQuestions?.length ? <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div><p className="text-[9px] font-black tracking-[.18em] text-rose-700">{hi?'क्या आपकी समस्या इनमें से है?':'DOES THIS SOUND LIKE YOUR SITUATION?'}</p><h3 className="mt-1 text-lg font-black text-slate-950">{hi?'ग्राहकों के आम सवाल':'Common customer questions'}</h3><p className="mt-1 text-xs leading-5 text-slate-500">{hi?'अपनी स्थिति पहचानें। पूरी दस्तावेज़-वार जानकारी गाइड में मिलेगी।':'See whether your situation is covered. Detailed document-wise guidance is inside the guide.'}</p></div>
+            {typeof window !== 'undefined' && 'speechSynthesis' in window && <button type="button" onClick={speakCustomerQuestions} className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-800 hover:bg-rose-100"><Volume2 size={15}/>{speakingQuestions?(hi?'सुनना बंद करें':'Stop listening'):(hi?'सवाल सुनें':'Listen to questions')}</button>}
+          </div>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            {selected.customerQuestions.map((question,index)=><div key={index} className="flex items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50 px-3 py-3 text-xs leading-5 text-slate-700"><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-rose-100 text-[10px] font-black text-rose-700">{index+1}</span><span>{hi?question.hi:question.en}</span></div>)}
+          </div>
+        </section> : null}
         <a href={selected.officialUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-xs font-extrabold text-cyan-800 underline underline-offset-4">{hi?'UIDAI का आधिकारिक स्रोत खोलें':'Open official UIDAI reference'} <ExternalLink size={12}/></a>
 
         {isUnlocked ? <div className="mt-6 rounded-2xl border border-emerald-200 bg-white p-4 sm:p-6">
