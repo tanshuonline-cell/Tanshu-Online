@@ -337,7 +337,28 @@ export const MediaStudio: React.FC = () => {
   };
   const saveAcademyLesson = async () => {
     const draft = academyLessonDraft;
-    if (!draft.title.trim() || !draft.youtubeUrl.trim()) { setAcademyLessonStatus('Lesson title और YouTube URL दोनों भरें।'); return; }
+    if (!draft.title.trim() || !draft.youtubeUrl.trim()) { setAcademyLessonStatus('Lesson title और YouTube, Google Drive या Cloudflare Stream video URL दोनों भरें।'); return; }
+    const validVideoUrl = (() => {
+      try {
+        const url = new URL(draft.youtubeUrl.trim());
+        if (url.protocol !== 'https:') return false;
+        const host = url.hostname.toLowerCase().replace(/^www\./, '');
+        if (['youtube.com','m.youtube.com','music.youtube.com','youtu.be'].includes(host)) {
+          const id = host === 'youtu.be' ? url.pathname.split('/').filter(Boolean)[0] : url.pathname === '/watch' ? url.searchParams.get('v') : url.pathname.match(/^\/(?:embed|shorts)\/([^/]+)/)?.[1];
+          return /^[A-Za-z0-9_-]{11}$/.test(id || '');
+        }
+        if (host === 'drive.google.com') {
+          const id = url.pathname.match(/^\/file\/d\/([A-Za-z0-9_-]{10,200})(?:\/|$)/)?.[1] || (['/open','/uc'].includes(url.pathname) ? url.searchParams.get('id') || '' : '');
+          return /^[A-Za-z0-9_-]{10,200}$/.test(id);
+        }
+        if (host === 'iframe.videodelivery.net') {
+          const id = url.pathname.split('/').filter(Boolean)[0] || '';
+          return /^[a-f0-9]{32}$/i.test(id) && url.pathname === '/' + id;
+        }
+        return false;
+      } catch { return false; }
+    })();
+    if (!validVideoUrl) { setAcademyLessonStatus('HTTPS YouTube Unlisted, Google Drive file share या Cloudflare Stream iframe URL डालें।'); return; }
     const id = draft.id || ('academy_' + academyLessonCourse.replace(/[^a-z0-9]/gi, '_') + '_' + Date.now());
     setAcademyLessonBusy(true); setAcademyLessonStatus('सेव हो रहा है…');
     try {
@@ -539,9 +560,10 @@ export const MediaStudio: React.FC = () => {
     </section>
     </div></details>
     <details className="rounded-xl border border-amber-800 bg-slate-950/60 p-3"><summary className="cursor-pointer text-xs font-extrabold text-amber-200">Academy · Paid Lessons Manager (खोलने के लिए क्लिक करें)</summary><div className="mt-4 space-y-4">
-      <div><h3 className="text-sm font-extrabold text-white">Paid Course Lessons · YouTube Unlisted</h3><p className="mt-1 text-[11px] leading-5 text-slate-300">Paid lessons यहाँ जोड़ें। Draft lessons ग्राहकों को नहीं दिखेंगे। Publish करने के बाद भी वीडियो केवल verified purchase और active 365-day access वाले सदस्य को API से मिलेगा।</p></div>
+      <div><h3 className="text-sm font-extrabold text-white">Paid Course Lessons · YouTube / Google Drive / Cloudflare Stream</h3><p className="mt-1 text-[11px] leading-5 text-slate-300">Paid lessons यहाँ जोड़ें। Draft lessons ग्राहकों को नहीं दिखेंगे। Publish करने के बाद भी वीडियो केवल verified purchase और active 365-day access वाले सदस्य को API से मिलेगा।</p></div>
       <label className="block space-y-1"><span className="text-[10px] font-bold text-amber-200">Course चुनें</span><select className={field} value={academyLessonCourse} onChange={e=>{setAcademyLessonCourse(e.target.value);setAcademyLessonDraft({id:'',title:'',description:'',descriptionEn:'',youtubeUrl:'',thumbnailUrl:'',sortOrder:0,isPublished:false});setAcademyLessonStatus('');}}>{ACADEMY_COURSES.map(course=><option key={course.id} value={course.id}>{course.title}</option>)}</select></label>
-      <div className="grid gap-2 md:grid-cols-2"><input className={field} value={academyLessonDraft.title} onChange={e=>setAcademyLessonDraft(v=>({...v,title:e.target.value}))} placeholder="Lesson title"/><input className={field} type="url" value={academyLessonDraft.youtubeUrl} onChange={e=>setAcademyLessonDraft(v=>({...v,youtubeUrl:e.target.value}))} placeholder="https://youtu.be/VIDEO_ID"/></div>
+      <div className="grid gap-2 md:grid-cols-2"><input className={field} value={academyLessonDraft.title} onChange={e=>setAcademyLessonDraft(v=>({...v,title:e.target.value}))} placeholder="Lesson title"/><input className={field} type="url" value={academyLessonDraft.youtubeUrl} onChange={e=>setAcademyLessonDraft(v=>({...v,youtubeUrl:e.target.value}))} placeholder="YouTube Unlisted, Google Drive या Cloudflare Stream URL"/></div>
+      <p className="text-[10px] leading-5 text-slate-400">YouTube Unlisted, Google Drive या Cloudflare Stream iframe URL दें। Google Drive में Share → General access → Anyone with the link → Viewer रखें। Cloudflare Stream में iframe embed URL (iframe.videodelivery.net/32-character-ID) डालें।</p>
       <div className="grid gap-2 md:grid-cols-2"><label className="space-y-1"><span className="text-[10px] font-bold text-amber-200">वीडियो का विवरण · हिंदी</span><textarea className={field+" min-h-28 resize-y"} maxLength={1800} value={academyLessonDraft.description} onChange={e=>setAcademyLessonDraft(v=>({...v,description:e.target.value}))} placeholder="इस वीडियो में ग्राहक क्या सीखेंगे? केवल वही लिखें जो वीडियो में समझाया गया है।"/></label><label className="space-y-1"><span className="text-[10px] font-bold text-amber-200">Video description · English</span><textarea className={field+" min-h-28 resize-y"} maxLength={1800} value={academyLessonDraft.descriptionEn} onChange={e=>setAcademyLessonDraft(v=>({...v,descriptionEn:e.target.value}))} placeholder="Describe only what this lesson actually teaches."/></label></div>
       <div className="grid gap-3 rounded-lg border border-slate-700 bg-slate-900/70 p-3 md:grid-cols-[1fr_180px]"><div><label className="block space-y-2"><span className="text-[10px] font-bold text-amber-200">Paid Lesson Thumbnail · JPG / PNG / WebP · अधिकतम 5 MB</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>void uploadAcademyLessonThumbnail(e.target.files?.[0])} className="block w-full text-[10px] text-slate-300 file:mr-3 file:rounded-md file:border-0 file:bg-amber-500 file:px-3 file:py-2 file:text-[10px] file:font-black file:text-slate-950"/></label><p className="mt-2 text-[9px] leading-4 text-slate-400">अलग thumbnail रखने से public page पर YouTube Video ID दिखाई नहीं जाएगी। वीडियो URL फिर भी केवल payment verification और active access के बाद मिलेगा।</p></div><div className="overflow-hidden rounded-lg border border-slate-700 bg-slate-950">{(academyThumbnailPreview||academyLessonDraft.thumbnailUrl)?<img src={academyThumbnailPreview||academyLessonDraft.thumbnailUrl} alt="Paid lesson thumbnail preview" className="aspect-video w-full object-cover"/>:<div className="flex aspect-video items-center justify-center text-[10px] text-slate-500">Thumbnail Preview</div>}</div></div>
       <div className="flex flex-wrap items-center gap-3"><label className="flex items-center gap-2 text-[10px] text-slate-300">क्रम <input className={field+' w-20'} type="number" min="0" max="9999" value={academyLessonDraft.sortOrder} onChange={e=>setAcademyLessonDraft(v=>({...v,sortOrder:Number(e.target.value)}))}/></label><label className="flex items-center gap-2 text-xs font-bold text-amber-100"><input type="checkbox" checked={academyLessonDraft.isPublished} disabled={academyLessonCourse!=='mobile-security'} onChange={e=>setAcademyLessonDraft(v=>({...v,isPublished:e.target.checked}))}/> {academyLessonCourse==='mobile-security'?'Publish lesson (paid members only)':'Draft only · course checkout inactive'}</label><button type="button" disabled={academyLessonBusy} onClick={()=>void saveAcademyLesson()} className="rounded-md bg-amber-500 px-4 py-2 text-[10px] font-black text-slate-950 disabled:opacity-50">{academyLessonBusy?'Saving…':'Save Lesson'}</button><button type="button" onClick={()=>setAcademyLessonDraft({id:'',title:'',description:'',descriptionEn:'',youtubeUrl:'',thumbnailUrl:'',sortOrder:0,isPublished:false})} className="rounded-md border border-slate-600 px-3 py-2 text-[10px] font-bold text-slate-200">New Lesson</button></div>
