@@ -10,6 +10,7 @@ import ExpandedGovernmentServices from './components/ExpandedGovernmentServices'
 import { HomepageFeatureHighlights, HomepageIntroOverview, HomepageLearningVideoShowcase } from './components/HomepageServiceShortcuts';
 import { HomepagePremiumGuidesSection } from './components/HomepagePremiumGuidesSection';
 import { HomepageOpeningExperience } from './components/HomepageOpeningExperience';
+import { NewYear2027Intro } from './components/NewYear2027Intro';
 import { LiveActivityWidget } from './components/LiveActivityWidget';
 import { SarkariTalkFloatingBadge } from './components/SarkariTalkFloatingBadge';
 import { DigitalToolsFloatingBadge } from './components/DigitalToolsFloatingBadge';
@@ -691,7 +692,8 @@ function AppContent() {
   // ROUTE 4: STANDARD HOMEPAGE
   return (
     <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
-      <HomepageOpeningExperience />
+      {/* Temporary New Year 2027 intro; switch to HomepageOpeningExperience to restore the previous intro. */}
+      {true ? <NewYear2027Intro /> : <HomepageOpeningExperience />}
       {/* Social links are grouped with About and Digital Seva Center in the footer. */}
       {/* Existing profile photo, brand row, navigation actions and tricolor strip remain. */}
       <Header
