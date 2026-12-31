@@ -341,7 +341,7 @@ export const MediaStudio: React.FC<{ initialSection?: string }> = ({ initialSect
     try {
       const linkedKey=linkedToolkitAssetKey(key);
       const saveKeys=linkedKey && value.imageUrl ? [key,linkedKey] : [key];
-      const responses=await Promise.all(saveKeys.map(async mediaKey=>{
+      await Promise.all(saveKeys.map(async mediaKey=>{
         const response=await fetch('/api/site-media',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:mediaKey,value,action})});
         const data=await response.json(); if(!response.ok||!data.success) throw new Error(data.error||'Save failed.');
         return mediaKey;
