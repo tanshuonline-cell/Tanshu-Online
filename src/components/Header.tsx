@@ -51,7 +51,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
     { label: isHindi ? 'सीखो और कमाओ' : 'Learn & Earn', href: '/academy', Icon: GraduationCap, tone: 'border-amber-300/40 bg-amber-950/55 text-amber-100 hover:bg-amber-800/80' },
   ];
 
-  const customerLabel = 'Admin';
+  const customerLabel = 'Only Admin';
   const toolsLabel = 'CSC Tools';
   const sarkariLabel = isHindi ? 'सरकारी टॉक' : 'Sarkari Talk';
 
@@ -152,7 +152,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
                 type="button"
                 onClick={onOpenCustomerAuth}
                 title="Admin access"
-                className="inline-flex h-8 w-[78px] shrink-0 items-center justify-center gap-1 rounded-full border border-[#E1C47C] bg-gradient-to-b from-[#F3D995] to-[#C99C45] px-2 text-[#17263A] shadow-[0_4px_14px_rgba(0,0,0,.2)] transition-all duration-150 hover:-translate-y-0.5 hover:scale-[1.04] hover:brightness-105 hover:shadow-[0_0_14px_rgba(243,217,149,.42)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4D995]"
+                className="inline-flex h-8 w-[90px] shrink-0 items-center justify-center gap-1 rounded-full border border-[#E1C47C] bg-gradient-to-b from-[#F3D995] to-[#C99C45] px-2 text-[#17263A] shadow-[0_4px_14px_rgba(0,0,0,.2)] transition-all duration-150 hover:-translate-y-0.5 hover:scale-[1.04] hover:brightness-105 hover:shadow-[0_0_14px_rgba(243,217,149,.42)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4D995]"
               >
                 <User className="h-4 w-4 shrink-0" />
                 <span className="hidden whitespace-nowrap text-[11px] font-extrabold sm:inline">{customerLabel}</span>
