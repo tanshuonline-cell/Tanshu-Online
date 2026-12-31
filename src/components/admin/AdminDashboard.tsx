@@ -654,7 +654,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
       </aside>
 
       {/* Main Content Area */}
-      <main id="admin-main-content" className="admin-dashboard-main flex-1 min-w-0 min-h-0 p-4 sm:p-6 lg:p-8 overflow-y-auto overscroll-contain">
+      <main id="admin-main-content" className={`admin-dashboard-main flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-contain ${activeTab === 'media' ? 'p-0' : 'p-4 sm:p-6 lg:p-8'}`}>
         {activeTab === 'homepage' && <HomepageEditor />}
         {activeTab === 'visual-editor' && <LiveWebsiteVisualEditor onOpenManager={(tab) => {
           if (tab === 'free-practical-preview') { setMediaSectionShortcut('media-manager-academy-public-intros'); setActiveTab('media'); return; }
