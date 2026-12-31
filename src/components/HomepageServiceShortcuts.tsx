@@ -334,6 +334,61 @@ export const HomepageIntroOverview: React.FC<{
    @media (max-width:639px) { .overview-video-rail::before { left:50%; right:auto; top:1%; bottom:1%; width:2px; height:auto; background:linear-gradient(180deg,transparent,#d9b66d 12%,#f4d995 50%,#d9b66d 88%,transparent); background-size:100% 220%; animation:overview-video-link-flow-vertical 4.8s linear infinite; } }
    @keyframes overview-video-link-flow-vertical { from { background-position:0 100%; } to { background-position:0 -120%; } }
    @media (prefers-reduced-motion:reduce) { .overview-video-rail::before { animation:none; } }
+   /* Distinct, high-contrast CTA colors: visual-only; keep the existing button actions intact. */
+   .overview-card[data-overview-card-id="csc-tools"] [data-overview-action="primary"] {
+     background:linear-gradient(135deg,#4b101b 0%,#781c2a 52%,#310b15 100%);
+     border:1px solid rgba(255,232,218,.78); color:#fff;
+     text-shadow:0 2px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.55);
+     box-shadow:0 7px 18px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.2);
+   }
+   .overview-card[data-overview-card-id="csc-tools"] [data-overview-action="primary"]:hover {
+     background:linear-gradient(135deg,#641523 0%,#98263a 52%,#470e1b 100%);
+     border-color:#fff1df; box-shadow:0 10px 24px rgba(95,15,32,.42),0 0 0 2px rgba(255,236,220,.2),inset 0 1px 0 rgba(255,255,255,.28);
+   }
+   .overview-card[data-overview-card-id="sarkari-talk"] [data-overview-action="primary"] {
+     background:linear-gradient(135deg,#172554 0%,#243b72 55%,#111b3c 100%);
+     border:1px solid rgba(219,234,254,.82); color:#fff;
+     text-shadow:0 2px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.55);
+     box-shadow:0 7px 18px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.22);
+   }
+   .overview-card[data-overview-card-id="sarkari-talk"] [data-overview-action="primary"]:hover {
+     background:linear-gradient(135deg,#1e3a8a 0%,#3156a0 55%,#172554 100%);
+     border-color:#eff6ff; box-shadow:0 10px 24px rgba(30,58,138,.4),0 0 0 2px rgba(219,234,254,.18),inset 0 1px 0 rgba(255,255,255,.28);
+   }
+   .overview-card[data-overview-card-id="digital-seva"] [data-overview-action="primary"] {
+     background:linear-gradient(135deg,#064e3b 0%,#08785a 55%,#043b31 100%);
+     border:1px solid rgba(209,250,229,.82); color:#fff;
+     text-shadow:0 2px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.55);
+     box-shadow:0 7px 18px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.22);
+   }
+   .overview-card[data-overview-card-id="digital-seva"] [data-overview-action="primary"]:hover {
+     background:linear-gradient(135deg,#065f46 0%,#0b956c 55%,#064e3b 100%);
+     border-color:#ecfdf5; box-shadow:0 10px 24px rgba(5,150,105,.38),0 0 0 2px rgba(209,250,229,.18),inset 0 1px 0 rgba(255,255,255,.28);
+   }
+   .overview-card[data-overview-card-id="digital-seva"] [data-overview-action="secondary"] {
+     background:linear-gradient(135deg,#7c2d12 0%,#a34118 55%,#541d10 100%);
+     border:1px solid rgba(255,237,213,.84); color:#fff;
+     text-shadow:0 2px 3px rgba(0,0,0,.95),0 0 9px rgba(0,0,0,.5);
+     box-shadow:0 7px 18px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.2);
+   }
+   .overview-card[data-overview-card-id="digital-seva"] [data-overview-action="secondary"]:hover {
+     background:linear-gradient(135deg,#9a3412 0%,#c0521d 55%,#6b2410 100%);
+     border-color:#fff7ed; box-shadow:0 10px 24px rgba(154,52,18,.4),0 0 0 2px rgba(255,237,213,.18),inset 0 1px 0 rgba(255,255,255,.28);
+   }
+   .overview-card[data-overview-card-id="academy"] [data-overview-action="primary"] {
+     background:linear-gradient(135deg,#4c1d95 0%,#6b21a8 55%,#35105f 100%);
+     border:1px solid rgba(243,232,255,.84); color:#fff;
+     text-shadow:0 2px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.55);
+     box-shadow:0 7px 18px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.22);
+   }
+   .overview-card[data-overview-card-id="academy"] [data-overview-action="primary"]:hover {
+     background:linear-gradient(135deg,#5b21b6 0%,#861fbd 55%,#4c1d95 100%);
+     border-color:#faf5ff; box-shadow:0 10px 24px rgba(126,34,206,.4),0 0 0 2px rgba(243,232,255,.18),inset 0 1px 0 rgba(255,255,255,.28);
+   }
+   .overview-card [data-overview-action="primary"],.overview-card [data-overview-action="secondary"] {
+     transition:background .28s ease,border-color .28s ease,box-shadow .28s ease,color .28s ease,transform .28s ease;
+   }
+
    .overview-card { opacity:0; transform:translate3d(-28px,0,0); transition:opacity .85s cubic-bezier(.2,.75,.25,1), transform .85s cubic-bezier(.2,.75,.25,1), border-color .35s ease, box-shadow .35s ease, background .35s ease; }
    .overview-card[data-side="right"] { transform:translate3d(28px,0,0); }
    .overview-card.is-visible { opacity:1; transform:translate3d(0,0,0); }
