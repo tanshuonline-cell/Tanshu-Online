@@ -16,6 +16,24 @@ type Asset = { key: string; title: string; location: string; category: string; c
 type Value = { courses?: Record<string, { title?: string; hindiTitle?: string; subtitle?: string; hindiSubtitle?: string; description?: string; hindiDescription?: string; topics?: string[]; hindiTopics?: string[]; level?: string }>; documentTopics?: any[]; items?: Array<{id:string;title:string;hindiTitle?:string;description?:string;hindiDescription?:string;imageUrl?:string;enabled?:boolean;documents?:string[];hindiDocuments?:string[];steps?:string[];hindiSteps?:string[];officialUrl?:string;serviceId?:string;taskKey?:string;pending?:boolean}>; videos?: Array<{id:string;title:string;hindiTitle?:string;imageUrl?:string;videoUrl?:string}>; topics?: Array<{ id:string; title:string; hindiTitle?:string; imageUrl?:string; videoUrl?:string; enabled?:boolean }>; imageUrl?: string; imageScale?: number; imageOpacity?: number; title?: string; hindiTitle?: string; description?: string; hindiDescription?: string; videoUrl?: string; coursePrices?: Record<string, number | null>; comboPrices?: Record<string, number | null>; allCoursesPrice?: number | null; courseMrpPrices?: Record<string, number | null>; comboMrpPrices?: Record<string, number | null>; allCoursesMrpPrice?: number | null; offerEndsAt?: string; ratingAverage?: number | null; ratingCount?: number | null };
 const SERVICES: Record<string,string> = { 'aadhaar-services':'Aadhaar Services','pan-card-services':'PAN Card Services','voter-services':'Voter ID Services','parivahan-services':'Driving Licence Services','passport-seva':'Passport Seva','edistrict-certificates':'eDistrict Certificates' };
 const SCHEMES: Record<string,string> = { 'pm-kisan':'PM-Kisan','ayushman-bharat':'Ayushman Bharat','pm-awas-yojana':'PM Awas Yojana','pm-vishwakarma':'PM Vishwakarma','e-shram-card':'e-Shram','sukanya-samriddhi':'Sukanya Samriddhi' };
+const MEDIA_SEARCH_ALIASES:Record<string,string[]> = {
+  'quick-government.background':['Government Services & Schemes','All in One Place','Government Service poster background'],
+  'quick-government.find-service.background':['Find Your Government Service','Government Service Finder','search panel poster background'],
+  'homepage.document-learning-showcase':['Document and Learning','Document & Learning','All Document List'],
+  'vlc-guide:documents':['All Document List','Document Guide'],
+  'vlc-guide:steps':['Step by Step Guide','How to Apply'],
+  'homepage.hero':['Homepage Hero','Main Banner'],
+  'manager:vlc.document-library':['All Document List','A4 Sample','Document Guidance'],
+  'manager:homepage.document-learning-showcase':['Document and Learning','All Document List'],
+  'manager:homepage.government-services-guides':['Government Services Guide','Service Details','Documents and Steps'],
+  'manager:business-app-solutions':['App Software Ideas','Digital Product Studio'],
+  'manager:academy.pricing':['Course Pricing','Combo','All Courses Pass'],
+  'manager:academy.public-intros':['Public Intro Videos','Free Intro'],
+  'manager:academy.course-content':['Paid Lessons','Course Videos'],
+  'manager:academy.homepage-free-preview':['Free Practical Video','Welcome','Mobile Security'],
+  'manager:homepage.government-video-slots':['Government Services Videos','Three Video Slots'],
+  'manager:video-thumbnails':['Video Thumbnail','Latest Videos','Video Title']
+};
 const field = 'block w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white';
 
 const resolveDriveImageUrl = (raw?: string) => {
