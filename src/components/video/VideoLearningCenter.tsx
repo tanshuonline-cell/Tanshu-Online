@@ -102,7 +102,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
     }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
     targets.forEach((target, index) => { if (target.classList.contains('vlc-guide-card')) target.style.transitionDelay = `${index * 140}ms`; observer.observe(target); });
     return () => observer.disconnect();
-  }, [introVideo?.isActive, introVideo?.youtubeUrl, paidVideoRevealKey]);
+  }, [introVideo?.isActive, introVideo?.youtubeUrl, introVideo?.videoUrl, paidVideoRevealKey]);
 
   return (
     <section id="video-learning-center" className="relative isolate overflow-hidden border-y border-rose-300/25 bg-gradient-to-br from-[#09090d] via-[#17121b] to-[#21131b] py-10 sm:py-14">
@@ -163,7 +163,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
 @media (prefers-reduced-motion: reduce) { .vlc-guide-card, .vlc-guide-card::before, .vlc-connector, .vlc-connector span { transition:none; animation:none; translate:none; } .vlc-connector { opacity:.45; } }
 @media (prefers-reduced-motion: reduce) { .future-tool-glow::before, .video39-active-glow::before, .future-tool-glow::after, .video39-active-glow::after { animation: none; } }
       `}</style>
-        {introVideo?.isActive && introVideo?.youtubeUrl && (
+        {introVideo?.isActive && (introVideo?.videoUrl || introVideo?.youtubeUrl) && (
           <div className="relative mb-6 rounded-2xl border border-rose-300/20 bg-slate-950/30 px-3 py-5 sm:px-5 sm:py-6">
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl opacity-70">
               <div className="vlc-web-corner vlc-web-left" />
@@ -181,7 +181,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                 
                 onAction={openDocumentLibrary}
               />
-              <div data-vlc-video-reveal className="vlc-video-reveal vlc-center-video flex w-full max-w-[220px] justify-center">
+              <div data-vlc-video-reveal className="vlc-video-reveal vlc-center-video flex w-full max-w-[280px] justify-center">
                 <FreeIntroVideoCard video={introVideo} variant="portrait" />
               </div>
               <GuideTeaserCard
