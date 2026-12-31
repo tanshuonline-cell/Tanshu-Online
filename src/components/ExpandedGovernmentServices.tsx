@@ -271,19 +271,19 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
    @keyframes government-location-pulse{0%,100%{filter:drop-shadow(0 0 0 rgba(52,211,153,0));transform:translateY(0) scale(1)}38%{filter:drop-shadow(0 0 5px rgba(52,211,153,.75));transform:translateY(-1px) scale(1.08)}62%{filter:drop-shadow(0 0 2px rgba(52,211,153,.35));transform:translateY(0) scale(1)}}
    @keyframes government-heart-beat{0%,22%,42%,100%{transform:scale(1)}30%{transform:scale(1.18)}50%{transform:scale(1.1)}}
    .government-category-icon{display:inline-flex;align-items:center;justify-content:center;transform-origin:center}
-   .government-category-icon svg path,.government-category-icon svg line,.government-category-icon svg polyline,.government-category-icon svg polygon,.government-category-icon svg rect,.government-category-icon svg circle{stroke-dasharray:100;stroke-dashoffset:100;animation:government-icon-draw 3.8s cubic-bezier(.55,.05,.25,1) infinite}
+   .government-category-icon svg path,.government-category-icon svg line,.government-category-icon svg polyline,.government-category-icon svg polygon,.government-category-icon svg rect,.government-category-icon svg circle{stroke-dasharray:100;stroke-dashoffset:100;animation:government-icon-draw 6.2s cubic-bezier(.55,.05,.25,1) infinite}
    .government-category-icon-all svg path,.government-category-icon-all svg line,.government-category-icon-all svg polyline,.government-category-icon-all svg rect{animation-delay:.08s}
    .government-category-icon-aadhaar svg path,.government-category-icon-aadhaar svg circle{animation-delay:.18s}
    .government-category-icon-pan svg path,.government-category-icon-pan svg rect,.government-category-icon-pan svg line{animation-delay:.28s}
-   .government-category-icon-driving{animation:government-car-glide 3.8s ease-in-out infinite}
+   .government-category-icon-driving{animation:government-car-glide 6.2s ease-in-out infinite}
    .government-category-icon-driving svg path,.government-category-icon-driving svg line,.government-category-icon-driving svg circle{animation-delay:.38s}
    .government-category-icon-ration svg path,.government-category-icon-ration svg line{animation-delay:.48s}
-   .government-category-icon-state{animation:government-location-pulse 3.8s ease-in-out infinite}
+   .government-category-icon-state{animation:government-location-pulse 6.2s ease-in-out infinite}
    .government-category-icon-state svg path,.government-category-icon-state svg circle{animation-delay:.58s}
-   .government-category-icon-ayushman{animation:government-heart-beat 3.8s ease-in-out infinite}
+   .government-category-icon-ayushman{animation:government-heart-beat 6.2s ease-in-out infinite}
    .government-category-icon-ayushman svg path,.government-category-icon-ayushman svg polyline{animation-delay:.68s}
    .government-category-icon-schemes svg path,.government-category-icon-schemes svg line,.government-category-icon-schemes svg rect{animation-delay:.78s}
-   .government-category-icon-more svg circle{stroke-dasharray:none;stroke-dashoffset:0;transform-box:fill-box;transform-origin:center;animation:government-more-dot 1.9s cubic-bezier(.2,.75,.25,1) infinite}
+   .government-category-icon-more svg circle{stroke-dasharray:none;stroke-dashoffset:0;transform-box:fill-box;transform-origin:center;animation:government-more-dot 3.2s cubic-bezier(.2,.75,.25,1) infinite}
    .government-category-icon-more svg circle:nth-of-type(1){animation-delay:0s}
    .government-category-icon-more svg circle:nth-of-type(2){animation-delay:.2s}
    .government-category-icon-more svg circle:nth-of-type(3){animation-delay:.4s}
