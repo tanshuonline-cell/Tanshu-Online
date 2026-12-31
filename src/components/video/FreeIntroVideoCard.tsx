@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Play, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 type Intro = {title:string;description?:string;youtubeUrl:string;thumbnailUrl?:string;duration?:string;isActive:boolean};
@@ -11,6 +12,17 @@ export const FreeIntroVideoCard:React.FC<{video:Intro;variant?:CardVariant}>=({v
   if(!id||!video.isActive)return null;
   const thumb=video.thumbnailUrl||'https://img.youtube.com/vi/'+id+'/hqdefault.jpg';
   const compact=variant==='compact';
+  useEffect(()=>{
+    if(!playing)return;
+    const previousOverflow=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+    const handleKeyDown=(event:KeyboardEvent)=>{if(event.key==='Escape')setPlaying(false);};
+    window.addEventListener('keydown',handleKeyDown);
+    return ()=>{
+      document.body.style.overflow=previousOverflow;
+      window.removeEventListener('keydown',handleKeyDown);
+    };
+  },[playing]);
   return <>
     <div className={compact?"free-intro-compact group relative mx-auto flex w-full max-w-[300px] flex-col overflow-hidden rounded-2xl border border-emerald-200/50 bg-gradient-to-br from-[#fffdf4] via-white to-[#e8f8ef] p-2.5 shadow-[0_16px_38px_-18px_rgba(2,44,34,.38)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:scale-[1.01] hover:border-emerald-300 hover:shadow-[0_28px_60px_-18px_rgba(16,185,129,.48)] hover:ring-1 hover:ring-emerald-200/60 focus-within:-translate-y-1":"group relative flex aspect-[3/4] w-full flex-col overflow-hidden rounded-[1.4rem] border border-amber-300/80 bg-gradient-to-br from-[#fffdf4] via-white to-[#e8f8ef] p-2.5 shadow-[0_22px_55px_-18px_rgba(2,44,34,.42)] transition-shadow duration-300 hover:shadow-[0_30px_65px_-18px_rgba(5,150,105,.38)] sm:p-3"}>
       <div className={compact?"relative aspect-video overflow-hidden rounded-xl bg-slate-950":"relative min-h-0 flex-[1.8] overflow-hidden rounded-[.95rem] bg-slate-950"}>
@@ -31,6 +43,30 @@ export const FreeIntroVideoCard:React.FC<{video:Intro;variant?:CardVariant}>=({v
         <button type="button" onClick={()=>setPlaying(true)} className="mt-2 inline-flex items-center gap-2 rounded-full border border-emerald-200/50 bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 px-4 py-2 text-[10px] font-extrabold text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:scale-[1.04] hover:border-emerald-100 hover:brightness-110 hover:shadow-[0_10px_24px_rgba(16,185,129,.38)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 active:translate-y-0 motion-reduce:transition-none"><Play className="h-3 w-3 fill-current"/> {isHindi?'मुफ्त में देखें':'Watch Free'}</button>
       </div>
     </div>
-    {playing&&<div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-3 sm:p-6" role="dialog" aria-modal="true"><div className="w-full max-w-5xl"><div className="mb-2 flex justify-end"><button type="button" onClick={()=>setPlaying(false)} className="rounded-lg bg-white/10 p-2 text-white" aria-label="Close video"><X className="h-5 w-5"/></button></div><div className="mx-auto aspect-[9/16] h-[min(75dvh,746px)] max-w-full overflow-hidden rounded-xl bg-black"><iframe className="h-full w-full border-0" src={'https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0'} title={video.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen/></div></div></div>}
+    {playing&&createPortal(
+      <div
+        className="fixed inset-0 z-[1000] flex items-center justify-center overflow-y-auto bg-slate-950/90 p-3 backdrop-blur-md sm:p-6"
+        role="dialog"
+        aria-modal="true"
+        aria-label={video.title}
+        onMouseDown={(event)=>{if(event.target===event.currentTarget)setPlaying(false);}}
+      >
+        <div className="relative my-auto w-full max-w-5xl overflow-hidden rounded-2xl border border-white/15 bg-slate-950 shadow-[0_28px_90px_rgba(0,0,0,.7)]">
+          <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-slate-900 px-3 py-3 text-white sm:px-5">
+            <div className="min-w-0">
+              <span className="mb-1 inline-flex rounded-full border border-emerald-300/30 bg-emerald-400/10 px-2 py-0.5 text-[9px] font-black tracking-wider text-emerald-200">{isHindi?'मुफ्त वीडियो':'FREE VIDEO'}</span>
+              <h3 className="truncate text-sm font-bold sm:text-base">{video.title}</h3>
+            </div>
+            <button type="button" onClick={()=>setPlaying(false)} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" aria-label={isHindi?'वीडियो बंद करें':'Close video'} title={isHindi?'वीडियो बंद करें':'Close video'}>
+              <X className="h-4 w-4"/><span>{isHindi?'बंद करें':'Close'}</span>
+            </button>
+          </div>
+          <div className="aspect-video w-full overflow-hidden bg-black">
+            <iframe className="block h-full w-full border-0" src={'https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0&controls=1'} title={video.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen/>
+          </div>
+        </div>
+      </div>,
+      document.body
+    )}
   </>;
 };
