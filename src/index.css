@@ -205,3 +205,29 @@
 @media (prefers-reduced-motion: reduce) {
   .media-studio-workspace * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
+
+
+/* Find Your Government Service: restrained, accessible motion and category accents. */
+@keyframes governmentIconPulse { 0%,100% { transform: scale(1); filter: drop-shadow(0 0 0 currentColor); } 50% { transform: scale(1.13); filter: drop-shadow(0 0 5px currentColor); } }
+@keyframes governmentIconDraw { 0%,100% { opacity: .82; transform: scale(.94) rotate(-3deg); } 50% { opacity: 1; transform: scale(1.08) rotate(3deg); } }
+@keyframes governmentDotsPop { 0%,100% { opacity: .72; transform: translateY(1px) scale(.92); } 50% { opacity: 1; transform: translateY(-2px) scale(1.12); } }
+@keyframes governmentKickerGlow { 0%,100% { filter: brightness(1); text-shadow: 0 0 0 rgba(240,216,142,0); } 50% { filter: brightness(1.22); text-shadow: 0 0 10px rgba(240,216,142,.35); } }
+@keyframes governmentNoteSweep { 0%,12% { opacity: .76; transform: translateX(-2px); text-shadow: 0 0 0 rgba(240,216,142,0); } 48%,62% { opacity: 1; transform: translateX(0); text-shadow: 0 0 13px rgba(240,216,142,.28); } 100% { opacity: .76; transform: translateX(2px); text-shadow: 0 0 0 rgba(240,216,142,0); } }
+@keyframes governmentRestoreDraw { 0%,100% { opacity: .45; transform: translateX(-2px) rotate(-28deg) scale(.82); } 50% { opacity: 1; transform: translateX(2px) rotate(0deg) scale(1.12); } }
+.government-category { position: relative; isolation: isolate; }
+.government-category:hover, .government-category:focus-visible { transform: scale(1.025); transform-origin: center; filter: brightness(1.14); }
+.government-category-icon { display: inline-flex; align-items: center; justify-content: center; animation: governmentIconPulse 3.1s ease-in-out infinite; }
+.government-category-aadhaar .government-category-icon { animation-name: governmentIconDraw; }
+.government-category-pan .government-category-icon { animation-delay: .25s; }
+.government-category-driving .government-category-icon { animation-delay: .55s; }
+.government-category-ration .government-category-icon { animation-delay: .8s; }
+.government-category-state .government-category-icon { animation-name: governmentIconDraw; animation-delay: .35s; }
+.government-category-ayushman .government-category-icon { animation-delay: .65s; }
+.government-category-schemes .government-category-icon { animation-name: governmentIconDraw; animation-delay: .9s; }
+.government-category-more .government-category-icon { animation-name: governmentDotsPop; }
+.government-category-label { letter-spacing: -.01em; }
+.government-panel-kicker > div:first-child > span:last-child { animation: governmentKickerGlow 3.8s ease-in-out infinite; }
+.government-quick-badge { box-shadow: 0 0 0 1px rgba(240,216,142,.12), 0 0 14px rgba(190,48,72,.18); animation: governmentKickerGlow 4.2s ease-in-out infinite; }
+.government-restore-arrow { display: inline-block; animation: governmentRestoreDraw 2.4s ease-in-out infinite; }
+.government-important-note { animation: governmentNoteSweep 8.5s ease-in-out infinite; text-shadow: 0 0 9px rgba(226,232,240,.22); }
+@media (prefers-reduced-motion: reduce) { .government-category, .government-category-icon, .government-panel-kicker > div:first-child > span:last-child, .government-quick-badge, .government-restore-arrow, .government-important-note { animation: none !important; transform: none !important; } }
