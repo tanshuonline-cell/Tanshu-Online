@@ -46,7 +46,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
   ];
 
   const headerShortcuts = [
-    { label: isHindi ? 'डिजिटल सेवा' : 'Digital Seva', href: '/digital-seva', Icon: Landmark, tone: 'border-emerald-400/35 bg-emerald-950/55 text-emerald-100 hover:bg-emerald-800/80' },
+    { label: isHindi ? 'डिजिटल सेवा सेंटर' : 'Digital Seva Center', href: '/digital-seva', Icon: Landmark, tone: 'border-emerald-400/35 bg-emerald-950/55 text-emerald-100 hover:bg-emerald-800/80' },
     { label: 'DocuGuide', href: '/document-library', Icon: BookOpen, tone: 'border-sky-300/35 bg-sky-950/55 text-sky-100 hover:bg-sky-800/80' },
     { label: isHindi ? 'सीखो और कमाओ' : 'Learn & Earn', href: '/academy', Icon: GraduationCap, tone: 'border-amber-300/40 bg-amber-950/55 text-amber-100 hover:bg-amber-800/80' },
   ];
@@ -107,7 +107,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               ><Info className="h-4 w-4 text-[#D8B96D]" />{link.label}</button>
             ))}
             <span className="mx-1 h-6 w-px bg-white/15" />
-            {socialLinks.map(({ label, labelHi, shortLabel, href, Icon }) => (
+            {socialLinks.map(({ label, labelHi, href, Icon }) => (
               <a key={label} href={href} target="_blank" rel="noopener noreferrer"
                 aria-label={isHindi ? labelHi : label} title={isHindi ? labelHi : label}
                 className={`grid h-8 w-8 place-items-center rounded-full border border-white/10 bg-white/[.045] text-[#DCE7F1] transition-all duration-150 hover:-translate-y-0.5 ${socialLinks.find(item => item.label === label)?.hoverClass || ''}`}>
