@@ -217,7 +217,14 @@ export const MediaStudio: React.FC<{ initialSection?: string }> = ({ initialSect
     for(let i=1;i<=left.length;i++){const row=[i];let min=i;for(let j=1;j<=right.length;j++){row[j]=Math.min(row[j-1]+1,previous[j]+1,previous[j-1]+(left[i-1]===right[j-1]?0:1));min=Math.min(min,row[j]);}if(min>1)return 2;previous=row;}
     return previous[right.length];
   };
-  const searchCorpus = (item:Asset) => normalizeMediaSearch([item.title,item.location,item.key,item.category,item.searchKeywords||''].join(' '));
+  const searchCorpus = (item:Asset) => {
+    const storageKey=item.key.startsWith('manager:')?item.key.slice(8):item.key;
+    const working=values[storageKey]||{};
+    const draft=assets[storageKey]?.draft||{};
+    const published=assets[storageKey]?.published||{};
+    const relatedVideo=item.key.startsWith('video:')?videos.find(video=>video.id===item.key.slice(6)):undefined;
+    return normalizeMediaSearch([item.title,item.location,item.key,item.category,item.aspect,item.searchKeywords||'',(MEDIA_SEARCH_ALIASES[item.key]||[]).join(' '),JSON.stringify({working,draft,published}),relatedVideo?JSON.stringify(relatedVideo):''].join(' '));
+  };
   const searchScore = (item:Asset, raw:string) => {
     const needle=normalizeMediaSearch(raw); if(!needle)return 0;
     const corpus=searchCorpus(item); if(corpus.includes(needle))return 100;
@@ -248,7 +255,19 @@ export const MediaStudio: React.FC<{ initialSection?: string }> = ({ initialSect
   const mediaGroups = ['tanshu-online','digital-seva','video-learning','premium-guides','academy','csc-toolkit','tools']
     .map(groupKey => ({ key:groupKey, ...mediaGroupDetails[groupKey], items:filtered.filter(item => mediaGroupFor(item) === groupKey) }))
     .filter(group => group.items.length > 0);
-  const searchSuggestions = query.trim().length>=1 ? catalog.map(item=>({item,score:searchScore(item,query)})).filter(result=>result.score>0) .sort((a,b)=>b.score-a.score).slice(0,12).map(result=>result.item) : [];
+  const managerSearchItems:Asset[] = [
+    {key:'manager:vlc.document-library',title:'All Document List · Guidance Library',location:'Video Learning Center · Topic headings, descriptions and A4 samples',category:'Video Learning Center',current:'',aspect:'A4',searchKeywords:'document library guidance sample pdf'},
+    {key:'manager:homepage.document-learning-showcase',title:'Document & Learning Showcase',location:'Homepage · Document & Learning · portrait video slots',category:'Homepage',current:'',aspect:'9:16',searchKeywords:'document learning showcase videos'},
+    {key:'manager:homepage.government-services-guides',title:'Government Services Guide · Content Manager',location:'Government Services · Guide headings, descriptions, documents and steps',category:'Government Services Guide',current:'',aspect:'16:9',searchKeywords:'government services guide content'},
+    {key:'manager:business-app-solutions',title:'Digital Product Studio · App & Software Posters',location:'Homepage · App posters, descriptions and video tutorials',category:'Homepage',current:'',aspect:'4:5',searchKeywords:'app software ideas digital product studio'},
+    {key:'manager:academy.pricing',title:'Academy · Course Pricing Draft',location:'Academy · Course, combo and pass pricing content',category:'Academy',current:'',aspect:'16:9',searchKeywords:'course price pricing combo pass'},
+    {key:'manager:academy.public-intros',title:'Academy · Public Intro Videos',location:'Academy · Public course intro video sources',category:'Academy',current:'',aspect:'16:9',searchKeywords:'free intro video public videos'},
+    {key:'manager:academy.course-content',title:'Academy · Paid Lessons Manager',location:'Academy · Paid lesson video content',category:'Academy',current:'',aspect:'16:9',searchKeywords:'paid lessons course videos'},
+    {key:'manager:academy.homepage-free-preview',title:'Homepage · Free Practical Video Preview',location:'Homepage · Two public free-video slots',category:'Academy',current:'',aspect:'16:9',searchKeywords:'free practical video welcome mobile security'},
+    {key:'manager:homepage.government-video-slots',title:'Government Services · Three Video Slots',location:'Expanded Government Services · Three portrait videos',category:'Government Services',current:'',aspect:'9:16',searchKeywords:'government services videos poster'},
+    {key:'manager:video-thumbnails',title:'Video Thumbnail & Title Editor',location:'Video Learning Center · Latest Videos · Thumbnail and title settings',category:'Video Learning Center',current:'',aspect:'16:9',searchKeywords:'video thumbnail title latest videos'}
+  ];
+  const searchSuggestions = query.trim().length>=1 ? [...catalog,...managerSearchItems].map(item=>({item,score:searchScore(item,query)})).filter(result=>result.score>0).sort((a,b)=>b.score-a.score || a.item.title.localeCompare(b.item.title)).slice(0,30).map(result=>result.item) : [];
   const valueFor = (key:string): Value => values[key] || assets[key]?.draft || assets[key]?.published || {};
   const imageFor = (item:Asset) => localPreviews[item.key] || valueFor(item.key).imageUrl || assets[item.key]?.published?.imageUrl || (item.key==='premium-guide:brand-dp' ? (assets['logo.homepage.header']?.published?.imageUrl || assets['logo.admin.dashboard']?.published?.imageUrl || '') : '') || item.current;
   const upload = async (key:string, file?:File) => {
