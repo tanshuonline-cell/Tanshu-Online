@@ -342,13 +342,9 @@ export const MediaStudio: React.FC<{ initialSection?: string; initialCategory?: 
     setBusyKey(key); setSavedActions(prev => ({ ...prev, [key]: '' })); setStatus(action==='publish'?'Live प्रकाशित हो रहा है…':'Preview draft सेव हो रहा है…');
     try {
       const linkedKey=linkedToolkitAssetKey(key);
-      const saveKeys=linkedKey && value.imageUrl ? [key,linkedKey] : [key];
-      await Promise.all(saveKeys.map(async mediaKey=>{
-        const response=await fetch('/api/site-media',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:mediaKey,value,action})});
-        const data=await response.json(); if(!response.ok||!data.success) throw new Error(data.error||'Save failed.');
-        return mediaKey;
-      }));
-      await load(); setSavedActions(prev => ({ ...prev, [key]: action, ...(linkedKey && value.imageUrl ? {[linkedKey]:action} : {}) })); setStatus(action==='publish'?'✓ यह media item और उसका matching tool thumbnail Live प्रकाशित हो गया।':'✓ यह media item और उसका matching tool thumbnail Preview draft में सेव हो गया।');
+      const response=await fetch('/api/site-media',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,value,action})});
+      const data=await response.json(); if(!response.ok||!data.success) throw new Error(data.error||'Save failed.');
+      await load(); setSavedActions(prev => ({ ...prev, [key]: action })); setStatus(action==='publish'?'✓ यह media item सेव हो गया। Matching CSC Toolkit / Tool thumbnail exact toolId mapping से दिखेगा।':'✓ यह media item Preview draft में सेव हो गया। Matching CSC Toolkit / Tool thumbnail exact toolId mapping से दिखेगा।');
     } catch(e) { setStatus(e instanceof Error?e.message:'Save failed.'); }
     finally { setBusyKey(''); }
   };
