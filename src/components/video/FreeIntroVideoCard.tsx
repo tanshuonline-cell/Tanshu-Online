@@ -66,7 +66,7 @@ export const FreeIntroVideoCard:React.FC<{video:Intro;variant?:CardVariant}>=({v
             {source?.kind==='embed'
               ? <iframe className="h-full w-full border-0" src={source.url} title={video.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen/>
               : source?.kind==='file'
-                ? <video className="h-full w-full object-contain" src={source.url} controls autoPlay playsInline/>
+                ? <video className="h-full w-full object-contain" src={source.url} controls autoPlay playsInline onLoadedMetadata={event=>{const player=event.currentTarget;setThumbnailIsPortrait(player.videoHeight>player.videoWidth);}}/>
                 : <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-slate-950 px-6 text-center text-white">
                     <Play className="h-8 w-8 text-emerald-300"/>
                     <p className="text-sm font-bold">{isHindi?'यह वीडियो अभी सेट नहीं किया गया है।':'This video has not been configured yet.'}</p>
