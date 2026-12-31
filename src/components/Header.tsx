@@ -66,15 +66,27 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
         .header-shortcut-academy { background:#624516; border-color:#d2aa55; }
         .header-shortcut-academy:hover { background:#896522; border-color:#f5d78e; box-shadow:0 0 13px rgba(231,185,82,.3); }
         .header-shortcut-icon { transform-origin:center; }
+        .header-draw-icon { overflow:visible; }
+        .header-draw-icon path, .header-draw-icon circle, .header-draw-icon rect, .header-draw-icon polyline, .header-draw-icon line {
+          stroke-dasharray:38; stroke-dashoffset:38; animation:header-icon-draw 3.4s ease-in-out infinite;
+        }
+        .header-draw-icon path:nth-of-type(2), .header-draw-icon circle:nth-of-type(2) { animation-delay:.08s; }
+        .header-draw-icon path:nth-of-type(3), .header-draw-icon circle:nth-of-type(3) { animation-delay:.16s; }
+        .header-social-icon { color:#F0DCA9; filter:drop-shadow(0 0 2px rgba(240,220,169,.18)); }
+        .header-social-link:hover .header-social-icon { color:#fff; filter:drop-shadow(0 0 5px currentColor); }
+        .header-admin-icon { color:#27364B; }
+        .header-tools-label { display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:.92; letter-spacing:.01em; }
+        .header-sarkari-label { display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:.92; letter-spacing:.01em; }
         .header-shortcut-seva .header-shortcut-icon { animation:seva-build 3.2s ease-in-out infinite; }
         .header-shortcut-guide .header-shortcut-icon { animation:guide-page 2.8s ease-in-out infinite; }
         .header-shortcut-academy .header-shortcut-icon { animation:academy-lift 2.6s ease-in-out infinite; }
-        .header-arrow-motion { animation:header-arrow-drift 2s ease-in-out infinite; }
+        .header-arrow-motion { animation:header-arrow-drift 2.6s ease-in-out infinite; }
+        @keyframes header-icon-draw { 0%{stroke-dashoffset:38;opacity:.35} 28%{stroke-dashoffset:0;opacity:1} 62%{stroke-dashoffset:0;opacity:1} 88%,100%{stroke-dashoffset:-38;opacity:.18} }
         @keyframes seva-build { 0%,100%{transform:scale(1);opacity:1} 45%{transform:scale(.78);opacity:.68} 65%{transform:scale(1.08);opacity:1} }
         @keyframes guide-page { 0%,100%{transform:perspective(30px) rotateY(0)} 35%{transform:perspective(30px) rotateY(-32deg)} 65%{transform:perspective(30px) rotateY(8deg)} }
         @keyframes academy-lift { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-2px)} }
         @keyframes header-arrow-drift { 0%,100%{transform:translateX(0)} 50%{transform:translateX(3px)} }
-        @media (prefers-reduced-motion: reduce) { .header-shortcut-icon,.header-arrow-motion { animation:none !important; } }
+        @media (prefers-reduced-motion: reduce) { .header-shortcut-icon,.header-arrow-motion,.header-draw-icon path,.header-draw-icon circle,.header-draw-icon rect,.header-draw-icon polyline,.header-draw-icon line { animation:none !important; stroke-dashoffset:0 !important; } }
       `}</style>
       <header className="relative overflow-visible border-b border-[#D4B66F]/45 bg-[linear-gradient(110deg,#071426_0%,#10253D_48%,#09182B_100%)] text-white shadow-[0_12px_34px_rgba(3,10,22,.28)]">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F3D58F]/80 to-transparent" />
@@ -129,15 +141,15 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
             {socialLinks.map(({ label, labelHi, href, Icon }) => (
               <a key={label} href={href} target="_blank" rel="noopener noreferrer"
                 aria-label={isHindi ? labelHi : label} title={isHindi ? labelHi : label}
-                className={`grid h-8 w-8 place-items-center rounded-full border border-white/10 bg-white/[.045] text-[#DCE7F1] transition-all duration-150 hover:-translate-y-0.5 ${socialLinks.find(item => item.label === label)?.hoverClass || ''}`}>
-                <Icon className="h-3.5 w-3.5" />
+                className={`header-social-link grid h-8 w-8 place-items-center rounded-full border border-white/10 bg-white/[.045] text-[#DCE7F1] transition-all duration-150 hover:-translate-y-0.5 ${socialLinks.find(item => item.label === label)?.hoverClass || ''}`}>
+                <Icon className="header-draw-icon header-social-icon h-3.5 w-3.5" />
               </a>
             ))}
             <span className="mx-1 h-6 w-px bg-white/15" />
             {headerShortcuts.map(({ label, href, Icon, tone }) => (
               <a key={href} href={href} aria-label={label} title={label}
                 className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-full border px-2 text-[9px] font-extrabold whitespace-nowrap transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.035] ${tone}`}>
-                <Icon className="header-shortcut-icon h-3.5 w-3.5 shrink-0" /><span>{label}</span>
+                <Icon className="header-shortcut-icon header-draw-icon h-3.5 w-3.5 shrink-0" /><span>{label}</span>
               </a>
             ))}
           </nav>
@@ -173,7 +185,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
                 title="Admin access"
                 className="inline-flex h-8 w-[90px] shrink-0 items-center justify-center gap-1 rounded-full border border-[#E1C47C] bg-gradient-to-b from-[#F3D995] to-[#C99C45] px-2 text-[#17263A] shadow-[0_4px_14px_rgba(0,0,0,.2)] transition-all duration-150 hover:-translate-y-0.5 hover:scale-[1.04] hover:brightness-105 hover:shadow-[0_0_14px_rgba(243,217,149,.42)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4D995]"
               >
-                <User className="h-4 w-4 shrink-0" />
+                <User className="header-draw-icon header-admin-icon h-4 w-4 shrink-0" />
                 <span className="hidden whitespace-nowrap text-[11px] font-extrabold sm:inline">{customerLabel}</span>
               </button>
             )}
@@ -185,7 +197,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               aria-label="Open TANSHU DIGITAL TOOLS in a new tab"
               title="TANSHU DIGITAL TOOLS"
               className="hidden h-8 w-[84px] shrink-0 items-center justify-center gap-1 rounded-full border border-[#E4B5A0]/65 bg-gradient-to-r from-[#8D3441] to-[#632B3D] px-2 text-[10px] font-extrabold text-[#FFF2E8] shadow-[0_4px_13px_rgba(0,0,0,.18)] transition-all duration-150 hover:-translate-y-0.5 hover:scale-[1.04] hover:brightness-110 hover:shadow-[0_0_14px_rgba(180,72,88,.45)] 2xl:inline-flex"
-            ><Wrench className="h-3.5 w-3.5 shrink-0" />{toolsLabel}<ArrowRight className="header-arrow-motion h-3.5 w-3.5 shrink-0" /></a>
+            ><Wrench className="header-draw-icon h-3.5 w-3.5 shrink-0" /><span className="header-tools-label"><span>CSC</span><span>Tools</span></span><ArrowRight className="header-arrow-motion h-3.5 w-3.5 shrink-0" /></a>
 
             <a
               href="https://portal.sarkaritalk.workers.dev/"
@@ -194,7 +206,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               aria-label="Open Sarkari Talk in a new tab"
               title="Sarkari Talk"
               className="hidden h-8 w-[88px] shrink-0 items-center justify-center rounded-full border border-[#65B8A1]/55 bg-[#0D594E]/75 px-2 text-[10px] font-extrabold text-[#D7F5E9] transition-all duration-150 hover:-translate-y-0.5 hover:scale-[1.04] hover:bg-[#11715F] hover:shadow-[0_0_14px_rgba(57,183,150,.38)] 2xl:inline-flex"
-            ><ScrollText className="h-3.5 w-3.5 shrink-0" />{sarkariLabel}<ArrowRight className="header-arrow-motion h-3.5 w-3.5 shrink-0" /></a>
+            ><ScrollText className="header-draw-icon h-3.5 w-3.5 shrink-0" /><span className="header-sarkari-label"><span>Sarkari</span><span>Talk</span></span><ArrowRight className="header-arrow-motion h-3.5 w-3.5 shrink-0" /></a>
 
             <button
               type="button"
@@ -228,14 +240,14 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
                   <a key={label} href={href} target="_blank" rel="noopener noreferrer"
                     aria-label={isHindi ? labelHi : label} title={isHindi ? labelHi : label}
                     className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-xl border border-white/10 bg-white/[.045] px-1.5 py-2.5 text-[10px] font-bold text-[#E0EAF3] transition-colors ${socialLinks.find(item => item.label === label)?.hoverClass || ''}`}>
-                    <Icon className="h-4 w-4 shrink-0 text-[#E5C77D]" /><span className="truncate">{shortLabel}</span>
+                    <Icon className="header-draw-icon header-social-icon h-4 w-4 shrink-0" /><span className="truncate">{shortLabel}</span>
                   </a>
                 ))}
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 {headerShortcuts.map(({ label, href, Icon, tone }) => (
                   <a key={href} href={href} className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-xs font-extrabold transition-all ${tone}`}>
-                    <Icon className="header-shortcut-icon h-4 w-4 shrink-0" /><span className="truncate">{label}</span>
+                    <Icon className="header-shortcut-icon header-draw-icon h-4 w-4 shrink-0" /><span className="truncate">{label}</span>
                   </a>
                 ))}
               </div>
@@ -246,7 +258,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#D68B82]/60 bg-gradient-to-r from-[#8D3441] to-[#632B3D] px-3 py-3 text-sm font-extrabold text-[#FFF2E8] shadow-sm transition-all hover:brightness-110"
-                ><Wrench className="h-4 w-4" />{toolsLabel}<ArrowRight className="header-arrow-motion h-4 w-4" /></a>
+                ><Wrench className="header-draw-icon h-4 w-4" /><span className="header-tools-label"><span>CSC</span><span>Tools</span></span><ArrowRight className="header-arrow-motion h-4 w-4" /></a>
                 <a
                   href="https://portal.sarkaritalk.workers.dev/"
                   target="_blank"
