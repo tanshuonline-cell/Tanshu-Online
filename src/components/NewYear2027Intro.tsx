@@ -1,9 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { SkipForward } from 'lucide-react';
 
 /** Short premium Tanshu Online brand intro. The previous intro component remains untouched. */
 export const NewYear2027Intro: React.FC = () => {
   const [visible, setVisible] = useState(true);
+
+  useLayoutEffect(() => {
+    const boot = document.getElementById('tanshu-intro-boot');
+    if (boot) boot.remove();
+  }, []);
 
   useEffect(() => {
     if (window.location.pathname !== '/') {
@@ -34,7 +39,7 @@ export const NewYear2027Intro: React.FC = () => {
 
   return (
     <div
-      className="tanshu-brand-intro fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-[#050b18] px-5 text-white"
+      className="tanshu-brand-intro fixed inset-0 z-[2147482999] flex items-center justify-center overflow-hidden bg-[#02040a] px-5 text-white"
       role="status"
       aria-label="Tanshu Online"
     >
@@ -76,7 +81,7 @@ export const NewYear2027Intro: React.FC = () => {
         Skip intro <SkipForward className="h-3 w-3" />
       </button>
       <style>{`
-        .tanshu-brand-intro { animation: tanshu-intro-in .22s ease-out both; }
+        .tanshu-brand-intro { animation: tanshu-intro-in .32s ease-out both; }
         .tanshu-intro-logo { animation: tanshu-logo-enter .55s cubic-bezier(.2,.8,.2,1) both; }
         .tanshu-intro-copy { animation: tanshu-copy-enter .5s .12s ease-out both; }
         .tanshu-intro-progress { animation: tanshu-progress 1.5s linear both; }
