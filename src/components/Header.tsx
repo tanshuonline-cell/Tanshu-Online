@@ -205,7 +205,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               </div>
 
               <div className="grid grid-cols-3 gap-2">
-                {socialLinks.map(({ label, labelHi, href, Icon }) => (
+                {socialLinks.map(({ label, labelHi, shortLabel, href, Icon }) => (
                   <a key={label} href={href} target="_blank" rel="noopener noreferrer"
                     aria-label={isHindi ? labelHi : label} title={isHindi ? labelHi : label}
                     className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-xl border border-white/10 bg-white/[.045] px-1.5 py-2.5 text-[10px] font-bold text-[#E0EAF3] transition-colors ${socialLinks.find(item => item.label === label)?.hoverClass || ''}`}>
