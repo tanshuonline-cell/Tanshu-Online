@@ -80,7 +80,7 @@ export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
             </div>
           </article>
           <article className="group flex w-full min-w-0 xl:col-span-4 flex-col overflow-hidden rounded-2xl border border-amber-200 bg-gradient-to-b from-amber-50/70 via-white to-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-400 hover:shadow-xl">
-            <div className="aspect-[4/3] overflow-hidden bg-slate-100"><img data-visual-editor-key="tool.image.pdf-to-pvc-card-auto-cropper" src={pvcPreview} alt="Instant PVC Card Maker front and back print preview" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" /></div>
+            <div className="aspect-[4/3] overflow-hidden bg-slate-100"><img data-visual-editor-key="tool.image.id-card-front-back-print-layout-maker" src={pvcPreview} alt="Instant PVC Card Maker front and back print preview" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" /></div>
             <div className="flex flex-1 flex-col p-3.5">
               <div className="mb-2 flex items-center gap-2 text-amber-700"><CreditCard className="h-4 w-4" /><span className="text-[10px] font-bold uppercase tracking-wide">New Studio</span></div>
               <h3 className="mb-1 text-sm font-extrabold leading-snug text-slate-900">INSTANT PVC CARD MAKER</h3>
