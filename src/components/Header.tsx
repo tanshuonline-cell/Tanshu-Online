@@ -47,12 +47,12 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
 
   const headerShortcuts = [
     { label: isHindi ? 'डिजिटल सेवा सेंटर' : 'Digital Seva Center', href: '/digital-seva', Icon: Landmark, tone: 'border-emerald-400/35 bg-emerald-950/55 text-emerald-100 hover:bg-emerald-800/80' },
-    { label: 'DocuGuide', href: '/document-library', Icon: BookOpen, tone: 'border-sky-300/35 bg-sky-950/55 text-sky-100 hover:bg-sky-800/80' },
+    { label: 'Real Step', href: '/document-library', Icon: BookOpen, tone: 'border-sky-300/35 bg-sky-950/55 text-sky-100 hover:bg-sky-800/80' },
     { label: isHindi ? 'सीखो और कमाओ' : 'Learn & Earn', href: '/academy', Icon: GraduationCap, tone: 'border-amber-300/40 bg-amber-950/55 text-amber-100 hover:bg-amber-800/80' },
   ];
 
-  const customerLabel = language === 'hi' ? 'ग्राहक लॉगिन' : 'Customer Access';
-  const toolsLabel = isHindi ? 'CSC टूल्स देखें' : 'Explore CSC Tools';
+  const customerLabel = 'Admin';
+  const toolsLabel = 'CSC Tools';
   const sarkariLabel = isHindi ? 'सरकारी टॉक' : 'Sarkari Talk';
 
   return (
@@ -117,7 +117,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
             <span className="mx-1 h-6 w-px bg-white/15" />
             {headerShortcuts.map(({ label, href, Icon, tone }) => (
               <a key={href} href={href} aria-label={label} title={label}
-                className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-full border px-2 text-[9px] font-extrabold whitespace-nowrap transition-all duration-150 hover:-translate-y-0.5 ${tone}`}>
+                className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-full border px-2 text-[9px] font-extrabold whitespace-nowrap transition-all duration-150 hover:-translate-y-0.5 hover:scale-[1.04] hover:shadow-[0_0_13px_rgba(130,190,220,.25)] ${tone}`}>
                 <Icon className="h-3.5 w-3.5 shrink-0" /><span>{label}</span>
               </a>
             ))}
@@ -125,7 +125,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
 
           <div className="flex min-w-0 shrink-0 items-center justify-end gap-1 sm:gap-2.5">
             <div
-              className="inline-flex h-10 w-[96px] shrink-0 items-center gap-0.5 rounded-full border border-[#D6B66C]/70 bg-[#081629] p-1 shadow-[inset_0_1px_4px_rgba(0,0,0,.35)] sm:w-[104px]"
+              className="inline-flex h-8 w-[82px] shrink-0 items-center gap-0.5 rounded-full border border-[#D6B66C]/70 bg-[#081629] p-0.5 shadow-[inset_0_1px_4px_rgba(0,0,0,.35)] sm:w-[86px]"
               title="भाषा बदलें / Switch Language"
               aria-label="Language selection"
             >
@@ -133,7 +133,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
                 type="button"
                 onClick={() => setLanguage('hi')}
                 aria-pressed={language === 'hi'}
-                className={`flex h-8 w-[45px] shrink-0 items-center justify-center rounded-full px-1 text-[11px] font-extrabold leading-none transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8C979] sm:w-[49px] ${
+                className={`flex h-7 w-[39px] shrink-0 items-center justify-center rounded-full px-1 text-[10px] font-extrabold leading-none transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8C979] sm:w-[41px] ${
                   language === 'hi' ? 'bg-gradient-to-b from-[#F8E5B2] to-[#D6AD58] text-[#142238] shadow-sm' : 'text-[#E7D9B8] hover:bg-white/10'
                 }`}
               >हिंदी</button>
@@ -141,7 +141,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
                 type="button"
                 onClick={() => setLanguage('en')}
                 aria-pressed={language === 'en'}
-                className={`flex h-8 w-[41px] shrink-0 items-center justify-center rounded-full px-1 text-[11px] font-extrabold leading-none transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8C979] sm:w-[45px] ${
+                className={`flex h-7 w-[35px] shrink-0 items-center justify-center rounded-full px-1 text-[10px] font-extrabold leading-none transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8C979] sm:w-[37px] ${
                   language === 'en' ? 'bg-gradient-to-b from-[#D9F1FF] to-[#8DCDF0] text-[#12334D] shadow-sm' : 'text-[#D8EAF5] hover:bg-white/10'
                 }`}
               >EN</button>
@@ -151,8 +151,8 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               <button
                 type="button"
                 onClick={onOpenCustomerAuth}
-                title={language === 'hi' ? 'ग्राहक लॉगिन एवं वीडियो एक्सेस' : 'Customer Access'}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded-full border border-[#E1C47C] bg-gradient-to-b from-[#F3D995] to-[#C99C45] px-0 text-[#17263A] shadow-[0_4px_14px_rgba(0,0,0,.2)] transition-all duration-150 hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4D995] sm:w-[148px] sm:px-3 2xl:w-[124px]"
+                title="Admin access"
+                className="inline-flex h-8 w-[78px] shrink-0 items-center justify-center gap-1 rounded-full border border-[#E1C47C] bg-gradient-to-b from-[#F3D995] to-[#C99C45] px-2 text-[#17263A] shadow-[0_4px_14px_rgba(0,0,0,.2)] transition-all duration-150 hover:-translate-y-0.5 hover:scale-[1.04] hover:brightness-105 hover:shadow-[0_0_14px_rgba(243,217,149,.42)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4D995]"
               >
                 <User className="h-4 w-4 shrink-0" />
                 <span className="hidden whitespace-nowrap text-[11px] font-extrabold sm:inline">{customerLabel}</span>
@@ -165,7 +165,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               rel="noopener noreferrer"
               aria-label="Open TANSHU DIGITAL TOOLS in a new tab"
               title="TANSHU DIGITAL TOOLS"
-              className="hidden h-10 w-[148px] shrink-0 items-center justify-center gap-1.5 2xl:w-[118px] rounded-full border border-[#E4B5A0]/65 bg-gradient-to-r from-[#8D3441] to-[#632B3D] px-3 text-[11px] font-extrabold text-[#FFF2E8] shadow-[0_4px_13px_rgba(0,0,0,.18)] transition-all hover:-translate-y-0.5 hover:brightness-110 2xl:inline-flex"
+              className="hidden h-8 w-[84px] shrink-0 items-center justify-center gap-1 rounded-full border border-[#E4B5A0]/65 bg-gradient-to-r from-[#8D3441] to-[#632B3D] px-2 text-[10px] font-extrabold text-[#FFF2E8] shadow-[0_4px_13px_rgba(0,0,0,.18)] transition-all duration-150 hover:-translate-y-0.5 hover:scale-[1.04] hover:brightness-110 hover:shadow-[0_0_14px_rgba(180,72,88,.45)] 2xl:inline-flex"
             >{toolsLabel}<ArrowRight className="h-3.5 w-3.5 shrink-0" /></a>
 
             <a
@@ -174,7 +174,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               rel="noopener noreferrer"
               aria-label="Open Sarkari Talk in a new tab"
               title="Sarkari Talk"
-              className="hidden h-10 w-[112px] shrink-0 items-center justify-center rounded-full 2xl:w-[92px] border border-[#65B8A1]/55 bg-[#0D594E]/75 px-3 text-[11px] font-extrabold text-[#D7F5E9] transition-all hover:-translate-y-0.5 hover:bg-[#11715F] 2xl:inline-flex"
+              className="hidden h-8 w-[88px] shrink-0 items-center justify-center rounded-full border border-[#65B8A1]/55 bg-[#0D594E]/75 px-2 text-[10px] font-extrabold text-[#D7F5E9] transition-all duration-150 hover:-translate-y-0.5 hover:scale-[1.04] hover:bg-[#11715F] hover:shadow-[0_0_14px_rgba(57,183,150,.38)] 2xl:inline-flex"
             >{sarkariLabel}</a>
 
             <button
