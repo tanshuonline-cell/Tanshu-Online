@@ -715,7 +715,7 @@ export const MediaStudio: React.FC<{ initialSection?: string }> = ({ initialSect
       })()}
     </section>
     <section id="media-manager-homepage.government-video-slots" className="space-y-3 rounded-2xl border border-amber-500/60 bg-slate-950/70 p-4">
-      <header><h3 className="text-sm font-extrabold text-amber-200">Government Services · Three Video Slots</h3><p className="mt-1 text-[10px] leading-5 text-slate-300">Expanded Government Services section के तीन अलग 9:16 वीडियो स्लॉट। हर स्लॉट का title, Hindi title, thumbnail और optional HTTPS MP4/WebM, YouTube या Google Drive video URL अलग से सेट करें। यह मौजूदा Quick Government Services या Document &amp; Learning Showcase की media key से अलग है।</p></header>
+      <header className="space-y-2"><div className="flex justify-center"><h3 className="inline-flex max-w-full items-center justify-center rounded-xl border border-amber-200/50 bg-gradient-to-r from-amber-950 via-orange-950 to-rose-950 px-4 py-2 text-center text-sm font-black tracking-wide text-amber-100 shadow-[0_6px_20px_rgba(251,191,36,0.14)]">Government Services · Three Video Slots</h3></div><p className="text-center text-[10px] leading-5 text-slate-200">Expanded Government Services section के तीन अलग 9:16 वीडियो स्लॉट। हर स्लॉट का title, Hindi title, thumbnail और optional HTTPS MP4/WebM, YouTube या Google Drive video URL अलग से सेट करें। यह मौजूदा Quick Government Services या Document &amp; Learning Showcase की media key से अलग है।</p></header>
       {(() => {
         const key='homepage.expanded-government-services';
         const current=valueFor(key);
