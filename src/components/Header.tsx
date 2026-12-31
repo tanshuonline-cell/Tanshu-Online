@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Menu, X, ArrowRight, User, Instagram, Facebook, Youtube, Info, Send, Landmark, BookOpen, GraduationCap } from 'lucide-react';
+import { Menu, X, ArrowRight, User, Instagram, Facebook, Youtube, Info, Send, Landmark, BookOpen, GraduationCap, Wrench, ScrollText } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteMedia } from '../context/SiteMediaContext';
 
@@ -46,17 +46,36 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
   ];
 
   const headerShortcuts = [
-    { label: isHindi ? 'डिजिटल सेवा सेंटर' : 'Digital Seva Center', href: '/digital-seva', Icon: Landmark, tone: 'border-emerald-400/35 bg-emerald-950/55 text-emerald-100 hover:bg-emerald-800/80' },
-    { label: 'Real Step', href: '/document-library', Icon: BookOpen, tone: 'border-sky-300/35 bg-sky-950/55 text-sky-100 hover:bg-sky-800/80' },
-    { label: isHindi ? 'सीखो और कमाओ' : 'Learn & Earn', href: '/academy', Icon: GraduationCap, tone: 'border-amber-300/40 bg-amber-950/55 text-amber-100 hover:bg-amber-800/80' },
+    { label: isHindi ? 'डिजिटल सेवा सेंटर' : 'Digital Seva Center', href: '/digital-seva', Icon: Landmark, tone: 'header-shortcut header-shortcut-seva' },
+    { label: 'Real Step', href: '/document-library', Icon: BookOpen, tone: 'header-shortcut header-shortcut-guide' },
+    { label: isHindi ? 'सीखो और कमाओ' : 'Learn & Earn', href: '/academy', Icon: GraduationCap, tone: 'header-shortcut header-shortcut-academy' },
   ];
 
-  const customerLabel = 'Only Admin';
+  const customerLabel = 'Admin';
   const toolsLabel = 'CSC Tools';
   const sarkariLabel = isHindi ? 'सरकारी टॉक' : 'Sarkari Talk';
 
   return (
     <div className="sticky top-0 z-40 w-full">
+      <style>{`
+        .header-shortcut { color:#fff !important; font-weight:800; text-shadow:0 1px 2px rgba(0,0,0,.8); box-shadow:0 3px 9px rgba(0,0,0,.18); }
+        .header-shortcut-seva { background:#145442; border-color:#55b99b; }
+        .header-shortcut-seva:hover { background:#217b60; border-color:#9be8cf; box-shadow:0 0 13px rgba(69,205,164,.3); }
+        .header-shortcut-guide { background:#173e60; border-color:#6aaed8; }
+        .header-shortcut-guide:hover { background:#28658e; border-color:#b4e3ff; box-shadow:0 0 13px rgba(94,184,238,.3); }
+        .header-shortcut-academy { background:#624516; border-color:#d2aa55; }
+        .header-shortcut-academy:hover { background:#896522; border-color:#f5d78e; box-shadow:0 0 13px rgba(231,185,82,.3); }
+        .header-shortcut-icon { transform-origin:center; }
+        .header-shortcut-seva .header-shortcut-icon { animation:seva-build 3.2s ease-in-out infinite; }
+        .header-shortcut-guide .header-shortcut-icon { animation:guide-page 2.8s ease-in-out infinite; }
+        .header-shortcut-academy .header-shortcut-icon { animation:academy-lift 2.6s ease-in-out infinite; }
+        .header-arrow-motion { animation:header-arrow-drift 2s ease-in-out infinite; }
+        @keyframes seva-build { 0%,100%{transform:scale(1);opacity:1} 45%{transform:scale(.78);opacity:.68} 65%{transform:scale(1.08);opacity:1} }
+        @keyframes guide-page { 0%,100%{transform:perspective(30px) rotateY(0)} 35%{transform:perspective(30px) rotateY(-32deg)} 65%{transform:perspective(30px) rotateY(8deg)} }
+        @keyframes academy-lift { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-2px)} }
+        @keyframes header-arrow-drift { 0%,100%{transform:translateX(0)} 50%{transform:translateX(3px)} }
+        @media (prefers-reduced-motion: reduce) { .header-shortcut-icon,.header-arrow-motion { animation:none !important; } }
+      `}</style>
       <header className="relative overflow-visible border-b border-[#D4B66F]/45 bg-[linear-gradient(110deg,#071426_0%,#10253D_48%,#09182B_100%)] text-white shadow-[0_12px_34px_rgba(3,10,22,.28)]">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F3D58F]/80 to-transparent" />
         <div className="mx-auto flex min-h-[68px] max-w-[1600px] items-center justify-between gap-1 px-2 py-1.5 sm:min-h-[74px] sm:gap-3 sm:px-5 sm:py-2 lg:px-7 2xl:px-8">
@@ -117,8 +136,8 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
             <span className="mx-1 h-6 w-px bg-white/15" />
             {headerShortcuts.map(({ label, href, Icon, tone }) => (
               <a key={href} href={href} aria-label={label} title={label}
-                className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-full border px-2 text-[9px] font-extrabold whitespace-nowrap transition-all duration-150 hover:-translate-y-0.5 hover:scale-[1.04] hover:shadow-[0_0_13px_rgba(130,190,220,.25)] ${tone}`}>
-                <Icon className="h-3.5 w-3.5 shrink-0" /><span>{label}</span>
+                className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-full border px-2 text-[9px] font-extrabold whitespace-nowrap transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.035] ${tone}`}>
+                <Icon className="header-shortcut-icon h-3.5 w-3.5 shrink-0" /><span>{label}</span>
               </a>
             ))}
           </nav>
@@ -166,7 +185,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               aria-label="Open TANSHU DIGITAL TOOLS in a new tab"
               title="TANSHU DIGITAL TOOLS"
               className="hidden h-8 w-[84px] shrink-0 items-center justify-center gap-1 rounded-full border border-[#E4B5A0]/65 bg-gradient-to-r from-[#8D3441] to-[#632B3D] px-2 text-[10px] font-extrabold text-[#FFF2E8] shadow-[0_4px_13px_rgba(0,0,0,.18)] transition-all duration-150 hover:-translate-y-0.5 hover:scale-[1.04] hover:brightness-110 hover:shadow-[0_0_14px_rgba(180,72,88,.45)] 2xl:inline-flex"
-            >{toolsLabel}<ArrowRight className="h-3.5 w-3.5 shrink-0" /></a>
+            ><Wrench className="h-3.5 w-3.5 shrink-0" />{toolsLabel}<ArrowRight className="header-arrow-motion h-3.5 w-3.5 shrink-0" /></a>
 
             <a
               href="https://portal.sarkaritalk.workers.dev/"
@@ -175,7 +194,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               aria-label="Open Sarkari Talk in a new tab"
               title="Sarkari Talk"
               className="hidden h-8 w-[88px] shrink-0 items-center justify-center rounded-full border border-[#65B8A1]/55 bg-[#0D594E]/75 px-2 text-[10px] font-extrabold text-[#D7F5E9] transition-all duration-150 hover:-translate-y-0.5 hover:scale-[1.04] hover:bg-[#11715F] hover:shadow-[0_0_14px_rgba(57,183,150,.38)] 2xl:inline-flex"
-            >{sarkariLabel}</a>
+            ><ScrollText className="h-3.5 w-3.5 shrink-0" />{sarkariLabel}<ArrowRight className="header-arrow-motion h-3.5 w-3.5 shrink-0" /></a>
 
             <button
               type="button"
@@ -216,7 +235,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 {headerShortcuts.map(({ label, href, Icon, tone }) => (
                   <a key={href} href={href} className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-xs font-extrabold transition-all ${tone}`}>
-                    <Icon className="h-4 w-4 shrink-0" /><span className="truncate">{label}</span>
+                    <Icon className="header-shortcut-icon h-4 w-4 shrink-0" /><span className="truncate">{label}</span>
                   </a>
                 ))}
               </div>
@@ -227,7 +246,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#D68B82]/60 bg-gradient-to-r from-[#8D3441] to-[#632B3D] px-3 py-3 text-sm font-extrabold text-[#FFF2E8] shadow-sm transition-all hover:brightness-110"
-                >{toolsLabel}<ArrowRight className="h-4 w-4" /></a>
+                ><Wrench className="h-4 w-4" />{toolsLabel}<ArrowRight className="header-arrow-motion h-4 w-4" /></a>
                 <a
                   href="https://portal.sarkaritalk.workers.dev/"
                   target="_blank"
