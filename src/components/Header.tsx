@@ -65,21 +65,28 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
         .header-shortcut-guide:hover { background:#28658e; border-color:#b4e3ff; box-shadow:0 0 13px rgba(94,184,238,.3); }
         .header-shortcut-academy { background:#624516; border-color:#d2aa55; }
         .header-shortcut-academy:hover { background:#896522; border-color:#f5d78e; box-shadow:0 0 13px rgba(231,185,82,.3); }
-        .header-shortcut-icon { transform-origin:center; }
-        .header-draw-icon { overflow:visible; clip-path:inset(0 100% 0 0); animation:header-icon-reveal 3.4s ease-in-out infinite; }
-        .header-draw-icon path, .header-draw-icon circle, .header-draw-icon rect, .header-draw-icon polyline, .header-draw-icon line {
-          stroke-dasharray:38; stroke-dashoffset:38; animation:header-icon-draw 3.4s ease-in-out infinite;
+        /* Keep every SVG logo fully visible; use only a tiny hover movement. */
+        .header-shortcut-icon, .header-draw-icon, .header-social-icon, .header-admin-icon {
+          clip-path:none !important; stroke-dasharray:none !important; stroke-dashoffset:0 !important;
+          animation:none !important; opacity:1 !important; transform-origin:center;
+          transition:transform .22s ease, filter .22s ease, color .22s ease;
         }
-        .header-draw-icon path:nth-of-type(2), .header-draw-icon circle:nth-of-type(2) { animation-delay:.08s; }
-        .header-draw-icon path:nth-of-type(3), .header-draw-icon circle:nth-of-type(3) { animation-delay:.16s; }
+        .header-draw-icon path, .header-draw-icon circle, .header-draw-icon rect,
+        .header-draw-icon polyline, .header-draw-icon line {
+          stroke-dasharray:none !important; stroke-dashoffset:0 !important; animation:none !important;
+        }
+        .header-shortcut:hover .header-shortcut-icon,
+        .header-shortcut-seva:hover .header-shortcut-icon,
+        .header-shortcut-guide:hover .header-shortcut-icon,
+        .header-shortcut-academy:hover .header-shortcut-icon,
+        .header-social-link:hover .header-social-icon {
+          transform:translateY(-1px) scale(1.06);
+        }
         .header-social-icon { color:#F0DCA9; filter:drop-shadow(0 0 2px rgba(240,220,169,.18)); }
         .header-social-link:hover .header-social-icon { color:#fff; filter:drop-shadow(0 0 5px currentColor); }
         .header-admin-icon { color:#27364B; }
         .header-tools-label { display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:.92; letter-spacing:.01em; }
         .header-sarkari-label { display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:.92; letter-spacing:.01em; }
-        .header-shortcut-seva .header-shortcut-icon { animation:seva-build 3.2s ease-in-out infinite, header-icon-reveal 3.4s ease-in-out infinite; }
-        .header-shortcut-guide .header-shortcut-icon { animation:guide-page 2.8s ease-in-out infinite, header-icon-reveal 3.4s ease-in-out infinite; }
-        .header-shortcut-academy .header-shortcut-icon { animation:academy-lift 2.6s ease-in-out infinite, header-icon-reveal 3.4s ease-in-out infinite; }
         .header-arrow-motion { animation:header-arrow-drift 2.6s ease-in-out infinite; }
         @keyframes header-icon-draw { 0%{stroke-dashoffset:38;opacity:.35} 28%{stroke-dashoffset:0;opacity:1} 62%{stroke-dashoffset:0;opacity:1} 88%,100%{stroke-dashoffset:-38;opacity:.18} }
         @keyframes header-icon-reveal { 0%{clip-path:inset(0 100% 0 0);opacity:.25} 28%{clip-path:inset(0 0 0 0);opacity:1} 62%{clip-path:inset(0 0 0 0);opacity:1} 88%,100%{clip-path:inset(0 0 0 100%);opacity:.2} }
