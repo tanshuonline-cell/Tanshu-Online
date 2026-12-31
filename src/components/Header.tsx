@@ -206,7 +206,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               rel="noopener noreferrer"
               aria-label="Open Sarkari Talk in a new tab"
               title="Sarkari Talk"
-              className="hidden h-8 w-[88px] shrink-0 items-center justify-center rounded-full border border-[#65B8A1]/55 bg-[#0D594E]/75 px-2 text-[10px] font-extrabold text-[#D7F5E9] transition-all duration-150 hover:-translate-y-0.5 hover:scale-[1.04] hover:bg-[#11715F] hover:shadow-[0_0_14px_rgba(57,183,150,.38)] 2xl:inline-flex"
+              className="hidden h-8 w-[88px] shrink-0 items-center justify-center rounded-full border border-[#55D6B5] bg-[#063B35] px-2 text-[10px] font-extrabold text-white [text-shadow:0_1px_3px_rgba(0,0,0,.95)] shadow-[0_3px_10px_rgba(0,0,0,.28)] transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.04] hover:border-[#9AF2D9] hover:bg-[#075B50] hover:shadow-[0_0_14px_rgba(57,220,177,.38)] 2xl:inline-flex"
             ><ScrollText className="header-draw-icon h-3.5 w-3.5 shrink-0" /><span className="header-sarkari-label"><span>Sarkari</span><span>Talk</span></span><ArrowRight className="header-arrow-motion h-3.5 w-3.5 shrink-0" /></a>
 
             <button
