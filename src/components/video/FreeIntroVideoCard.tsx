@@ -1,3 +1,4 @@
+// CI-only marker: no runtime behavior change.
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Play, X } from 'lucide-react';
