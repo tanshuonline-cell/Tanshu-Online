@@ -37,12 +37,12 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
   );
 
   const socialLinks = [
-    { label: 'Instagram', labelHi: 'Instagram', href: 'https://www.instagram.com/tanshuonline?obrf=MTY3dmhkNTV2cHk1Mw==', Icon: Instagram, hoverClass: 'hover:border-transparent hover:bg-gradient-to-tr hover:from-[#FEDA75] hover:via-[#D62976] hover:to-[#4F5BD5] hover:text-white' },
-    { label: 'Facebook', labelHi: 'Facebook', href: 'https://www.facebook.com/share/19bDrHwUdD/', Icon: Facebook, hoverClass: 'hover:border-[#1877F2] hover:bg-[#1877F2] hover:text-white' },
-    { label: 'YouTube', labelHi: 'YouTube', href: 'https://youtube.com/@tanshuonline?si=MSwlXsajZRAZUl0-', Icon: Youtube, hoverClass: 'hover:border-[#FF0033] hover:bg-[#FF0033] hover:text-white' },
-    { label: 'WhatsApp', labelHi: 'WhatsApp', href: 'https://wa.me/919360714846', Icon: WhatsAppMark, hoverClass: 'hover:border-[#25D366] hover:bg-[#25D366] hover:text-white' },
-    { label: 'Telegram Channel Join करें', labelHi: 'Telegram चैनल जॉइन करें', href: 'https://t.me/Tanshuonlinehelp', Icon: Send, hoverClass: 'hover:border-[#229ED9] hover:bg-[#229ED9] hover:text-white' },
-    { label: 'WhatsApp Channel Join करें', labelHi: 'WhatsApp चैनल जॉइन करें', href: 'https://whatsapp.com/channel/0029Vb7JHqLJkK7CabIPPj3k', Icon: WhatsAppMark, hoverClass: 'hover:border-[#25D366] hover:bg-[#25D366] hover:text-white' },
+    { label: 'Instagram', labelHi: 'Instagram', shortLabel: 'Instagram', href: 'https://www.instagram.com/tanshuonline?obrf=MTY3dmhkNTV2cHk1Mw==', Icon: Instagram, hoverClass: 'hover:border-transparent hover:bg-gradient-to-tr hover:from-[#FEDA75] hover:via-[#D62976] hover:to-[#4F5BD5] hover:text-white' },
+    { label: 'Facebook', labelHi: 'Facebook', shortLabel: 'Facebook', href: 'https://www.facebook.com/share/19bDrHwUdD/', Icon: Facebook, hoverClass: 'hover:border-[#1877F2] hover:bg-[#1877F2] hover:text-white' },
+    { label: 'YouTube', labelHi: 'YouTube', shortLabel: 'YouTube', href: 'https://youtube.com/@tanshuonline?si=MSwlXsajZRAZUl0-', Icon: Youtube, hoverClass: 'hover:border-[#FF0033] hover:bg-[#FF0033] hover:text-white' },
+    { label: 'WhatsApp', labelHi: 'WhatsApp', shortLabel: 'WhatsApp', href: 'https://wa.me/919360714846', Icon: WhatsAppMark, hoverClass: 'hover:border-[#25D366] hover:bg-[#25D366] hover:text-white' },
+    { label: 'Telegram Channel Join करें', labelHi: 'Telegram चैनल जॉइन करें', shortLabel: 'Telegram', href: 'https://t.me/Tanshuonlinehelp', Icon: Send, hoverClass: 'hover:border-[#229ED9] hover:bg-[#229ED9] hover:text-white' },
+    { label: 'WhatsApp Channel Join करें', labelHi: 'WhatsApp चैनल जॉइन करें', shortLabel: 'WA Channel', href: 'https://whatsapp.com/channel/0029Vb7JHqLJkK7CabIPPj3k', Icon: WhatsAppMark, hoverClass: 'hover:border-[#25D366] hover:bg-[#25D366] hover:text-white' },
   ];
 
   const headerShortcuts = [
@@ -59,7 +59,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
     <div className="sticky top-0 z-40 w-full">
       <header className="relative overflow-visible border-b border-[#D4B66F]/45 bg-[linear-gradient(110deg,#071426_0%,#10253D_48%,#09182B_100%)] text-white shadow-[0_12px_34px_rgba(3,10,22,.28)]">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F3D58F]/80 to-transparent" />
-        <div className="mx-auto flex min-h-[68px] max-w-[1440px] items-center justify-between gap-1 px-2 py-1.5 sm:min-h-[74px] sm:gap-3 sm:px-5 sm:py-2 lg:px-7 2xl:px-8">
+        <div className="mx-auto flex min-h-[68px] max-w-[1600px] items-center justify-between gap-1 px-2 py-1.5 sm:min-h-[74px] sm:gap-3 sm:px-5 sm:py-2 lg:px-7 2xl:px-8">
           <button
             type="button"
             onClick={() => handleLinkClick('home')}
@@ -92,7 +92,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
             </span>
           </button>
 
-          <nav className="hidden shrink-0 items-center gap-1 xl:flex" aria-label="Main navigation">
+          <nav className="hidden shrink-0 items-center gap-1 2xl:flex" aria-label="Main navigation">
             {navLinks.map(link => (
               <button
                 key={link.id}
@@ -107,7 +107,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               ><Info className="h-4 w-4 text-[#D8B96D]" />{link.label}</button>
             ))}
             <span className="mx-1 h-6 w-px bg-white/15" />
-            {socialLinks.map(({ label, labelHi, href, Icon }) => (
+            {socialLinks.map(({ label, labelHi, shortLabel, href, Icon }) => (
               <a key={label} href={href} target="_blank" rel="noopener noreferrer"
                 aria-label={isHindi ? labelHi : label} title={isHindi ? labelHi : label}
                 className={`grid h-8 w-8 place-items-center rounded-full border border-white/10 bg-white/[.045] text-[#DCE7F1] transition-all duration-150 hover:-translate-y-0.5 ${socialLinks.find(item => item.label === label)?.hoverClass || ''}`}>
@@ -152,7 +152,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
                 type="button"
                 onClick={onOpenCustomerAuth}
                 title={language === 'hi' ? 'ग्राहक लॉगिन एवं वीडियो एक्सेस' : 'Customer Access'}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded-full border border-[#E1C47C] bg-gradient-to-b from-[#F3D995] to-[#C99C45] px-0 text-[#17263A] shadow-[0_4px_14px_rgba(0,0,0,.2)] transition-all duration-150 hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4D995] sm:w-[148px] sm:px-3"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded-full border border-[#E1C47C] bg-gradient-to-b from-[#F3D995] to-[#C99C45] px-0 text-[#17263A] shadow-[0_4px_14px_rgba(0,0,0,.2)] transition-all duration-150 hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4D995] sm:w-[148px] sm:px-3 2xl:w-[124px]"
               >
                 <User className="h-4 w-4 shrink-0" />
                 <span className="hidden whitespace-nowrap text-[11px] font-extrabold sm:inline">{customerLabel}</span>
@@ -165,7 +165,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               rel="noopener noreferrer"
               aria-label="Open TANSHU DIGITAL TOOLS in a new tab"
               title="TANSHU DIGITAL TOOLS"
-              className="hidden h-10 w-[148px] shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#E4B5A0]/65 bg-gradient-to-r from-[#8D3441] to-[#632B3D] px-3 text-[11px] font-extrabold text-[#FFF2E8] shadow-[0_4px_13px_rgba(0,0,0,.18)] transition-all hover:-translate-y-0.5 hover:brightness-110 2xl:inline-flex"
+              className="hidden h-10 w-[148px] shrink-0 items-center justify-center gap-1.5 2xl:w-[118px] rounded-full border border-[#E4B5A0]/65 bg-gradient-to-r from-[#8D3441] to-[#632B3D] px-3 text-[11px] font-extrabold text-[#FFF2E8] shadow-[0_4px_13px_rgba(0,0,0,.18)] transition-all hover:-translate-y-0.5 hover:brightness-110 2xl:inline-flex"
             >{toolsLabel}<ArrowRight className="h-3.5 w-3.5 shrink-0" /></a>
 
             <a
@@ -174,7 +174,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               rel="noopener noreferrer"
               aria-label="Open Sarkari Talk in a new tab"
               title="Sarkari Talk"
-              className="hidden h-10 w-[112px] shrink-0 items-center justify-center rounded-full border border-[#65B8A1]/55 bg-[#0D594E]/75 px-3 text-[11px] font-extrabold text-[#D7F5E9] transition-all hover:-translate-y-0.5 hover:bg-[#11715F] 2xl:inline-flex"
+              className="hidden h-10 w-[112px] shrink-0 items-center justify-center rounded-full 2xl:w-[92px] border border-[#65B8A1]/55 bg-[#0D594E]/75 px-3 text-[11px] font-extrabold text-[#D7F5E9] transition-all hover:-translate-y-0.5 hover:bg-[#11715F] 2xl:inline-flex"
             >{sarkariLabel}</a>
 
             <button
@@ -209,7 +209,7 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
                   <a key={label} href={href} target="_blank" rel="noopener noreferrer"
                     aria-label={isHindi ? labelHi : label} title={isHindi ? labelHi : label}
                     className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-xl border border-white/10 bg-white/[.045] px-1.5 py-2.5 text-[10px] font-bold text-[#E0EAF3] transition-colors ${socialLinks.find(item => item.label === label)?.hoverClass || ''}`}>
-                    <Icon className="h-4 w-4 shrink-0 text-[#E5C77D]" /><span className="truncate">{isHindi ? labelHi : label}</span>
+                    <Icon className="h-4 w-4 shrink-0 text-[#E5C77D]" /><span className="truncate">{shortLabel}</span>
                   </a>
                 ))}
               </div>
