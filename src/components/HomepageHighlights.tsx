@@ -1,5 +1,6 @@
 import React from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { useSiteMedia } from '../context/SiteMediaContext';
 import { BriefcaseBusiness, Languages, ShieldCheck, PlayCircle, UsersRound, type LucideIcon } from 'lucide-react';
 
 type HighlightItem = {
@@ -63,19 +64,20 @@ const highlights: HighlightItem[] = [
 
 export const HomepageHighlights: React.FC = () => {
   const { isHindi } = useLanguage();
+  const { media } = useSiteMedia();
 
   return (
     <section aria-labelledby="tanshu-highlights-title" className="relative overflow-hidden border-b border-rose-100 bg-white py-9 sm:py-11">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-7 max-w-2xl text-center">
-          <p className="text-[10px] font-extrabold uppercase tracking-[.24em] text-rose-800 sm:text-xs">
-            {isHindi ? 'TANSHU ONLINE की खासियत' : 'THE TANSHU ONLINE DIFFERENCE'}
+          <p data-visual-editor-key="homepage.heading.highlights-eyebrow" className="text-[10px] font-extrabold uppercase tracking-[.24em] text-rose-800 sm:text-xs">
+            {isHindi ? (media['homepage.section-headings']?.highlightsEyebrow?.hindiTitle || 'TANSHU ONLINE की खासियत') : (media['homepage.section-headings']?.highlightsEyebrow?.title || 'THE TANSHU ONLINE DIFFERENCE')}
           </p>
-          <h2 id="tanshu-highlights-title" className="mt-2 text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
-            {isHindi ? 'एक प्लेटफॉर्म, कई डिजिटल सुविधाएँ' : 'One Platform. Practical Digital Solutions.'}
+          <h2 id="tanshu-highlights-title" data-visual-editor-key="homepage.heading.highlights" className="mt-2 text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
+            {isHindi ? (media['homepage.section-headings']?.highlights?.hindiTitle || 'एक प्लेटफॉर्म, कई डिजिटल सुविधाएँ') : (media['homepage.section-headings']?.highlights?.title || 'One Platform. Practical Digital Solutions.')}
           </h2>
-          <p className="mx-auto mt-2 max-w-xl text-xs leading-6 text-slate-600 sm:text-sm">
-            {isHindi ? 'डिजिटल काम, सेवा सहायता और सीखने के लिए एक ही जगह।' : 'A simple place to explore digital tools, service assistance and learning.'}
+          <p data-visual-editor-key="homepage.heading.highlights-description" className="mx-auto mt-2 max-w-xl text-xs leading-6 text-slate-600 sm:text-sm">
+            {isHindi ? (media['homepage.section-headings']?.highlightsDescription?.hindiTitle || 'डिजिटल काम, सेवा सहायता और सीखने के लिए एक ही जगह।') : (media['homepage.section-headings']?.highlightsDescription?.title || 'A simple place to explore digital tools, service assistance and learning.')}
           </p>
         </div>
 
