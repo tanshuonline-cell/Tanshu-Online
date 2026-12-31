@@ -32,6 +32,7 @@ import { VideoGuide, AdminUser, CustomerPurchaseRecord } from '../../types';
 import { LATEST_VIDEOS } from '../../data/videosData';
 import { HomepageEditor } from './HomepageEditor';
 import { MediaStudio } from './MediaStudio';
+import { LiveWebsiteVisualEditor } from './LiveWebsiteVisualEditor';
 import { AcademyFinancePreview } from './AcademyFinancePreview';
 import { ContactAccessManager } from './ContactAccessManager';
 import { FreeIntroVideoManager } from './FreeIntroVideoManager';
@@ -57,7 +58,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
     };
   }, []);
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'manage' | 'add' | 'purchases' | 'csp-customers' | 'homepage' | 'media' | 'academy-finance' | 'contact-access' | 'free-intro' | 'premium-guides' | 'learning-content'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'manage' | 'add' | 'purchases' | 'csp-customers' | 'homepage' | 'media' | 'academy-finance' | 'contact-access' | 'free-intro' | 'premium-guides' | 'learning-content' | 'visual-editor'>('overview');
   const [mediaSectionShortcut, setMediaSectionShortcut] = useState('');
   const [videos, setVideos] = useState<VideoGuide[]>(LATEST_VIDEOS);
   const [purchases, setPurchases] = useState<CustomerPurchaseRecord[]>([]);
@@ -587,6 +588,14 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
             </button>
 
             <button
+              onClick={() => setActiveTab('visual-editor')}
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${activeTab === 'visual-editor' ? 'bg-amber-700 text-white shadow-sm' : 'text-slate-400 hover:text-white hover:bg-slate-900'}`}
+            >
+              <Eye className="w-4 h-4" />
+              <span>Live Website Visual Editor</span>
+            </button>
+
+            <button
               onClick={() => setActiveTab('academy-finance')}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${activeTab === 'academy-finance' ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-400 hover:text-white hover:bg-slate-900'}`}
             >
@@ -626,6 +635,11 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
       {/* Main Content Area */}
       <main id="admin-main-content" className="admin-dashboard-main flex-1 min-w-0 min-h-0 p-4 sm:p-6 lg:p-8 overflow-y-auto overscroll-contain">
         {activeTab === 'homepage' && <HomepageEditor />}
+        {activeTab === 'visual-editor' && <LiveWebsiteVisualEditor onOpenManager={(tab) => {
+          if (tab === 'free-practical-preview') { setMediaSectionShortcut('media-manager-academy-public-intros'); setActiveTab('media'); return; }
+          if (tab === 'academy-all-courses') { setMediaSectionShortcut('media-manager-academy-course-content'); setActiveTab('media'); return; }
+          setActiveTab(tab);
+        }} />}
         {activeTab === 'media' && <MediaStudio initialSection={mediaSectionShortcut} />}
         {activeTab === 'academy-finance' && <AcademyFinancePreview />}
         {activeTab === 'free-intro' && <FreeIntroVideoManager />}
