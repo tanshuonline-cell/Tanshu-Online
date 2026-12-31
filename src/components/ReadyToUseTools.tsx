@@ -23,8 +23,8 @@ const TOOL_DETAILS: Record<string, { title: string; subtitle: string; icon: Reac
   'photo-background-remover': { title: 'PHOTO BACKGROUND REMOVER', subtitle: 'Upload Photo · One-Click AI Background Removal · Transparent / Custom Color · 300 DPI Download | फोटो अपलोड · एक क्लिक में बैकग्राउंड हटाएँ · ट्रांसपेरेंट / मनपसंद रंग · डाउनलोड', icon: <Eraser className="h-4 w-4" /> },
 };
 
-export const ReadyToUseTools: React.FC<Props> = ({
-  const { isHindi } = useLanguage(); onOpenTool }) => {
+export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
+  const { isHindi } = useLanguage();
   const { media } = useSiteMedia();
   const toolImage = (id:string, name?:string, category?:string) => media['tool:'+id]?.imageUrl || getToolPreviewImage(id,name,category);
   const activeTools = ACTIVE_TOOL_IDS
