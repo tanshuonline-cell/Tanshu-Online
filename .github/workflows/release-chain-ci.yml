@@ -1,0 +1,50 @@
+name: Tanshu Online Release Chain CI
+
+on:
+  push:
+    branches:
+      - feature/release-chain-ci-2026-12-31
+    paths:
+      - 'src/**'
+      - 'functions/**'
+      - 'premium-guides/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig.json'
+      - '.github/workflows/release-chain-ci.yml'
+  pull_request:
+    branches:
+      - main
+      - release/government-finder-reconciled-2026-12-31
+    paths:
+      - 'src/**'
+      - 'functions/**'
+      - 'premium-guides/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig.json'
+      - '.github/workflows/release-chain-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: TypeScript and production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        id: install
+        run: npm install --no-audit --no-fund --onnxruntime-node-install-cuda=skip
+      - name: TypeScript check
+        run: npm run lint
+      - name: Production build
+        if: steps.install.outcome == 'success'
+        run: npm run build
