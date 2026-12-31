@@ -23,6 +23,7 @@ export const FreeIntroVideoCard:React.FC<{video:Intro;variant?:CardVariant}>=({v
   const compact=variant==='compact';
   const homepageIntro=variant==='homepage-intro';
   const homepageFeature=variant==='homepage-feature';
+  const modalIsPortrait=!homepageIntro&&thumbnailIsPortrait;
   return <>
     <div className={homepageIntro?"group relative mx-auto flex min-h-[230px] w-full max-w-[380px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-emerald-300/30 bg-gradient-to-br from-[#062a27] via-[#0c2436] to-[#10233d] p-5 text-center shadow-[0_18px_48px_-22px_rgba(16,185,129,.35)] transition duration-300 hover:-translate-y-1 hover:border-emerald-200/60":homepageFeature?"group relative mx-auto flex min-h-[390px] w-full max-w-[380px] flex-col overflow-hidden rounded-[1.4rem] border border-amber-200/80 bg-gradient-to-br from-[#fffdf4] via-white to-[#e8f8ef] p-3 text-center shadow-[0_22px_55px_-18px_rgba(2,44,34,.42)] transition-shadow duration-300 hover:shadow-[0_30px_65px_-18px_rgba(5,150,105,.38)] sm:p-3":compact?"free-intro-compact group relative mx-auto flex w-full max-w-[300px] flex-col overflow-hidden rounded-2xl border border-emerald-200/50 bg-gradient-to-br from-[#fffdf4] via-white to-[#e8f8ef] p-2.5 shadow-[0_16px_38px_-18px_rgba(2,44,34,.38)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:scale-[1.01] hover:border-emerald-300 hover:shadow-[0_28px_60px_-18px_rgba(16,185,129,.48)] hover:ring-1 hover:ring-emerald-200/60 focus-within:-translate-y-1":"group relative flex w-full max-w-[260px] flex-col overflow-hidden rounded-t-[1.35rem] rounded-b-[0.35rem] border border-amber-300/80 bg-gradient-to-br from-[#fffdf4] via-white to-[#e8f8ef] p-2.5 shadow-[0_22px_55px_-18px_rgba(2,44,34,.42)] transition-shadow duration-300 hover:shadow-[0_30px_65px_-18px_rgba(5,150,105,.38)] sm:p-3"}>
       <div className={homepageIntro?"relative mb-3 aspect-video w-full max-w-[320px] overflow-hidden rounded-xl border border-emerald-200/20 bg-[#071b2b]":homepageFeature?"relative aspect-video w-full overflow-hidden rounded-[.95rem] bg-slate-950":compact?"relative aspect-video overflow-hidden rounded-xl bg-slate-950":"relative aspect-video w-full overflow-hidden rounded-[.95rem] bg-slate-950"}>
@@ -61,8 +62,8 @@ export const FreeIntroVideoCard:React.FC<{video:Intro;variant?:CardVariant}>=({v
           <div
             className="overflow-hidden rounded-xl bg-black shadow-2xl"
             style={{
-              width: thumbnailIsPortrait ? 'min(92vw, calc(82dvh * 9 / 16), 460px)' : 'min(92vw, calc(82dvh * 16 / 9), 1100px)',
-              aspectRatio: thumbnailIsPortrait ? '9 / 16' : '16 / 9',
+              width: modalIsPortrait ? 'min(92vw, calc(82dvh * 9 / 16), 460px)' : 'min(92vw, calc(82dvh * 16 / 9), 1100px)',
+              aspectRatio: modalIsPortrait ? '9 / 16' : '16 / 9',
               maxHeight: '82dvh'
             }}
           >
