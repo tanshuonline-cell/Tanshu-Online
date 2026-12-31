@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Menu, X, ArrowRight, User, Instagram, Facebook, Youtube, Info } from 'lucide-react';
+import { Menu, X, ArrowRight, User, Instagram, Facebook, Youtube, Info, Send, Landmark, BookOpen, GraduationCap } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteMedia } from '../context/SiteMediaContext';
 
@@ -37,10 +37,18 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
   );
 
   const socialLinks = [
-    { label: 'Instagram', href: 'https://www.instagram.com/tanshuonline?obrf=MTY3dmhkNTV2cHk1Mw==', Icon: Instagram, hoverClass: 'hover:border-transparent hover:bg-gradient-to-tr hover:from-[#FEDA75] hover:via-[#D62976] hover:to-[#4F5BD5] hover:text-white' },
-    { label: 'Facebook', href: 'https://www.facebook.com/share/19bDrHwUdD/', Icon: Facebook, hoverClass: 'hover:border-[#1877F2] hover:bg-[#1877F2] hover:text-white' },
-    { label: 'YouTube', href: 'https://youtube.com/@tanshuonline?si=MSwlXsajZRAZUl0-', Icon: Youtube, hoverClass: 'hover:border-[#FF0033] hover:bg-[#FF0033] hover:text-white' },
-    { label: 'WhatsApp', href: 'https://wa.me/919360714846', Icon: WhatsAppMark, hoverClass: 'hover:border-[#25D366] hover:bg-[#25D366] hover:text-white' },
+    { label: 'Instagram', labelHi: 'Instagram', href: 'https://www.instagram.com/tanshuonline?obrf=MTY3dmhkNTV2cHk1Mw==', Icon: Instagram, hoverClass: 'hover:border-transparent hover:bg-gradient-to-tr hover:from-[#FEDA75] hover:via-[#D62976] hover:to-[#4F5BD5] hover:text-white' },
+    { label: 'Facebook', labelHi: 'Facebook', href: 'https://www.facebook.com/share/19bDrHwUdD/', Icon: Facebook, hoverClass: 'hover:border-[#1877F2] hover:bg-[#1877F2] hover:text-white' },
+    { label: 'YouTube', labelHi: 'YouTube', href: 'https://youtube.com/@tanshuonline?si=MSwlXsajZRAZUl0-', Icon: Youtube, hoverClass: 'hover:border-[#FF0033] hover:bg-[#FF0033] hover:text-white' },
+    { label: 'WhatsApp', labelHi: 'WhatsApp', href: 'https://wa.me/919360714846', Icon: WhatsAppMark, hoverClass: 'hover:border-[#25D366] hover:bg-[#25D366] hover:text-white' },
+    { label: 'Telegram Channel Join करें', labelHi: 'Telegram चैनल जॉइन करें', href: 'https://t.me/Tanshuonlinehelp', Icon: Send, hoverClass: 'hover:border-[#229ED9] hover:bg-[#229ED9] hover:text-white' },
+    { label: 'WhatsApp Channel Join करें', labelHi: 'WhatsApp चैनल जॉइन करें', href: 'https://whatsapp.com/channel/0029Vb7JHqLJkK7CabIPPj3k', Icon: WhatsAppMark, hoverClass: 'hover:border-[#25D366] hover:bg-[#25D366] hover:text-white' },
+  ];
+
+  const headerShortcuts = [
+    { label: isHindi ? 'डिजिटल सेवा' : 'Digital Seva', href: '/digital-seva', Icon: Landmark, tone: 'border-emerald-400/35 bg-emerald-950/55 text-emerald-100 hover:bg-emerald-800/80' },
+    { label: 'DocuGuide', href: '/document-library', Icon: BookOpen, tone: 'border-sky-300/35 bg-sky-950/55 text-sky-100 hover:bg-sky-800/80' },
+    { label: isHindi ? 'सीखो और कमाओ' : 'Learn & Earn', href: '/academy', Icon: GraduationCap, tone: 'border-amber-300/40 bg-amber-950/55 text-amber-100 hover:bg-amber-800/80' },
   ];
 
   const customerLabel = language === 'hi' ? 'ग्राहक लॉगिन' : 'Customer Access';
@@ -99,16 +107,19 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
               ><Info className="h-4 w-4 text-[#D8B96D]" />{link.label}</button>
             ))}
             <span className="mx-1 h-6 w-px bg-white/15" />
-            {socialLinks.map(({ label, href, Icon }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={label}
-                title={label}
-                className={`grid h-9 w-9 place-items-center rounded-full border border-white/10 bg-white/[0.045] text-[#DCE7F1] transition-all duration-150 hover:-translate-y-0.5 ${socialLinks.find(item => item.label === label)?.hoverClass || ''}`}
-              ><Icon className="h-4 w-4" /></a>
+            {socialLinks.map(({ label, labelHi, href, Icon }) => (
+              <a key={label} href={href} target="_blank" rel="noopener noreferrer"
+                aria-label={isHindi ? labelHi : label} title={isHindi ? labelHi : label}
+                className={`grid h-8 w-8 place-items-center rounded-full border border-white/10 bg-white/[.045] text-[#DCE7F1] transition-all duration-150 hover:-translate-y-0.5 ${socialLinks.find(item => item.label === label)?.hoverClass || ''}`}>
+                <Icon className="h-3.5 w-3.5" />
+              </a>
+            ))}
+            <span className="mx-1 h-6 w-px bg-white/15" />
+            {headerShortcuts.map(({ label, href, Icon, tone }) => (
+              <a key={href} href={href} aria-label={label} title={label}
+                className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-full border px-2 text-[9px] font-extrabold whitespace-nowrap transition-all duration-150 hover:-translate-y-0.5 ${tone}`}>
+                <Icon className="h-3.5 w-3.5 shrink-0" /><span>{label}</span>
+              </a>
             ))}
           </nav>
 
@@ -193,15 +204,20 @@ export const Header: React.FC<Props> = ({ onNavigate, activeSection, onOpenCusto
                 ))}
               </div>
 
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {socialLinks.map(({ label, href, Icon }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.045] px-2 py-2.5 text-xs font-bold text-[#E0EAF3] transition-colors ${socialLinks.find(item => item.label === label)?.hoverClass || ''}`}
-                  ><Icon className="h-4 w-4 text-[#E5C77D]" />{label}</a>
+              <div className="grid grid-cols-3 gap-2">
+                {socialLinks.map(({ label, labelHi, href, Icon }) => (
+                  <a key={label} href={href} target="_blank" rel="noopener noreferrer"
+                    aria-label={isHindi ? labelHi : label} title={isHindi ? labelHi : label}
+                    className={`inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-xl border border-white/10 bg-white/[.045] px-1.5 py-2.5 text-[10px] font-bold text-[#E0EAF3] transition-colors ${socialLinks.find(item => item.label === label)?.hoverClass || ''}`}>
+                    <Icon className="h-4 w-4 shrink-0 text-[#E5C77D]" /><span className="truncate">{isHindi ? labelHi : label}</span>
+                  </a>
+                ))}
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {headerShortcuts.map(({ label, href, Icon, tone }) => (
+                  <a key={href} href={href} className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-xs font-extrabold transition-all ${tone}`}>
+                    <Icon className="h-4 w-4 shrink-0" /><span className="truncate">{label}</span>
+                  </a>
                 ))}
               </div>
 
