@@ -596,7 +596,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
                   ['media-manager-business-app-solutions','App & Software Posters'],
                   ['media-manager-academy.homepage-free-preview','Homepage Free Intro Preview'],
                   ['media-manager-video-thumbnails','Video Thumbnails & Titles']
-                ].map(([target,label])=><button key={target} type="button" onClick={()=>{setMediaSectionShortcut(target);setActiveTab('media');window.requestAnimationFrame(()=>{const main=document.getElementById('admin-main-content');if(main)main.scrollTo({top:0,behavior:'smooth'});});}} className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[10px] font-bold text-cyan-100 transition hover:bg-cyan-950/70 hover:text-white"><span>{label}</span><span className="text-[9px] opacity-70">↗</span></button>)}
+                ].map(([target,label])=><button key={target} type="button" onClick={()=>{setMediaCategoryShortcut('all');setMediaSectionShortcut(target);setActiveTab('media');window.requestAnimationFrame(()=>{const main=document.getElementById('admin-main-content');if(main)main.scrollTo({top:0,behavior:'smooth'});});}} className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[10px] font-bold text-cyan-100 transition hover:bg-cyan-950/70 hover:text-white"><span>{label}</span><span className="text-[9px] opacity-70">↗</span></button>)}
               </div>
             </section>}
 
