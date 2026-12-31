@@ -4,6 +4,7 @@ import { CONFIRMED_TOOLS } from '../data/toolsData';
 import { ToolItem } from '../types';
 import { getToolPreviewImage } from '../data/toolPreviewImages';
 import { useSiteMedia } from '../context/SiteMediaContext';
+import { useLanguage } from '../context/LanguageContext';
 
 interface Props {
   onOpenTool: (tool: ToolItem) => void;
@@ -23,6 +24,7 @@ const TOOL_DETAILS: Record<string, { title: string; subtitle: string; icon: Reac
 };
 
 export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
+  const { isHindi } = useLanguage();
   const { media } = useSiteMedia();
   const toolImage = (id:string, name?:string, category?:string) => media['tool:'+id]?.imageUrl || getToolPreviewImage(id,name,category);
   const activeTools = ACTIVE_TOOL_IDS
@@ -48,14 +50,14 @@ export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
           <p className="mb-1 text-[10px] font-extrabold uppercase tracking-[.24em] text-amber-400">
             TANSHU ONLINE · DIGITAL WORKSPACE
           </p>
-          <h2 id="ready-tools-title" className="text-2xl font-black tracking-tight text-white drop-shadow-[0_2px_12px_rgba(245,158,11,0.18)] sm:text-3xl">
-            TANSHU ONLINE LAB
+          <h2 id="ready-tools-title" data-visual-editor-key="homepage.heading.ready-tools" className="text-2xl font-black tracking-tight text-white drop-shadow-[0_2px_12px_rgba(245,158,11,0.18)] sm:text-3xl">
+            {isHindi?(media['homepage.section-headings']?.readyTools?.hindiTitle||'TANSHU ONLINE LAB'):(media['homepage.section-headings']?.readyTools?.title||'TANSHU ONLINE LAB')}
           </h2>
-          <p className="mt-2 text-sm font-extrabold tracking-wide text-amber-100 sm:text-base">
-            Explore All Seven CSC &amp; Cyber Cafe Tools
+          <p data-visual-editor-key="homepage.heading.ready-tools-subtitle" className="mt-2 text-sm font-extrabold tracking-wide text-amber-100 sm:text-base">
+            {isHindi?(media['homepage.section-headings']?.readyToolsSubtitle?.hindiTitle||'सभी सात CSC और साइबर कैफे टूल्स देखें'):(media['homepage.section-headings']?.readyToolsSubtitle?.title||'Explore All Seven CSC & Cyber Cafe Tools')}
           </p>
-          <p className="mx-auto mt-1 max-w-2xl text-xs leading-5 text-stone-300 sm:text-sm">
-            Essential digital service, cyber cafe and document tools — all in one place.
+          <p data-visual-editor-key="homepage.heading.ready-tools-description" className="mx-auto mt-1 max-w-2xl text-xs leading-5 text-stone-300 sm:text-sm">
+            {isHindi?(media['homepage.section-headings']?.readyToolsDescription?.hindiTitle||'डिजिटल सेवा, साइबर कैफे और दस्तावेज़ के जरूरी टूल्स — एक ही जगह।'):(media['homepage.section-headings']?.readyToolsDescription?.title||'Essential digital service, cyber cafe and document tools — all in one place.')}
           </p>
           <div className="mt-3 flex justify-center">
             <span className="inline-flex items-center rounded-full border border-amber-500/50 bg-black/35 px-3 py-1 text-[10px] font-bold text-amber-300 shadow-[0_0_18px_rgba(217,119,6,0.12)]">
@@ -68,7 +70,7 @@ export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
         <div className="csc-lab-grid grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-[repeat(16,minmax(0,1fr))]">
           <article className="group flex w-full min-w-0 xl:col-span-4 flex-col overflow-hidden rounded-2xl border border-rose-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-rose-400 hover:shadow-xl">
             <div className="aspect-[4/3] overflow-hidden bg-slate-100">
-              <img src={toolImage('advanced-passport-photo-studio', 'Instant Passport Photo Studio', 'Photo Studio')} alt="Instant Passport Photo Studio" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
+              <img data-visual-editor-key="tool.image.advanced-passport-photo-studio" src={toolImage('advanced-passport-photo-studio', 'Instant Passport Photo Studio', 'Photo Studio')} alt="Instant Passport Photo Studio" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
             </div>
             <div className="flex flex-1 flex-col p-3.5">
               <div className="mb-2 flex items-center gap-2 text-rose-700"><Camera className="h-4 w-4" /><span className="text-[10px] font-bold uppercase tracking-wide">New Studio</span></div>
@@ -78,7 +80,7 @@ export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
             </div>
           </article>
           <article className="group flex w-full min-w-0 xl:col-span-4 flex-col overflow-hidden rounded-2xl border border-amber-200 bg-gradient-to-b from-amber-50/70 via-white to-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-400 hover:shadow-xl">
-            <div className="aspect-[4/3] overflow-hidden bg-slate-100"><img src={pvcPreview} alt="Instant PVC Card Maker front and back print preview" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" /></div>
+            <div className="aspect-[4/3] overflow-hidden bg-slate-100"><img data-visual-editor-key="tool.image.id-card-front-back-print-layout-maker" src={pvcPreview} alt="Instant PVC Card Maker front and back print preview" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" /></div>
             <div className="flex flex-1 flex-col p-3.5">
               <div className="mb-2 flex items-center gap-2 text-amber-700"><CreditCard className="h-4 w-4" /><span className="text-[10px] font-bold uppercase tracking-wide">New Studio</span></div>
               <h3 className="mb-1 text-sm font-extrabold leading-snug text-slate-900">INSTANT PVC CARD MAKER</h3>
@@ -87,7 +89,7 @@ export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
             </div>
           </article>
           <article className="group flex w-full min-w-0 xl:col-span-4 flex-col overflow-hidden rounded-2xl border border-emerald-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-emerald-400 hover:shadow-xl">
-            <div className="aspect-[4/3] overflow-hidden bg-slate-100"><img src={getToolPreviewImage('whatsapp-selfie-passport-photo', 'WhatsApp Selfie to Passport Photo', 'Photo Studio')} alt="WhatsApp Selfie to Passport Photo" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" /></div>
+            <div className="aspect-[4/3] overflow-hidden bg-slate-100"><img data-visual-editor-key="tool.image.whatsapp-selfie-passport-photo" src={getToolPreviewImage('whatsapp-selfie-passport-photo', 'WhatsApp Selfie to Passport Photo', 'Photo Studio')} alt="WhatsApp Selfie to Passport Photo" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" /></div>
             <div className="flex flex-1 flex-col p-3.5">
               <div className="mb-2 flex items-center gap-2 text-emerald-700"><Smartphone className="h-4 w-4" /><span className="text-[10px] font-bold uppercase tracking-wide">New Studio</span></div>
               <h3 className="mb-1 text-sm font-extrabold leading-snug text-slate-900">WHATSAPP SELFIE TO PASSPORT PHOTO</h3>
@@ -96,7 +98,7 @@ export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
             </div>
           </article>
           <article className="group flex w-full min-w-0 xl:col-span-4 flex-col overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-400 hover:shadow-xl">
-            <div className="aspect-[4/3] overflow-hidden bg-slate-100"><img src={getToolPreviewImage('instant-multi-customer-photo-maker', 'Instant Multi Customer Photo Maker', 'Photo Studio')} alt="Instant Multi Customer Photo Maker" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" /></div>
+            <div className="aspect-[4/3] overflow-hidden bg-slate-100"><img data-visual-editor-key="tool.image.instant-multi-customer-photo-maker" src={getToolPreviewImage('instant-multi-customer-photo-maker', 'Instant Multi Customer Photo Maker', 'Photo Studio')} alt="Instant Multi Customer Photo Maker" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" /></div>
             <div className="flex flex-1 flex-col p-3.5">
               <div className="mb-2 flex items-center gap-2 text-sky-700"><Camera className="h-4 w-4" /><span className="text-[10px] font-bold uppercase tracking-wide">New Studio</span></div>
               <h3 className="mb-1 text-sm font-extrabold leading-snug text-slate-900">INSTANT MULTI CUSTOMER PHOTO MAKER</h3>
@@ -110,7 +112,7 @@ export const ReadyToUseTools: React.FC<Props> = ({ onOpenTool }) => {
             return (
               <article key={tool.id} className="group flex w-full min-w-0 xl:col-span-4 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-rose-300 hover:shadow-xl">
                 <div className="aspect-[4/3] overflow-hidden bg-slate-100">
-                  <img src={preview} alt={details?.title || tool.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
+                  <img data-visual-editor-key={`tool.image.${tool.id}`} src={preview} alt={details?.title || tool.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
                 </div>
                 <div className="flex flex-1 flex-col p-3.5">
                   <div className="mb-2 flex items-center gap-2 text-rose-700">
