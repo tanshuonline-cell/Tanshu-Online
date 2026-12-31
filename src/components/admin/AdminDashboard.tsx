@@ -24,6 +24,7 @@ import {
   ArrowRight,
   Eye,
   BookOpen,
+  GraduationCap,
   Home,
   Image as ImageIcon
 } from 'lucide-react';
@@ -56,7 +57,8 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
     };
   }, []);
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'manage' | 'add' | 'purchases' | 'csp-customers' | 'homepage' | 'media' | 'academy-finance' | 'contact-access' | 'free-intro' | 'premium-guides'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'manage' | 'add' | 'purchases' | 'csp-customers' | 'homepage' | 'media' | 'academy-finance' | 'contact-access' | 'free-intro' | 'premium-guides' | 'learning-content'>('overview');
+  const [mediaSectionShortcut, setMediaSectionShortcut] = useState('');
   const [videos, setVideos] = useState<VideoGuide[]>(LATEST_VIDEOS);
   const [purchases, setPurchases] = useState<CustomerPurchaseRecord[]>([]);
   const [cspCustomers, setCspCustomers] = useState<any[]>([]);
@@ -569,11 +571,19 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
               <span>Premium Guides</span>
             </button>
             <button
-              onClick={() => { setActiveTab('media'); window.requestAnimationFrame(() => { const main = document.getElementById('admin-main-content'); if (main) main.scrollTo({ top: 0, behavior: 'smooth' }); }); }}
+              onClick={() => { setMediaSectionShortcut(''); setActiveTab('media'); window.requestAnimationFrame(() => { const main = document.getElementById('admin-main-content'); if (main) main.scrollTo({ top: 0, behavior: 'smooth' }); }); }}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${activeTab === 'media' ? 'bg-violet-700 text-white shadow-sm' : 'text-slate-400 hover:text-white hover:bg-slate-900'}`}
             >
               <ImageIcon className="w-4 h-4" />
               <span>Media Studio</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('learning-content')}
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${activeTab === 'learning-content' ? 'bg-cyan-700 text-white shadow-sm' : 'text-slate-400 hover:text-white hover:bg-slate-900'}`}
+            >
+              <GraduationCap className="w-4 h-4" />
+              <span>Learning Content</span>
             </button>
 
             <button
@@ -616,9 +626,38 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
       {/* Main Content Area */}
       <main id="admin-main-content" className="admin-dashboard-main flex-1 min-w-0 min-h-0 p-4 sm:p-6 lg:p-8 overflow-y-auto overscroll-contain">
         {activeTab === 'homepage' && <HomepageEditor />}
-        {activeTab === 'media' && <MediaStudio />}
+        {activeTab === 'media' && <MediaStudio initialSection={mediaSectionShortcut} />}
         {activeTab === 'academy-finance' && <AcademyFinancePreview />}
         {activeTab === 'free-intro' && <FreeIntroVideoManager />}
+
+        {activeTab === 'learning-content' && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-xl font-extrabold text-white">Homepage &amp; Academy Learning Content</h2>
+              <p className="mt-1 max-w-3xl text-xs leading-5 text-slate-400">इन shortcuts से homepage के दो Free Practical Video slots, All Course Complete Pass content और Find Your Government Service की अलग background setting खोलें। Save Preview और Publish controls संबंधित manager में ही रहेंगे।</p>
+            </div>
+            <div className="grid gap-4 xl:grid-cols-3">
+              <button type="button" onClick={() => { setMediaSectionShortcut('media-manager-academy-public-intros'); setActiveTab('media'); }} className="rounded-2xl border border-cyan-700/70 bg-slate-950 p-5 text-left transition hover:-translate-y-0.5 hover:border-cyan-400 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
+                <span className="inline-flex rounded-lg bg-cyan-950 p-2 text-cyan-200"><Video className="h-5 w-5"/></span>
+                <strong className="mt-3 block text-sm font-extrabold text-white">Free Practical Video Preview</strong>
+                <span className="mt-1 block text-[11px] leading-5 text-slate-400">दो अलग video sources, titles, descriptions और thumbnails manage करें।</span>
+                <span className="mt-3 inline-flex items-center gap-1 text-[10px] font-bold text-cyan-200">Open Manager <ArrowRight className="h-3 w-3"/></span>
+              </button>
+              <button type="button" onClick={() => { setMediaSectionShortcut('media-manager-academy-course-content'); setActiveTab('media'); }} className="rounded-2xl border border-violet-700/70 bg-slate-950 p-5 text-left transition hover:-translate-y-0.5 hover:border-violet-400 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300">
+                <span className="inline-flex rounded-lg bg-violet-950 p-2 text-violet-200"><GraduationCap className="h-5 w-5"/></span>
+                <strong className="mt-3 block text-sm font-extrabold text-white">All Course Complete Pass</strong>
+                <span className="mt-1 block text-[11px] leading-5 text-slate-400">Title, subtitle, description, learning topics/tags और thumbnail edit करें—price और access rules अलग रहेंगे।</span>
+                <span className="mt-3 inline-flex items-center gap-1 text-[10px] font-bold text-violet-200">Open Manager <ArrowRight className="h-3 w-3"/></span>
+              </button>
+              <button type="button" onClick={() => { setMediaSectionShortcut('media-item-quick-government.find-service.background'); setActiveTab('media'); }} className="rounded-2xl border border-amber-700/70 bg-slate-950 p-5 text-left transition hover:-translate-y-0.5 hover:border-amber-400 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
+                <span className="inline-flex rounded-lg bg-amber-950 p-2 text-amber-200"><ImageIcon className="h-5 w-5"/></span>
+                <strong className="mt-3 block text-sm font-extrabold text-white">Government Finder Background</strong>
+                <span className="mt-1 block text-[11px] leading-5 text-slate-400">Find Your Government Service panel के लिए अलग image, scale और opacity controls खोलें।</span>
+                <span className="mt-3 inline-flex items-center gap-1 text-[10px] font-bold text-amber-200">Open Settings <ArrowRight className="h-3 w-3"/></span>
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* TAB 1: OVERVIEW METRICS */}
         {activeTab === 'overview' && (
