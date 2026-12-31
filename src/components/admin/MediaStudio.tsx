@@ -12,7 +12,7 @@ import { guides as PREMIUM_GUIDES } from '../../../premium-guides/src/guideCatal
 import { GOVERNMENT_GUIDE_CATALOG } from '../ExpandedGovernmentServices';
 import { DEFAULT_DOCUMENT_TOPICS } from '../../features/document-library/documentLibraryDefaults';
 
-type Asset = { key: string; title: string; location: string; category: string; current: string; aspect: string };
+type Asset = { key: string; title: string; location: string; category: string; current: string; aspect: string; searchKeywords?: string };
 type Value = { courses?: Record<string, { title?: string; hindiTitle?: string; subtitle?: string; hindiSubtitle?: string; description?: string; hindiDescription?: string; topics?: string[]; hindiTopics?: string[]; level?: string }>; documentTopics?: any[]; items?: Array<{id:string;title:string;hindiTitle?:string;description?:string;hindiDescription?:string;imageUrl?:string;enabled?:boolean;documents?:string[];hindiDocuments?:string[];steps?:string[];hindiSteps?:string[];officialUrl?:string;serviceId?:string;taskKey?:string;pending?:boolean}>; videos?: Array<{id:string;title:string;hindiTitle?:string;imageUrl?:string;videoUrl?:string}>; topics?: Array<{ id:string; title:string; hindiTitle?:string; imageUrl?:string; videoUrl?:string; enabled?:boolean }>; imageUrl?: string; imageScale?: number; imageOpacity?: number; title?: string; hindiTitle?: string; description?: string; hindiDescription?: string; videoUrl?: string; coursePrices?: Record<string, number | null>; comboPrices?: Record<string, number | null>; allCoursesPrice?: number | null; courseMrpPrices?: Record<string, number | null>; comboMrpPrices?: Record<string, number | null>; allCoursesMrpPrice?: number | null; offerEndsAt?: string; ratingAverage?: number | null; ratingCount?: number | null };
 const SERVICES: Record<string,string> = { 'aadhaar-services':'Aadhaar Services','pan-card-services':'PAN Card Services','voter-services':'Voter ID Services','parivahan-services':'Driving Licence Services','passport-seva':'Passport Seva','edistrict-certificates':'eDistrict Certificates' };
 const SCHEMES: Record<string,string> = { 'pm-kisan':'PM-Kisan','ayushman-bharat':'Ayushman Bharat','pm-awas-yojana':'PM Awas Yojana','pm-vishwakarma':'PM Vishwakarma','e-shram-card':'e-Shram','sukanya-samriddhi':'Sukanya Samriddhi' };
@@ -157,8 +157,8 @@ export const MediaStudio: React.FC<{ initialSection?: string }> = ({ initialSect
       { key:'logo.video.receipt', title:'Video Learning Center Payment Receipt Logo', location:'Video Learning Center · Customer payment receipt PDF only', category:'Logos', current:'', aspect:'1:1' },
       { key:'logo.digital-seva.admin', title:'Digital Seva Admin Page Logo', location:'Digital Seva Admin · Booking Admin header', category:'Logos', current:'', aspect:'1:1' },
       { key:'logo.admin.dashboard', title:'Main Admin Dashboard Logo', location:'Main Admin Dashboard · Left sidebar brand tile', category:'Logos', current:'', aspect:'1:1' },
-      { key:'quick-government.background', title:'Quick Government Services · Blended Background Photo', location:'Homepage · Quick Government Services navy panel · full background blend', category:'Homepage', current:'', aspect:'16:9' },
-      { key:'quick-government.find-service.background', title:'Find Your Government Service · Panel Background Image', location:'Homepage · Find Your Government Service search panel only · separate from the three videos and the larger Government Services background', category:'Homepage', current:'', aspect:'16:9' },
+      { key:'quick-government.background', title:'Quick Government Services · Blended Background Photo', location:'Homepage · Government Services & Schemes – All in One Place · larger section background/poster', category:'Homepage', current:'', aspect:'16:9', searchKeywords:'Government Services and Schemes All in One Place Government Service Sims All in One poster background photo thumbnail' },
+      { key:'quick-government.find-service.background', title:'Find Your Government Service · Panel Background Image', location:'Homepage · Find Your Government Service search panel only · separate from the three videos and the larger Government Services background', category:'Homepage', current:'', aspect:'16:9', searchKeywords:'Find Your Government Service Quick Government Services search panel background poster photo thumbnail' },
       { key:'homepage.hero', title:'Homepage Hero Banner', location:'Homepage · main hero banner', category:'Homepage', current:'https://i.ibb.co/GfvxN8Dm/Tanshu-Online-Digital-Studio-Hero.jpg', aspect:'16:9' },
       { key:'about.story', title:'About TANSHU ONLINE Image', location:'Homepage · About section · main image', category:'Homepage', current:'/assets/images/cyber_services_center_1793209558824.jpg', aspect:'16:9' },
       { key:'showcase.website', title:'Website Design Service Thumbnail', location:'Homepage Showcase · Website Design card', category:'Homepage', current:'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?w=1200&q=85', aspect:'16:9' },
@@ -217,7 +217,7 @@ export const MediaStudio: React.FC<{ initialSection?: string }> = ({ initialSect
     for(let i=1;i<=left.length;i++){const row=[i];let min=i;for(let j=1;j<=right.length;j++){row[j]=Math.min(row[j-1]+1,previous[j]+1,previous[j-1]+(left[i-1]===right[j-1]?0:1));min=Math.min(min,row[j]);}if(min>1)return 2;previous=row;}
     return previous[right.length];
   };
-  const searchCorpus = (item:Asset) => normalizeMediaSearch([item.title,item.location,item.key,item.category].join(' '));
+  const searchCorpus = (item:Asset) => normalizeMediaSearch([item.title,item.location,item.key,item.category,item.searchKeywords||''].join(' '));
   const searchScore = (item:Asset, raw:string) => {
     const needle=normalizeMediaSearch(raw); if(!needle)return 0;
     const corpus=searchCorpus(item); if(corpus.includes(needle))return 100;
@@ -248,7 +248,7 @@ export const MediaStudio: React.FC<{ initialSection?: string }> = ({ initialSect
   const mediaGroups = ['tanshu-online','digital-seva','video-learning','premium-guides','academy','csc-toolkit','tools']
     .map(groupKey => ({ key:groupKey, ...mediaGroupDetails[groupKey], items:filtered.filter(item => mediaGroupFor(item) === groupKey) }))
     .filter(group => group.items.length > 0);
-  const searchSuggestions = query.trim().length>=1 ? catalog.map(item=>({item,score:searchScore(item,query)})).filter(result=>result.score>0).sort((a,b)=>b.score-a.score).slice(0,7).map(result=>result.item) : [];
+  const searchSuggestions = query.trim().length>=1 ? catalog.map(item=>({item,score:searchScore(item,query)})).filter(result=>result.score>0) .sort((a,b)=>b.score-a.score).slice(0,12).map(result=>result.item) : [];
   const valueFor = (key:string): Value => values[key] || assets[key]?.draft || assets[key]?.published || {};
   const imageFor = (item:Asset) => localPreviews[item.key] || valueFor(item.key).imageUrl || assets[item.key]?.published?.imageUrl || (item.key==='premium-guide:brand-dp' ? (assets['logo.homepage.header']?.published?.imageUrl || assets['logo.admin.dashboard']?.published?.imageUrl || '') : '') || item.current;
   const upload = async (key:string, file?:File) => {
