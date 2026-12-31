@@ -1,4 +1,5 @@
 // CI-only marker: no runtime behavior change.
+// Keep this source-path change behavior-neutral to exercise release checks.
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Play, X } from 'lucide-react';
