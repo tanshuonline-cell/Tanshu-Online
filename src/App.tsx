@@ -691,7 +691,7 @@ function AppContent() {
   // ROUTE 4: STANDARD HOMEPAGE
   return (
     <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
-      <HomepageOpeningExperience />
+      {/* The single cinematic intro is rendered in index.html before React, preventing duplicate overlays and homepage flash. */}
       {/* Social links are grouped with About and Digital Seva Center in the footer. */}
       {/* Existing profile photo, brand row, navigation actions and tricolor strip remain. */}
       <Header
