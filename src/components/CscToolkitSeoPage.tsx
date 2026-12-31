@@ -82,7 +82,7 @@ export const CscToolkitSeoPage: React.FC<{ slug: string }> = ({ slug }) => {
   const isHub = slug === hub.slug;
   const title = isHub ? hub.title : entry?.title || hub.title;
   const guide = entry ? TOOL_GUIDES[entry.slug] : undefined;
-  const imageForEntry = (item: ToolkitEntry, poster = false) => media['csc-toolkit:' + item.slug + (poster ? '.poster' : '')]?.imageUrl || (item.toolId ? getToolPreviewImage(item.toolId, item.title, 'CSC & Cyber Cafe Toolkit') : getToolPreviewImage(item.slug, item.title, 'CSC & Cyber Cafe Toolkit'));
+  const imageForEntry = (item: ToolkitEntry, poster = false) => media['csc-toolkit:' + item.slug + (poster ? '.poster' : '')]?.imageUrl || (!poster && item.toolId ? media['tool:' + item.toolId]?.imageUrl : '') || (item.toolId ? getToolPreviewImage(item.toolId, item.title, 'CSC & Cyber Cafe Toolkit') : getToolPreviewImage(item.slug, item.title, 'CSC & Cyber Cafe Toolkit'));
   const launch = () => { if (tool) setActiveTool(tool); };
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">

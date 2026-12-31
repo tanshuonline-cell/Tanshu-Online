@@ -60,6 +60,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
 
   const [activeTab, setActiveTab] = useState<'overview' | 'manage' | 'add' | 'purchases' | 'csp-customers' | 'homepage' | 'media' | 'academy-finance' | 'contact-access' | 'free-intro' | 'premium-guides' | 'learning-content' | 'visual-editor'>('overview');
   const [mediaSectionShortcut, setMediaSectionShortcut] = useState('');
+  const [mediaCategoryShortcut, setMediaCategoryShortcut] = useState('all');
   const [videos, setVideos] = useState<VideoGuide[]>(LATEST_VIDEOS);
   const [purchases, setPurchases] = useState<CustomerPurchaseRecord[]>([]);
   const [cspCustomers, setCspCustomers] = useState<any[]>([]);
@@ -484,7 +485,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
       <aside className="admin-dashboard-sidebar w-full max-h-[34dvh] md:max-h-none md:h-auto md:w-64 min-h-0 bg-slate-950 border-r border-slate-800 flex flex-col justify-between shrink-0 overflow-y-auto overscroll-contain">
         <div>
           {/* Logo / Header */}
-          <div className="p-5 border-b border-slate-800">
+          <div className="sticky top-0 z-30 bg-slate-950 p-5 border-b border-slate-800 shadow-lg">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black shadow-md shadow-blue-900/30 overflow-hidden">{media['logo.admin.dashboard']?.imageUrl ? <img src={media['logo.admin.dashboard'].imageUrl} alt="Admin logo" className="h-full w-full object-contain bg-white p-1" /> : 'T'}</div>
               <div>
@@ -578,6 +579,26 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
               <ImageIcon className="w-4 h-4" />
               <span>Media Studio</span>
             </button>
+            {activeTab === 'media' && <section className="mx-1 my-3 rounded-xl border border-violet-500/70 bg-gradient-to-b from-slate-900 via-slate-950 to-violet-950/40 p-2.5 shadow-inner">
+              <div className="mb-2 flex items-center justify-between gap-2 px-1"><span className="text-[9px] font-black tracking-[0.16em] text-violet-200">MEDIA QUICK NAV</span><span className="rounded bg-violet-950 px-1.5 py-0.5 text-[8px] font-bold text-violet-200">SCROLL</span></div>
+              <div className="max-h-[42dvh] space-y-1 overflow-y-auto overscroll-contain pr-1">
+                {[['all','All Media'],['Logos','Logo'],['Brand Photos','Brand Photos'],['Homepage','Homepage'],['Video Learning Center','Video Learning Center'],['Academy','Academy'],['Premium Guides','Premium Guides'],['Featured Tools','Featured Tools'],['CSC & Cyber Cafe Toolkit','CSC & Cyber Cafe Toolkit'],['Tools','Tools'],['Government Services','Government Services'],['Government Schemes','Government Schemes'],['Government Services Guide','Government Services Guide']].map(([value,label])=><button key={value} type="button" onClick={()=>{setMediaCategoryShortcut(value);setMediaSectionShortcut('');setActiveTab('media');window.requestAnimationFrame(()=>{const main=document.getElementById('admin-main-content');if(main)main.scrollTo({top:0,behavior:'smooth'});});}} className={`flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left text-[10px] font-bold transition ${mediaCategoryShortcut===value?'border-amber-500/70 bg-amber-900/70 text-amber-50 shadow-md':'border-slate-700/70 bg-slate-900/70 text-slate-200 hover:border-amber-700/60 hover:bg-slate-800 hover:text-amber-100'}`}><span>{label}</span><span className="text-[9px] opacity-70">↗</span></button>)}
+              </div>
+              <div className="my-2 border-t border-violet-800/70 pt-2"><p className="mb-2 inline-flex rounded-md border border-cyan-800/70 bg-cyan-950/60 px-2 py-1 text-[8px] font-black tracking-[0.14em] text-cyan-100/90">WEBSITE CONTENT MANAGERS</p>
+                {[
+                  ['media-manager-vlc.document-library','Tanshu Online Library'],
+                  ['media-manager-academy.pricing','Academy Course Pricing'],
+                  ['media-manager-academy.course-content','Academy Paid Lessons'],
+                  ['media-manager-academy.public-intros','Academy Intro Videos'],
+                  ['media-manager-homepage.government-services-guides','Government Services Guide'],
+                  ['media-manager-homepage.document-learning-showcase','Document & Learning'],
+                  ['media-manager-homepage.government-video-slots','Government Video Slots'],
+                  ['media-manager-business-app-solutions','App & Software Posters'],
+                  ['media-manager-academy.homepage-free-preview','Homepage Free Intro Preview'],
+                  ['media-manager-video-thumbnails','Video Thumbnails & Titles']
+                ].map(([target,label])=><button key={target} type="button" onClick={()=>{setMediaCategoryShortcut('all');setMediaSectionShortcut(target);setActiveTab('media');window.requestAnimationFrame(()=>{const main=document.getElementById('admin-main-content');if(main)main.scrollTo({top:0,behavior:'smooth'});});}} className="flex w-full items-center justify-between gap-2 rounded-lg border border-cyan-900/50 bg-slate-900/70 px-2.5 py-2 text-left text-[10px] font-bold text-cyan-100/90 transition hover:border-cyan-700 hover:bg-cyan-950/60 hover:text-cyan-50"><span>{label}</span><span className="text-[9px] opacity-70">↗</span></button>)}
+              </div>
+            </section>}
 
             <button
               onClick={() => setActiveTab('learning-content')}
@@ -633,14 +654,14 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
       </aside>
 
       {/* Main Content Area */}
-      <main id="admin-main-content" className="admin-dashboard-main flex-1 min-w-0 min-h-0 p-4 sm:p-6 lg:p-8 overflow-y-auto overscroll-contain">
+      <main id="admin-main-content" className={`admin-dashboard-main flex-1 min-w-0 min-h-0 overflow-y-auto overscroll-contain ${activeTab === 'media' ? 'p-0' : 'p-4 sm:p-6 lg:p-8'}`}>
         {activeTab === 'homepage' && <HomepageEditor />}
         {activeTab === 'visual-editor' && <LiveWebsiteVisualEditor onOpenManager={(tab) => {
           if (tab === 'free-practical-preview') { setMediaSectionShortcut('media-manager-academy-public-intros'); setActiveTab('media'); return; }
           if (tab === 'academy-all-courses') { setMediaSectionShortcut('media-manager-academy-course-content'); setActiveTab('media'); return; }
           setActiveTab(tab);
         }} />}
-        {activeTab === 'media' && <MediaStudio initialSection={mediaSectionShortcut} />}
+        {activeTab === 'media' && <MediaStudio initialSection={mediaSectionShortcut} initialCategory={mediaCategoryShortcut} onCategoryChange={setMediaCategoryShortcut} />}
         {activeTab === 'academy-finance' && <AcademyFinancePreview />}
         {activeTab === 'free-intro' && <FreeIntroVideoManager />}
 
