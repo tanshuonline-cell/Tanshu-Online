@@ -128,6 +128,7 @@ export const HomepageServiceShortcuts: React.FC<{ onOpenVideoLearning:()=>void; 
 
 export const HomepageFeatureHighlights: React.FC = () => {
  const { isHindi } = useLanguage();
+ const { media } = useSiteMedia();
  React.useEffect(() => {
   const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-home-feature-card]'));
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
