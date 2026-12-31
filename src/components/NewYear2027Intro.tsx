@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { SkipForward } from 'lucide-react';
 
 /** Short premium Tanshu Online brand intro. The previous intro component remains untouched. */
@@ -37,7 +38,7 @@ export const NewYear2027Intro: React.FC = () => {
 
   if (!visible) return null;
 
-  return (
+  return createPortal((
     <div
       className="tanshu-brand-intro fixed inset-0 z-[2147482999] flex items-center justify-center overflow-hidden bg-[#02040a] px-5 text-white"
       role="status"
@@ -95,5 +96,5 @@ export const NewYear2027Intro: React.FC = () => {
         @media (prefers-reduced-motion: reduce) { .tanshu-brand-intro,.tanshu-intro-logo,.tanshu-intro-copy,.tanshu-intro-progress { animation: none !important; } }
       `}</style>
     </div>
-  );
+  ), document.body);
 };
