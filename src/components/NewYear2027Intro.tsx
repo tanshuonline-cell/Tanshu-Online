@@ -14,17 +14,8 @@ export const NewYear2027Intro: React.FC = () => {
       return;
     }
 
-    try {
-      if (window.sessionStorage.getItem('tanshu-new-year-2027-intro-seen') === '1') {
-        setVisible(false);
-        return;
-      }
-      window.sessionStorage.setItem('tanshu-new-year-2027-intro-seen', '1');
-    } catch {
-      // Continue with the short intro if session storage is unavailable.
-    }
-
-    const timer = window.setTimeout(() => setVisible(false), 1800);
+    // Preview build: show on every fresh page load so the greeting is easy to inspect.
+    const timer = window.setTimeout(() => setVisible(false), 3500);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -44,7 +35,7 @@ export const NewYear2027Intro: React.FC = () => {
           <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-200/35 bg-amber-100/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.22em] text-amber-100 sm:text-xs">
             <Sparkles className="h-3.5 w-3.5" /> Tanshu Online wishes you
           </div>
-          <h1 className="new-year-title text-4xl font-black leading-[1.05] tracking-tight text-transparent sm:text-5xl lg:text-6xl">
+          <h1 className="new-year-title text-4xl font-black leading-[1.05] tracking-tight text-white drop-shadow-[0_2px_18px_rgba(255,255,255,.16)] sm:text-5xl lg:text-6xl">
             Happy New Year <span className="block text-amber-300">2027</span>
           </h1>
           <div className="my-4 h-px w-full max-w-sm bg-gradient-to-r from-transparent via-amber-300/80 to-transparent sm:mx-0 mx-auto" />
@@ -83,7 +74,7 @@ export const NewYear2027Intro: React.FC = () => {
         .new-year-2027-intro { animation: new-year-in .35s ease-out both; }
         .new-year-title { animation: new-year-rise .55s .08s both; }
         .new-year-portrait { animation: new-year-portrait .8s cubic-bezier(.2,.8,.2,1) both; }
-        .new-year-progress { width: 100%; transform-origin: left; animation: new-year-fill 1.8s linear both; }
+        .new-year-progress { width: 100%; transform-origin: left; animation: new-year-fill 3.5s linear both; }
         .new-year-stars { background-image: radial-gradient(2px 2px at 15% 25%,#ffe8ad 55%,transparent 70%),radial-gradient(2px 2px at 80% 18%,#fff 55%,transparent 70%),radial-gradient(1.5px 1.5px at 72% 78%,#ffd58a 55%,transparent 70%),radial-gradient(2px 2px at 28% 82%,#fff 55%,transparent 70%); }
         @keyframes new-year-in { from { opacity: 0 } to { opacity: 1 } }
         @keyframes new-year-rise { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: translateY(0) } }
