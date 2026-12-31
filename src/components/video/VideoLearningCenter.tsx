@@ -181,7 +181,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                 
                 onAction={openDocumentLibrary}
               />
-              <div data-vlc-video-reveal className="vlc-video-reveal vlc-center-video flex w-full max-w-[280px] justify-center">
+              <div data-vlc-video-reveal className="vlc-video-reveal vlc-center-video flex w-full max-w-[260px] justify-center">
                 <FreeIntroVideoCard video={introVideo} variant="portrait" />
               </div>
               <GuideTeaserCard
