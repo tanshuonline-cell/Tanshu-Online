@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { Lock, Clock, ArrowRight, GraduationCap, Play, FileText, ClipboardCheck, BookOpen, MessageCircle, CheckCircle2, MousePointerClick } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Lock, Clock, ArrowRight, GraduationCap, Play, FileText, ClipboardCheck, BookOpen, MessageCircle, CheckCircle2, MousePointerClick, ChevronDown, Search, Info } from 'lucide-react';
 import { VideoGuide } from '../../types';
 import { FreeIntroVideoCard } from './FreeIntroVideoCard';
 import { LATEST_VIDEOS } from '../../data/videosData';
@@ -40,21 +40,69 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:stri
           <div className="mt-1 flex items-start gap-1.5 text-[7.5px] font-semibold leading-[1.35] text-slate-700"><CheckCircle2 className="mt-[1px] h-3 w-3 shrink-0 text-emerald-600"/><span>{isHindi ? "सही सहायक दस्तावेज़ चुनने के लिए पूरी दस्तावेज़ सूची देखें।" : "All Document List to find the right supporting documents."}</span></div>
         </div>
         <div className="mt-auto grid grid-cols-3 gap-1 border-t border-sky-200/20 pt-1">
-          <button type="button" onClick={()=>onAction?.('guide')} className="group/open-guide relative z-10 inline-flex min-h-[32px] flex-col items-center justify-center rounded-lg border border-emerald-200 bg-white px-0.5 py-1.5 text-center text-[7px] font-black leading-tight text-emerald-700 shadow-[0_2px_7px_rgba(16,185,129,.16)] transition-all duration-300 hover:-translate-y-1 hover:scale-[1.04] hover:border-emerald-400 hover:bg-white hover:text-emerald-800 hover:shadow-[0_8px_16px_rgba(16,185,129,.24)] focus:outline-none focus:ring-2 focus:ring-emerald-300"><MousePointerClick className="h-3.5 w-3.5 transition-transform duration-300 group-hover/open-guide:scale-110"/><span className="mt-0.5 whitespace-nowrap">{isHindi ? "गाइड खोलें" : "OPEN GUIDE"}</span></button>
-          <button type="button" onClick={()=>onAction?.('pay')} className="inline-flex min-h-[32px] flex-col items-center justify-center rounded-lg border border-amber-300 bg-gradient-to-b from-[#fff1b8] via-[#f5cf67] to-[#d99a22] px-0.5 py-1.5 text-center text-[7px] font-black leading-tight text-[#513300] shadow-[0_5px_13px_rgba(180,120,20,.22),inset_0_1px_0_rgba(255,255,255,.9)] transition hover:-translate-y-0.5 hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-amber-400"><Lock className="h-3 w-3"/><span className="mt-0.5">{isHindi ? "अभी भुगतान करें" : "Pay Now"}</span></button>
-          <button type="button" onClick={()=>onAction?.('questions')} className="inline-flex min-h-[32px] flex-col items-center justify-center rounded-lg border border-sky-200 bg-gradient-to-b from-sky-50 to-white px-0.5 py-1.5 text-center text-[7.5px] font-black leading-tight text-sky-800 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-sky-300"><MessageCircle className="h-3 w-3"/><span className="mt-0.5">{isHindi ? "अपने सवाल पूछें" : "Your Questions"}</span></button>
+          <button type="button" onClick={()=>onAction?.('guide')} className="group/open-guide relative z-10 inline-flex min-h-[32px] flex-col items-center justify-center rounded-lg border border-emerald-200 bg-white px-0.5 py-1.5 text-center text-[7px] font-black leading-tight text-emerald-700 shadow-[0_2px_7px_rgba(16,185,129,.16)] transition-all duration-500 hover:-translate-y-1 hover:scale-[1.04] hover:border-emerald-400 hover:bg-white hover:text-emerald-800 hover:shadow-[0_8px_16px_rgba(16,185,129,.24)] focus:outline-none focus:ring-2 focus:ring-emerald-300 motion-reduce:transition-none"><MousePointerClick className="h-3.5 w-3.5 transition-transform duration-300 group-hover/open-guide:scale-110"/><span className="mt-0.5 whitespace-nowrap">{isHindi ? "गाइड खोलें" : "OPEN GUIDE"}</span></button>
+          <button type="button" onClick={()=>onAction?.('pay')} className="group/pay-now inline-flex min-h-[32px] flex-col items-center justify-center rounded-lg border border-amber-300 bg-gradient-to-b from-[#fff1b8] via-[#f5cf67] to-[#d99a22] px-0.5 py-1.5 text-center text-[7px] font-black leading-tight text-[#513300] shadow-[0_5px_13px_rgba(180,120,20,.22),inset_0_1px_0_rgba(255,255,255,.9)] transition-all duration-500 hover:-translate-y-1 hover:scale-[1.04] hover:brightness-105 hover:shadow-[0_9px_20px_rgba(180,120,20,.32)] focus:outline-none focus:ring-2 focus:ring-amber-400 motion-reduce:transition-none"><Lock className="h-3 w-3"/><span className="mt-0.5">{isHindi ? "अभी भुगतान करें" : "Pay Now"}</span></button>
+          <button type="button" onClick={()=>onAction?.('questions')} className="group/queries inline-flex min-h-[32px] flex-col items-center justify-center rounded-lg border border-sky-200 bg-gradient-to-b from-sky-50 to-white px-0.5 py-1.5 text-center text-[7.5px] font-black leading-tight text-sky-800 shadow-sm transition-all duration-500 hover:-translate-y-1 hover:scale-[1.04] hover:border-sky-300 hover:shadow-[0_8px_18px_rgba(14,165,233,.2)] focus:outline-none focus:ring-2 focus:ring-sky-300 motion-reduce:transition-none"><MessageCircle className="h-3 w-3"/><span className="mt-0.5">{isHindi ? "अपने सवाल पूछें" : "Your Questions"}</span></button>
         </div>
       </div>
     ) : (
       <div className="relative z-[1] flex min-h-0 flex-1 flex-col px-1 pb-0.5 pt-2 text-center">
-        <span className="mb-1 text-[8px] font-black tracking-[.1em] text-amber-200">{isHindi ? "चरण-दर-चरण गाइड" : "STEP BY STEP GUIDE"}</span>
-        <h3 className="mt-1 text-[13px] font-extrabold leading-tight text-white">{title}</h3>
-        <p className="mt-2 rounded-lg border border-rose-200/15 bg-white/[.04] px-2.5 py-2 text-[9px] leading-[1.45] text-slate-200 line-clamp-4">{description}</p>
-        <div className="mt-auto w-full border-t border-rose-200/15 pt-2"><span className="inline-flex rounded-full border border-rose-200/50 bg-slate-950/70 min-h-[36px] w-full justify-center px-3 py-1.5 text-[9px] font-black tracking-wider text-rose-100">{isHindi ? "जल्द आ रहा है" : "COMING SOON"}</span></div>
+        <span className="mb-1 text-[8px] font-black tracking-[.1em] text-amber-200">{isHindi ? "चरण-दर-चरण गाइड" : "चरण-दर-चरण गाइड"}</span>
+        <h3 className="mt-1 text-[13px] font-extrabold leading-tight text-white">{isHindi ? 'DOB और नाम में सुधार' : 'DOB Name Change'}</h3>
+        <div className="mt-2 rounded-lg border border-rose-200/20 bg-white/[.06] px-2.5 py-2 text-left text-[8px] font-semibold leading-[1.5] text-slate-100"><p>✓ DOB Change</p><p>✓ Surname Change</p><p>✓ Middle Name Change</p><p>✓ Last Name Change</p><p>✓ Limit Cross Problem</p></div>
+        <div className="mt-auto w-full border-t border-rose-200/15 pt-2"><span className="inline-flex rounded-full border border-rose-200/50 bg-slate-950/70 min-h-[30px] w-full justify-center px-3 py-1.5 text-[9px] font-black tracking-wider text-rose-100">{isHindi ? "चरण-दर-चरण गाइड" : "STEP BY STEP GUIDE"}</span></div>
       </div>
     )}
   </article>
 );
+
+const WithoutDocumentGuideCard: React.FC<{isHindi:boolean;image?:string}> = ({isHindi,image}) => {
+  const [open,setOpen]=useState(false);
+  const [listOpen,setListOpen]=useState(false);
+  const [query,setQuery]=useState('');
+  const [selected,setSelected]=useState<{label:string;guideId:string}|null>(null);
+  const options=[
+    {label:'DOB Correction / Limit Cross',hindi:'DOB सुधार / लिमिट क्रॉस',guideId:'aadhaar-dob'},
+    {label:'First Name / Full Name Change',hindi:'पहला नाम / पूरा नाम बदलना',guideId:'aadhaar-name'},
+    {label:'Middle Name Correction',hindi:'मिडिल नेम सुधार',guideId:'aadhaar-name'},
+    {label:'Surname / Last Name Change',hindi:'सरनेम / लास्ट नेम बदलना',guideId:'aadhaar-name'},
+    {label:'Name Spelling Correction',hindi:'नाम की स्पेलिंग सुधार',guideId:'aadhaar-name'}
+  ];
+  const filtered=options.filter(item=>(isHindi?item.hindi:item.label).toLowerCase().includes(query.toLowerCase()));
+  const go=()=>{if(!selected)return;window.location.href='/premium-guides#guide/'+selected.guideId;};
+  return <article data-vlc-video-reveal className="vlc-video-reveal group relative mx-auto flex aspect-[3/4] w-full max-w-[220px] flex-col overflow-hidden rounded-[1.4rem] border border-amber-200/45 bg-gradient-to-br from-[#17150d] via-[#211a16] to-[#241326] p-3 text-center shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 hover:border-amber-200/90 hover:shadow-[0_16px_38px_rgba(245,158,11,.22)]">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-2 rounded-[1.05rem] border border-amber-100/20"/>
+    <div className="relative z-[1] mx-1 mt-1 aspect-[2.2/1] overflow-hidden rounded-xl border border-amber-200/70 bg-slate-950 shadow-lg">
+      {image?<img src={image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/>:<div className="grid h-full place-items-center bg-gradient-to-br from-amber-950 to-slate-950 text-amber-200"><BookOpen className="h-9 w-9"/></div>}
+    </div>
+    <span className="relative z-[1] mt-3 text-[8px] font-black tracking-[.12em] text-amber-200">TANSHU ONLINE · PREMIUM GUIDES</span>
+    <h3 className="relative z-[1] mt-1 text-[13px] font-extrabold text-white">{isHindi?'बिना दस्तावेज़':'Without Document'}</h3>
+    <p className="relative z-[1] mt-2 rounded-lg border border-amber-100/15 bg-white/[.05] px-2 py-2 text-[9px] leading-[1.45] text-slate-200">{isHindi?'DOB, First Name, Middle Name और Surname से जुड़ी सही गाइड चुनें।':'Choose the right guide for DOB, first name, middle name or surname issues.'}</p>
+    <div className="relative z-[1] mt-auto grid grid-cols-3 gap-1 border-t border-amber-100/15 pt-2">
+      <button type="button" onClick={()=>setOpen(true)} className="min-h-[34px] rounded-lg border border-amber-200 bg-amber-300 px-1 text-[8px] font-black text-slate-950 shadow-md transition-all duration-500 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 motion-reduce:transition-none">{isHindi?'स्टेप देखें':'View Steps'}</button>
+      <button type="button" onClick={()=>{window.location.href='/premium-guides';}} className="min-h-[34px] rounded-lg border border-emerald-200 bg-white px-1 text-[8px] font-black text-emerald-800 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 motion-reduce:transition-none">{isHindi?'गाइड खोलें':'Open Guide'}</button>
+      <button type="button" onClick={()=>setOpen(true)} className="min-h-[34px] rounded-lg border border-sky-200 bg-sky-50 px-1 text-[8px] font-black text-sky-800 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-200 motion-reduce:transition-none"><Info className="mx-auto h-3 w-3"/>{isHindi?'जानकारी':'About'}</button>
+    </div>
+    {open&&<div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="vlc-premium-guide-title" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false);}}>
+      <div className="w-full max-w-md overflow-visible rounded-2xl border border-amber-300/50 bg-[#101522] p-4 text-left text-white shadow-2xl">
+        <div className="flex items-center justify-between gap-3"><div><p className="text-[9px] font-black tracking-widest text-amber-300">TANSHU ONLINE · PREMIUM GUIDES</p><h3 id="vlc-premium-guide-title" className="mt-1 text-base font-extrabold">{isHindi?'अपनी गाइड चुनें':'Select Your Guide'}</h3></div><button type="button" onClick={()=>setOpen(false)} aria-label="Close" className="rounded-lg border border-slate-600 px-3 py-1.5 text-sm">×</button></div>
+        <p className="mt-2 text-[11px] leading-5 text-slate-300">{isHindi?'अपनी समस्या चुनें। चुनी हुई गाइड खुलने पर उपलब्ध पैकेज और मौजूदा भुगतान विकल्प दिखाई देंगे।':'Choose your issue. The selected existing guide will open with its current package and payment options.'}</p>
+        <div className="relative mt-4">
+          <div className="flex overflow-hidden rounded-xl border border-amber-300/60 bg-white text-slate-900 shadow-lg focus-within:ring-2 focus-within:ring-amber-300">
+            <Search className="ml-3 mt-3 h-4 w-4 shrink-0 text-slate-500"/>
+            <input value={selected?(isHindi?options.find(x=>x.label===selected.label)?.hindi||selected.label:selected.label):query} onChange={e=>{setSelected(null);setQuery(e.target.value);setListOpen(true);}} onFocus={()=>setListOpen(true)} placeholder={isHindi?'गाइड खोजें या चुनें...':'Search or Select Guide...'} className="min-w-0 flex-1 bg-transparent px-2 py-3 text-xs outline-none" aria-expanded={listOpen} aria-controls="vlc-premium-guide-options"/>
+            <button type="button" onClick={()=>setListOpen(v=>!v)} aria-label="Toggle guide list" className="px-3 text-slate-600"><ChevronDown className={`h-4 w-4 transition-transform duration-500 ${listOpen?'rotate-180':''}`}/></button>
+          </div>
+          <div id="vlc-premium-guide-options" className={`absolute left-0 right-0 top-full z-20 mt-1 max-h-0 overflow-hidden rounded-xl border border-amber-200/0 bg-white text-slate-800 opacity-0 shadow-xl transition-all duration-500 ease-out ${listOpen?'max-h-64 overflow-y-auto border-amber-200/70 opacity-100':''}`} role="listbox">
+            {filtered.map(item=><button key={item.label} type="button" role="option" aria-selected={selected?.label===item.label} onClick={()=>{setSelected(item);setQuery(isHindi?item.hindi:item.label);setListOpen(false);}} className="block w-full border-b border-slate-100 px-3 py-3 text-left text-xs font-semibold transition-colors hover:bg-amber-50 focus-visible:bg-amber-50">{isHindi?item.hindi:item.label}</button>)}
+            {!filtered.length&&<p className="px-3 py-4 text-xs text-slate-500">{isHindi?'कोई गाइड नहीं मिली।':'No matching guide found.'}</p>}
+          </div>
+        </div>
+        <button type="button" disabled={!selected} onClick={go} className="mt-4 w-full rounded-xl border border-amber-200 bg-gradient-to-r from-amber-300 to-yellow-500 px-4 py-3 text-xs font-black text-slate-950 shadow-lg transition-all duration-300 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40">{isHindi?'चुनी हुई गाइड देखें':'View Steps'}</button>
+      </div>
+    </div>}
+  </article>;
+};
 
 export const VideoLearningCenter: React.FC<Props> = ({
   onOpenCatalog,
@@ -191,6 +239,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                 title={isHindi ? (media['vlc-guide:steps']?.hindiTitle || 'Step-by-Step Guide') : (media['vlc-guide:steps']?.title || 'Step-by-Step Guide')}
                 description={isHindi ? (media['vlc-guide:steps']?.hindiDescription || 'आवेदन की पूरी प्रक्रिया आसान भाषा में') : (media['vlc-guide:steps']?.description || 'Understand the complete application process')}
               />
+              <WithoutDocumentGuideCard isHindi={isHindi} image={media['vlc-guide:without-document']?.imageUrl}/>
             </div>
           </div>
         )}
