@@ -97,6 +97,7 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; imageAspec
 
 const AadhaarGuideSelectorCard: React.FC<{isHindi:boolean;guideType:'name'|'dob';image?:string;imageAspect?:'9:16'|'16:9'}> = ({isHindi,guideType,image,imageAspect='16:9'}) => {
   const [open,setOpen]=useState(false);
+  const [open,setOpen]=useState(false);
   const [listOpen,setListOpen]=useState(false);
   const [query,setQuery]=useState('');
   const [selected,setSelected]=useState<{label:string;guideId:string}|null>(null);
