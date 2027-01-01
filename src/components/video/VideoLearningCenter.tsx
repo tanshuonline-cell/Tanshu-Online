@@ -87,6 +87,12 @@ const AadhaarGuideSelectorCard: React.FC<{isHindi:boolean;guideType:'name'|'dob'
     setSelected(null);
     setQuery('');
     setListOpen(false);
+    // The homepage may finish mounting after the URL hash has already been
+    // processed. Restore the exact originating card explicitly once layout is ready.
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+      document.querySelector<HTMLElement>(`[data-vlc-guide-card="${guideType}"]`)
+        ?.scrollIntoView({ behavior: 'instant', block: 'center' });
+    }));
     params.delete('vlcReturn');params.delete('vlcType');params.delete('vlcIssue');
     const clean=params.toString();
     window.history.replaceState(null,'',window.location.pathname+(clean?'?'+clean:'')+window.location.hash);
@@ -104,7 +110,7 @@ const AadhaarGuideSelectorCard: React.FC<{isHindi:boolean;guideType:'name'|'dob'
   ];
   const filtered=options.filter(item=>(isHindi?item.hindi:item.label).toLowerCase().includes(query.toLowerCase()));
   const go=()=>{if(!selected)return;const params=new URLSearchParams({vlcReturn:'1',vlcType:guideType,vlcIssue:selected.label});window.location.href='/premium-guides?'+params.toString()+'#guide/'+selected.guideId;};
-  return <article data-vlc-video-reveal className="vlc-video-reveal group relative mx-auto flex aspect-[3/4] w-full max-w-[220px] flex-col overflow-hidden rounded-[1.4rem] border border-amber-200/45 bg-gradient-to-br from-[#17150d] via-[#211a16] to-[#241326] p-3 text-center shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 hover:border-amber-200/90 hover:shadow-[0_16px_38px_rgba(245,158,11,.22)]">
+  return <article data-vlc-video-reveal data-vlc-guide-card={guideType} className="vlc-video-reveal group relative mx-auto flex aspect-[3/4] w-full max-w-[220px] flex-col overflow-hidden rounded-[1.4rem] border border-amber-200/45 bg-gradient-to-br from-[#17150d] via-[#211a16] to-[#241326] p-3 text-center shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 hover:border-amber-200/90 hover:shadow-[0_16px_38px_rgba(245,158,11,.22)]">
     <div aria-hidden="true" className="pointer-events-none absolute inset-2 rounded-[1.05rem] border border-amber-100/20"/>
     <div className="relative z-[1] mx-auto mt-1 w-full max-h-[88px] overflow-hidden rounded-xl border border-amber-200/70 bg-slate-950 shadow-lg" style={{aspectRatio:imageAspect==='9:16'?'9 / 16':'16 / 9'}}>
       {image?<img src={image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/>:<div className="grid h-full place-items-center bg-gradient-to-br from-amber-950 to-slate-950 text-amber-200"><BookOpen className="h-9 w-9"/></div>}
