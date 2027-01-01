@@ -254,6 +254,14 @@ function App() {
     try{recognition.start();}catch{setListening(false);setVoiceStatus('idle');recognitionRef.current=null;}
   };
   const closeGuide = () => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('vlcReturn') === '1') {
+      const returnParams = new URLSearchParams({ vlcReturn: '1', vlcType: params.get('vlcType') === 'dob' ? 'dob' : 'name' });
+      const issue = params.get('vlcIssue');
+      if (issue) returnParams.set('vlcIssue', issue);
+      window.location.href = '/?' + returnParams.toString() + '#video-learning-center';
+      return;
+    }
     setSelectedGuide(null);
     // Return to the directory, preserving the current search and filters.
     window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#guides`);
