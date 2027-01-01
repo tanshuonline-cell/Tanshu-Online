@@ -225,16 +225,14 @@ export const VideoLearningCenter: React.FC<Props> = ({
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Dedicated Aadhaar guide shelf with its own independent intro video record. */}
         <div className="relative mb-10 rounded-2xl border border-amber-200/20 bg-slate-950/25 px-3 py-5 sm:px-5 sm:py-6">
-          <div className="mb-5 text-center">
-            <div className="inline-flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-[.16em] text-amber-300">
-              <GraduationCap className="h-3.5 w-3.5 text-amber-300" />
-              <span>{t('vlc.kicker', 'DIGITAL SKILLS · CSC & GOVERNMENT SERVICE GUIDES')}</span>
-            </div>
+          <div className="mb-6 text-center">
+            <h2 className="text-2xl font-extrabold tracking-tight text-white drop-shadow-[0_3px_12px_rgba(0,0,0,.65)] sm:text-3xl">{t('vlc.kicker', 'DIGITAL SKILLS · CSC & GOVERNMENT SERVICE GUIDES')}</h2>
+            <div className="mx-auto mt-3 h-1 w-28 rounded-full bg-gradient-to-r from-amber-300 via-rose-400 to-cyan-300 shadow-[0_0_18px_rgba(251,191,36,.35)]"/>
           </div>
           <div className="mb-5 flex justify-center">
-            {introVideo?.isActive && introVideo?.youtubeUrl && (
+            {aadhaarIntroVideo?.isActive && aadhaarIntroVideo?.youtubeUrl && (
               <div data-vlc-video-reveal className="vlc-video-reveal flex w-full max-w-[300px] justify-center">
-                <FreeIntroVideoCard video={introVideo} variant="portrait" />
+                <FreeIntroVideoCard video={aadhaarIntroVideo} variant="poster-overlay" />
               </div>
             )}
           </div>
