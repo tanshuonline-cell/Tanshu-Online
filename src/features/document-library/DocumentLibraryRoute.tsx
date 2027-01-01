@@ -56,6 +56,30 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
     const requested = new URLSearchParams(window.location.search).get('topic');
     return requested === 'father-name-update' || requested === 'co-update' ? requested : 'address-update';
   });
+  // Highlight only the topic selected from the Video Learning Center.
+  const [arrivalHighlightId, setArrivalHighlightId] = useState<GuideId | null>(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get('topic');
+    const isVlcSelection = params.get('vlc_action') === 'select';
+    return isVlcSelection && (requested === 'address-update' || requested === 'father-name-update' || requested === 'co-update') ? requested : null;
+  });
+  const [arrivalHighlightActive, setArrivalHighlightActive] = useState(false);
+  useEffect(() => {
+    if (!arrivalHighlightId) return;
+    const card = document.querySelector<HTMLElement>(`[data-document-topic="${arrivalHighlightId}"]`);
+    if (!card) return;
+    // Bring the chosen card into view first; start the blink only after the smooth scroll.
+    card.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    const startTimer = window.setTimeout(() => setArrivalHighlightActive(true), 700);
+    const stopTimer = window.setTimeout(() => {
+      setArrivalHighlightActive(false);
+      setArrivalHighlightId(null);
+    }, 5700);
+    return () => {
+      window.clearTimeout(startTimer);
+      window.clearTimeout(stopTimer);
+    };
+  }, [arrivalHighlightId]);
   const [unlockedGuide, setUnlockedGuide] = useState<PrivateGuide | null>(null);
   const [loadingGuide, setLoadingGuide] = useState(false);
   const initialSearch = new URLSearchParams(window.location.search);
@@ -112,7 +136,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
     params.delete('vlc_action');
     const cleanedQuery = params.toString();
     window.history.replaceState({}, '', window.location.pathname + (cleanedQuery ? '?' + cleanedQuery : '') + window.location.hash);
-    if (action === 'pay') {
+    if (action === 'pay' || action === 'select') {
       const frame = window.requestAnimationFrame(() => smoothScrollToElement('document-library-topic-choices', 950));
       return () => window.cancelAnimationFrame(frame);
     }
@@ -275,7 +299,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
     <header id="document-library-top" className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <button type="button" onClick={()=>smoothScrollTo(0,1100)} className="flex min-w-0 items-center gap-3 text-left"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-amber-300/50 bg-gradient-to-br from-amber-300 to-yellow-600 text-lg font-black text-slate-950">T</span><span><span className="block text-xs font-black tracking-[.16em]">TANSHU ONLINE</span><span className="block text-[9px] font-bold tracking-[.14em] text-amber-700">DOCUMENT GUIDANCE LIBRARY</span></span></button>
-        <div className="flex items-center gap-2"><button type="button" onClick={()=>{window.location.href='/' + window.location.search + '#video-learning-center';}} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[10px] font-bold text-slate-700 sm:text-xs"><ArrowLeft size={14}/>{hi?'वीडियो लर्निंग सेंटर':'Back to Video Learning Center'}</button><div className="inline-flex h-9 items-center rounded-full border border-slate-200 bg-slate-100 p-1"><button type="button" onClick={()=>setLanguage('hi')} className={`rounded-full px-2.5 py-1 text-[10px] font-black ${hi?'bg-rose-600 text-white':'text-slate-600'}`}>हिन्दी</button><button type="button" onClick={()=>setLanguage('en')} className={`rounded-full px-2.5 py-1 text-[10px] font-black ${!hi?'bg-rose-600 text-white':'text-slate-600'}`}>EN</button></div></div>
+        <div className="flex items-center gap-2"><button type="button" onClick={()=>{if(window.history.length>1){window.history.back();return;}const params=new URLSearchParams(window.location.search);params.set('vlcDocumentReturn','1');window.location.href='/?'+params.toString();}} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[10px] font-bold text-slate-700 sm:text-xs"><ArrowLeft size={14}/>{hi?'वीडियो लर्निंग सेंटर':'Back to Video Learning Center'}</button><div className="inline-flex h-9 items-center rounded-full border border-slate-200 bg-slate-100 p-1"><button type="button" onClick={()=>setLanguage('hi')} className={`rounded-full px-2.5 py-1 text-[10px] font-black ${hi?'bg-rose-600 text-white':'text-slate-600'}`}>हिन्दी</button><button type="button" onClick={()=>setLanguage('en')} className={`rounded-full px-2.5 py-1 text-[10px] font-black ${!hi?'bg-rose-600 text-white':'text-slate-600'}`}>EN</button></div></div>
       </div>
     </header>
 
@@ -295,7 +319,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
           <div className="mt-3 h-1 overflow-hidden rounded-full bg-slate-200"><div className="h-full w-1/3 rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-500"/></div>
         </div>
         <div className="grid gap-5 md:grid-cols-3">
-          {topics.map((topic,index)=> <article key={topic.id} className={`doc-library-topic-enter group relative rounded-2xl border p-3 text-left transition duration-300 hover:-translate-y-1.5 ${selectedId===topic.id?'border-amber-400 bg-gradient-to-br from-amber-50 to-rose-50 shadow-[0_18px_34px_rgba(180,83,9,.18)]':'border-slate-200 bg-white shadow-[0_10px_24px_rgba(15,23,42,.09)] hover:border-rose-300 hover:shadow-[0_18px_34px_rgba(15,23,42,.16)]'}`}>
+          {topics.map((topic,index)=> <article key={topic.id} data-document-topic={topic.id} className={`doc-library-topic-enter group relative rounded-2xl border p-3 text-left transition duration-300 hover:-translate-y-1.5 ${arrivalHighlightActive&&arrivalHighlightId===topic.id?'doc-library-topic-selected border-amber-400 bg-gradient-to-br from-amber-50 to-rose-50 shadow-[0_18px_34px_rgba(180,83,9,.18)]':'border-slate-200 bg-white shadow-[0_10px_24px_rgba(15,23,42,.09)] hover:border-rose-300 hover:shadow-[0_18px_34px_rgba(15,23,42,.16)]'}`}>
             <div className="relative mx-1 mt-1"><div className="absolute inset-1 translate-x-1.5 translate-y-2 rotate-2 rounded-xl bg-gradient-to-br from-amber-300 via-rose-300 to-indigo-300 opacity-70 blur-[1px] transition duration-300 group-hover:translate-x-2 group-hover:translate-y-3"/><div className="relative aspect-video overflow-hidden rounded-xl border border-white/80 bg-gradient-to-br from-slate-100 to-amber-50 shadow-[0_10px_18px_rgba(15,23,42,.22)] ring-1 ring-slate-200 transition duration-300 group-hover:-translate-y-1 group-hover:rotate-[.5deg]">{topic.imageUrl?<img src={topic.imageUrl} alt={titleOf(topic)} loading="lazy" className="h-full w-full object-cover"/>:<div className="flex h-full items-center justify-center bg-[radial-gradient(circle_at_30%_20%,#fff_0%,#fef3c7_42%,#e2e8f0_100%)]"><div className="rounded-xl border border-white/80 bg-white/75 px-4 py-3 text-center shadow-lg"><FileText size={25} className="mx-auto text-amber-700"/><span className="mt-1 block text-[9px] font-black tracking-widest text-slate-600">16:9 GUIDE THUMBNAIL</span></div></div>}</div></div>
             <div className="mt-3 flex items-center justify-between gap-2 px-1"><span className="rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-[8px] font-black tracking-wider text-rose-800">{hi?`रियल मेथड 0${index+1}`:`REAL METHOD 0${index+1}`}</span><span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[8px] font-black text-amber-800">{hi?'स्टेप-बाय-स्टेप गाइड':'STEP BY STEP GUIDE'}</span></div>
             <div className="px-1 pb-1 pt-3"><h3 className="text-sm font-extrabold leading-6 text-slate-950">{titleOf(topic)}</h3><p className="mt-2 line-clamp-3 min-h-[3.75rem] rounded-xl border border-amber-100 bg-gradient-to-r from-amber-50 via-white to-rose-50 px-3 py-2.5 text-[11px] font-medium leading-5 text-slate-700 shadow-[inset_3px_0_0_rgba(217,119,6,.55)]">{hi?topic.hindiDescription:topic.description}</p>

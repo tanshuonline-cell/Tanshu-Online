@@ -254,6 +254,13 @@ function App() {
     try{recognition.start();}catch{setListening(false);setVoiceStatus('idle');recognitionRef.current=null;}
   };
   const closeGuide = () => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('vlcReturn') === '1') {
+      // Use the same history entry as the browser Back button. This restores
+      // the exact originating card scroll position without a homepage reload.
+      window.history.back();
+      return;
+    }
     setSelectedGuide(null);
     // Return to the directory, preserving the current search and filters.
     window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#guides`);

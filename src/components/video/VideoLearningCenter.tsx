@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
-import { Lock, Clock, ArrowRight, GraduationCap, Play, FileText, ClipboardCheck, BookOpen, MessageCircle, CheckCircle2, MousePointerClick } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Lock, Clock, ArrowRight, GraduationCap, Play, FileText, ClipboardCheck, BookOpen, MessageCircle, CheckCircle2, MousePointerClick, ChevronDown, Search, Info, X } from 'lucide-react';
 import { VideoGuide } from '../../types';
 import { FreeIntroVideoCard } from './FreeIntroVideoCard';
 import { LATEST_VIDEOS } from '../../data/videosData';
@@ -13,48 +14,160 @@ interface Props {
   introVideo?: any;
 }
 
-const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description?:string; isHindi:boolean; onAction?: (action:'guide'|'pay'|'questions') => void }> = ({ side, image, title, description, isHindi, onAction }) => (
-  <article data-vlc-video-reveal className={`vlc-video-reveal vlc-guide-card vlc-guide-card-${side} group relative mx-auto flex w-full max-w-[220px] aspect-[3/4] flex-col overflow-hidden rounded-[1.4rem] border p-2.5 sm:p-3 text-left shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 ${side==='left'?'border-sky-300/45 bg-gradient-to-br from-[#101b31] via-[#17172b] to-[#241326] hover:border-cyan-200/80 hover:shadow-[0_16px_38px_rgba(56,189,248,.22)] ':'border-rose-300/45 bg-gradient-to-br from-[#17101b] via-[#171321] to-[#241326] hover:border-pink-300/80 hover:shadow-[0_16px_38px_rgba(244,63,94,.22)] '}`}>
+const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; imageAspect?:'9:16'|'16:9'; title:string; description?:string; isHindi:boolean; onAction?: (action:'guide'|'pay'|'questions') => void }> = ({ side, image, imageAspect='16:9', title, description, isHindi, onAction }) => {
+  const [documentSelectorOpen, setDocumentSelectorOpen] = useState(false);
+  const [documentSearch, setDocumentSearch] = useState('');
+  const [documentDropdownOpen, setDocumentDropdownOpen] = useState(false);
+  const [selectedDocumentTopic, setSelectedDocumentTopic] = useState<{id:string;en:string;hi:string}|null>(null);
+  const documentTopics = [
+    { id:'address-update', en:'Document Wise Address Update', hi:'दस्तावेज़ के अनुसार पता अपडेट' },
+    { id:'father-name-update', en:'Document Wise Father Name Update', hi:'दस्तावेज़ के अनुसार पिता का नाम अपडेट' },
+    { id:'co-update', en:'Document Wise C/O Update', hi:'दस्तावेज़ के अनुसार C/O अपडेट' },
+  ];
+  const filteredDocumentTopics = documentTopics.filter(item => (isHindi ? item.hi : item.en).toLowerCase().includes(documentSearch.toLowerCase()));
+  useEffect(() => {
+    const restoreDocumentSelector = () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('vlcDocumentReturn') !== '1') return;
+      setDocumentSearch('');
+      setSelectedDocumentTopic(null);
+      setDocumentDropdownOpen(false);
+      setDocumentSelectorOpen(true);
+      params.delete('vlcDocumentReturn');
+      const query = params.toString();
+      window.history.replaceState(window.history.state, '', window.location.pathname + (query ? '?' + query : '') + window.location.hash);
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+        document.querySelector<HTMLElement>('[data-vlc-document-card]')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }));
+    };
+    restoreDocumentSelector();
+    window.addEventListener('pageshow', restoreDocumentSelector);
+    return () => window.removeEventListener('pageshow', restoreDocumentSelector);
+  }, []);
+  return (
+  <article data-vlc-video-reveal data-vlc-document-card={side==='left'?true:undefined} className={`vlc-video-reveal vlc-guide-card vlc-guide-card-${side} group relative mx-auto flex w-full max-w-[220px] aspect-[3/4] flex-col overflow-hidden rounded-[1.4rem] border p-2.5 sm:p-3 text-left shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 ${side==='left'?'border-sky-300/45 bg-gradient-to-br from-[#101b31] via-[#17172b] to-[#241326] hover:border-cyan-200/80 hover:shadow-[0_16px_38px_rgba(56,189,248,.22)] ':'border-rose-300/45 bg-gradient-to-br from-[#17101b] via-[#171321] to-[#241326] hover:border-pink-300/80 hover:shadow-[0_16px_38px_rgba(244,63,94,.22)] '}`}>
     <div aria-hidden="true" className={`pointer-events-none absolute inset-2 rounded-[1.05rem] border ${side==='left'?'border-sky-200/25':'border-rose-100/20'}`} />
     <div className={`relative z-[1] mx-1 mt-1 rounded-xl border p-[3px] shadow-[0_13px_24px_rgba(0,0,0,.32),0_3px_0_rgba(255,255,255,.75)] transition-shadow duration-300 ${side==='left'?'border-amber-200/90 bg-gradient-to-br from-white via-amber-100 to-orange-200':'border-rose-200/55 bg-gradient-to-br from-white/25 via-rose-200/20 to-amber-200/20'}`}>
-      <div className="relative aspect-[2.2/1] overflow-hidden rounded-[.7rem]">
+      <div className="relative mx-auto w-full max-h-[88px] overflow-hidden rounded-[.7rem]" style={{aspectRatio:imageAspect==='9:16'?'9 / 16':'16 / 9',width:imageAspect==='9:16'?'50px':'100%'}}>
         {image ? <img src={image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/> : <div className={`grid h-full w-full place-items-center ${side==='left'?'bg-gradient-to-br from-amber-100 via-orange-50 to-yellow-200 text-amber-700':'bg-gradient-to-br from-slate-950 via-rose-950 to-amber-950 text-amber-100'}`}>{side==='left'?<FileText className="h-10 w-10 opacity-80"/>:<ClipboardCheck className="h-10 w-10 opacity-80"/>}</div>}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/25 via-transparent to-white/5"/>
       </div>
     </div>
     {side==='left' ? (
-      <div className="relative z-[1] flex min-h-0 flex-1 flex-col px-0.5 pb-0.5 pt-2">
-        <div className="grid grid-cols-4 gap-1" aria-label="Four document guidance options">
-          <span className="flex min-h-[24px] items-center justify-center rounded-md border border-sky-300/70 bg-gradient-to-b from-sky-700 to-blue-950 px-0.5 text-center text-[6.5px] font-extrabold leading-[1.1] text-white shadow-[0_2px_7px_rgba(2,132,199,.25)]">{isHindi ? <>पता<br/>अपडेट</> : <>ADDRESS<br/>UPDATE</>}</span>
-          <span className="flex min-h-[24px] items-center justify-center rounded-md border border-teal-300/70 bg-gradient-to-b from-teal-700 to-emerald-950 px-0.5 text-center text-[6px] font-extrabold leading-[1.1] text-white shadow-[0_2px_7px_rgba(13,148,136,.25)]">{isHindi ? <>पिता /<br/>पति का नाम</> : <>FATHER /<br/>HUSBAND</>}</span>
-          <span className="flex min-h-[24px] items-center justify-center rounded-md border border-violet-300/70 bg-gradient-to-b from-violet-700 to-fuchsia-950 px-0.5 text-center text-[6.5px] font-extrabold leading-[1.1] text-white shadow-[0_2px_7px_rgba(139,92,246,.25)]">{isHindi ? <>C/O<br/>अपडेट</> : <>C/O<br/>UPDATE</>}</span>
-          <span className="flex min-h-[24px] items-center justify-center rounded-md border border-amber-300/80 bg-gradient-to-b from-amber-500 to-yellow-700 px-0.5 text-center text-[6.5px] font-extrabold leading-[1.1] text-slate-950 shadow-[0_2px_7px_rgba(217,119,6,.25)]">{isHindi ? <>सभी दस्तावेज़<br/>सूची</> : <>ALL DOC<br/>LIST</>}</span>
-        </div>
-        <div className="mt-1 flex items-center justify-center gap-1.5">
-          <span className="rounded-full border border-emerald-300/60 bg-gradient-to-r from-emerald-950 to-teal-900 px-2 py-0.5 text-[7px] font-black tracking-wide text-emerald-100 shadow-[0_2px_8px_rgba(16,185,129,.16)]">{isHindi ? "3 असली तरीके" : "3 REAL METHODS"}</span>
-          <span className="rounded-full border border-amber-300/60 bg-gradient-to-r from-amber-950 to-yellow-900 px-2 py-0.5 text-[7px] font-black tracking-wide text-amber-100 shadow-[0_2px_8px_rgba(245,158,11,.16)]">{isHindi ? "चरण-दर-चरण" : "STEP BY STEP"}</span>
-        </div>
-        <h3 className="mt-1 whitespace-nowrap text-center text-[11px] font-extrabold leading-tight tracking-tight text-white drop-shadow-[0_1px_4px_rgba(0,0,0,.45)]">{title}</h3>
-        <div className="mt-1 rounded-lg border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-sky-50 px-2 py-1.5 shadow-[inset_3px_0_0_rgba(13,148,136,.65)]">
-          <div className="flex items-start gap-1.5 text-[8px] font-semibold leading-[1.35] text-slate-700"><CheckCircle2 className="mt-[1px] h-3 w-3 shrink-0 text-emerald-600"/><span>{isHindi ? "पता, पिता / पति के नाम और C/O अपडेट करने के 3 आसान तरीके।" : "3 practical methods for Address, Father / Husband Name and C/O updates."}</span></div>
-          <div className="mt-1 flex items-start gap-1.5 text-[7.5px] font-semibold leading-[1.35] text-slate-700"><CheckCircle2 className="mt-[1px] h-3 w-3 shrink-0 text-emerald-600"/><span>{isHindi ? "सही सहायक दस्तावेज़ चुनने के लिए पूरी दस्तावेज़ सूची देखें।" : "All Document List to find the right supporting documents."}</span></div>
-        </div>
-        <div className="mt-auto grid grid-cols-3 gap-1 border-t border-sky-200/20 pt-1">
-          <button type="button" onClick={()=>onAction?.('guide')} className="group/open-guide relative z-10 inline-flex min-h-[32px] flex-col items-center justify-center rounded-lg border border-emerald-200 bg-white px-0.5 py-1.5 text-center text-[7px] font-black leading-tight text-emerald-700 shadow-[0_2px_7px_rgba(16,185,129,.16)] transition-all duration-300 hover:-translate-y-1 hover:scale-[1.04] hover:border-emerald-400 hover:bg-white hover:text-emerald-800 hover:shadow-[0_8px_16px_rgba(16,185,129,.24)] focus:outline-none focus:ring-2 focus:ring-emerald-300"><MousePointerClick className="h-3.5 w-3.5 transition-transform duration-300 group-hover/open-guide:scale-110"/><span className="mt-0.5 whitespace-nowrap">{isHindi ? "गाइड खोलें" : "OPEN GUIDE"}</span></button>
-          <button type="button" onClick={()=>onAction?.('pay')} className="inline-flex min-h-[32px] flex-col items-center justify-center rounded-lg border border-amber-300 bg-gradient-to-b from-[#fff1b8] via-[#f5cf67] to-[#d99a22] px-0.5 py-1.5 text-center text-[7px] font-black leading-tight text-[#513300] shadow-[0_5px_13px_rgba(180,120,20,.22),inset_0_1px_0_rgba(255,255,255,.9)] transition hover:-translate-y-0.5 hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-amber-400"><Lock className="h-3 w-3"/><span className="mt-0.5">{isHindi ? "अभी भुगतान करें" : "Pay Now"}</span></button>
-          <button type="button" onClick={()=>onAction?.('questions')} className="inline-flex min-h-[32px] flex-col items-center justify-center rounded-lg border border-sky-200 bg-gradient-to-b from-sky-50 to-white px-0.5 py-1.5 text-center text-[7.5px] font-black leading-tight text-sky-800 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-sky-300"><MessageCircle className="h-3 w-3"/><span className="mt-0.5">{isHindi ? "अपने सवाल पूछें" : "Your Questions"}</span></button>
+      <div className="relative z-[1] flex min-h-0 flex-1 flex-col px-1 pb-0.5 pt-2 text-center">
+        <span className="mb-1 text-[8px] font-black tracking-[.1em] text-cyan-300">{isHindi ? 'दस्तावेज़ आधारित गाइड' : 'DOCUMENT-BASED GUIDE'}</span>
+        <h3 className="mt-1 whitespace-nowrap text-[11px] font-extrabold leading-tight tracking-[-.025em] text-white">{title}</h3>
+        <p className="mt-2 flex min-h-[54px] items-center justify-center rounded-lg border border-sky-200/20 bg-white/[.06] px-2.5 py-2 text-center text-[8px] font-semibold leading-[1.4] text-slate-100">{isHindi ? '✓ पिता का नाम बदलें · ✓ पति का नाम बदलें · ✓ C/O अपडेट · ✓ पता अपडेट · ✓ दस्तावेज़ सूची' : '✓ Father Name · ✓ Husband Name · ✓ C/O Update · ✓ Address Update'}</p>
+        <div className="relative z-[1] mt-auto grid grid-cols-3 gap-1 border-t border-sky-200/15 pt-2">
+          <button type="button" onClick={()=>onAction?.('questions')} data-vlc-hint={isHindi ? "सवाल पूछें" : "Tap to ask"} className="vlc-guidance-hint vlc-hint-one inline-flex min-h-[36px] flex-col items-center justify-center gap-0.5 rounded-lg border border-cyan-200/70 bg-gradient-to-b from-[#123b43] to-[#08252d] px-1 py-1.5 text-center text-[7px] font-extrabold leading-tight text-cyan-50 shadow-[0_4px_12px_rgba(8,145,178,.18)] transition-all duration-500 hover:-translate-y-1 hover:scale-[1.035] hover:border-cyan-100 hover:shadow-[0_8px_18px_rgba(34,211,238,.24)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-200 motion-reduce:transition-none"><Info className="h-3.5 w-3.5"/><span>{isHindi?'अपने सवाल पूछें':'Your Questions'}</span></button>
+          <button type="button" onClick={()=>{setDocumentSearch('');setSelectedDocumentTopic(null);setDocumentDropdownOpen(false);setDocumentSelectorOpen(true);}} data-vlc-hint={isHindi ? "स्टेप चुनें" : "Choose a step"} className="vlc-guidance-hint vlc-hint-two inline-flex min-h-[36px] flex-col items-center justify-center gap-0.5 rounded-lg border border-pink-200/70 bg-gradient-to-b from-[#b92d58] to-[#7f173b] px-1 py-1.5 text-center text-[7px] font-extrabold leading-tight text-white shadow-[0_4px_12px_rgba(190,24,93,.2)] transition-all duration-500 hover:-translate-y-1 hover:scale-[1.035] hover:border-pink-100 hover:shadow-[0_8px_18px_rgba(244,63,94,.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-200 motion-reduce:transition-none"><BookOpen className="h-3.5 w-3.5"/><span>{isHindi?'स्टेप देखें':'View Steps'}</span></button>
+          <button type="button" onClick={()=>onAction?.('guide')} data-vlc-hint={isHindi ? "गाइड खोलें" : "Open guide"} className="vlc-guidance-hint vlc-hint-three inline-flex min-h-[36px] flex-col items-center justify-center gap-0.5 rounded-lg border border-amber-200/80 bg-gradient-to-b from-[#f6df9a] to-[#bd842b] px-1 py-1.5 text-center text-[7px] font-extrabold leading-tight text-[#35240a] shadow-[0_4px_12px_rgba(180,120,20,.2)] transition-all duration-500 hover:-translate-y-1 hover:scale-[1.035] hover:border-amber-100 hover:shadow-[0_8px_18px_rgba(245,158,11,.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 motion-reduce:transition-none"><BookOpen className="h-3.5 w-3.5"/><span>{isHindi?'गाइड खोलें':'Open Guide'}</span></button>
         </div>
       </div>
     ) : (
       <div className="relative z-[1] flex min-h-0 flex-1 flex-col px-1 pb-0.5 pt-2 text-center">
-        <span className="mb-1 text-[8px] font-black tracking-[.1em] text-amber-200">{isHindi ? "चरण-दर-चरण गाइड" : "STEP BY STEP GUIDE"}</span>
-        <h3 className="mt-1 text-[13px] font-extrabold leading-tight text-white">{title}</h3>
-        <p className="mt-2 rounded-lg border border-rose-200/15 bg-white/[.04] px-2.5 py-2 text-[9px] leading-[1.45] text-slate-200 line-clamp-4">{description}</p>
-        <div className="mt-auto w-full border-t border-rose-200/15 pt-2"><span className="inline-flex rounded-full border border-rose-200/50 bg-slate-950/70 min-h-[36px] w-full justify-center px-3 py-1.5 text-[9px] font-black tracking-wider text-rose-100">{isHindi ? "जल्द आ रहा है" : "COMING SOON"}</span></div>
+        <span className="mb-1 text-[8px] font-black tracking-[.1em] text-amber-200">{isHindi ? 'TANSHU ONLINE · DOB स्टेप-बाय-स्टेप गाइड' : 'TANSHU ONLINE · DOB STEP-BY-STEP GUIDE'}</span>
+        <h3 className="mt-1 text-[13px] font-extrabold leading-tight text-white">{isHindi ? (title || 'आधार DOB चेंज') : (title || 'Aadhaar DOB Change')}</h3>
+        <p className="mt-2 flex min-h-[54px] items-center justify-center rounded-lg border border-rose-200/20 bg-white/[.06] px-2.5 py-2 text-center text-[8px] font-semibold leading-[1.4] text-slate-100">✓ DOB Change · ✓ DOB Without Document · ✓ DOB Limit Cross</p>
+        <div className="relative z-[1] mt-auto grid grid-cols-3 gap-1 border-t border-rose-200/15 pt-2">
+          <button type="button" onClick={()=>onAction?.('questions')} data-vlc-hint={isHindi ? "जानकारी देखें" : "Tap to explore"} className="vlc-guidance-hint vlc-hint-one inline-flex min-h-[36px] flex-col items-center justify-center gap-0.5 rounded-lg border border-cyan-200/70 bg-gradient-to-b from-[#123b43] to-[#08252d] px-1 py-1.5 text-[7px] font-extrabold text-cyan-50 shadow-[0_4px_12px_rgba(8,145,178,.18)] transition-all duration-500 hover:-translate-y-1 hover:scale-[1.035] hover:border-cyan-100 hover:shadow-[0_8px_18px_rgba(34,211,238,.24)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-200 motion-reduce:transition-none"><Info className="h-3.5 w-3.5"/><span>{isHindi?'जानकारी':'About'}</span></button>
+          <button type="button" onClick={()=>onAction?.('guide')} data-vlc-hint="Choose a step" className="vlc-guidance-hint vlc-hint-two inline-flex min-h-[36px] flex-col items-center justify-center gap-0.5 rounded-lg border border-pink-200/70 bg-gradient-to-b from-[#b92d58] to-[#7f173b] px-1 py-1.5 text-[7px] font-extrabold text-white shadow-[0_4px_12px_rgba(190,24,93,.2)] transition-all duration-500 hover:-translate-y-1 hover:scale-[1.035] hover:border-pink-100 hover:shadow-[0_8px_18px_rgba(244,63,94,.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-200 motion-reduce:transition-none"><BookOpen className="h-3.5 w-3.5"/><span>{isHindi?'स्टेप देखें':'View Steps'}</span></button>
+          <button type="button" onClick={()=>{const params=new URLSearchParams({vlcReturn:'1',vlcType:'dob'});window.location.href='/premium-guides?'+params.toString();}} data-vlc-hint="Open guide" className="vlc-guidance-hint vlc-hint-three inline-flex min-h-[36px] flex-col items-center justify-center gap-0.5 rounded-lg border border-amber-200/80 bg-gradient-to-b from-[#f6df9a] to-[#bd842b] px-1 py-1.5 text-[7px] font-extrabold text-[#35240a] shadow-[0_4px_12px_rgba(180,120,20,.2)] transition-all duration-500 hover:-translate-y-1 hover:scale-[1.035] hover:border-amber-100 hover:shadow-[0_8px_18px_rgba(245,158,11,.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 motion-reduce:transition-none"><Lock className="h-3.5 w-3.5"/><span>{isHindi?'गाइड खोलें':'Open Guide'}</span></button>
+        </div>
       </div>
     )}
+    {side==='left'&&documentSelectorOpen&&createPortal(<div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="vlc-document-guide-title" onMouseDown={e=>{if(e.target===e.currentTarget)setDocumentSelectorOpen(false);}}>
+      <div className="w-full max-w-md overflow-visible rounded-2xl border border-cyan-200/50 bg-[#101522] p-4 text-left text-white shadow-2xl">
+        <div className="flex items-center justify-between gap-3"><div><p className="text-[9px] font-black tracking-widest text-cyan-300">TANSHU ONLINE · DOCUMENT GUIDANCE</p><h3 id="vlc-document-guide-title" className="mt-1 text-base font-extrabold">{isHindi?'अपनी डॉक्यूमेंट गाइड चुनें':'Select Document Guide'}</h3></div><button type="button" onClick={()=>{setDocumentSelectorOpen(false);setDocumentDropdownOpen(false);}} aria-label="Close" className="rounded-lg border border-slate-600 px-3 py-1.5 text-sm">×</button></div>
+        <p className="mt-2 text-[11px] leading-5 text-slate-300">{isHindi?'अपनी जरूरत के अनुसार गाइड चुनें। चुनी हुई गाइड Document Guidance Library में हाइलाइट होकर खुलेगी।':'Choose the guidance you need. Your selected topic will be highlighted in the Document Guidance Library.'}</p>
+        <div className="relative mt-4" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setDocumentDropdownOpen(false);}}>
+          <div className="flex overflow-hidden rounded-xl border border-cyan-200/60 bg-white text-slate-900 shadow-lg focus-within:ring-2 focus-within:ring-cyan-200"><Search className="ml-3 mt-3 h-4 w-4 shrink-0 text-slate-500"/><input value={selectedDocumentTopic?(isHindi?selectedDocumentTopic.hi:selectedDocumentTopic.en):documentSearch} onFocus={()=>setDocumentDropdownOpen(true)} onChange={e=>{setSelectedDocumentTopic(null);setDocumentSearch(e.target.value);setDocumentDropdownOpen(true);}} placeholder={isHindi?'गाइड खोजें...':'Search or Select Guide...'} aria-expanded={documentDropdownOpen} aria-controls="father-name-guide-options" className="min-w-0 flex-1 bg-transparent px-2 py-3 text-xs outline-none"/>{(documentSearch||selectedDocumentTopic)&&<button type="button" onClick={()=>{setSelectedDocumentTopic(null);setDocumentSearch('');setDocumentDropdownOpen(false);}} aria-label="Clear search or selected guide" className="px-2 text-rose-600 hover:text-rose-800"><X className="h-4 w-4"/></button>}<button type="button" onClick={()=>setDocumentDropdownOpen(open=>!open)} aria-label={isHindi?'गाइड विकल्प दिखाएँ':'Show guide options'} className="px-3 text-slate-500"><ChevronDown className={`h-4 w-4 transition-transform duration-300 ${documentDropdownOpen?'rotate-180':''}`}/></button></div>
+        {documentDropdownOpen&&<div id="father-name-guide-options" className="mt-2 max-h-[240px] doc-father-guide-dropdown overflow-y-auto rounded-xl border border-slate-700/80 bg-white shadow-xl">
+          {filteredDocumentTopics.map(item=><button key={item.id} type="button" onMouseDown={e=>e.preventDefault()} onClick={()=>{setSelectedDocumentTopic(item);setDocumentSearch('');setDocumentDropdownOpen(false);}} className="flex w-full items-center justify-between gap-3 border-b border-slate-100 px-3 py-3 text-left text-xs font-bold text-slate-800 transition-colors duration-200 last:border-b-0 hover:bg-cyan-50 focus-visible:bg-cyan-50"><span>{isHindi?item.hi:item.en}</span><span className="text-cyan-700">✓</span></button>)}
+          {!filteredDocumentTopics.length&&<p className="px-3 py-4 text-xs text-slate-500">{isHindi?'कोई गाइड नहीं मिली।':'No matching guide found.'}</p>}
+        </div>}
+        <button type="button" disabled={!selectedDocumentTopic} onClick={()=>{if(!selectedDocumentTopic)return;const current=new URL(window.location.href);current.searchParams.set('vlcDocumentReturn','1');window.history.replaceState(window.history.state,'',current.pathname+current.search+current.hash);const params=new URLSearchParams({topic:selectedDocumentTopic.id,vlc_action:'select'});window.location.href='/document-library?'+params.toString();}} className="mt-4 w-full rounded-xl border border-cyan-200/70 bg-gradient-to-r from-cyan-700 to-sky-700 px-4 py-3 text-xs font-extrabold text-white shadow-lg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40">{isHindi?'View Steps · स्टेप देखें':'View Steps'}</button>
+      </div>
+      </div>
+    </div>, document.body)}
   </article>
-);
+  );
+};
+
+const AadhaarGuideSelectorCard: React.FC<{isHindi:boolean;guideType:'name'|'dob';image?:string;imageAspect?:'9:16'|'16:9'}> = ({isHindi,guideType,image,imageAspect='16:9'}) => {
+  const [open,setOpen]=useState(false);
+  const [listOpen,setListOpen]=useState(false);
+  const [query,setQuery]=useState('');
+  const [selected,setSelected]=useState<{label:string;guideId:string}|null>(null);
+  const [showAbout,setShowAbout]=useState(false);
+  useEffect(()=>{
+    const params=new URLSearchParams(window.location.search);
+    if(params.get('vlcReturn')!=='1'||params.get('vlcType')!==guideType)return;
+    // Reopen the same card's selector in a clean state. The customer must
+    // choose a guide again; never restore the previous search or selection.
+    setOpen(true);
+    setShowAbout(false);
+    setSelected(null);
+    setQuery('');
+    setListOpen(false);
+    // The homepage may finish mounting after the URL hash has already been
+    // processed. Restore the exact originating card explicitly once layout is ready.
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+      document.querySelector<HTMLElement>(`[data-vlc-guide-card="${guideType}"]`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }));
+    params.delete('vlcReturn');params.delete('vlcType');params.delete('vlcIssue');
+    const clean=params.toString();
+    window.history.replaceState(null,'',window.location.pathname+(clean?'?'+clean:'')+window.location.hash);
+  },[]);
+  const options=guideType==='name'?[
+    {label:'First Name / Full Name Change',hindi:'पहला नाम / पूरा नाम बदलना',guideId:'aadhaar-name'},
+    {label:'Middle Name / Full Name Change',hindi:'मिडिल नेम / पूरा नाम बदलना',guideId:'aadhaar-name'},
+    {label:'Surname / Last Name Change',hindi:'सरनेम / लास्ट नेम बदलना',guideId:'aadhaar-name'},
+    {label:'Name Spelling Correction',hindi:'नाम की स्पेलिंग सुधार',guideId:'aadhaar-name'},
+    {label:'Name Update Limit Cross',hindi:'नाम अपडेट लिमिट क्रॉस',guideId:'aadhaar-name'}
+  ]:[
+    {label:'Date of Birth (DOB) Change',hindi:'जन्मतिथि (DOB) बदलना',guideId:'aadhaar-dob'},
+    {label:'DOB Change Without Document',hindi:'बिना दस्तावेज़ DOB बदलना',guideId:'aadhaar-dob'},
+    {label:'DOB Update Limit Cross',hindi:'DOB अपडेट लिमिट क्रॉस',guideId:'aadhaar-dob'}
+  ];
+  const filtered=options.filter(item=>(isHindi?item.hindi:item.label).toLowerCase().includes(query.toLowerCase()));
+  const go=()=>{if(!selected)return;const params=new URLSearchParams({vlcReturn:'1',vlcType:guideType,vlcIssue:selected.label});window.location.href='/premium-guides?'+params.toString()+'#guide/'+selected.guideId;};
+  return <article data-vlc-video-reveal data-vlc-guide-card={guideType} className="vlc-video-reveal group relative mx-auto flex aspect-[3/4] w-full max-w-[220px] flex-col overflow-hidden rounded-[1.4rem] border border-amber-200/45 bg-gradient-to-br from-[#17150d] via-[#211a16] to-[#241326] p-3 text-center shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 hover:border-amber-200/90 hover:shadow-[0_16px_38px_rgba(245,158,11,.22)]">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-2 rounded-[1.05rem] border border-amber-100/20"/>
+    <div className="relative z-[1] mx-auto mt-1 w-full max-h-[88px] overflow-hidden rounded-xl border border-amber-200/70 bg-slate-950 shadow-lg" style={{aspectRatio:imageAspect==='9:16'?'9 / 16':'16 / 9'}}>
+      {image?<img src={image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/>:<div className="grid h-full place-items-center bg-gradient-to-br from-amber-950 to-slate-950 text-amber-200"><BookOpen className="h-9 w-9"/></div>}
+    </div>
+    <span className={`relative z-[1] mt-3 text-[8px] font-black tracking-[.12em] ${guideType==='name'?'text-violet-300':'text-amber-200'}`}>{guideType==='name'?'TANSHU ONLINE · PREMIUM GUIDES':'TANSHU ONLINE · DOB STEP-BY-STEP GUIDE'}</span>
+    <h3 className="relative z-[1] mt-1 text-[13px] font-extrabold text-white">{guideType==='name'?(isHindi?'आधार नेम चेंज':'Aadhaar Name Change'):(isHindi?'आधार DOB चेंज':'Aadhaar DOB Change')}</h3>
+    <p className="relative z-[1] mt-2 flex min-h-[54px] items-center justify-center rounded-lg border border-violet-200/20 bg-white/[.05] px-2.5 py-2 text-center text-[8px] font-semibold leading-[1.4] text-slate-100">{guideType==='name'?'✓ First Name · ✓ Middle Name · ✓ Surname / Last Name · ✓ Name Limit Cross':'✓ DOB Change · ✓ DOB Without Document · ✓ DOB Limit Cross'}</p>
+        <div className="relative z-[1] mt-auto grid grid-cols-3 gap-1 border-t border-rose-200/15 pt-2">
+          <button type="button" onClick={()=>{setShowAbout(true);setOpen(true);}} data-vlc-hint="Tap to explore" className="vlc-guidance-hint vlc-hint-one inline-flex min-h-[36px] flex-col items-center justify-center gap-0.5 rounded-lg border border-cyan-200/70 bg-gradient-to-b from-[#123b43] to-[#08252d] px-1 py-1.5 text-[7px] font-extrabold text-cyan-50 shadow-[0_4px_12px_rgba(8,145,178,.18)] transition-all duration-500 hover:-translate-y-1 hover:scale-[1.035] hover:border-cyan-100 hover:shadow-[0_8px_18px_rgba(34,211,238,.24)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-200 motion-reduce:transition-none"><Info className="h-3.5 w-3.5"/><span>{isHindi?'जानकारी':'About'}</span></button>
+          <button type="button" onClick={()=>{setShowAbout(false);setOpen(true);}} data-vlc-hint="Choose a step" className="vlc-guidance-hint vlc-hint-two inline-flex min-h-[36px] flex-col items-center justify-center gap-0.5 rounded-lg border border-pink-200/70 bg-gradient-to-b from-[#b92d58] to-[#7f173b] px-1 py-1.5 text-[7px] font-extrabold text-white shadow-[0_4px_12px_rgba(190,24,93,.2)] transition-all duration-500 hover:-translate-y-1 hover:scale-[1.035] hover:border-pink-100 hover:shadow-[0_8px_18px_rgba(244,63,94,.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-200 motion-reduce:transition-none"><BookOpen className="h-3.5 w-3.5"/><span>{isHindi?'स्टेप देखें':'View Steps'}</span></button>
+          <button type="button" onClick={()=>{const params=new URLSearchParams({vlcReturn:'1',vlcType:guideType});window.location.href='/premium-guides?'+params.toString();}} data-vlc-hint="Open guide" className="vlc-guidance-hint vlc-hint-three inline-flex min-h-[36px] flex-col items-center justify-center gap-0.5 rounded-lg border border-amber-200/80 bg-gradient-to-b from-[#f6df9a] to-[#bd842b] px-1 py-1.5 text-[7px] font-extrabold text-[#35240a] shadow-[0_4px_12px_rgba(180,120,20,.2)] transition-all duration-500 hover:-translate-y-1 hover:scale-[1.035] hover:border-amber-100 hover:shadow-[0_8px_18px_rgba(245,158,11,.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 motion-reduce:transition-none"><Lock className="h-3.5 w-3.5"/><span>{isHindi?'गाइड खोलें':'Open Guide'}</span></button>
+        </div>
+    {open&&<div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="vlc-premium-guide-title" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false);}}>
+      <div className="w-full max-w-md overflow-visible rounded-2xl border border-amber-300/50 bg-[#101522] p-4 text-left text-white shadow-2xl">
+        <div className="flex items-center justify-between gap-3"><div><p className="text-[9px] font-black tracking-widest text-amber-300">TANSHU ONLINE · PREMIUM GUIDES</p><h3 id="vlc-premium-guide-title" className="mt-1 text-base font-extrabold">{showAbout?(isHindi?'इस सुविधा के बारे में':'About This Guide'):(isHindi?'अपनी गाइड चुनें':'Select Your Guide')}</h3></div><button type="button" onClick={()=>setOpen(false)} aria-label="Close" className="rounded-lg border border-slate-600 px-3 py-1.5 text-sm">×</button></div>
+        <p className="mt-2 text-[11px] leading-5 text-slate-300">{showAbout?(guideType==='name'?(isHindi?'यहाँ आधार के First Name, Middle Name, Surname / Last Name और Name Limit Cross से जुड़ी मौजूदा गाइड चुनें।':'Choose an existing guide for Aadhaar First Name, Middle Name, Surname / Last Name or Name Limit Cross.'):(isHindi?'यहाँ DOB Change, बिना दस्तावेज़ DOB और DOB Update Limit Cross से जुड़ी गाइड चुनें।':'Choose an existing guide for DOB Change, DOB Without Document or DOB Update Limit Cross.')):(isHindi?'अपनी समस्या चुनें। चुनी हुई गाइड खुलने पर उपलब्ध पैकेज और मौजूदा भुगतान विकल्प दिखाई देंगे।':'Choose your issue. The selected existing guide will open with its current package and payment options.')}</p>
+        {!showAbout&&<div className="relative mt-4" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setListOpen(false);}}>
+          <div className="flex overflow-hidden rounded-xl border border-amber-300/60 bg-white text-slate-900 shadow-lg focus-within:ring-2 focus-within:ring-amber-300">
+            <Search className="ml-3 mt-3 h-4 w-4 shrink-0 text-slate-500"/>
+            <input value={selected?(isHindi?options.find(x=>x.label===selected.label)?.hindi||selected.label:selected.label):query} onChange={e=>{setSelected(null);setQuery(e.target.value);setListOpen(true);}} onFocus={()=>setListOpen(true)} placeholder={isHindi?'गाइड खोजें या चुनें...':'Search or Select Guide...'} className="min-w-0 flex-1 bg-transparent px-2 py-3 text-xs outline-none" aria-expanded={listOpen} aria-controls="vlc-premium-guide-options"/>
+            {(query||selected)&&<button type="button" onClick={()=>{setSelected(null);setQuery('');setListOpen(false);}} aria-label="Clear selected guide" className="px-2 text-rose-600 hover:text-rose-800"><X className="h-4 w-4"/></button>}
+            <button type="button" onClick={()=>setListOpen(v=>!v)} aria-label="Toggle guide list" className="px-3 text-slate-600"><ChevronDown className={`h-4 w-4 transition-transform duration-500 ${listOpen?'rotate-180':''}`}/></button>
+          </div>
+          <div id="vlc-premium-guide-options" className={`absolute left-0 right-0 top-full z-20 mt-1 max-h-0 overflow-hidden rounded-xl border border-amber-200/0 bg-white text-slate-800 opacity-0 shadow-xl transition-all duration-500 ease-out motion-reduce:transition-none ${listOpen?'max-h-64 overflow-y-auto border-amber-200/70 opacity-100':''}`} role="listbox">
+            {filtered.map(item=><button key={item.label} type="button" role="option" aria-selected={selected?.label===item.label} onMouseDown={e=>e.preventDefault()} onClick={()=>{setSelected(item);setQuery(isHindi?item.hindi:item.label);setListOpen(false);}} className="block w-full border-b border-slate-100 px-3 py-3 text-left text-xs font-semibold transition-colors hover:bg-amber-50 focus-visible:bg-amber-50">{isHindi?item.hindi:item.label}</button>)}
+            {!filtered.length&&<p className="px-3 py-4 text-xs text-slate-500">{isHindi?'कोई गाइड नहीं मिली।':'No matching guide found.'}</p>}
+          </div>
+        </div>}
+        {showAbout?<button type="button" onClick={()=>{const params=new URLSearchParams({vlcReturn:'1',vlcType:guideType});window.location.href='/premium-guides?'+params.toString();}} className="mt-4 w-full rounded-xl border border-emerald-200 bg-white px-4 py-3 text-xs font-black text-emerald-800">{isHindi?'सभी गाइड खोलें':'Open All Guides'}</button>:<button type="button" disabled={!selected} onClick={go} className="mt-4 w-full rounded-xl border border-amber-200 bg-gradient-to-r from-amber-300 to-yellow-500 px-4 py-3 text-xs font-black text-slate-950 shadow-lg transition-all duration-300 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40">{isHindi?'चुनी हुई गाइड देखें':'View Steps'}</button>}
+      </div>
+    </div>}
+  </article>;
+};
 
 export const VideoLearningCenter: React.FC<Props> = ({
   onOpenCatalog,
@@ -64,6 +177,8 @@ export const VideoLearningCenter: React.FC<Props> = ({
 }) => {
   const { t, isHindi } = useLanguage();
   const { media } = useSiteMedia();
+  const [aadhaarIntroVideo, setAadhaarIntroVideo] = useState<any>(null);
+  useEffect(() => { let active = true; fetch('/api/aadhaar-guides-intro', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (active && d?.success && d.video?.isActive && d.video?.youtubeUrl) setAadhaarIntroVideo(d.video); }).catch(() => {}); return () => { active = false; }; }, []);
 
   const openDocumentLibrary = (action:'guide'|'pay'|'questions') => {
     const url = new URL('/document-library', window.location.origin);
@@ -102,33 +217,86 @@ export const VideoLearningCenter: React.FC<Props> = ({
     }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
     targets.forEach((target, index) => { if (target.classList.contains('vlc-guide-card')) target.style.transitionDelay = `${index * 140}ms`; observer.observe(target); });
     return () => observer.disconnect();
-  }, [introVideo?.isActive, introVideo?.youtubeUrl, paidVideoRevealKey]);
+  }, [introVideo?.isActive, introVideo?.youtubeUrl, aadhaarIntroVideo?.isActive, aadhaarIntroVideo?.youtubeUrl, paidVideoRevealKey]);
 
   return (
     <section id="video-learning-center" className="relative isolate overflow-hidden border-y border-rose-300/25 bg-gradient-to-br from-[#09090d] via-[#17121b] to-[#21131b] py-10 sm:py-14">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60"><div className="absolute -left-24 top-0 h-72 w-72 rounded-full bg-rose-700/15 blur-3xl"/><div className="absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-amber-500/10 blur-3xl"/></div>
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="relative mb-6 flex flex-col items-center justify-center gap-3 text-center">
-          <div>
-            <div className="mb-1 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-[.16em] text-amber-300">
-              <GraduationCap className="w-3.5 h-3.5 text-amber-300" />
-              <span>{t('vlc.kicker', 'DIGITAL SKILLS · CSC & GOVERNMENT SERVICE GUIDES')}</span>
+        {/* Dedicated Aadhaar guide shelf with its own independent intro video record. */}
+        <div className="relative mb-10 rounded-2xl border border-amber-200/20 bg-slate-950/25 px-3 py-5 sm:px-5 sm:py-6">
+          {/* Digital Skills heading — separate cool-tone grid panel above its intro poster */}
+          <div className="relative isolate mb-6 overflow-hidden rounded-xl border-y border-cyan-300/35 bg-[linear-gradient(110deg,#081b27_0%,#102b35_48%,#101827_100%)] px-3 py-5 text-center shadow-[0_16px_42px_-28px_rgba(34,211,238,.48)] sm:py-6">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-55" style={{backgroundImage:'linear-gradient(rgba(34,211,238,.17) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.17) 1px,transparent 1px)',backgroundSize:'42px 42px'}} />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(8,145,178,.22),transparent_68%),linear-gradient(180deg,rgba(2,6,23,.08),rgba(2,6,23,.32))]" />
+            <div className="relative z-[1] mx-auto max-w-3xl">
+              <span data-visual-editor-key="vlc.heading.digital-skills-eyebrow" className="mb-2 inline-flex rounded-full border border-cyan-200/30 bg-cyan-300/10 px-3 py-1 text-[9px] font-black tracking-[.2em] text-cyan-100">{(isHindi ? media['vlc.section-headings']?.vlcDigitalSkillsEyebrow?.hindiTitle : media['vlc.section-headings']?.vlcDigitalSkillsEyebrow?.title) || 'TANSHU ONLINE · DIGITAL SKILLS'}</span>
+              <h2 data-visual-editor-key="vlc.heading.digital-skills" className="text-xl font-extrabold tracking-tight text-white drop-shadow-[0_3px_14px_rgba(0,0,0,.75)] sm:text-2xl">
+                {(isHindi ? media['vlc.section-headings']?.vlcDigitalSkills?.hindiTitle : media['vlc.section-headings']?.vlcDigitalSkills?.title) || t('vlc.kicker', 'DIGITAL SKILLS · CSC & GOVERNMENT SERVICE GUIDES')}
+              </h2>
+              <div className="mx-auto mt-3 h-1 w-28 rounded-full bg-gradient-to-r from-cyan-300 via-sky-400 to-violet-300 shadow-[0_0_18px_rgba(34,211,238,.35)]"/>
             </div>
-            <h2 className="text-center text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-              {t('vlc.title', 'Video Learning Center')}
-            </h2>
           </div>
-          <div className="flex flex-col items-center gap-3">
-            <p className="hidden max-w-xl text-xs text-slate-300 sm:text-sm md:block">
-              {t(
+          <div className="mb-6 flex justify-center">
+            {aadhaarIntroVideo?.isActive && aadhaarIntroVideo?.youtubeUrl ? (
+              <div data-vlc-video-reveal className="vlc-video-reveal flex w-full justify-center">
+                <FreeIntroVideoCard video={aadhaarIntroVideo} variant="poster-overlay" />
+              </div>
+            ) : (
+              <div data-vlc-video-reveal className="vlc-video-reveal relative mx-auto flex w-full max-w-[390px] flex-col overflow-hidden rounded-2xl border border-amber-200/70 bg-white shadow-[0_22px_55px_-18px_rgba(2,44,34,.55)]">
+                <div className="relative aspect-video w-full overflow-hidden bg-[linear-gradient(135deg,#101827_0%,#18283a_48%,#241b31_100%)]">
+                  <div aria-hidden="true" className="absolute inset-0 opacity-25" style={{backgroundImage:'linear-gradient(rgba(251,191,36,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(251,191,36,.22) 1px,transparent 1px)',backgroundSize:'28px 28px'}} />
+                  <div className="absolute inset-0 grid place-items-center">
+                    <div className="rounded-full border-2 border-white/90 bg-emerald-500 p-4 text-white shadow-xl"><Play className="h-7 w-7 fill-current"/></div>
+                  </div>
+                  <span className="absolute bottom-2 right-2 rounded bg-black/75 px-2 py-1 text-[9px] font-bold tracking-wider text-white">16:9 VIDEO THUMBNAIL</span>
+                </div>
+                <div className="relative flex flex-col items-center px-5 py-5 text-center text-slate-900 sm:px-8" style={{backgroundImage:'linear-gradient(rgba(255,255,255,.82),rgba(239,250,245,.9)),radial-gradient(circle at 20% 20%,#fff7d6,#e7f7ee)'}}>
+                  <span className="mb-3 inline-flex rounded-full border border-amber-300 bg-gradient-to-r from-amber-100 via-yellow-200 to-amber-100 px-3 py-1 text-[9px] font-black tracking-wider text-amber-950 shadow-sm">FREE INTRO VIDEO</span>
+                  <h3 className="text-lg font-black leading-tight text-slate-950 sm:text-xl">Welcome to Tanshu Online</h3>
+                  <p className="mt-2 max-w-[320px] text-[11px] leading-relaxed text-slate-700 sm:text-xs">Digital Seva और CSC Government Services का परिचय वीडियो यहाँ दिखेगा। Admin में अपना अलग वीडियो, 16:9 Thumbnail और Card Background Photo जोड़ें।</p>
+                  <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200/70 bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 px-5 py-2 text-xs font-extrabold text-white shadow-lg"><Play className="h-3.5 w-3.5 fill-current"/> Watch Free</span>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="mb-4 text-center">
+            <p data-visual-editor-key="vlc.heading.aadhaar-guides" className="text-[10px] font-black tracking-[.18em] text-amber-200">{(isHindi ? media['vlc.section-headings']?.vlcAadhaarGuides?.hindiTitle : media['vlc.section-headings']?.vlcAadhaarGuides?.title) || 'TANSHU ONLINE · AADHAAR GUIDES'}</p>
+            <p className="mt-1 text-xs text-slate-300">Choose the guide you need · अपनी जरूरत की गाइड चुनें</p>
+          </div>
+          <div className="grid grid-cols-1 items-stretch justify-items-center gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <GuideTeaserCard
+              side="left"
+              isHindi={isHindi}
+              image={media['vlc-guide:documents']?.imageUrl}
+              imageAspect={media['vlc-guide:documents']?.aspect || '16:9'}
+              title={isHindi ? 'आधार फादर नेम चेंज' : 'Aadhaar Father Name Change'}
+              onAction={openDocumentLibrary}
+            />
+            <AadhaarGuideSelectorCard guideType="dob" isHindi={isHindi} image={media['vlc-guide:steps']?.imageUrl} imageAspect={media['vlc-guide:steps']?.aspect || '16:9'}/>
+            <AadhaarGuideSelectorCard guideType="name" isHindi={isHindi} image={media['vlc-guide:without-document']?.imageUrl} imageAspect={media['vlc-guide:without-document']?.aspect || '16:9'}/>
+          </div>
+        </div>
+
+        {/* Video Learning Center — premium grid section marker */}
+        <div className="relative isolate mb-7 overflow-hidden border-y border-amber-300/35 bg-[linear-gradient(110deg,#160f18_0%,#25151b_48%,#111827_100%)] px-4 py-7 text-center shadow-[0_16px_42px_-28px_rgba(245,158,11,.55)] sm:py-8">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-55" style={{backgroundImage:'linear-gradient(rgba(251,191,36,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(251,191,36,.16) 1px,transparent 1px)',backgroundSize:'46px 46px'}} />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(180,83,9,.22),transparent_66%),linear-gradient(180deg,rgba(2,6,23,.12),rgba(2,6,23,.38))]" />
+          <div className="relative z-[1] mx-auto flex max-w-3xl flex-col items-center gap-3">
+            <span data-visual-editor-key="vlc.heading.learn-grow-eyebrow" className="inline-flex items-center gap-2 rounded-full border border-amber-300/35 bg-amber-300/10 px-3 py-1 text-[9px] font-black tracking-[.22em] text-amber-200 shadow-[0_0_22px_rgba(245,158,11,.12)]">{(isHindi ? media['vlc.section-headings']?.vlcLearnGrowEyebrow?.hindiTitle : media['vlc.section-headings']?.vlcLearnGrowEyebrow?.title) || 'TANSHU ONLINE · LEARN & GROW'}</span>
+            <h2 data-visual-editor-key="vlc.heading.video-learning-center" className="text-center text-2xl font-extrabold tracking-tight text-white drop-shadow-[0_3px_14px_rgba(0,0,0,.75)] sm:text-3xl">
+              {(isHindi ? media['vlc.section-headings']?.vlcVideoLearningCenter?.hindiTitle : media['vlc.section-headings']?.vlcVideoLearningCenter?.title) || t('vlc.title', 'Video Learning Center')}
+            </h2>
+            <p data-visual-editor-key="vlc.heading.video-learning-center-description" className="max-w-xl text-xs leading-relaxed text-slate-200 drop-shadow sm:text-sm">
+              {(isHindi ? media['vlc.section-headings']?.vlcVideoLearningCenterDescription?.hindiTitle : media['vlc.section-headings']?.vlcVideoLearningCenterDescription?.title) || t(
                 'vlc.desc',
                 'Step-by-step video masterclasses and quick guides for daily cyber cafe operations and government portals.'
               )}
             </p>
             <button
               onClick={onOpenCatalog}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-amber-300/40 bg-white/10 px-3.5 py-2 text-xs font-bold text-amber-100 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-200 hover:bg-white/15 hover:text-white hover:shadow-amber-900/30"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-amber-300/55 bg-slate-950/55 px-3.5 py-2 text-xs font-bold text-amber-100 shadow-lg backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-200 hover:bg-amber-300/15 hover:text-white hover:shadow-amber-900/30"
             >
               <span>{t('vlc.viewAll', 'View All Videos')}</span>
               <ArrowRight className="w-3.5 h-3.5 tanshu-cta-arrow" />
@@ -159,6 +327,45 @@ export const VideoLearningCenter: React.FC<Props> = ({
 /* Keep both guide cards perfectly still so their text is crisp even without hover. */
 .vlc-guide-card { animation:none; transform:translateZ(0); backface-visibility:hidden; }\n.vlc-guide-card.vlc-video-reveal { transition-delay: 0ms; }\n@media (min-width:640px) { .vlc-guide-card-left, .vlc-guide-card-right { max-width:220px; } }
 .vlc-guide-card-right { animation:none; }\n/* Two subtle animated bridges connect the three equal portrait cards. */\n.vlc-connector { display:none; position:absolute; z-index:0; top:50%; height:2px; overflow:visible; border-radius:999px; background:linear-gradient(90deg,rgba(251,191,36,.08),rgba(251,191,36,.9),rgba(244,114,182,.78),rgba(251,191,36,.08)); background-size:200% 100%; box-shadow:0 0 9px rgba(244,63,94,.25),0 0 18px rgba(251,191,36,.14); animation:vlc-connector-flow 3.8s ease-in-out infinite; pointer-events:none; }\n.vlc-connector-left { left:calc(33.333% - 44px); width:88px; }\n.vlc-connector-right { left:calc(66.666% - 44px); width:88px; animation-delay:-1.9s; }\n.vlc-connector span { position:absolute; top:50%; left:0; width:7px; height:7px; margin-top:-3.5px; border-radius:50%; background:#fde68a; box-shadow:0 0 8px 2px rgba(251,191,36,.7),0 0 16px rgba(192,132,252,.4); animation:vlc-connector-pulse 3.8s ease-in-out infinite; }\n.vlc-connector-right span { animation-delay:-1.9s; }\n@keyframes vlc-connector-flow { 0%,100% { opacity:.28; background-position:0% 50%; } 50% { opacity:.95; background-position:100% 50%; } }\n@keyframes vlc-connector-pulse { 0% { left:0; opacity:0; transform:scale(.7); } 12% { opacity:1; } 88% { opacity:1; } 100% { left:calc(100% - 7px); opacity:0; transform:scale(1.15); } }\n@media (min-width:1024px) { .vlc-connector { display:block; } }
+
+/* Compact floating guidance hints: visual-only, no layout or button-size changes. */
+.vlc-guidance-hint { position:relative; isolation:isolate; }
+.vlc-guidance-hint::after {
+  content:attr(data-vlc-hint); position:absolute; z-index:40; left:50%; bottom:calc(100% + 7px);
+  width:max-content; max-width:108px; white-space:normal; text-align:center;
+  padding:5px 8px; border:1px solid rgba(245,211,133,.72); border-radius:999px;
+  background:linear-gradient(135deg,rgba(28,24,18,.98),rgba(67,48,22,.97));
+  color:#fff3d2; font-size:8px; font-weight:800; line-height:1.25; letter-spacing:.01em;
+  box-shadow:0 5px 16px rgba(0,0,0,.42),0 0 12px rgba(245,190,82,.16);
+  opacity:0; pointer-events:none; transform:translate(-50%,5px) scale(.96);
+  animation:vlc-guidance-hint-cycle 18s ease-in-out infinite;
+}
+.vlc-guidance-hint::before {
+  content:""; position:absolute; z-index:41; left:50%; bottom:calc(100% + 2px);
+  width:7px; height:7px; border-right:1px solid rgba(245,211,133,.72);
+  border-bottom:1px solid rgba(245,211,133,.72); background:#302516;
+  transform:translateX(-50%) rotate(45deg); opacity:0; pointer-events:none;
+  animation:vlc-guidance-hint-cycle 18s ease-in-out infinite;
+}
+.vlc-guidance-hint::before { animation-name:vlc-guidance-caret-cycle; }
+.vlc-hint-two::after { animation-delay:-6s; } .vlc-hint-two::before { animation-delay:-6s; }
+.vlc-hint-three::after { animation-delay:-12s; } .vlc-hint-three::before { animation-delay:-12s; }
+@keyframes vlc-guidance-hint-cycle {
+  0%,3% { opacity:0; transform:translate(-50%,5px) scale(.96); }
+  6%,13% { opacity:1; transform:translate(-50%,0) scale(1); }
+  17%,100% { opacity:0; transform:translate(-50%,-2px) scale(.98); }
+}
+@keyframes vlc-guidance-caret-cycle { 0%,3%,17%,100% { opacity:0; } 6%,13% { opacity:1; } }
+@media (hover:hover) and (pointer:fine) {
+  .vlc-guidance-hint:hover::after,.vlc-guidance-hint:focus-visible::after,
+  .vlc-guidance-hint:hover::before,.vlc-guidance-hint:focus-visible::before {
+    opacity:1; animation:none; transform:translate(-50%,0) scale(1);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .vlc-guidance-hint::after,.vlc-guidance-hint::before { animation:none; }
+}
+
 .vlc-guide-card:hover { animation:none; }
 @media (prefers-reduced-motion: reduce) { .vlc-guide-card, .vlc-guide-card::before, .vlc-connector, .vlc-connector span { transition:none; animation:none; translate:none; } .vlc-connector { opacity:.45; } }
 @media (prefers-reduced-motion: reduce) { .future-tool-glow::before, .video39-active-glow::before, .future-tool-glow::after, .video39-active-glow::after { animation: none; } }
@@ -170,27 +377,10 @@ export const VideoLearningCenter: React.FC<Props> = ({
               <div className="vlc-web-corner vlc-web-right" />
               <div className="absolute inset-x-1/4 top-0 h-px bg-gradient-to-r from-transparent via-rose-300/50 to-transparent" />
             </div>
-            <div className="vlc-showcase-grid relative grid grid-cols-1 items-center justify-items-center gap-4 sm:grid-cols-3 sm:gap-5">
-              <span aria-hidden="true" className="vlc-connector vlc-connector-left"><span /></span>
-              <span aria-hidden="true" className="vlc-connector vlc-connector-right"><span /></span>
-              <GuideTeaserCard
-                side="left"
-                isHindi={isHindi}
-                image={media['vlc-guide:documents']?.imageUrl}
-                title={isHindi ? 'दस्तावेज़ के अनुसार गाइड' : 'Document-Based Guide'}
-                
-                onAction={openDocumentLibrary}
-              />
-              <div data-vlc-video-reveal className="vlc-video-reveal vlc-center-video flex w-full max-w-[220px] justify-center">
-                <FreeIntroVideoCard video={introVideo} variant="portrait" />
+            <div className="vlc-showcase-grid relative flex justify-center">
+              <div data-vlc-video-reveal className="vlc-video-reveal vlc-center-video flex w-full justify-center">
+                <FreeIntroVideoCard video={introVideo} variant="poster-overlay" />
               </div>
-              <GuideTeaserCard
-                side="right"
-                isHindi={isHindi}
-                image={media['vlc-guide:steps']?.imageUrl}
-                title={isHindi ? (media['vlc-guide:steps']?.hindiTitle || 'Step-by-Step Guide') : (media['vlc-guide:steps']?.title || 'Step-by-Step Guide')}
-                description={isHindi ? (media['vlc-guide:steps']?.hindiDescription || 'आवेदन की पूरी प्रक्रिया आसान भाषा में') : (media['vlc-guide:steps']?.description || 'Understand the complete application process')}
-              />
             </div>
           </div>
         )}
