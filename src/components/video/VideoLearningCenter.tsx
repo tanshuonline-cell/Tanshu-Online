@@ -218,9 +218,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
               <div className="vlc-web-corner vlc-web-right" />
               <div className="absolute inset-x-1/4 top-0 h-px bg-gradient-to-r from-transparent via-rose-300/50 to-transparent" />
             </div>
-            <div className="vlc-showcase-grid relative grid grid-cols-1 items-center justify-items-center gap-4 sm:grid-cols-3 sm:gap-5">
-              <span aria-hidden="true" className="vlc-connector vlc-connector-left"><span /></span>
-              <span aria-hidden="true" className="vlc-connector vlc-connector-right"><span /></span>
+            <div className="vlc-showcase-grid relative grid grid-cols-2 items-center justify-items-center gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
               <GuideTeaserCard
                 side="left"
                 isHindi={isHindi}
