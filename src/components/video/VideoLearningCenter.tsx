@@ -177,6 +177,8 @@ export const VideoLearningCenter: React.FC<Props> = ({
 }) => {
   const { t, isHindi } = useLanguage();
   const { media } = useSiteMedia();
+  const [aadhaarIntroVideo, setAadhaarIntroVideo] = useState<any>(null);
+  useEffect(() => { let active = true; fetch('/api/aadhaar-guides-intro', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (active && d?.success && d.video?.isActive && d.video?.youtubeUrl) setAadhaarIntroVideo(d.video); }).catch(() => {}); return () => { active = false; }; }, []);
 
   const openDocumentLibrary = (action:'guide'|'pay'|'questions') => {
     const url = new URL('/document-library', window.location.origin);
@@ -221,7 +223,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
     <section id="video-learning-center" className="relative isolate overflow-hidden border-y border-rose-300/25 bg-gradient-to-br from-[#09090d] via-[#17121b] to-[#21131b] py-10 sm:py-14">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60"><div className="absolute -left-24 top-0 h-72 w-72 rounded-full bg-rose-700/15 blur-3xl"/><div className="absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-amber-500/10 blur-3xl"/></div>
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Dedicated Aadhaar guide shelf: the intro is intentionally reused here while its original catalog slot below stays unchanged. */}
+        {/* Dedicated Aadhaar guide shelf with its own independent intro video record. */}
         <div className="relative mb-10 rounded-2xl border border-amber-200/20 bg-slate-950/25 px-3 py-5 sm:px-5 sm:py-6">
           <div className="mb-5 text-center">
             <div className="inline-flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-[.16em] text-amber-300">
