@@ -292,13 +292,15 @@ export const VideoLearningCenter: React.FC<Props> = ({
   transform:translateX(-50%) rotate(45deg); opacity:0; pointer-events:none;
   animation:vlc-guidance-hint-cycle 18s ease-in-out infinite;
 }
-.vlc-hint-two::after,.vlc-hint-two::before { animation-delay:-6s; }
-.vlc-hint-three::after,.vlc-hint-three::before { animation-delay:-12s; }
+.vlc-guidance-hint::before { animation-name:vlc-guidance-caret-cycle; }
+.vlc-hint-two::after { animation-delay:-6s; } .vlc-hint-two::before { animation-delay:-6s; }
+.vlc-hint-three::after { animation-delay:-12s; } .vlc-hint-three::before { animation-delay:-12s; }
 @keyframes vlc-guidance-hint-cycle {
   0%,3% { opacity:0; transform:translate(-50%,5px) scale(.96); }
   6%,13% { opacity:1; transform:translate(-50%,0) scale(1); }
   17%,100% { opacity:0; transform:translate(-50%,-2px) scale(.98); }
 }
+@keyframes vlc-guidance-caret-cycle { 0%,3%,17%,100% { opacity:0; } 6%,13% { opacity:1; } }
 @media (hover:hover) and (pointer:fine) {
   .vlc-guidance-hint:hover::after,.vlc-guidance-hint:focus-visible::after,
   .vlc-guidance-hint:hover::before,.vlc-guidance-hint:focus-visible::before {
