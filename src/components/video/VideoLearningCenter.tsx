@@ -352,8 +352,8 @@ export const VideoLearningCenter: React.FC<Props> = ({
               <div className="absolute inset-x-1/4 top-0 h-px bg-gradient-to-r from-transparent via-rose-300/50 to-transparent" />
             </div>
             <div className="vlc-showcase-grid relative flex justify-center">
-              <div data-vlc-video-reveal className="vlc-video-reveal vlc-center-video flex w-full max-w-[220px] justify-center">
-                <FreeIntroVideoCard video={introVideo} variant="portrait" />
+              <div data-vlc-video-reveal className="vlc-video-reveal vlc-center-video flex w-full justify-center">
+                <FreeIntroVideoCard video={introVideo} variant="poster-overlay" />
               </div>
             </div>
           </div>
