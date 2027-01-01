@@ -64,6 +64,7 @@ export const LiveWebsiteVisualEditor: React.FC<{ onOpenManager?: (tab: ExistingM
         'brand.header.image': { assetKey: 'brand.header', label: 'Header · Brand Profile Image', kind: 'image' },
         'brand.footer.image': { assetKey: 'brand.footer', label: 'Footer · Profile Image', kind: 'image' },
         'brand.footer-logo.image': { assetKey: 'brand.footer-logo', label: 'Footer · Brand Logo', kind: 'image' },
+        'vlc.heading.digital-skills-eyebrow': { assetKey: 'vlc.section-headings', label: 'Video Learning Center · Digital Skills Eyebrow', kind: 'text', field: 'vlcDigitalSkillsEyebrow', defaultTitle: 'TANSHU ONLINE · DIGITAL SKILLS', defaultHindi: 'तनशु ऑनलाइन · डिजिटल स्किल्स' },
         'vlc.heading.digital-skills': { assetKey: 'vlc.section-headings', label: 'Video Learning Center · Digital Skills / CSC Guides Heading', kind: 'text', field: 'vlcDigitalSkills', defaultTitle: 'DIGITAL SKILLS · CSC & GOVERNMENT SERVICE GUIDES', defaultHindi: 'डिजिटल स्किल्स · CSC और सरकारी सेवा गाइड' },
         'vlc.heading.aadhaar-guides': { assetKey: 'vlc.section-headings', label: 'Video Learning Center · Aadhaar Guides Heading', kind: 'text', field: 'vlcAadhaarGuides', defaultTitle: 'TANSHU ONLINE · AADHAAR GUIDES', defaultHindi: 'तनशु ऑनलाइन · आधार गाइड' },
         'vlc.heading.learn-grow-eyebrow': { assetKey: 'vlc.section-headings', label: 'Video Learning Center · Learn & Grow Eyebrow', kind: 'text', field: 'vlcLearnGrowEyebrow', defaultTitle: 'TANSHU ONLINE · LEARN & GROW', defaultHindi: 'तनशु ऑनलाइन · सीखें और आगे बढ़ें' },
