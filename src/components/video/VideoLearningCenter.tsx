@@ -91,7 +91,7 @@ const AadhaarGuideSelectorCard: React.FC<{isHindi:boolean;guideType:'name'|'dob'
     // processed. Restore the exact originating card explicitly once layout is ready.
     window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
       document.querySelector<HTMLElement>(`[data-vlc-guide-card="${guideType}"]`)
-        ?.scrollIntoView({ behavior: 'instant', block: 'center' });
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }));
     params.delete('vlcReturn');params.delete('vlcType');params.delete('vlcIssue');
     const clean=params.toString();
