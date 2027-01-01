@@ -112,7 +112,7 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
     params.delete('vlc_action');
     const cleanedQuery = params.toString();
     window.history.replaceState({}, '', window.location.pathname + (cleanedQuery ? '?' + cleanedQuery : '') + window.location.hash);
-    if (action === 'pay') {
+    if (action === 'pay' || action === 'select') {
       const frame = window.requestAnimationFrame(() => smoothScrollToElement('document-library-topic-choices', 950));
       return () => window.cancelAnimationFrame(frame);
     }
