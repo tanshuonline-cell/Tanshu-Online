@@ -259,7 +259,7 @@ function App() {
       const returnParams = new URLSearchParams({ vlcReturn: '1', vlcType: params.get('vlcType') === 'dob' ? 'dob' : 'name' });
       // Return to the originating Video Learning Center card without carrying
       // the previously selected issue into the next visit.
-      window.location.href = '/?' + returnParams.toString() + '#video-learning-center';
+      window.location.href = '/?' + returnParams.toString();
       return;
     }
     setSelectedGuide(null);
