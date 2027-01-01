@@ -48,7 +48,7 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; imageAspec
     ) : (
       <div className="relative z-[1] flex min-h-0 flex-1 flex-col px-1 pb-0.5 pt-2 text-center">
         <span className="mb-1 text-[8px] font-black tracking-[.1em] text-amber-200">{isHindi ? "चरण-दर-चरण गाइड" : "चरण-दर-चरण गाइड"}</span>
-        <h3 className="mt-1 text-[13px] font-extrabold leading-tight text-white">{isHindi ? (title || 'आधार DOB अपडेट') : (title || 'Aadhaar DOB Update')}</h3>
+        <h3 className="mt-1 text-[13px] font-extrabold leading-tight text-white">{isHindi ? (title || 'आधार DOB चेंज') : (title || 'Aadhaar DOB Change')}</h3>
         <p className="mt-2 rounded-lg border border-rose-200/20 bg-white/[.06] px-2.5 py-2 text-[8px] font-semibold leading-[1.5] text-slate-100">✓ DOB Change · ✓ DOB Without Document · ✓ DOB Limit Cross</p>
         <div className="mt-auto w-full border-t border-rose-200/15 pt-2"><span className="inline-flex rounded-full border border-rose-200/50 bg-slate-950/70 min-h-[30px] w-full justify-center px-3 py-1.5 text-[9px] font-black tracking-wider text-rose-100">{isHindi ? "चरण-दर-चरण गाइड" : "STEP BY STEP GUIDE"}</span></div>
       </div>
@@ -77,7 +77,7 @@ const AadhaarSurnameGuideCard: React.FC<{isHindi:boolean;image?:string;imageAspe
       {image?<img src={image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/>:<div className="grid h-full place-items-center bg-gradient-to-br from-amber-950 to-slate-950 text-amber-200"><BookOpen className="h-9 w-9"/></div>}
     </div>
     <span className="relative z-[1] mt-3 text-[8px] font-black tracking-[.12em] text-amber-200">TANSHU ONLINE · PREMIUM GUIDES</span>
-    <h3 className="relative z-[1] mt-1 text-[13px] font-extrabold text-white">{isHindi?'आधार सरनेम चेंज':'Aadhaar Surname Change'}</h3>
+    <h3 className="relative z-[1] mt-1 text-[13px] font-extrabold text-white">{isHindi?'आधार नेम चेंज':'Aadhaar Name Change'}</h3>
     <p className="relative z-[1] mt-2 rounded-lg border border-amber-100/15 bg-white/[.05] px-2 py-2 text-[9px] leading-[1.45] text-slate-200">{isHindi?'✓ First Name · ✓ Middle Name · ✓ Surname / Last Name · ✓ Name Limit Cross':'✓ First Name · ✓ Middle Name · ✓ Surname / Last Name · ✓ Name Limit Cross'}</p>
     <div className="relative z-[1] mt-auto grid grid-cols-3 gap-1 border-t border-amber-100/15 pt-2">
       <button type="button" onClick={()=>{setShowAbout(false);setOpen(true);}} className="min-h-[34px] rounded-lg border border-amber-200 bg-amber-300 px-1 text-[8px] font-black text-slate-950 shadow-md transition-all duration-500 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 motion-reduce:transition-none">{isHindi?'स्टेप देखें':'View Steps'}</button>
