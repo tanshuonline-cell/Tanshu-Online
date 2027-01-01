@@ -223,6 +223,12 @@ export const VideoLearningCenter: React.FC<Props> = ({
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Dedicated Aadhaar guide shelf: the intro is intentionally reused here while its original catalog slot below stays unchanged. */}
         <div className="relative mb-10 rounded-2xl border border-amber-200/20 bg-slate-950/25 px-3 py-5 sm:px-5 sm:py-6">
+          <div className="mb-5 text-center">
+            <div className="inline-flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-[.16em] text-amber-300">
+              <GraduationCap className="h-3.5 w-3.5 text-amber-300" />
+              <span>{t('vlc.kicker', 'DIGITAL SKILLS · CSC & GOVERNMENT SERVICE GUIDES')}</span>
+            </div>
+          </div>
           <div className="mb-5 flex justify-center">
             {introVideo?.isActive && introVideo?.youtubeUrl && (
               <div data-vlc-video-reveal className="vlc-video-reveal flex w-full max-w-[300px] justify-center">
@@ -251,10 +257,6 @@ export const VideoLearningCenter: React.FC<Props> = ({
         {/* Section Header */}
         <div className="relative mb-6 flex flex-col items-center justify-center gap-3 text-center">
           <div>
-            <div className="mb-1 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-[.16em] text-amber-300">
-              <GraduationCap className="w-3.5 h-3.5 text-amber-300" />
-              <span>{t('vlc.kicker', 'DIGITAL SKILLS · CSC & GOVERNMENT SERVICE GUIDES')}</span>
-            </div>
             <h2 className="text-center text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
               {t('vlc.title', 'Video Learning Center')}
             </h2>
