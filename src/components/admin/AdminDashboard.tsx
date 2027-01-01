@@ -36,6 +36,7 @@ import { LiveWebsiteVisualEditor } from './LiveWebsiteVisualEditor';
 import { AcademyFinancePreview } from './AcademyFinancePreview';
 import { ContactAccessManager } from './ContactAccessManager';
 import { FreeIntroVideoManager } from './FreeIntroVideoManager';
+import { AadhaarGuidesIntroManager } from './AadhaarGuidesIntroManager';
 import { PremiumGuidesManager } from './PremiumGuidesManager';
 import { useSiteMedia } from '../../context/SiteMediaContext';
 
@@ -663,7 +664,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
         }} />}
         {activeTab === 'media' && <MediaStudio initialSection={mediaSectionShortcut} initialCategory={mediaCategoryShortcut} onCategoryChange={setMediaCategoryShortcut} />}
         {activeTab === 'academy-finance' && <AcademyFinancePreview />}
-        {activeTab === 'free-intro' && <FreeIntroVideoManager />}
+        {activeTab === 'free-intro' && <div className="space-y-6"><FreeIntroVideoManager /><AadhaarGuidesIntroManager /></div>}
 
         {activeTab === 'learning-content' && (
           <div className="space-y-6">
