@@ -230,7 +230,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-55" style={{backgroundImage:'linear-gradient(rgba(34,211,238,.17) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.17) 1px,transparent 1px)',backgroundSize:'42px 42px'}} />
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(8,145,178,.22),transparent_68%),linear-gradient(180deg,rgba(2,6,23,.08),rgba(2,6,23,.32))]" />
             <div className="relative z-[1] mx-auto max-w-3xl">
-              <span className="mb-2 inline-flex rounded-full border border-cyan-200/30 bg-cyan-300/10 px-3 py-1 text-[9px] font-black tracking-[.2em] text-cyan-100">TANSHU ONLINE · DIGITAL SKILLS</span>
+              <span data-visual-editor-key="vlc.heading.digital-skills-eyebrow" className="mb-2 inline-flex rounded-full border border-cyan-200/30 bg-cyan-300/10 px-3 py-1 text-[9px] font-black tracking-[.2em] text-cyan-100">{(isHindi ? media['vlc.section-headings']?.vlcDigitalSkillsEyebrow?.hindiTitle : media['vlc.section-headings']?.vlcDigitalSkillsEyebrow?.title) || 'TANSHU ONLINE · DIGITAL SKILLS'}</span>
               <h2 data-visual-editor-key="vlc.heading.digital-skills" className="text-xl font-extrabold tracking-tight text-white drop-shadow-[0_3px_14px_rgba(0,0,0,.75)] sm:text-2xl">
                 {(isHindi ? media['vlc.section-headings']?.vlcDigitalSkills?.hindiTitle : media['vlc.section-headings']?.vlcDigitalSkills?.title) || t('vlc.kicker', 'DIGITAL SKILLS · CSC & GOVERNMENT SERVICE GUIDES')}
               </h2>
