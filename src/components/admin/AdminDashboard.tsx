@@ -662,7 +662,7 @@ export const AdminDashboard: React.FC<Props> = ({ adminUser, onLogout, onBackToS
           if (tab === 'academy-all-courses') { setMediaSectionShortcut('media-manager-academy-course-content'); setActiveTab('media'); return; }
           setActiveTab(tab);
         }} />}
-        {activeTab === 'media' && <MediaStudio initialSection={mediaSectionShortcut} initialCategory={mediaCategoryShortcut} onCategoryChange={setMediaCategoryShortcut} />}
+        {activeTab === 'media' && <MediaStudio initialSection={mediaSectionShortcut} initialCategory={mediaCategoryShortcut} onCategoryChange={setMediaCategoryShortcut} onOpenFreeIntroManager={(target)=>{setActiveTab('free-intro');window.setTimeout(()=>{const id=target==='digital-skills'?'admin-digital-skills-free-intro':'admin-video-learning-center-free-intro';const element=document.getElementById(id);if(element){element.scrollIntoView({behavior:'smooth',block:'start'});element.classList.add('ring-2','ring-amber-400');window.setTimeout(()=>element.classList.remove('ring-2','ring-amber-400'),1800);}},180);}} />}
         {activeTab === 'academy-finance' && <AcademyFinancePreview />}
         {activeTab === 'free-intro' && <div className="space-y-6"><FreeIntroVideoManager /><AadhaarGuidesIntroManager /></div>}
 
