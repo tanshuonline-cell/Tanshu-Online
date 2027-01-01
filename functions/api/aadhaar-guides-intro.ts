@@ -20,8 +20,8 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}) {
       const u=new URL(youtubeUrl);
       const host=u.hostname.toLowerCase().replace(/^www\./,'');
       const parts=u.pathname.split('/').filter(Boolean);
+      id=host==='youtu.be'?(parts[0]||''):(u.searchParams.get('v')||((['embed','shorts','live'].includes(parts[0]||''))?(parts[1]||''):''));
       if(!['youtube.com','youtube-nocookie.com','youtu.be'].includes(host)||! /^[A-Za-z0-9_-]{11}$/.test(id)) id='';
-      if(!['youtube.com','youtube-nocookie.com','youtu.be'].includes(host)||! /^[\\w-]{11}$/.test(id)) id='';
     } catch { id=''; }
     const isActive=Boolean(b.isActive);
     const thumbnailUrl=String(b.thumbnailUrl??previous.thumbnailUrl??'');
