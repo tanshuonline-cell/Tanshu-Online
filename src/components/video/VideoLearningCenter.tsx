@@ -270,15 +270,16 @@ export const VideoLearningCenter: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Section Header */}
-        <div className="relative mb-6 flex flex-col items-center justify-center gap-3 text-center">
-          <div>
-            <h2 className="text-center text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+        {/* Video Learning Center — premium grid section marker */}
+        <div className="relative isolate mb-7 overflow-hidden border-y border-amber-300/35 bg-[linear-gradient(110deg,#160f18_0%,#25151b_48%,#111827_100%)] px-4 py-7 text-center shadow-[0_16px_42px_-28px_rgba(245,158,11,.55)] sm:py-8">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-55" style={{backgroundImage:'linear-gradient(rgba(251,191,36,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(251,191,36,.16) 1px,transparent 1px)',backgroundSize:'46px 46px'}} />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(180,83,9,.22),transparent_66%),linear-gradient(180deg,rgba(2,6,23,.12),rgba(2,6,23,.38))]" />
+          <div className="relative z-[1] mx-auto flex max-w-3xl flex-col items-center gap-3">
+            <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/35 bg-amber-300/10 px-3 py-1 text-[9px] font-black tracking-[.22em] text-amber-200 shadow-[0_0_22px_rgba(245,158,11,.12)]">TANSHU ONLINE · LEARN & GROW</span>
+            <h2 className="text-center text-2xl font-extrabold tracking-tight text-white drop-shadow-[0_3px_14px_rgba(0,0,0,.75)] sm:text-3xl">
               {t('vlc.title', 'Video Learning Center')}
             </h2>
-          </div>
-          <div className="flex flex-col items-center gap-3">
-            <p className="hidden max-w-xl text-xs text-slate-300 sm:text-sm md:block">
+            <p className="max-w-xl text-xs leading-relaxed text-slate-200 drop-shadow sm:text-sm">
               {t(
                 'vlc.desc',
                 'Step-by-step video masterclasses and quick guides for daily cyber cafe operations and government portals.'
@@ -286,7 +287,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
             </p>
             <button
               onClick={onOpenCatalog}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-amber-300/40 bg-white/10 px-3.5 py-2 text-xs font-bold text-amber-100 shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-200 hover:bg-white/15 hover:text-white hover:shadow-amber-900/30"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-amber-300/55 bg-slate-950/55 px-3.5 py-2 text-xs font-bold text-amber-100 shadow-lg backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-200 hover:bg-amber-300/15 hover:text-white hover:shadow-amber-900/30"
             >
               <span>{t('vlc.viewAll', 'View All Videos')}</span>
               <ArrowRight className="w-3.5 h-3.5 tanshu-cta-arrow" />
