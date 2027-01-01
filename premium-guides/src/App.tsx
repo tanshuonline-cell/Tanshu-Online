@@ -257,9 +257,9 @@ function App() {
     const params = new URLSearchParams(window.location.search);
     if (params.get('vlcReturn') === '1') {
       const returnParams = new URLSearchParams({ vlcReturn: '1', vlcType: params.get('vlcType') === 'dob' ? 'dob' : 'name' });
-      // Return to the originating Video Learning Center card without carrying
-      // the previously selected issue into the next visit.
-      window.location.href = '/?' + returnParams.toString();
+      // Use the same history entry as the browser Back button. This restores
+      // the exact originating card scroll position without a homepage reload.
+      window.history.back();
       return;
     }
     setSelectedGuide(null);
