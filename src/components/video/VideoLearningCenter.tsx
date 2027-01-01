@@ -239,7 +239,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
           </div>
           <div className="mb-6 flex justify-center">
             {aadhaarIntroVideo?.isActive && aadhaarIntroVideo?.youtubeUrl ? (
-              <div data-vlc-video-reveal className="vlc-video-reveal vlc-center-video flex w-full justify-center">
+              <div data-vlc-video-reveal className="vlc-video-reveal vlc-digital-skills-intro flex w-full justify-center">
                 <FreeIntroVideoCard video={{...aadhaarIntroVideo,description:aadhaarIntroVideo.description || (isHindi?'✓ पिता का नाम बदलें · ✓ जन्मतिथि (DOB) बदलें · ✓ आधार नाम बदलें':'✓ Father Name Change · ✓ Date of Birth (DOB) Change · ✓ Aadhaar Name Change'),aboutHi:aadhaarIntroVideo.aboutHi || '✓ पिता का नाम बदलें · ✓ जन्मतिथि (DOB) बदलें · ✓ आधार नाम बदलें'}} variant="poster-overlay" />
               </div>
             ) : (
@@ -311,7 +311,9 @@ export const VideoLearningCenter: React.FC<Props> = ({
 .vlc-video-reveal { opacity: 0; transition: opacity .65s ease; }
 .vlc-video-reveal.is-vlc-video-visible { opacity: 1; }
 @media (hover: hover) and (pointer: fine) { .vlc-thumbnail:hover .vlc-thumbnail-play { opacity: 1; } .vlc-thumbnail:hover .vlc-thumbnail-play span { border-color: rgb(253 230 138); background: rgb(251 191 36); color: rgb(15 23 42); box-shadow: 0 0 0 3px rgb(251 191 36 / 18%), 0 10px 28px rgb(0 0 0 / 35%); transform: scale(1.08); } }
-.vlc-center-video .vlc-intro-play-button span { opacity:0; transform:translateY(9px) scale(.86); transition:opacity .32s ease, transform .42s cubic-bezier(.2,.8,.2,1), box-shadow .32s ease; }
+.vlc-digital-skills-intro .vlc-intro-play-button span { opacity:0; transform:translateY(9px) scale(.86); transition:opacity .32s ease, transform .42s cubic-bezier(.2,.8,.2,1), box-shadow .32s ease; }
+@media (hover: hover) and (pointer: fine) { .vlc-digital-skills-intro .vlc-intro-play-button:hover span, .vlc-digital-skills-intro .vlc-intro-play-button:focus-visible span { opacity:1; transform:translateY(0) scale(1); box-shadow:0 12px 30px rgba(0,0,0,.42),0 0 0 4px rgba(16,185,129,.16); } }
+@media (hover: none), (pointer: coarse) { .vlc-digital-skills-intro .vlc-intro-play-button span { opacity:1; transform:none; } }
 @media (hover: hover) and (pointer: fine) { .vlc-center-video:hover .vlc-intro-play-button span, .vlc-center-video:focus-within .vlc-intro-play-button span { opacity:1; transform:translateY(0) scale(1); box-shadow:0 12px 30px rgba(0,0,0,.42),0 0 0 4px rgba(16,185,129,.16); } }
 @media (hover: none), (pointer: coarse) { .vlc-center-video .vlc-intro-play-button span { opacity:1; transform:none; } }
 @media (prefers-reduced-motion: reduce) { .vlc-center-video .vlc-intro-play-button span { transition:none; } }
