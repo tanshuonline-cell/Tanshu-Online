@@ -35,7 +35,8 @@ export const LiveWebsiteVisualEditor: React.FC<{ onOpenManager?: (tab: ExistingM
   const [status, setStatus] = useState('वेबसाइट लोड हो रही है…');
   const [frameUrl, setFrameUrl] = useState('/');
   const [viewport, setViewport] = useState<'desktop' | 'mobile'>('desktop');
-  const [hasDraft, setHasDraft] = useState(false);\n  const [searchQuery, setSearchQuery] = useState('');
+  const [hasDraft, setHasDraft] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const load = useCallback(async () => {
     setBusy(true);
