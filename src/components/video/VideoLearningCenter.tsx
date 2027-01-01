@@ -67,6 +67,7 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; imageAspec
           {!filteredDocumentTopics.length&&<p className="px-3 py-4 text-xs text-slate-500">{isHindi?'कोई गाइड नहीं मिली।':'No matching guide found.'}</p>}
         </div>}
       </div>
+      </div>
     </div>, document.body)}
   </article>
   );
