@@ -48,7 +48,7 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; imageAspec
     ) : (
       <div className="relative z-[1] flex min-h-0 flex-1 flex-col px-1 pb-0.5 pt-2 text-center">
         <span className="mb-1 text-[8px] font-black tracking-[.1em] text-amber-200">{isHindi ? "चरण-दर-चरण गाइड" : "चरण-दर-चरण गाइड"}</span>
-        <h3 className="mt-1 text-[13px] font-extrabold leading-tight text-white">{isHindi ? (media['vlc-guide:steps']?.hindiTitle || 'DOB और नाम में सुधार') : (media['vlc-guide:steps']?.title || 'DOB Name Change')}</h3>
+        <h3 className="mt-1 text-[13px] font-extrabold leading-tight text-white">{isHindi ? (title || 'DOB और नाम में सुधार') : (title || 'DOB Name Change')}</h3>
         <p className="mt-2 rounded-lg border border-rose-200/20 bg-white/[.06] px-2.5 py-2 text-[8px] font-semibold leading-[1.5] text-slate-100">✓ DOB Change · ✓ Surname Change · ✓ Middle Name Change · ✓ Last Name Change · ✓ Limit Cross</p>
         <div className="mt-auto w-full border-t border-rose-200/15 pt-2"><span className="inline-flex rounded-full border border-rose-200/50 bg-slate-950/70 min-h-[30px] w-full justify-center px-3 py-1.5 text-[9px] font-black tracking-wider text-rose-100">{isHindi ? "चरण-दर-चरण गाइड" : "STEP BY STEP GUIDE"}</span></div>
       </div>
