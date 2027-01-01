@@ -239,7 +239,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
           </div>
           <div className="mb-6 flex justify-center">
             {aadhaarIntroVideo?.isActive && aadhaarIntroVideo?.youtubeUrl ? (
-              <div data-vlc-video-reveal className="vlc-video-reveal flex w-full justify-center">
+              <div data-vlc-video-reveal className="vlc-video-reveal vlc-center-video flex w-full justify-center">
                 <FreeIntroVideoCard video={{...aadhaarIntroVideo,description:aadhaarIntroVideo.description || (isHindi?'✓ पिता का नाम बदलें · ✓ जन्मतिथि (DOB) बदलें · ✓ आधार नाम बदलें':'✓ Father Name Change · ✓ Date of Birth (DOB) Change · ✓ Aadhaar Name Change'),aboutHi:aadhaarIntroVideo.aboutHi || '✓ पिता का नाम बदलें · ✓ जन्मतिथि (DOB) बदलें · ✓ आधार नाम बदलें'}} variant="poster-overlay" />
               </div>
             ) : (
