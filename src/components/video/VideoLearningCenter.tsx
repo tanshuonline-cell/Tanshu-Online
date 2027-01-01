@@ -225,6 +225,18 @@ export const VideoLearningCenter: React.FC<Props> = ({
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Dedicated Aadhaar guide shelf with its own independent intro video record. */}
         <div className="relative mb-10 rounded-2xl border border-amber-200/20 bg-slate-950/25 px-3 py-5 sm:px-5 sm:py-6">
+          {/* Digital Skills heading — separate cool-tone grid panel above its intro poster */}
+          <div className="relative isolate mb-6 overflow-hidden rounded-xl border-y border-cyan-300/35 bg-[linear-gradient(110deg,#081b27_0%,#102b35_48%,#101827_100%)] px-3 py-5 text-center shadow-[0_16px_42px_-28px_rgba(34,211,238,.48)] sm:py-6">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-55" style={{backgroundImage:'linear-gradient(rgba(34,211,238,.17) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.17) 1px,transparent 1px)',backgroundSize:'42px 42px'}} />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(8,145,178,.22),transparent_68%),linear-gradient(180deg,rgba(2,6,23,.08),rgba(2,6,23,.32))]" />
+            <div className="relative z-[1] mx-auto max-w-3xl">
+              <span className="mb-2 inline-flex rounded-full border border-cyan-200/30 bg-cyan-300/10 px-3 py-1 text-[9px] font-black tracking-[.2em] text-cyan-100">TANSHU ONLINE · DIGITAL SKILLS</span>
+              <h2 className="text-xl font-extrabold tracking-tight text-white drop-shadow-[0_3px_14px_rgba(0,0,0,.75)] sm:text-2xl">
+                {t('vlc.kicker', 'DIGITAL SKILLS · CSC & GOVERNMENT SERVICE GUIDES')}
+              </h2>
+              <div className="mx-auto mt-3 h-1 w-28 rounded-full bg-gradient-to-r from-cyan-300 via-sky-400 to-violet-300 shadow-[0_0_18px_rgba(34,211,238,.35)]"/>
+            </div>
+          </div>
           <div className="mb-6 flex justify-center">
             {aadhaarIntroVideo?.isActive && aadhaarIntroVideo?.youtubeUrl ? (
               <div data-vlc-video-reveal className="vlc-video-reveal flex w-full justify-center">
@@ -248,10 +260,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
               </div>
             )}
           </div>
-          <div className="mb-6 text-center">
-            <h2 className="text-2xl font-extrabold tracking-tight text-white drop-shadow-[0_3px_12px_rgba(0,0,0,.65)] sm:text-3xl">{t('vlc.kicker', 'DIGITAL SKILLS · CSC & GOVERNMENT SERVICE GUIDES')}</h2>
-            <div className="mx-auto mt-3 h-1 w-28 rounded-full bg-gradient-to-r from-amber-300 via-rose-400 to-cyan-300 shadow-[0_0_18px_rgba(251,191,36,.35)]"/>
-          </div>
+
           <div className="mb-4 text-center">
             <p className="text-[10px] font-black tracking-[.18em] text-amber-200">TANSHU ONLINE · AADHAAR GUIDES</p>
             <p className="mt-1 text-xs text-slate-300">Choose the guide you need · अपनी जरूरत की गाइड चुनें</p>
