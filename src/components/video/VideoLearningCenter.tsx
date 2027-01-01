@@ -80,12 +80,13 @@ const AadhaarGuideSelectorCard: React.FC<{isHindi:boolean;guideType:'name'|'dob'
   useEffect(()=>{
     const params=new URLSearchParams(window.location.search);
     if(params.get('vlcReturn')!=='1'||params.get('vlcType')!==guideType)return;
-    const issue=params.get('vlcIssue')||'';
-    const match=options.find(item=>item.label===issue);
+    // Reopen the same card's selector in a clean state. The customer must
+    // choose a guide again; never restore the previous search or selection.
     setOpen(true);
     setShowAbout(false);
-    if(match){setSelected(match);setQuery(isHindi?match.hindi:match.label);setListOpen(true);}
-    else {setSelected(null);setQuery('');setListOpen(true);}
+    setSelected(null);
+    setQuery('');
+    setListOpen(false);
     params.delete('vlcReturn');params.delete('vlcType');params.delete('vlcIssue');
     const clean=params.toString();
     window.history.replaceState(null,'',window.location.pathname+(clean?'?'+clean:'')+window.location.hash);
