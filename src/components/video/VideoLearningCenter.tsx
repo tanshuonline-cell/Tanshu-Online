@@ -221,6 +221,33 @@ export const VideoLearningCenter: React.FC<Props> = ({
     <section id="video-learning-center" className="relative isolate overflow-hidden border-y border-rose-300/25 bg-gradient-to-br from-[#09090d] via-[#17121b] to-[#21131b] py-10 sm:py-14">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60"><div className="absolute -left-24 top-0 h-72 w-72 rounded-full bg-rose-700/15 blur-3xl"/><div className="absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-amber-500/10 blur-3xl"/></div>
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Dedicated Aadhaar guide shelf: the intro is intentionally reused here while its original catalog slot below stays unchanged. */}
+        <div className="relative mb-10 rounded-2xl border border-amber-200/20 bg-slate-950/25 px-3 py-5 sm:px-5 sm:py-6">
+          <div className="mb-5 flex justify-center">
+            {introVideo?.isActive && introVideo?.youtubeUrl && (
+              <div data-vlc-video-reveal className="vlc-video-reveal flex w-full max-w-[300px] justify-center">
+                <FreeIntroVideoCard video={introVideo} variant="portrait" />
+              </div>
+            )}
+          </div>
+          <div className="mb-4 text-center">
+            <p className="text-[10px] font-black tracking-[.18em] text-amber-200">TANSHU ONLINE · AADHAAR GUIDES</p>
+            <p className="mt-1 text-xs text-slate-300">Choose the guide you need · अपनी जरूरत की गाइड चुनें</p>
+          </div>
+          <div className="grid grid-cols-1 items-stretch justify-items-center gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <GuideTeaserCard
+              side="left"
+              isHindi={isHindi}
+              image={media['vlc-guide:documents']?.imageUrl}
+              imageAspect={media['vlc-guide:documents']?.aspect || '16:9'}
+              title={isHindi ? 'आधार फादर नेम चेंज' : 'Aadhaar Father Name Change'}
+              onAction={openDocumentLibrary}
+            />
+            <AadhaarGuideSelectorCard guideType="dob" isHindi={isHindi} image={media['vlc-guide:steps']?.imageUrl} imageAspect={media['vlc-guide:steps']?.aspect || '16:9'}/>
+            <AadhaarGuideSelectorCard guideType="name" isHindi={isHindi} image={media['vlc-guide:without-document']?.imageUrl} imageAspect={media['vlc-guide:without-document']?.aspect || '16:9'}/>
+          </div>
+        </div>
+
         {/* Section Header */}
         <div className="relative mb-6 flex flex-col items-center justify-center gap-3 text-center">
           <div>
@@ -322,21 +349,10 @@ export const VideoLearningCenter: React.FC<Props> = ({
               <div className="vlc-web-corner vlc-web-right" />
               <div className="absolute inset-x-1/4 top-0 h-px bg-gradient-to-r from-transparent via-rose-300/50 to-transparent" />
             </div>
-            <div className="vlc-showcase-grid relative grid grid-cols-2 items-center justify-items-center gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-              <GuideTeaserCard
-                side="left"
-                isHindi={isHindi}
-                image={media['vlc-guide:documents']?.imageUrl}
-                imageAspect={media['vlc-guide:documents']?.aspect || '16:9'}
-                title={isHindi ? 'आधार फादर नेम चेंज' : 'Aadhaar Father Name Change'}
-                
-                onAction={openDocumentLibrary}
-              />
+            <div className="vlc-showcase-grid relative flex justify-center">
               <div data-vlc-video-reveal className="vlc-video-reveal vlc-center-video flex w-full max-w-[220px] justify-center">
                 <FreeIntroVideoCard video={introVideo} variant="portrait" />
               </div>
-              <AadhaarGuideSelectorCard guideType="dob" isHindi={isHindi} image={media['vlc-guide:steps']?.imageUrl} imageAspect={media['vlc-guide:steps']?.aspect || '16:9'}/>
-              <AadhaarGuideSelectorCard guideType="name" isHindi={isHindi} image={media['vlc-guide:without-document']?.imageUrl} imageAspect={media['vlc-guide:without-document']?.aspect || '16:9'}/>
             </div>
           </div>
         )}
