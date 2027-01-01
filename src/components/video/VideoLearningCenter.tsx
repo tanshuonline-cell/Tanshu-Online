@@ -66,6 +66,19 @@ const AadhaarGuideSelectorCard: React.FC<{isHindi:boolean;guideType:'name'|'dob'
   const [query,setQuery]=useState('');
   const [selected,setSelected]=useState<{label:string;guideId:string}|null>(null);
   const [showAbout,setShowAbout]=useState(false);
+  useEffect(()=>{
+    const params=new URLSearchParams(window.location.search);
+    if(params.get('vlcReturn')!=='1'||params.get('vlcType')!==guideType)return;
+    const issue=params.get('vlcIssue')||'';
+    const match=options.find(item=>item.label===issue);
+    setOpen(true);
+    setShowAbout(false);
+    if(match){setSelected(match);setQuery(isHindi?match.hindi:match.label);}
+    else {setSelected(null);setQuery('');setListOpen(true);}
+    params.delete('vlcReturn');params.delete('vlcType');params.delete('vlcIssue');
+    const clean=params.toString();
+    window.history.replaceState(null,'',window.location.pathname+(clean?'?'+clean:'')+window.location.hash);
+  },[]);
   const options=guideType==='name'?[
     {label:'First Name / Full Name Change',hindi:'पहला नाम / पूरा नाम बदलना',guideId:'aadhaar-name'},
     {label:'Middle Name / Full Name Change',hindi:'मिडिल नेम / पूरा नाम बदलना',guideId:'aadhaar-name'},
