@@ -95,7 +95,7 @@ const ImageAssetPreview: React.FC<{ src: string; alt: string; emptyLabel: string
   </div>
 );
 
-export const MediaStudio: React.FC<{ initialSection?: string; initialCategory?: string; onCategoryChange?: (category: string) => void; onOpenFreeIntroManager?: (target: 'digital-skills' | 'video-learning-center') => void }> = ({ initialSection = '', initialCategory = 'all', onCategoryChange, onOpenFreeIntroManager }) => {
+export const MediaStudio: React.FC<{ initialSection?: string; initialCategory?: string; onCategoryChange?: (category: string) => void; onOpenFreeIntroManager?: (target: 'digital-skills' | 'video-learning-center') => void }> = ({ initialSection = '', initialCategory = 'all', onCategoryChange }) => {
   const [assets, setAssets] = useState<Record<string, any>>({});
   const [videos, setVideos] = useState<any[]>([]);
   const [freeIntroRecords, setFreeIntroRecords] = useState<{ digitalSkills:any; videoLearningCenter:any }>({ digitalSkills:null, videoLearningCenter:null });
