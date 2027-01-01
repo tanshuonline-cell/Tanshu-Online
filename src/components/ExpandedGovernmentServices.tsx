@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, Search, ShieldCheck, Fingerprint, CreditCard, CarFront, Wheat, HeartPulse, Landmark, FileText, MoreHorizontal, PlayCircle, MapPin, ExternalLink, ChevronDown, X, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, Search, ShieldCheck, Fingerprint, CreditCard, CarFront, Wheat, HeartPulse, Landmark, FileText, MoreHorizontal, PlayCircle, MapPin, ExternalLink, ChevronDown, X, CheckCircle2, Info, BookOpen, FileCheck2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSiteMedia } from '../context/SiteMediaContext';
 
@@ -370,9 +370,10 @@ export default function ExpandedGovernmentServices({ onContinue, onRestore }: {o
        <div className="p-3">
         <h3 className="line-clamp-2 min-h-10 text-xs font-extrabold leading-5 text-white">{isHindi?(content?.hindiTitle||service.hindi):(content?.title||service.title)}</h3>
         <p className="mt-2 flex items-start gap-1.5 text-[10px] leading-5 text-slate-300"><CheckCircle2 size={12} className="mt-1 shrink-0 text-amber-300"/><span className="line-clamp-2">{isHindi?(content?.hindiDescription||service.note||'जरूरी जानकारी, दस्तावेज़ और आवेदन के अगले चरण जानें।'):(content?.description||service.note||'Quick overview of documents, eligibility and the next application steps.')}</span></p>
-        <div className="mt-3 flex flex-wrap gap-2">
-         <button type="button" onClick={()=>openGuide(service.id,'about')} className="rounded-lg border border-cyan-300/45 bg-cyan-400/10 px-3 py-2 text-[10px] font-bold text-cyan-100 transition duration-300 hover:border-cyan-200 hover:bg-cyan-300/20">{isHindi?'About / जानकारी':'About'}</button>
-         <button type="button" onClick={()=>openGuide(service.id,'full')} className="rounded-lg border border-rose-300/40 bg-gradient-to-r from-[#8f1745] to-[#bd3457] px-3 py-2 text-[10px] font-black text-white shadow-sm transition duration-300 hover:from-[#a51b50] hover:to-[#d13d63]">{isHindi?'पूरी गाइड पढ़ें':'Read Guide'} <ArrowRight size={12} className="government-arrow-motion ml-1 inline"/></button>
+        <div className="mt-3 grid grid-cols-3 gap-1.5 sm:gap-2">
+         <button type="button" onClick={()=>openGuide(service.id,'about')} className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-cyan-300/45 bg-cyan-400/10 px-1.5 py-2 text-[9px] font-bold text-cyan-100 transition duration-300 hover:border-cyan-200 hover:bg-cyan-300/20 sm:gap-1.5 sm:px-2 sm:text-[10px]"><Info size={13} className="shrink-0"/><span>{isHindi?'About':'About'}</span></button>
+         <button type="button" onClick={()=>openGuide(service.id,'full')} className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-rose-300/40 bg-gradient-to-r from-[#8f1745] to-[#bd3457] px-1.5 py-2 text-[9px] font-black text-white shadow-sm transition duration-300 hover:from-[#a51b50] hover:to-[#d13d63] sm:gap-1.5 sm:px-2 sm:text-[10px]"><BookOpen size={13} className="shrink-0"/><span>{isHindi?'Read Guide':'Read Guide'}</span></button>
+         {(service.serviceId&&!service.pending)||service.action==='center'?<button type="button" onClick={()=>startService(service)} className="government-apply-cta inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-[#f0d88e] bg-gradient-to-r from-[#d8bd72] via-[#f1dda0] to-[#b98a35] px-1.5 py-2 text-[9px] font-black text-[#10264d] shadow-[0_6px_18px_rgba(216,189,114,.22)] transition duration-300 hover:-translate-y-0.5 hover:brightness-110 sm:gap-1.5 sm:px-2 sm:text-[10px]"><FileCheck2 size={13} className="shrink-0"/><span>{isHindi?'Apply Now':'Apply Now'}</span></button>:<button type="button" disabled title={isHindi?'इस सेवा के लिए Tanshu Online आवेदन मार्ग की पुष्टि बाकी है':'Tanshu Online application mapping is not verified for this service'} className="inline-flex min-h-10 cursor-not-allowed items-center justify-center gap-1 rounded-lg border border-slate-500/40 bg-slate-700/40 px-1.5 py-2 text-[9px] font-bold text-slate-400 opacity-80 sm:gap-1.5 sm:px-2 sm:text-[10px]"><FileCheck2 size={13} className="shrink-0"/><span>{isHindi?'Apply Now':'Apply Now'}</span></button>}
         </div>
        </div>
       </article>;
