@@ -257,8 +257,8 @@ function App() {
     const params = new URLSearchParams(window.location.search);
     if (params.get('vlcReturn') === '1') {
       const returnParams = new URLSearchParams({ vlcReturn: '1', vlcType: params.get('vlcType') === 'dob' ? 'dob' : 'name' });
-      const issue = params.get('vlcIssue');
-      if (issue) returnParams.set('vlcIssue', issue);
+      // Return to the originating Video Learning Center card without carrying
+      // the previously selected issue into the next visit.
       window.location.href = '/?' + returnParams.toString() + '#video-learning-center';
       return;
     }
