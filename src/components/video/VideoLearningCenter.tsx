@@ -14,7 +14,7 @@ interface Props {
   introVideo?: any;
 }
 
-const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; imageAspect?:'9:16'|'16:9'; title:string; description?:string; isHindi:boolean; onAction?: (action:'guide'|'pay'|'questions') => void }> = ({ side, image, imageAspect='16:9', title, description, isHindi, onAction }) => {
+const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; background?:string; imageAspect?:'9:16'|'16:9'; title:string; description?:string; isHindi:boolean; onAction?: (action:'guide'|'pay'|'questions') => void }> = ({ side, image, background, imageAspect='16:9', title, description, isHindi, onAction }) => {
   const [documentSelectorOpen, setDocumentSelectorOpen] = useState(false);
   const [documentSearch, setDocumentSearch] = useState('');
   const [documentDropdownOpen, setDocumentDropdownOpen] = useState(false);
@@ -46,10 +46,10 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; imageAspec
     return () => window.removeEventListener('pageshow', restoreDocumentSelector);
   }, []);
   return (
-  <article data-vlc-video-reveal data-vlc-document-card={side==='left'?true:undefined} className={`vlc-video-reveal vlc-guide-card vlc-guide-card-${side} group relative mx-auto flex w-full max-w-[220px] aspect-[3/4] flex-col overflow-hidden rounded-[1.4rem] border p-2.5 sm:p-3 text-left shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 ${side==='left'?'border-sky-300/45 bg-gradient-to-br from-[#101b31] via-[#17172b] to-[#241326] hover:border-cyan-200/80 hover:shadow-[0_16px_38px_rgba(56,189,248,.22)] ':'border-rose-300/45 bg-gradient-to-br from-[#17101b] via-[#171321] to-[#241326] hover:border-pink-300/80 hover:shadow-[0_16px_38px_rgba(244,63,94,.22)] '}`}>
+  <article data-vlc-video-reveal data-vlc-document-card={side==='left'?true:undefined} data-visual-editor-key={side==='left'?'vlc.guide.documents.background':'vlc.guide.documents.background'} style={background?{backgroundImage:`linear-gradient(rgba(5,12,25,.62),rgba(12,12,28,.78)),url("${background}")`,backgroundSize:'cover',backgroundPosition:'center'}:undefined} className={`vlc-video-reveal vlc-guide-card vlc-guide-card-${side} group relative mx-auto flex w-full max-w-[280px] aspect-[3/4] flex-col overflow-hidden rounded-[1.4rem] border p-3 sm:p-3.5 text-left shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 ${side==='left'?'border-sky-300/45 bg-gradient-to-br from-[#101b31] via-[#17172b] to-[#241326] hover:border-cyan-200/80 hover:shadow-[0_16px_38px_rgba(56,189,248,.22)] ':'border-rose-300/45 bg-gradient-to-br from-[#17101b] via-[#171321] to-[#241326] hover:border-pink-300/80 hover:shadow-[0_16px_38px_rgba(244,63,94,.22)] '}`}>
     <div aria-hidden="true" className={`pointer-events-none absolute inset-2 rounded-[1.05rem] border ${side==='left'?'border-sky-200/25':'border-rose-100/20'}`} />
-    <div className={`relative z-[1] mx-1 mt-1 rounded-xl border p-[3px] shadow-[0_13px_24px_rgba(0,0,0,.32),0_3px_0_rgba(255,255,255,.75)] transition-shadow duration-300 ${side==='left'?'border-amber-200/90 bg-gradient-to-br from-white via-amber-100 to-orange-200':'border-rose-200/55 bg-gradient-to-br from-white/25 via-rose-200/20 to-amber-200/20'}`}>
-      <div className="relative mx-auto w-full max-h-[88px] overflow-hidden rounded-[.7rem]" style={{aspectRatio:imageAspect==='9:16'?'9 / 16':'16 / 9',width:imageAspect==='9:16'?'50px':'100%'}}>
+    <div data-visual-editor-key="vlc.guide.documents.thumbnail" className={`relative z-[1] mx-1 mt-1 rounded-xl border p-[3px] shadow-[0_13px_24px_rgba(0,0,0,.32),0_3px_0_rgba(255,255,255,.75)] transition-shadow duration-300 ${side==='left'?'border-amber-200/90 bg-gradient-to-br from-white via-amber-100 to-orange-200':'border-rose-200/55 bg-gradient-to-br from-white/25 via-rose-200/20 to-amber-200/20'}`}>
+      <div className="relative mx-auto w-full max-h-[148px] overflow-hidden rounded-[.7rem]" style={{aspectRatio:imageAspect==='9:16'?'9 / 16':'16 / 9',width:imageAspect==='9:16'?'84px':'100%'}}>
         {image ? <img src={image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/> : <div className={`grid h-full w-full place-items-center ${side==='left'?'bg-gradient-to-br from-amber-100 via-orange-50 to-yellow-200 text-amber-700':'bg-gradient-to-br from-slate-950 via-rose-950 to-amber-950 text-amber-100'}`}>{side==='left'?<FileText className="h-10 w-10 opacity-80"/>:<ClipboardCheck className="h-10 w-10 opacity-80"/>}</div>}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/25 via-transparent to-white/5"/>
       </div>
@@ -95,7 +95,7 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; imageAspec
   );
 };
 
-const AadhaarGuideSelectorCard: React.FC<{isHindi:boolean;guideType:'name'|'dob';image?:string;imageAspect?:'9:16'|'16:9'}> = ({isHindi,guideType,image,imageAspect='16:9'}) => {
+const AadhaarGuideSelectorCard: React.FC<{isHindi:boolean;guideType:'name'|'dob';image?:string;background?:string;imageAspect?:'9:16'|'16:9'}> = ({isHindi,guideType,image,background,imageAspect='16:9'}) => {
   const [open,setOpen]=useState(false);
   const [listOpen,setListOpen]=useState(false);
   const [query,setQuery]=useState('');
@@ -134,9 +134,9 @@ const AadhaarGuideSelectorCard: React.FC<{isHindi:boolean;guideType:'name'|'dob'
   ];
   const filtered=options.filter(item=>(isHindi?item.hindi:item.label).toLowerCase().includes(query.toLowerCase()));
   const go=()=>{if(!selected)return;const params=new URLSearchParams({vlcReturn:'1',vlcType:guideType,vlcIssue:selected.label});window.location.href='/premium-guides?'+params.toString()+'#guide/'+selected.guideId;};
-  return <article data-vlc-video-reveal data-vlc-guide-card={guideType} className="vlc-video-reveal group relative mx-auto flex aspect-[3/4] w-full max-w-[220px] flex-col overflow-hidden rounded-[1.4rem] border border-amber-200/45 bg-gradient-to-br from-[#17150d] via-[#211a16] to-[#241326] p-3 text-center shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 hover:border-amber-200/90 hover:shadow-[0_16px_38px_rgba(245,158,11,.22)]">
+  return <article data-vlc-video-reveal data-vlc-guide-card={guideType} data-visual-editor-key={guideType==='dob'?'vlc.guide.dob.background':'vlc.guide.name.background'} style={background?{backgroundImage:`linear-gradient(rgba(8,10,20,.62),rgba(18,10,22,.78)),url("${background}")`,backgroundSize:'cover',backgroundPosition:'center'}:undefined} className="vlc-video-reveal group relative mx-auto flex aspect-[3/4] w-full max-w-[280px] flex-col overflow-hidden rounded-[1.4rem] border border-amber-200/45 bg-gradient-to-br from-[#17150d] via-[#211a16] to-[#241326] p-3.5 text-center shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 hover:border-amber-200/90 hover:shadow-[0_16px_38px_rgba(245,158,11,.22)]">
     <div aria-hidden="true" className="pointer-events-none absolute inset-2 rounded-[1.05rem] border border-amber-100/20"/>
-    <div className="relative z-[1] mx-auto mt-1 w-full max-h-[88px] overflow-hidden rounded-xl border border-amber-200/70 bg-slate-950 shadow-lg" style={{aspectRatio:imageAspect==='9:16'?'9 / 16':'16 / 9'}}>
+    <div data-visual-editor-key={guideType==='dob'?'vlc.guide.dob.thumbnail':'vlc.guide.name.thumbnail'} className="relative z-[1] mx-auto mt-1 w-full max-h-[148px] overflow-hidden rounded-xl border border-amber-200/70 bg-slate-950 shadow-lg" style={{aspectRatio:imageAspect==='9:16'?'9 / 16':'16 / 9'}}>
       {image?<img src={image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/>:<div className="grid h-full place-items-center bg-gradient-to-br from-amber-950 to-slate-950 text-amber-200"><BookOpen className="h-9 w-9"/></div>}
     </div>
     <span className={`relative z-[1] mt-3 text-[8px] font-black tracking-[.12em] ${guideType==='name'?'text-violet-300':'text-amber-200'}`}>{guideType==='name'?'TANSHU ONLINE · PREMIUM GUIDES':'TANSHU ONLINE · DOB STEP-BY-STEP GUIDE'}</span>
@@ -240,7 +240,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
           <div className="mb-6 flex justify-center">
             {aadhaarIntroVideo?.isActive && aadhaarIntroVideo?.youtubeUrl ? (
               <div data-vlc-video-reveal className="vlc-video-reveal flex w-full justify-center">
-                <FreeIntroVideoCard video={aadhaarIntroVideo} variant="poster-overlay" />
+                <FreeIntroVideoCard video={{...aadhaarIntroVideo,description:aadhaarIntroVideo.description || (isHindi?'✓ पिता का नाम बदलें · ✓ जन्मतिथि (DOB) बदलें · ✓ आधार नाम बदलें':'✓ Father Name Change · ✓ Date of Birth (DOB) Change · ✓ Aadhaar Name Change'),aboutHi:aadhaarIntroVideo.aboutHi || '✓ पिता का नाम बदलें · ✓ जन्मतिथि (DOB) बदलें · ✓ आधार नाम बदलें'}} variant="poster-overlay" />
               </div>
             ) : (
               <div data-vlc-video-reveal className="vlc-video-reveal relative mx-auto flex w-full max-w-[390px] flex-col overflow-hidden rounded-2xl border border-amber-200/70 bg-white shadow-[0_22px_55px_-18px_rgba(2,44,34,.55)]">
@@ -270,12 +270,13 @@ export const VideoLearningCenter: React.FC<Props> = ({
               side="left"
               isHindi={isHindi}
               image={media['vlc-guide:documents']?.imageUrl}
+              background={media['vlc-guide:documents-background']?.imageUrl}
               imageAspect={media['vlc-guide:documents']?.aspect || '16:9'}
               title={isHindi ? 'आधार फादर नेम चेंज' : 'Aadhaar Father Name Change'}
               onAction={openDocumentLibrary}
             />
-            <AadhaarGuideSelectorCard guideType="dob" isHindi={isHindi} image={media['vlc-guide:steps']?.imageUrl} imageAspect={media['vlc-guide:steps']?.aspect || '16:9'}/>
-            <AadhaarGuideSelectorCard guideType="name" isHindi={isHindi} image={media['vlc-guide:without-document']?.imageUrl} imageAspect={media['vlc-guide:without-document']?.aspect || '16:9'}/>
+            <AadhaarGuideSelectorCard guideType="dob" isHindi={isHindi} image={media['vlc-guide:steps']?.imageUrl} background={media['vlc-guide:dob-background']?.imageUrl} imageAspect={media['vlc-guide:steps']?.aspect || '16:9'}/>
+            <AadhaarGuideSelectorCard guideType="name" isHindi={isHindi} image={media['vlc-guide:without-document']?.imageUrl} background={media['vlc-guide:name-background']?.imageUrl} imageAspect={media['vlc-guide:without-document']?.aspect || '16:9'}/>
           </div>
         </div>
 
