@@ -26,19 +26,24 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; imageAspec
   ];
   const filteredDocumentTopics = documentTopics.filter(item => (isHindi ? item.hi : item.en).toLowerCase().includes(documentSearch.toLowerCase()));
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('vlcDocumentReturn') !== '1') return;
-    setDocumentSearch('');
-    setSelectedDocumentTopic(null);
-    setDocumentDropdownOpen(false);
-    setDocumentSelectorOpen(true);
-    params.delete('vlcDocumentReturn');
-    const query = params.toString();
-    window.history.replaceState({}, '', window.location.pathname + (query ? '?' + query : '') + window.location.hash);
-    window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
-      document.querySelector<HTMLElement>('[data-vlc-document-card]')
-        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }));
+    const restoreDocumentSelector = () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('vlcDocumentReturn') !== '1') return;
+      setDocumentSearch('');
+      setSelectedDocumentTopic(null);
+      setDocumentDropdownOpen(false);
+      setDocumentSelectorOpen(true);
+      params.delete('vlcDocumentReturn');
+      const query = params.toString();
+      window.history.replaceState(window.history.state, '', window.location.pathname + (query ? '?' + query : '') + window.location.hash);
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+        document.querySelector<HTMLElement>('[data-vlc-document-card]')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }));
+    };
+    restoreDocumentSelector();
+    window.addEventListener('pageshow', restoreDocumentSelector);
+    return () => window.removeEventListener('pageshow', restoreDocumentSelector);
   }, []);
   return (
   <article data-vlc-video-reveal data-vlc-document-card={side==='left'?true:undefined} className={`vlc-video-reveal vlc-guide-card vlc-guide-card-${side} group relative mx-auto flex w-full max-w-[220px] aspect-[3/4] flex-col overflow-hidden rounded-[1.4rem] border p-2.5 sm:p-3 text-left shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 ${side==='left'?'border-sky-300/45 bg-gradient-to-br from-[#101b31] via-[#17172b] to-[#241326] hover:border-cyan-200/80 hover:shadow-[0_16px_38px_rgba(56,189,248,.22)] ':'border-rose-300/45 bg-gradient-to-br from-[#17101b] via-[#171321] to-[#241326] hover:border-pink-300/80 hover:shadow-[0_16px_38px_rgba(244,63,94,.22)] '}`}>
