@@ -73,7 +73,7 @@ const AadhaarGuideSelectorCard: React.FC<{isHindi:boolean;guideType:'name'|'dob'
     const match=options.find(item=>item.label===issue);
     setOpen(true);
     setShowAbout(false);
-    if(match){setSelected(match);setQuery(isHindi?match.hindi:match.label);}
+    if(match){setSelected(match);setQuery(isHindi?match.hindi:match.label);setListOpen(true);}
     else {setSelected(null);setQuery('');setListOpen(true);}
     params.delete('vlcReturn');params.delete('vlcType');params.delete('vlcIssue');
     const clean=params.toString();
@@ -253,14 +253,6 @@ export const VideoLearningCenter: React.FC<Props> = ({
               <div data-vlc-video-reveal className="vlc-video-reveal vlc-center-video flex w-full max-w-[220px] justify-center">
                 <FreeIntroVideoCard video={introVideo} variant="portrait" />
               </div>
-              <GuideTeaserCard
-                side="right"
-                isHindi={isHindi}
-                image={media['vlc-guide:steps']?.imageUrl}
-                imageAspect={media['vlc-guide:steps']?.aspect || '16:9'}
-                title={isHindi ? (media['vlc-guide:steps']?.hindiTitle || 'आधार DOB चेंज') : (media['vlc-guide:steps']?.title && media['vlc-guide:steps']?.title !== 'Step by Step Guide' && media['vlc-guide:steps']?.title !== 'Step-by-Step Guide' && media['vlc-guide:steps']?.title !== 'DOB Name Change' ? media['vlc-guide:steps']?.title : 'Aadhaar DOB Change')}
-                description={isHindi ? (media['vlc-guide:steps']?.hindiDescription || 'आवेदन की पूरी प्रक्रिया आसान भाषा में') : (media['vlc-guide:steps']?.description || 'Understand the complete application process')}
-              />
               <AadhaarGuideSelectorCard guideType="dob" isHindi={isHindi} image={media['vlc-guide:steps']?.imageUrl} imageAspect={media['vlc-guide:steps']?.aspect || '16:9'}/>
               <AadhaarGuideSelectorCard guideType="name" isHindi={isHindi} image={media['vlc-guide:without-document']?.imageUrl} imageAspect={media['vlc-guide:without-document']?.aspect || '16:9'}/>
             </div>
