@@ -65,7 +65,8 @@ export const DocumentLibraryRoute: React.FC<Props> = ({ videos, onSelectVideo })
   });
   useEffect(() => {
     if (!arrivalHighlightId) return;
-    const timer = window.setTimeout(() => setArrivalHighlightId(null), 6000);
+    // Let the library finish its initial route/scroll transition before flashing the chosen card.
+    const timer = window.setTimeout(() => setArrivalHighlightId(null), 7600);
     return () => window.clearTimeout(timer);
   }, [arrivalHighlightId]);
   const [unlockedGuide, setUnlockedGuide] = useState<PrivateGuide | null>(null);
