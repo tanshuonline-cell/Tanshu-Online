@@ -61,10 +61,11 @@ const WithoutDocumentGuideCard: React.FC<{isHindi:boolean;image?:string;imageAsp
   const [listOpen,setListOpen]=useState(false);
   const [query,setQuery]=useState('');
   const [selected,setSelected]=useState<{label:string;guideId:string}|null>(null);
+  const [showAbout,setShowAbout]=useState(false);
   const options=[
     {label:'DOB Correction / Limit Cross',hindi:'DOB सुधार / लिमिट क्रॉस',guideId:'aadhaar-dob'},
     {label:'First Name / Full Name Change',hindi:'पहला नाम / पूरा नाम बदलना',guideId:'aadhaar-name'},
-    {label:'Middle Name Correction',hindi:'मिडिल नेम सुधार',guideId:'aadhaar-name'},
+    {label:'Middle Name / Full Name Change',hindi:'मिडिल नेम / पूरा नाम बदलना',guideId:'aadhaar-name'},
     {label:'Surname / Last Name Change',hindi:'सरनेम / लास्ट नेम बदलना',guideId:'aadhaar-name'},
     {label:'Name Spelling Correction',hindi:'नाम की स्पेलिंग सुधार',guideId:'aadhaar-name'}
   ];
@@ -79,26 +80,26 @@ const WithoutDocumentGuideCard: React.FC<{isHindi:boolean;image?:string;imageAsp
     <h3 className="relative z-[1] mt-1 text-[13px] font-extrabold text-white">{isHindi?'बिना दस्तावेज़':'Without Document'}</h3>
     <p className="relative z-[1] mt-2 rounded-lg border border-amber-100/15 bg-white/[.05] px-2 py-2 text-[9px] leading-[1.45] text-slate-200">{isHindi?'DOB, First Name, Middle Name और Surname से जुड़ी सही गाइड चुनें।':'Choose the right guide for DOB, first name, middle name or surname issues.'}</p>
     <div className="relative z-[1] mt-auto grid grid-cols-3 gap-1 border-t border-amber-100/15 pt-2">
-      <button type="button" onClick={()=>setOpen(true)} className="min-h-[34px] rounded-lg border border-amber-200 bg-amber-300 px-1 text-[8px] font-black text-slate-950 shadow-md transition-all duration-500 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 motion-reduce:transition-none">{isHindi?'स्टेप देखें':'View Steps'}</button>
+      <button type="button" onClick={()=>{setShowAbout(false);setOpen(true);}} className="min-h-[34px] rounded-lg border border-amber-200 bg-amber-300 px-1 text-[8px] font-black text-slate-950 shadow-md transition-all duration-500 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 motion-reduce:transition-none">{isHindi?'स्टेप देखें':'View Steps'}</button>
       <button type="button" onClick={()=>{window.location.href='/premium-guides';}} className="min-h-[34px] rounded-lg border border-emerald-200 bg-white px-1 text-[8px] font-black text-emerald-800 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 motion-reduce:transition-none">{isHindi?'गाइड खोलें':'Open Guide'}</button>
-      <button type="button" onClick={()=>setOpen(true)} className="min-h-[34px] rounded-lg border border-sky-200 bg-sky-50 px-1 text-[8px] font-black text-sky-800 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-200 motion-reduce:transition-none"><Info className="mx-auto h-3 w-3"/>{isHindi?'जानकारी':'About'}</button>
+      <button type="button" onClick={()=>{setShowAbout(true);setOpen(true);}} className="min-h-[34px] rounded-lg border border-sky-200 bg-sky-50 px-1 text-[8px] font-black text-sky-800 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-200 motion-reduce:transition-none"><Info className="mx-auto h-3 w-3"/>{isHindi?'जानकारी':'About'}</button>
     </div>
     {open&&<div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="vlc-premium-guide-title" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false);}}>
       <div className="w-full max-w-md overflow-visible rounded-2xl border border-amber-300/50 bg-[#101522] p-4 text-left text-white shadow-2xl">
-        <div className="flex items-center justify-between gap-3"><div><p className="text-[9px] font-black tracking-widest text-amber-300">TANSHU ONLINE · PREMIUM GUIDES</p><h3 id="vlc-premium-guide-title" className="mt-1 text-base font-extrabold">{isHindi?'अपनी गाइड चुनें':'Select Your Guide'}</h3></div><button type="button" onClick={()=>setOpen(false)} aria-label="Close" className="rounded-lg border border-slate-600 px-3 py-1.5 text-sm">×</button></div>
-        <p className="mt-2 text-[11px] leading-5 text-slate-300">{isHindi?'अपनी समस्या चुनें। चुनी हुई गाइड खुलने पर उपलब्ध पैकेज और मौजूदा भुगतान विकल्प दिखाई देंगे।':'Choose your issue. The selected existing guide will open with its current package and payment options.'}</p>
-        <div className="relative mt-4">
+        <div className="flex items-center justify-between gap-3"><div><p className="text-[9px] font-black tracking-widest text-amber-300">TANSHU ONLINE · PREMIUM GUIDES</p><h3 id="vlc-premium-guide-title" className="mt-1 text-base font-extrabold">{showAbout?(isHindi?'इस सुविधा के बारे में':'About This Guide'):(isHindi?'अपनी गाइड चुनें':'Select Your Guide')}</h3></div><button type="button" onClick={()=>setOpen(false)} aria-label="Close" className="rounded-lg border border-slate-600 px-3 py-1.5 text-sm">×</button></div>
+        <p className="mt-2 text-[11px] leading-5 text-slate-300">{showAbout?(isHindi?'यह विकल्प उन ग्राहकों के लिए है जिन्हें Aadhaar में DOB, First Name, Middle Name या Surname से जुड़ी समस्या है। अपनी समस्या के अनुसार मौजूदा Premium Guide चुनें और उसी में दिए गए स्टेप्स पढ़ें।':'Use this section when you need guidance for an Aadhaar DOB, first-name, middle-name or surname issue. Choose the matching existing Premium Guide to read its steps.'):(isHindi?'अपनी समस्या चुनें। चुनी हुई गाइड खुलने पर उपलब्ध पैकेज और मौजूदा भुगतान विकल्प दिखाई देंगे।':'Choose your issue. The selected existing guide will open with its current package and payment options.')}</p>
+        {!showAbout&&<div className="relative mt-4">
           <div className="flex overflow-hidden rounded-xl border border-amber-300/60 bg-white text-slate-900 shadow-lg focus-within:ring-2 focus-within:ring-amber-300">
             <Search className="ml-3 mt-3 h-4 w-4 shrink-0 text-slate-500"/>
             <input value={selected?(isHindi?options.find(x=>x.label===selected.label)?.hindi||selected.label:selected.label):query} onChange={e=>{setSelected(null);setQuery(e.target.value);setListOpen(true);}} onFocus={()=>setListOpen(true)} placeholder={isHindi?'गाइड खोजें या चुनें...':'Search or Select Guide...'} className="min-w-0 flex-1 bg-transparent px-2 py-3 text-xs outline-none" aria-expanded={listOpen} aria-controls="vlc-premium-guide-options"/>
             <button type="button" onClick={()=>setListOpen(v=>!v)} aria-label="Toggle guide list" className="px-3 text-slate-600"><ChevronDown className={`h-4 w-4 transition-transform duration-500 ${listOpen?'rotate-180':''}`}/></button>
           </div>
-          <div id="vlc-premium-guide-options" className={`absolute left-0 right-0 top-full z-20 mt-1 max-h-0 overflow-hidden rounded-xl border border-amber-200/0 bg-white text-slate-800 opacity-0 shadow-xl transition-all duration-500 ease-out ${listOpen?'max-h-64 overflow-y-auto border-amber-200/70 opacity-100':''}`} role="listbox">
+          <div id="vlc-premium-guide-options" className={`absolute left-0 right-0 top-full z-20 mt-1 max-h-0 overflow-hidden rounded-xl border border-amber-200/0 bg-white text-slate-800 opacity-0 shadow-xl transition-all duration-500 ease-out motion-reduce:transition-none ${listOpen?'max-h-64 overflow-y-auto border-amber-200/70 opacity-100':''}`} role="listbox">
             {filtered.map(item=><button key={item.label} type="button" role="option" aria-selected={selected?.label===item.label} onClick={()=>{setSelected(item);setQuery(isHindi?item.hindi:item.label);setListOpen(false);}} className="block w-full border-b border-slate-100 px-3 py-3 text-left text-xs font-semibold transition-colors hover:bg-amber-50 focus-visible:bg-amber-50">{isHindi?item.hindi:item.label}</button>)}
             {!filtered.length&&<p className="px-3 py-4 text-xs text-slate-500">{isHindi?'कोई गाइड नहीं मिली।':'No matching guide found.'}</p>}
           </div>
-        </div>
-        <button type="button" disabled={!selected} onClick={go} className="mt-4 w-full rounded-xl border border-amber-200 bg-gradient-to-r from-amber-300 to-yellow-500 px-4 py-3 text-xs font-black text-slate-950 shadow-lg transition-all duration-300 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40">{isHindi?'चुनी हुई गाइड देखें':'View Steps'}</button>
+        </div>}
+        {showAbout?<button type="button" onClick={()=>{window.location.href='/premium-guides';}} className="mt-4 w-full rounded-xl border border-emerald-200 bg-white px-4 py-3 text-xs font-black text-emerald-800">{isHindi?'सभी गाइड खोलें':'Open All Guides'}</button>:<button type="button" disabled={!selected} onClick={go} className="mt-4 w-full rounded-xl border border-amber-200 bg-gradient-to-r from-amber-300 to-yellow-500 px-4 py-3 text-xs font-black text-slate-950 shadow-lg transition-all duration-300 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40">{isHindi?'चुनी हुई गाइड देखें':'View Steps'}</button>}
       </div>
     </div>}
   </article>;
