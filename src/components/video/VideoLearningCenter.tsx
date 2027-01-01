@@ -237,7 +237,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                 isHindi={isHindi}
                 image={media['vlc-guide:steps']?.imageUrl}
                 imageAspect={media['vlc-guide:steps']?.aspect || '16:9'}
-                title={isHindi ? (media['vlc-guide:steps']?.hindiTitle || 'आधार DOB चेंज') : (media['vlc-guide:steps']?.title && media['vlc-guide:steps']?.title !== 'Step by Step Guide' && media['vlc-guide:steps']?.title !== 'Step-by-Step Guide' ? media['vlc-guide:steps']?.title : 'Aadhaar DOB Change')}
+                title={isHindi ? (media['vlc-guide:steps']?.hindiTitle || 'आधार DOB चेंज') : (media['vlc-guide:steps']?.title && media['vlc-guide:steps']?.title !== 'Step by Step Guide' && media['vlc-guide:steps']?.title !== 'Step-by-Step Guide' && media['vlc-guide:steps']?.title !== 'DOB Name Change' ? media['vlc-guide:steps']?.title : 'Aadhaar DOB Change')}
                 description={isHindi ? (media['vlc-guide:steps']?.hindiDescription || 'आवेदन की पूरी प्रक्रिया आसान भाषा में') : (media['vlc-guide:steps']?.description || 'Understand the complete application process')}
               />
               <AadhaarSurnameGuideCard isHindi={isHindi} image={media['vlc-guide:without-document']?.imageUrl} imageAspect={media['vlc-guide:without-document']?.aspect || '16:9'}/>
