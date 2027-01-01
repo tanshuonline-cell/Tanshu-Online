@@ -13,11 +13,11 @@ interface Props {
   introVideo?: any;
 }
 
-const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:string; description?:string; isHindi:boolean; onAction?: (action:'guide'|'pay'|'questions') => void }> = ({ side, image, title, description, isHindi, onAction }) => (
+const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; imageAspect?:'9:16'|'16:9'; title:string; description?:string; isHindi:boolean; onAction?: (action:'guide'|'pay'|'questions') => void }> = ({ side, image, imageAspect='16:9', title, description, isHindi, onAction }) => (
   <article data-vlc-video-reveal className={`vlc-video-reveal vlc-guide-card vlc-guide-card-${side} group relative mx-auto flex w-full max-w-[220px] aspect-[3/4] flex-col overflow-hidden rounded-[1.4rem] border p-2.5 sm:p-3 text-left shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 ${side==='left'?'border-sky-300/45 bg-gradient-to-br from-[#101b31] via-[#17172b] to-[#241326] hover:border-cyan-200/80 hover:shadow-[0_16px_38px_rgba(56,189,248,.22)] ':'border-rose-300/45 bg-gradient-to-br from-[#17101b] via-[#171321] to-[#241326] hover:border-pink-300/80 hover:shadow-[0_16px_38px_rgba(244,63,94,.22)] '}`}>
     <div aria-hidden="true" className={`pointer-events-none absolute inset-2 rounded-[1.05rem] border ${side==='left'?'border-sky-200/25':'border-rose-100/20'}`} />
     <div className={`relative z-[1] mx-1 mt-1 rounded-xl border p-[3px] shadow-[0_13px_24px_rgba(0,0,0,.32),0_3px_0_rgba(255,255,255,.75)] transition-shadow duration-300 ${side==='left'?'border-amber-200/90 bg-gradient-to-br from-white via-amber-100 to-orange-200':'border-rose-200/55 bg-gradient-to-br from-white/25 via-rose-200/20 to-amber-200/20'}`}>
-      <div className="relative aspect-[2.2/1] overflow-hidden rounded-[.7rem]">
+      <div className="relative mx-auto w-full max-h-[88px] overflow-hidden rounded-[.7rem]" style={{aspectRatio:imageAspect==='9:16'?'9 / 16':'16 / 9'}}>
         {image ? <img src={image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/> : <div className={`grid h-full w-full place-items-center ${side==='left'?'bg-gradient-to-br from-amber-100 via-orange-50 to-yellow-200 text-amber-700':'bg-gradient-to-br from-slate-950 via-rose-950 to-amber-950 text-amber-100'}`}>{side==='left'?<FileText className="h-10 w-10 opacity-80"/>:<ClipboardCheck className="h-10 w-10 opacity-80"/>}</div>}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/25 via-transparent to-white/5"/>
       </div>
@@ -56,7 +56,7 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; title:stri
   </article>
 );
 
-const WithoutDocumentGuideCard: React.FC<{isHindi:boolean;image?:string}> = ({isHindi,image}) => {
+const WithoutDocumentGuideCard: React.FC<{isHindi:boolean;image?:string;imageAspect?:'9:16'|'16:9'}> = ({isHindi,image,imageAspect='16:9'}) => {
   const [open,setOpen]=useState(false);
   const [listOpen,setListOpen]=useState(false);
   const [query,setQuery]=useState('');
@@ -72,7 +72,7 @@ const WithoutDocumentGuideCard: React.FC<{isHindi:boolean;image?:string}> = ({is
   const go=()=>{if(!selected)return;window.location.href='/premium-guides#guide/'+selected.guideId;};
   return <article data-vlc-video-reveal className="vlc-video-reveal group relative mx-auto flex aspect-[3/4] w-full max-w-[220px] flex-col overflow-hidden rounded-[1.4rem] border border-amber-200/45 bg-gradient-to-br from-[#17150d] via-[#211a16] to-[#241326] p-3 text-center shadow-[0_18px_38px_rgba(0,0,0,.28)] transition-all duration-500 hover:border-amber-200/90 hover:shadow-[0_16px_38px_rgba(245,158,11,.22)]">
     <div aria-hidden="true" className="pointer-events-none absolute inset-2 rounded-[1.05rem] border border-amber-100/20"/>
-    <div className="relative z-[1] mx-1 mt-1 aspect-[2.2/1] overflow-hidden rounded-xl border border-amber-200/70 bg-slate-950 shadow-lg">
+    <div className="relative z-[1] mx-auto mt-1 w-full max-h-[88px] overflow-hidden rounded-xl border border-amber-200/70 bg-slate-950 shadow-lg" style={{aspectRatio:imageAspect==='9:16'?'9 / 16':'16 / 9'}}>
       {image?<img src={image} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"/>:<div className="grid h-full place-items-center bg-gradient-to-br from-amber-950 to-slate-950 text-amber-200"><BookOpen className="h-9 w-9"/></div>}
     </div>
     <span className="relative z-[1] mt-3 text-[8px] font-black tracking-[.12em] text-amber-200">TANSHU ONLINE · PREMIUM GUIDES</span>
@@ -225,6 +225,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                 side="left"
                 isHindi={isHindi}
                 image={media['vlc-guide:documents']?.imageUrl}
+                imageAspect={media['vlc-guide:documents']?.aspect || '16:9'}
                 title={isHindi ? 'दस्तावेज़ के अनुसार गाइड' : 'Document-Based Guide'}
                 
                 onAction={openDocumentLibrary}
@@ -236,10 +237,11 @@ export const VideoLearningCenter: React.FC<Props> = ({
                 side="right"
                 isHindi={isHindi}
                 image={media['vlc-guide:steps']?.imageUrl}
+                imageAspect={media['vlc-guide:steps']?.aspect || '16:9'}
                 title={isHindi ? (media['vlc-guide:steps']?.hindiTitle || 'Step-by-Step Guide') : (media['vlc-guide:steps']?.title || 'Step-by-Step Guide')}
                 description={isHindi ? (media['vlc-guide:steps']?.hindiDescription || 'आवेदन की पूरी प्रक्रिया आसान भाषा में') : (media['vlc-guide:steps']?.description || 'Understand the complete application process')}
               />
-              <WithoutDocumentGuideCard isHindi={isHindi} image={media['vlc-guide:without-document']?.imageUrl}/>
+              <WithoutDocumentGuideCard isHindi={isHindi} image={media['vlc-guide:without-document']?.imageUrl} imageAspect={media['vlc-guide:without-document']?.aspect || '16:9'}/>
             </div>
           </div>
         )}
