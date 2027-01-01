@@ -217,7 +217,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
     }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
     targets.forEach((target, index) => { if (target.classList.contains('vlc-guide-card')) target.style.transitionDelay = `${index * 140}ms`; observer.observe(target); });
     return () => observer.disconnect();
-  }, [introVideo?.isActive, introVideo?.youtubeUrl, paidVideoRevealKey]);
+  }, [introVideo?.isActive, introVideo?.youtubeUrl, aadhaarIntroVideo?.isActive, aadhaarIntroVideo?.youtubeUrl, paidVideoRevealKey]);
 
   return (
     <section id="video-learning-center" className="relative isolate overflow-hidden border-y border-rose-300/25 bg-gradient-to-br from-[#09090d] via-[#17121b] to-[#21131b] py-10 sm:py-14">
