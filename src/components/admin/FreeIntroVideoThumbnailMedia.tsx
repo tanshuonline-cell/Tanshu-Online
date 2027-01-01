@@ -5,6 +5,7 @@ type IntroVideo = {
   hindiTitle?: string;
   youtubeUrl: string;
   thumbnailUrl?: string;
+  thumbnailAspectRatio?: '9:16' | '16:9';
   duration?: string;
   description?: string;
   aboutHi?: string;
@@ -118,13 +119,14 @@ export const FreeIntroVideoThumbnailMedia: React.FC = () => {
             📁 Thumbnail Upload करें
             <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e => { const file = e.currentTarget.files?.[0]; e.currentTarget.value = ''; void upload(file); }} className="sr-only" />
           </label>
-          <p className="text-[10px] text-slate-400">JPG, PNG या WebP · अधिकतम 5 MB · 9:16 (1080 × 1920 px बेहतर)</p>
+          <label className="block space-y-1 text-[10px] font-bold text-emerald-100">Thumbnail Ratio<select value={video.thumbnailAspectRatio || '9:16'} onChange={e=>setVideo(current=>current?{...current,thumbnailAspectRatio:e.target.value as '9:16'|'16:9'}:current)} disabled={busy} className="mt-1 block w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-xs text-white"><option value="9:16">Portrait · 9:16</option><option value="16:9">Landscape · 16:9</option></select></label>
+          <p className="text-[10px] text-slate-400">JPG, PNG या WebP · अधिकतम 5 MB · चुने हुए अनुपात के अनुसार फोटो तैयार करें।</p>
           <button type="button" onClick={() => void save()} disabled={busy || !pendingUrl.trim() || pendingUrl.trim() === (video.thumbnailUrl || '')} className="rounded-lg bg-blue-700 px-4 py-2 text-[10px] font-bold text-white disabled:opacity-40">{busy ? 'Saving…' : 'Save Thumbnail'}</button>
           {status && <p role="status" className={'rounded-md border p-2 text-[10px] leading-4 ' + (error ? 'border-red-800 bg-red-950/40 text-red-200' : 'border-emerald-800 bg-emerald-950/40 text-emerald-200')}>{status}</p>}
         </div>
         <div className="overflow-hidden rounded-lg border border-slate-700 bg-slate-900">
-          {pendingUrl ? <img src={pendingUrl} alt="Free Intro Video thumbnail preview" className="aspect-[9/16] w-full object-contain" /> : <div className="flex aspect-[9/16] items-center justify-center px-3 text-center text-[10px] text-slate-500">YouTube default thumbnail will be used</div>}
-          <p className="border-t border-slate-700 px-2 py-1.5 text-[9px] text-slate-400">Thumbnail Preview · 9:16</p>
+          {pendingUrl ? <img src={pendingUrl} alt="Free Intro Video thumbnail preview" className="w-full object-contain" style={{aspectRatio:(video.thumbnailAspectRatio||'9:16')==='16:9'?'16 / 9':'9 / 16'}} /> : <div className="flex w-full items-center justify-center px-3 text-center text-[10px] text-slate-500" style={{aspectRatio:(video.thumbnailAspectRatio||'9:16')==='16:9'?'16 / 9':'9 / 16'}}>YouTube default thumbnail will be used</div>}
+          <p className="border-t border-slate-700 px-2 py-1.5 text-[9px] text-slate-400">Thumbnail Preview · {video.thumbnailAspectRatio || '9:16'}</p>
         </div>
       </div>}
       {busy && !video && <p className="text-[10px] text-slate-400">Free Intro Video settings लोड हो रही हैं…</p>}
