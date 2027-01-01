@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Save, RefreshCw, AlertCircle, CheckCircle2, Edit3, ExternalLink, Play, Trash2, PlusCircle, Lock, Unlock, X } from 'lucide-react';
 
-type FormState = { title:string; hindiTitle:string; youtubeUrl:string; thumbnailUrl:string; thumbnailAspectRatio:'16:9'|'16:9'; duration:string; description:string; aboutHi:string; aboutEn:string; tags:string; isActive:boolean };
+type FormState = { title:string; hindiTitle:string; youtubeUrl:string; thumbnailUrl:string; thumbnailAspectRatio:'9:16'|'16:9'; duration:string; description:string; aboutHi:string; aboutEn:string; tags:string; isActive:boolean };
 type SavedVideo = Omit<FormState, 'tags'> & { tags:string[] };
 const blank:FormState={title:'',hindiTitle:'',youtubeUrl:'',thumbnailUrl:'',thumbnailAspectRatio:'9:16',duration:'',description:'',aboutHi:'',aboutEn:'',tags:'',isActive:false};
 const getId=(url:string)=>{try{const u=new URL(url);const h=u.hostname.toLowerCase().replace(/^www\./,'');const id=h==='youtu.be'?u.pathname.split('/').filter(Boolean)[0]:u.searchParams.get('v')||u.pathname.match(/\/(?:embed|shorts|live)\/([\w-]{11})/)?.[1];return ['youtube.com','youtube-nocookie.com','youtu.be'].includes(h)&&id&&/^[\w-]{11}$/.test(id)?id:'';}catch{return '';}}; 
