@@ -9,6 +9,15 @@ const DEFAULT_HERO = 'https://i.ibb.co/GfvxN8Dm/Tanshu-Online-Digital-Studio-Her
 
 type ExistingManagerTab = 'homepage' | 'media' | 'manage' | 'free-intro' | 'academy-finance' | 'contact-access' | 'premium-guides' | 'csp-customers' | 'free-practical-preview' | 'academy-all-courses';
 
+const SEARCH_GROUPS = [
+  { title: 'Video Learning Center · Free Intro Video', description: 'पुराना Video Learning Center intro — Thumbnail, Background photo और 9:16 / 16:9 ratio सहित।', keywords: 'free intro video learning center video intro thumbnail background portrait 9:16', manager: 'free-intro' as const },
+  { title: 'Digital Skills · Welcome to Tanshu Online', description: 'CSC & Government Service Guides के नीचे वाला अलग Free Intro Video — Thumbnail और Background photo।', keywords: 'welcome to tanshu online digital skills csc government service guides free intro video thumbnail background', manager: 'free-intro' as const },
+  { title: 'Aadhaar Guides · Document Guide Card', description: 'एक ही guide के दोनों image controls: Thumbnail और Card Background.', keywords: 'aadhaar guide document documents choose guide thumbnail background अपनी जरूरत गाइड', keys: ['vlc.guide.documents.thumbnail','vlc.guide.documents.background'] },
+  { title: 'Aadhaar Guides · DOB Guide Card', description: 'एक ही guide के दोनों image controls: Thumbnail और Card Background.', keywords: 'aadhaar dob date of birth guide thumbnail background', keys: ['vlc.guide.dob.thumbnail','vlc.guide.dob.background'] },
+  { title: 'Aadhaar Guides · Name Guide Card', description: 'एक ही guide के दोनों image controls: Thumbnail और Card Background.', keywords: 'aadhaar name without document surname guide thumbnail background', keys: ['vlc.guide.name.thumbnail','vlc.guide.name.background'] },
+  { title: 'Digital Skills · Section Heading', description: 'DIGITAL SKILLS · CSC & GOVERNMENT SERVICE GUIDES heading text.', keywords: 'digital skills csc government service guides heading section' , keys: ['vlc.heading.digital-skills'] },
+  { title: 'Aadhaar Guides · Section Heading', description: 'Choose the guide you need / अपनी जरूरत के हिसाब से गाइड चुनें.', keywords: 'aadhaar guides choose the guide you need अपनी जरूरत के हिसाब से गाइड चुनें', keys: ['vlc.heading.aadhaar-guides'] },
+];
 export const LiveWebsiteVisualEditor: React.FC<{ onOpenManager?: (tab: ExistingManagerTab) => void }> = ({ onOpenManager }) => {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const selectionCleanupRef = useRef<(() => void) | null>(null);
@@ -26,7 +35,7 @@ export const LiveWebsiteVisualEditor: React.FC<{ onOpenManager?: (tab: ExistingM
   const [status, setStatus] = useState('वेबसाइट लोड हो रही है…');
   const [frameUrl, setFrameUrl] = useState('/');
   const [viewport, setViewport] = useState<'desktop' | 'mobile'>('desktop');
-  const [hasDraft, setHasDraft] = useState(false);
+  const [hasDraft, setHasDraft] = useState(false);\n  const [searchQuery, setSearchQuery] = useState('');
 
   const load = useCallback(async () => {
     setBusy(true);
@@ -200,6 +209,18 @@ export const LiveWebsiteVisualEditor: React.FC<{ onOpenManager?: (tab: ExistingM
       <div><h2 className="text-xl font-black tracking-tight">LIVE WEBSITE VISUAL EDITOR</h2><p className="mt-1 max-w-3xl text-xs leading-5 text-slate-400">असली customer website पर समर्थित element चुनें, उसका content बदलें, Draft सेव करें और अलग Preview में जाँचें। पुराने Admin managers स्वतंत्र रहेंगे।</p></div>
       <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-950/40 px-3 py-1.5 text-[10px] font-bold text-emerald-200"><ShieldCheck size={13}/> EXISTING ADMIN SESSION</span>
     </header>
+    <section className="rounded-2xl border border-amber-500/30 bg-slate-950 p-3">
+      <label className="mb-2 block text-xs font-extrabold text-amber-200" htmlFor="visual-editor-search">SEARCH WEBSITE CONTENT & MEDIA</label>
+      <input id="visual-editor-search" value={searchQuery} onChange={e=>setSearchQuery(e.target.value)} placeholder="Search: Free Intro Video, Welcome to Tanshu Online, Aadhaar DOB…" className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-3 text-sm text-white outline-none focus:border-amber-400" />
+      <p className="mt-2 text-[10px] text-slate-400">Search result में सही video/guide पहचानें। Intro videos अपने मौजूदा manager में खुलेंगे; guide cards में Thumbnail और Background साथ दिखेंगे।</p>
+      {searchQuery.trim() && <div className="mt-3 space-y-2">
+        {SEARCH_GROUPS.filter(item => (item.title+' '+item.description+' '+item.keywords).toLowerCase().includes(searchQuery.trim().toLowerCase())).map(item => <div key={item.title} className="rounded-xl border border-slate-700 bg-slate-900 p-3">
+          <div className="text-xs font-extrabold text-white">{item.title}</div><p className="mt-1 text-[10px] leading-4 text-slate-400">{item.description}</p>
+          {'manager' in item ? <button type="button" onClick={()=>onOpenManager?.(item.manager)} disabled={!onOpenManager} className="mt-2 rounded-lg border border-amber-500/50 bg-amber-950/50 px-3 py-2 text-[10px] font-bold text-amber-100 disabled:opacity-50">Open existing video manager ↗</button> : <div className="mt-2 flex flex-wrap gap-2">{item.keys.map(key=><button key={key} type="button" onClick={()=>{const target=frameRef.current?.contentDocument?.querySelector<HTMLElement>('[data-visual-editor-key="'+key+'"]');if(target)target.click();else setStatus('यह item website canvas में अभी उपलब्ध नहीं है।');}} className="rounded-lg border border-amber-500/40 px-3 py-2 text-[10px] font-bold text-amber-100 hover:bg-amber-950/50">{key.endsWith('.thumbnail')?'Thumbnail':'Background'} edit</button>)}</div>}
+        </div>)}
+        {SEARCH_GROUPS.filter(item => (item.title+' '+item.description+' '+item.keywords).toLowerCase().includes(searchQuery.trim().toLowerCase())).length===0 && <p className="rounded-lg border border-dashed border-slate-700 p-3 text-xs text-slate-400">कोई matching supported item नहीं मिला। छोटा keyword या section name लिखकर देखें।</p>}
+      </div>}
+    </section>
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950 p-3">
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={()=>setEditMode(true)} className={`rounded-lg px-3 py-2 text-xs font-bold ${editMode?'bg-amber-500 text-slate-950':'bg-slate-800 text-slate-300'}`}><MousePointer2 className="mr-1 inline h-3.5 w-3.5"/> Edit on Website</button>
