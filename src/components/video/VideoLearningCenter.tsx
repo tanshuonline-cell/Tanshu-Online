@@ -231,7 +231,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
           </div>
           <div className="mb-5 flex justify-center">
             {aadhaarIntroVideo?.isActive && aadhaarIntroVideo?.youtubeUrl && (
-              <div data-vlc-video-reveal className="vlc-video-reveal flex w-full max-w-[300px] justify-center">
+              <div data-vlc-video-reveal className="vlc-video-reveal flex w-full justify-center">
                 <FreeIntroVideoCard video={aadhaarIntroVideo} variant="poster-overlay" />
               </div>
             )}
