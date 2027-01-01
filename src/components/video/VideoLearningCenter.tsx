@@ -231,14 +231,20 @@ export const VideoLearningCenter: React.FC<Props> = ({
                 <FreeIntroVideoCard video={aadhaarIntroVideo} variant="poster-overlay" />
               </div>
             ) : (
-              <div data-vlc-video-reveal className="vlc-video-reveal relative mx-auto flex aspect-video w-full max-w-[760px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-amber-200/70 bg-[linear-gradient(135deg,#101827_0%,#18283a_48%,#241b31_100%)] px-5 py-8 text-center shadow-[0_22px_55px_-18px_rgba(2,44,34,.55)] sm:px-10">
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-25" style={{backgroundImage:'linear-gradient(rgba(251,191,36,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(251,191,36,.22) 1px,transparent 1px)',backgroundSize:'28px 28px'}} />
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-slate-950/20" />
-                <span className="relative z-[1] mb-3 inline-flex rounded-full border border-amber-200/60 bg-amber-300/10 px-3 py-1 text-[9px] font-black tracking-[.18em] text-amber-100">TANSHU ONLINE · DIGITAL SEVA</span>
-                <h3 className="relative z-[1] text-xl font-black leading-tight text-white drop-shadow-lg sm:text-3xl">Welcome to Tanshu Online</h3>
-                <p className="relative z-[1] mt-2 max-w-xl text-xs leading-relaxed text-slate-200 sm:text-sm">Digital Seva और CSC Government Services का परिचय वीडियो यहाँ दिखेगा। Admin में अपना अलग वीडियो और 16:9 पोस्टर जोड़ें।</p>
-                <span className="relative z-[1] mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200/60 bg-emerald-700/80 px-5 py-2 text-xs font-extrabold text-white shadow-lg"><Play className="h-3.5 w-3.5 fill-current"/> Watch Free</span>
-                <span className="relative z-[1] mt-2 text-[9px] font-semibold tracking-wide text-amber-100/70">FREE INTRO VIDEO · POSTER PREVIEW</span>
+              <div data-vlc-video-reveal className="vlc-video-reveal relative mx-auto flex w-full max-w-[390px] flex-col overflow-hidden rounded-2xl border border-amber-200/70 bg-white shadow-[0_22px_55px_-18px_rgba(2,44,34,.55)]">
+                <div className="relative aspect-video w-full overflow-hidden bg-[linear-gradient(135deg,#101827_0%,#18283a_48%,#241b31_100%)]">
+                  <div aria-hidden="true" className="absolute inset-0 opacity-25" style={{backgroundImage:'linear-gradient(rgba(251,191,36,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(251,191,36,.22) 1px,transparent 1px)',backgroundSize:'28px 28px'}} />
+                  <div className="absolute inset-0 grid place-items-center">
+                    <div className="rounded-full border-2 border-white/90 bg-emerald-500 p-4 text-white shadow-xl"><Play className="h-7 w-7 fill-current"/></div>
+                  </div>
+                  <span className="absolute bottom-2 right-2 rounded bg-black/75 px-2 py-1 text-[9px] font-bold tracking-wider text-white">16:9 VIDEO THUMBNAIL</span>
+                </div>
+                <div className="relative flex flex-col items-center px-5 py-5 text-center text-slate-900 sm:px-8" style={{backgroundImage:'linear-gradient(rgba(255,255,255,.82),rgba(239,250,245,.9)),radial-gradient(circle at 20% 20%,#fff7d6,#e7f7ee)'}}>
+                  <span className="mb-3 inline-flex rounded-full border border-amber-300 bg-gradient-to-r from-amber-100 via-yellow-200 to-amber-100 px-3 py-1 text-[9px] font-black tracking-wider text-amber-950 shadow-sm">FREE INTRO VIDEO</span>
+                  <h3 className="text-lg font-black leading-tight text-slate-950 sm:text-xl">Welcome to Tanshu Online</h3>
+                  <p className="mt-2 max-w-[320px] text-[11px] leading-relaxed text-slate-700 sm:text-xs">Digital Seva और CSC Government Services का परिचय वीडियो यहाँ दिखेगा। Admin में अपना अलग वीडियो, 16:9 Thumbnail और Card Background Photo जोड़ें।</p>
+                  <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200/70 bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 px-5 py-2 text-xs font-extrabold text-white shadow-lg"><Play className="h-3.5 w-3.5 fill-current"/> Watch Free</span>
+                </div>
               </div>
             )}
           </div>
