@@ -26,6 +26,7 @@ const MEDIA_SEARCH_ALIASES:Record<string,string[]> = {
   'homepage.document-learning-showcase':['Document and Learning','Document & Learning','All Document List'],
   'vlc-guide:documents':['All Document List','Document Guide'],
   'vlc-guide:steps':['Step by Step Guide','How to Apply'],
+  'vlc-guide:without-document':['Aadhaar Name Change','Premium Guides','Name Change Guide'],
   'homepage.hero':['Homepage Hero','Main Banner'],
   'manager:vlc.document-library':['All Document List','A4 Sample','Document Guidance'],
   'manager:homepage.document-learning-showcase':['Document and Learning','All Document List'],
@@ -205,7 +206,7 @@ export const MediaStudio: React.FC<{ initialSection?: string; initialCategory?: 
       { key:'showcase.video-learning', title:'Video Learning Center Thumbnail', location:'Homepage Main Services · Video Learning Center card', category:'Homepage', current:'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200&q=85', aspect:'16:9' },
       { key:'vlc-guide:documents', title:'Document Based Guide · Thumbnail', location:'Video Learning Center · Document Based Guide card · selectable 9:16 or 16:9 thumbnail', category:'Video Learning Center', current:'', aspect:'16:9' },
       { key:'vlc-guide:steps', title:'DOB Name Change / Step-by-Step Guide Thumbnail', location:'Video Learning Center · Step-by-step guide card · selectable 9:16 or 16:9 thumbnail', category:'Video Learning Center', current:'', aspect:'16:9' },
-      { key:'vlc-guide:without-document', title:'Without Document · Premium Guides Thumbnail', location:'Video Learning Center · Without Document card · selectable 9:16 or 16:9 thumbnail', category:'Video Learning Center', current:'', aspect:'16:9' },
+      { key:'vlc-guide:without-document', title:'Aadhaar Name Change · Premium Guide Thumbnail', location:'Video Learning Center · Aadhaar Name Change guide card · selectable 9:16 or 16:9 thumbnail', category:'Video Learning Center', current:'', aspect:'16:9' },
       { key:'homepage.premium-guides', title:'Premium Guides Homepage Section Thumbnail', location:'Homepage · Premium Guides feature section between Quick Government Services and Digital Seva Center', category:'Homepage', current:'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1280&q=85', aspect:'16:9' },
       { key:'showcase.premium-guides', title:'Premium Guides Card Photo', location:'Homepage Main Services · Tanshu Online Premium Guides card · right-side photo', category:'Homepage', current:'', aspect:'16:9' },
       { key:'academy.presenter', title:'सीखो और कमाओ · Main Presenter Image', location:'Homepage Academy banners · Academy page hero', category:'Academy', current:'/images/academy-presenters.jpg', aspect:'16:9' }
