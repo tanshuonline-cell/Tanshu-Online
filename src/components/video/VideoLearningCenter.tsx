@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Lock, Clock, ArrowRight, GraduationCap, Play, FileText, ClipboardCheck, BookOpen, MessageCircle, CheckCircle2, MousePointerClick, ChevronDown, Search, Info } from 'lucide-react';
 import { VideoGuide } from '../../types';
 import { FreeIntroVideoCard } from './FreeIntroVideoCard';
@@ -54,7 +55,7 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; imageAspec
         </div>
       </div>
     )}
-    {side==='left'&&documentSelectorOpen&&<div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="vlc-document-guide-title" onMouseDown={e=>{if(e.target===e.currentTarget)setDocumentSelectorOpen(false);}}>
+    {side==='left'&&documentSelectorOpen&&createPortal(<div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="vlc-document-guide-title" onMouseDown={e=>{if(e.target===e.currentTarget)setDocumentSelectorOpen(false);}}>
       <div className="w-full max-w-md overflow-visible rounded-2xl border border-cyan-200/50 bg-[#101522] p-4 text-left text-white shadow-2xl">
         <div className="flex items-center justify-between gap-3"><div><p className="text-[9px] font-black tracking-widest text-cyan-300">TANSHU ONLINE · DOCUMENT GUIDANCE</p><h3 id="vlc-document-guide-title" className="mt-1 text-base font-extrabold">{isHindi?'अपनी डॉक्यूमेंट गाइड चुनें':'Select Document Guide'}</h3></div><button type="button" onClick={()=>setDocumentSelectorOpen(false)} aria-label="Close" className="rounded-lg border border-slate-600 px-3 py-1.5 text-sm">×</button></div>
         <p className="mt-2 text-[11px] leading-5 text-slate-300">{isHindi?'अपनी जरूरत के अनुसार गाइड चुनें। चुनी हुई गाइड Document Guidance Library में हाइलाइट होकर खुलेगी।':'Choose the guidance you need. Your selected topic will be highlighted in the Document Guidance Library.'}</p>
@@ -64,7 +65,7 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; imageAspec
           {!filteredDocumentTopics.length&&<p className="px-3 py-4 text-xs text-slate-500">{isHindi?'कोई गाइड नहीं मिली।':'No matching guide found.'}</p>}
         </div>
       </div>
-    </div>}
+    </div, document.body)}
   </article>
   );
 };
