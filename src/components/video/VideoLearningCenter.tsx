@@ -17,9 +17,9 @@ const GuideTeaserCard: React.FC<{ side:'left'|'right'; image?:string; imageAspec
   const [documentSelectorOpen, setDocumentSelectorOpen] = useState(false);
   const [documentSearch, setDocumentSearch] = useState('');
   const documentTopics = [
-    { id:'address-update', en:'Document Wise Address Update', hi:'Document Wise Address Update' },
-    { id:'father-name-update', en:'Document Wise Father Name Update', hi:'Document Wise Father Name Update' },
-    { id:'co-update', en:'Document Wise C/O Update', hi:'Document Wise C/O Update' },
+    { id:'address-update', en:'Document Wise Address Update', hi:'दस्तावेज़ के अनुसार पता अपडेट' },
+    { id:'father-name-update', en:'Document Wise Father Name Update', hi:'दस्तावेज़ के अनुसार पिता का नाम अपडेट' },
+    { id:'co-update', en:'Document Wise C/O Update', hi:'दस्तावेज़ के अनुसार C/O अपडेट' },
   ];
   const filteredDocumentTopics = documentTopics.filter(item => (isHindi ? item.hi : item.en).toLowerCase().includes(documentSearch.toLowerCase()));
   return (
