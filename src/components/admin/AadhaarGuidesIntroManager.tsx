@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { RefreshCw, Save, Upload, CheckCircle2, AlertCircle } from 'lucide-react';
 
-type IntroForm = { title:string; hindiTitle:string; youtubeUrl:string; thumbnailUrl:string; thumbnailAspectRatio:'9:16'|'16:9'; duration:string; description:string; aboutHi:string; aboutEn:string; tags:string; isActive:boolean };
+type IntroForm = { title:string; hindiTitle:string; youtubeUrl:string; thumbnailUrl:string; thumbnailAspectRatio:'16:9'|'16:9'; duration:string; description:string; aboutHi:string; aboutEn:string; tags:string; isActive:boolean };
 const empty:IntroForm={title:'',hindiTitle:'',youtubeUrl:'',thumbnailUrl:'',thumbnailAspectRatio:'9:16',duration:'',description:'',aboutHi:'',aboutEn:'',tags:'',isActive:false};
 const toForm=(v:any):IntroForm=>({...empty,...v,tags:Array.isArray(v?.tags)?v.tags.join(', '):''});
 export const AadhaarGuidesIntroManager:React.FC=()=>{
