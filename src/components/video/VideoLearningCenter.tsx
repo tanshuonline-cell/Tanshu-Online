@@ -231,8 +231,8 @@ export const VideoLearningCenter: React.FC<Props> = ({
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(8,145,178,.22),transparent_68%),linear-gradient(180deg,rgba(2,6,23,.08),rgba(2,6,23,.32))]" />
             <div className="relative z-[1] mx-auto max-w-3xl">
               <span className="mb-2 inline-flex rounded-full border border-cyan-200/30 bg-cyan-300/10 px-3 py-1 text-[9px] font-black tracking-[.2em] text-cyan-100">TANSHU ONLINE · DIGITAL SKILLS</span>
-              <h2 className="text-xl font-extrabold tracking-tight text-white drop-shadow-[0_3px_14px_rgba(0,0,0,.75)] sm:text-2xl">
-                {t('vlc.kicker', 'DIGITAL SKILLS · CSC & GOVERNMENT SERVICE GUIDES')}
+              <h2 data-visual-editor-key="vlc.heading.digital-skills" className="text-xl font-extrabold tracking-tight text-white drop-shadow-[0_3px_14px_rgba(0,0,0,.75)] sm:text-2xl">
+                {(isHindi ? media['vlc.section-headings']?.vlcDigitalSkills?.hindiTitle : media['vlc.section-headings']?.vlcDigitalSkills?.title) || t('vlc.kicker', 'DIGITAL SKILLS · CSC & GOVERNMENT SERVICE GUIDES')}
               </h2>
               <div className="mx-auto mt-3 h-1 w-28 rounded-full bg-gradient-to-r from-cyan-300 via-sky-400 to-violet-300 shadow-[0_0_18px_rgba(34,211,238,.35)]"/>
             </div>
@@ -262,7 +262,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
           </div>
 
           <div className="mb-4 text-center">
-            <p className="text-[10px] font-black tracking-[.18em] text-amber-200">TANSHU ONLINE · AADHAAR GUIDES</p>
+            <p data-visual-editor-key="vlc.heading.aadhaar-guides" className="text-[10px] font-black tracking-[.18em] text-amber-200">{(isHindi ? media['vlc.section-headings']?.vlcAadhaarGuides?.hindiTitle : media['vlc.section-headings']?.vlcAadhaarGuides?.title) || 'TANSHU ONLINE · AADHAAR GUIDES'}</p>
             <p className="mt-1 text-xs text-slate-300">Choose the guide you need · अपनी जरूरत की गाइड चुनें</p>
           </div>
           <div className="grid grid-cols-1 items-stretch justify-items-center gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -284,12 +284,12 @@ export const VideoLearningCenter: React.FC<Props> = ({
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-55" style={{backgroundImage:'linear-gradient(rgba(251,191,36,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(251,191,36,.16) 1px,transparent 1px)',backgroundSize:'46px 46px'}} />
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(180,83,9,.22),transparent_66%),linear-gradient(180deg,rgba(2,6,23,.12),rgba(2,6,23,.38))]" />
           <div className="relative z-[1] mx-auto flex max-w-3xl flex-col items-center gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/35 bg-amber-300/10 px-3 py-1 text-[9px] font-black tracking-[.22em] text-amber-200 shadow-[0_0_22px_rgba(245,158,11,.12)]">TANSHU ONLINE · LEARN & GROW</span>
-            <h2 className="text-center text-2xl font-extrabold tracking-tight text-white drop-shadow-[0_3px_14px_rgba(0,0,0,.75)] sm:text-3xl">
-              {t('vlc.title', 'Video Learning Center')}
+            <span data-visual-editor-key="vlc.heading.learn-grow-eyebrow" className="inline-flex items-center gap-2 rounded-full border border-amber-300/35 bg-amber-300/10 px-3 py-1 text-[9px] font-black tracking-[.22em] text-amber-200 shadow-[0_0_22px_rgba(245,158,11,.12)]">{(isHindi ? media['vlc.section-headings']?.vlcLearnGrowEyebrow?.hindiTitle : media['vlc.section-headings']?.vlcLearnGrowEyebrow?.title) || 'TANSHU ONLINE · LEARN & GROW'}</span>
+            <h2 data-visual-editor-key="vlc.heading.video-learning-center" className="text-center text-2xl font-extrabold tracking-tight text-white drop-shadow-[0_3px_14px_rgba(0,0,0,.75)] sm:text-3xl">
+              {(isHindi ? media['vlc.section-headings']?.vlcVideoLearningCenter?.hindiTitle : media['vlc.section-headings']?.vlcVideoLearningCenter?.title) || t('vlc.title', 'Video Learning Center')}
             </h2>
-            <p className="max-w-xl text-xs leading-relaxed text-slate-200 drop-shadow sm:text-sm">
-              {t(
+            <p data-visual-editor-key="vlc.heading.video-learning-center-description" className="max-w-xl text-xs leading-relaxed text-slate-200 drop-shadow sm:text-sm">
+              {(isHindi ? media['vlc.section-headings']?.vlcVideoLearningCenterDescription?.hindiTitle : media['vlc.section-headings']?.vlcVideoLearningCenterDescription?.title) || t(
                 'vlc.desc',
                 'Step-by-step video masterclasses and quick guides for daily cyber cafe operations and government portals.'
               )}
