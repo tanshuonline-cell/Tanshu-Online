@@ -11,7 +11,7 @@ type ExistingManagerTab = 'homepage' | 'media' | 'manage' | 'free-intro' | 'acad
 
 const SEARCH_GROUPS = [
   { title: 'Video Learning Center · Free Intro Video', description: 'पुराना Video Learning Center intro — Thumbnail, Background photo और 9:16 / 16:9 ratio सहित।', keywords: 'free intro video learning center video intro thumbnail background portrait 9:16', manager: 'free-intro' as const },
-  { title: 'Digital Skills · Welcome to Tanshu Online', description: 'CSC & Government Service Guides के नीचे वाला अलग Free Intro Video — Thumbnail और Background photo।', keywords: 'welcome to tanshu online digital skills csc government service guides free intro video thumbnail background', manager: 'free-intro' as const },
+  { title: 'Digital Skills · CSC & Government Service Guides', description: 'CSC & Government Service Guides के नीचे वाला अलग Free Intro Video — सही Title, Thumbnail और Background photo।', keywords: 'digital skills csc government service guides free intro video thumbnail background', manager: 'free-intro' as const },
   { title: 'Aadhaar Guides · Document Guide Card', description: 'एक ही guide के दोनों image controls: Thumbnail और Card Background.', keywords: 'aadhaar guide document documents choose guide thumbnail background अपनी जरूरत गाइड', keys: ['vlc.guide.documents.thumbnail','vlc.guide.documents.background'] },
   { title: 'Aadhaar Guides · DOB Guide Card', description: 'एक ही guide के दोनों image controls: Thumbnail और Card Background.', keywords: 'aadhaar dob date of birth guide thumbnail background', keys: ['vlc.guide.dob.thumbnail','vlc.guide.dob.background'] },
   { title: 'Aadhaar Guides · Name Guide Card', description: 'एक ही guide के दोनों image controls: Thumbnail और Card Background.', keywords: 'aadhaar name without document surname guide thumbnail background', keys: ['vlc.guide.name.thumbnail','vlc.guide.name.background'] },
@@ -110,8 +110,13 @@ export const LiveWebsiteVisualEditor: React.FC<{ onOpenManager?: (tab: ExistingM
       if (config && key) {
         event.preventDefault();
         event.stopPropagation();
+        const isCardBackground = config.assetKey.startsWith('vlc-guide:') && config.assetKey.endsWith('-background');
+        const backgroundValue = isCardBackground
+          ? (target.style.backgroundImage || doc.defaultView?.getComputedStyle(target).backgroundImage || '')
+          : '';
+        const backgroundMatch = backgroundValue.match(/url\((["']?)(.*?)\1\)/);
         const image = target instanceof HTMLImageElement ? target : target.querySelector('img');
-        const imageUrl = image?.currentSrc || image?.src || '';
+        const imageUrl = isCardBackground ? (backgroundMatch?.[2] || '') : (image?.currentSrc || image?.src || '');
         setSelected(key);
         setSelectedMediaKey(config.assetKey);
         setSelectedLabel(config.label);
