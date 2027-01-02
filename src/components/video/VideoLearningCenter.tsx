@@ -179,7 +179,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
   const { t, isHindi } = useLanguage();
   const { media } = useSiteMedia();
   const [aadhaarIntroVideo, setAadhaarIntroVideo] = useState<any>(null);
-  useEffect(() => { let active = true; fetch('/api/aadhaar-guides-intro', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (active && d?.success && d.video?.youtubeUrl) setAadhaarIntroVideo(d.video); }).catch(() => {}); return () => { active = false; }; }, []);
+  useEffect(() => { let active = true; fetch('/api/aadhaar-guides-intro', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (active && d?.success && (d.video?.youtubeUrl || d.video?.thumbnailUrl || d.video?.backgroundImageUrl)) setAadhaarIntroVideo(d.video); }).catch(() => {}); return () => { active = false; }; }, []);
 
   const openDocumentLibrary = (action:'guide'|'pay'|'questions') => {
     const url = new URL('/document-library', window.location.origin);
@@ -239,11 +239,25 @@ export const VideoLearningCenter: React.FC<Props> = ({
             </div>
           </div>
           <div className="mb-6 flex justify-center">
-            {aadhaarIntroVideo?.isActive && aadhaarIntroVideo?.youtubeUrl ? (
+            {aadhaarIntroVideo?.youtubeUrl ? (
               <div data-vlc-video-reveal className="vlc-video-reveal vlc-digital-skills-intro flex w-full justify-center">
                 <FreeIntroVideoCard video={{...aadhaarIntroVideo,title:(!aadhaarIntroVideo.title||aadhaarIntroVideo.title.trim().toLowerCase().startsWith('welcome to tanshu online'))?(isHindi?'Digital Skills · CSC एवं सरकारी सेवा गाइड':'Digital Skills · CSC & Government Service Guides'):aadhaarIntroVideo.title,hindiTitle:(!aadhaarIntroVideo.hindiTitle||aadhaarIntroVideo.hindiTitle.trim().toLowerCase().startsWith('welcome to tanshu online')||aadhaarIntroVideo.hindiTitle.trim()==='आधार कार्ड अपडेट और करेक्शन की पूरी जानकारी')?'डिजिटल स्किल्स · CSC एवं सरकारी सेवा गाइड':aadhaarIntroVideo.hindiTitle,description:aadhaarIntroVideo.description?.includes('✓')?aadhaarIntroVideo.description:(isHindi?'✓ आधार पिता का नाम बदलें · ✓ आधार जन्मतिथि (DOB) बदलें · ✓ आधार नाम बदलें':'✓ Aadhaar Father Name Change · ✓ Aadhaar Date of Birth (DOB) Change · ✓ Aadhaar Name Change'),aboutHi:aadhaarIntroVideo.aboutHi || '✓ आधार पिता का नाम बदलें · ✓ आधार जन्मतिथि (DOB) बदलें · ✓ आधार नाम बदलें',aboutEn:aadhaarIntroVideo.aboutEn || '✓ Aadhaar Father Name Change · ✓ Aadhaar Date of Birth (DOB) Change · ✓ Aadhaar Name Change'}} variant="poster-overlay" />
               </div>
             ) : (
+              {aadhaarIntroVideo ? (
+                <div data-vlc-video-reveal className="vlc-video-reveal relative mx-auto flex w-full max-w-[390px] flex-col overflow-hidden rounded-2xl border border-amber-200/70 bg-white shadow-[0_22px_55px_-18px_rgba(2,44,34,.55)]">
+                  <div className="relative aspect-video w-full overflow-hidden bg-slate-900" style={aadhaarIntroVideo.backgroundImageUrl?{backgroundImage:`linear-gradient(rgba(5,12,25,.28),rgba(12,12,28,.5)),url("${aadhaarIntroVideo.backgroundImageUrl}")`,backgroundSize:'cover',backgroundPosition:'center'}:undefined}>
+                    {aadhaarIntroVideo.thumbnailUrl ? <img src={aadhaarIntroVideo.thumbnailUrl} alt={aadhaarIntroVideo.title || 'Digital Skills thumbnail'} className="h-full w-full object-cover"/> : <div className="grid h-full place-items-center text-white"><GraduationCap className="h-12 w-12"/></div>}
+                    <span className="absolute bottom-2 right-2 rounded bg-black/75 px-2 py-1 text-[9px] font-bold tracking-wider text-white">DIGITAL SKILLS</span>
+                  </div>
+                  <div className="relative flex flex-col items-center px-5 py-5 text-center text-slate-900 sm:px-8" style={{backgroundImage:aadhaarIntroVideo.backgroundImageUrl?`linear-gradient(rgba(255,255,255,.88),rgba(239,250,245,.94)),url("${aadhaarIntroVideo.backgroundImageUrl}")`:'linear-gradient(rgba(255,255,255,.92),rgba(239,250,245,.96))',backgroundSize:'cover',backgroundPosition:'center'}}>
+                    <span className="mb-3 inline-flex rounded-full border border-amber-300 bg-gradient-to-r from-amber-100 via-yellow-200 to-amber-100 px-3 py-1 text-[9px] font-black tracking-wider text-amber-950 shadow-sm">{isHindi?'डिजिटल स्किल्स गाइड':'DIGITAL SKILLS GUIDE'}</span>
+                    <h3 className="text-lg font-black leading-tight text-slate-950 sm:text-xl">{isHindi?(aadhaarIntroVideo.hindiTitle || aadhaarIntroVideo.title):aadhaarIntroVideo.title}</h3>
+                    <p className="mt-2 max-w-[320px] text-[11px] leading-relaxed text-slate-700 sm:text-xs">{isHindi?(aadhaarIntroVideo.aboutHi || aadhaarIntroVideo.description):(aadhaarIntroVideo.aboutEn || aadhaarIntroVideo.description)}</p>
+                    <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200/70 bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 px-5 py-2 text-xs font-extrabold text-white shadow-lg">{isHindi?'वीडियो जल्द उपलब्ध होगा':'Video coming soon'}</span>
+                  </div>
+                </div>
+              ) : (
               <div data-vlc-video-reveal className="vlc-video-reveal relative mx-auto flex w-full max-w-[390px] flex-col overflow-hidden rounded-2xl border border-amber-200/70 bg-white shadow-[0_22px_55px_-18px_rgba(2,44,34,.55)]">
                 <div className="relative aspect-video w-full overflow-hidden bg-[linear-gradient(135deg,#101827_0%,#18283a_48%,#241b31_100%)]">
                   <div aria-hidden="true" className="absolute inset-0 opacity-25" style={{backgroundImage:'linear-gradient(rgba(251,191,36,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(251,191,36,.22) 1px,transparent 1px)',backgroundSize:'28px 28px'}} />
@@ -259,6 +273,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                   <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200/70 bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 px-5 py-2 text-xs font-extrabold text-white shadow-lg"><Play className="h-3.5 w-3.5 fill-current"/> Watch Free</span>
                 </div>
               </div>
+              )}
             )}
           </div>
 
