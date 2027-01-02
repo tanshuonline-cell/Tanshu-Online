@@ -26,7 +26,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}) {
         id=host==='youtu.be'?(parts[0]||''):(u.searchParams.get('v')||((['embed','shorts','live'].includes(parts[0]||''))?(parts[1]||''):''));
         validVideoUrl=/^[A-Za-z0-9_-]{11}$/.test(id);
       } else if(host==='drive.google.com'){
-        const driveId=u.pathname.match(/^\\/file\\/d\\/([A-Za-z0-9_-]{10,200})(?:\\/|$)/)?.[1]||(['/open','/uc'].includes(u.pathname)?u.searchParams.get('id')||'':'');
+        const driveId=u.pathname.match(/^\/file\/d\/([A-Za-z0-9_-]{10,200})(?:\/|$)/)?.[1]||(['/open','/uc'].includes(u.pathname)?u.searchParams.get('id')||'':'');
         validVideoUrl=/^[A-Za-z0-9_-]{10,200}$/.test(driveId);
       } else if(host==='iframe.videodelivery.net'){
         const streamId=parts[0]||'';
