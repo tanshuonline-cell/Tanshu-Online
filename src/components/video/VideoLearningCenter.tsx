@@ -244,7 +244,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                 <FreeIntroVideoCard video={{...aadhaarIntroVideo,title:(!aadhaarIntroVideo.title||aadhaarIntroVideo.title.trim().toLowerCase().startsWith('welcome to tanshu online'))?(isHindi?'Digital Skills · CSC एवं सरकारी सेवा गाइड':'Digital Skills · CSC & Government Service Guides'):aadhaarIntroVideo.title,hindiTitle:(!aadhaarIntroVideo.hindiTitle||aadhaarIntroVideo.hindiTitle.trim().toLowerCase().startsWith('welcome to tanshu online')||aadhaarIntroVideo.hindiTitle.trim()==='आधार कार्ड अपडेट और करेक्शन की पूरी जानकारी')?'डिजिटल स्किल्स · CSC एवं सरकारी सेवा गाइड':aadhaarIntroVideo.hindiTitle,description:aadhaarIntroVideo.description?.includes('✓')?aadhaarIntroVideo.description:(isHindi?'✓ आधार पिता का नाम बदलें · ✓ आधार जन्मतिथि (DOB) बदलें · ✓ आधार नाम बदलें':'✓ Aadhaar Father Name Change · ✓ Aadhaar Date of Birth (DOB) Change · ✓ Aadhaar Name Change'),aboutHi:aadhaarIntroVideo.aboutHi || '✓ आधार पिता का नाम बदलें · ✓ आधार जन्मतिथि (DOB) बदलें · ✓ आधार नाम बदलें',aboutEn:aadhaarIntroVideo.aboutEn || '✓ Aadhaar Father Name Change · ✓ Aadhaar Date of Birth (DOB) Change · ✓ Aadhaar Name Change'}} variant="poster-overlay" />
               </div>
             ) : (
-              {aadhaarIntroVideo ? (
+              aadhaarIntroVideo ? (
                 <div data-vlc-video-reveal className="vlc-video-reveal relative mx-auto flex w-full max-w-[390px] flex-col overflow-hidden rounded-2xl border border-amber-200/70 bg-white shadow-[0_22px_55px_-18px_rgba(2,44,34,.55)]">
                   <div className="relative aspect-video w-full overflow-hidden bg-slate-900" style={aadhaarIntroVideo.backgroundImageUrl?{backgroundImage:`linear-gradient(rgba(5,12,25,.28),rgba(12,12,28,.5)),url("${aadhaarIntroVideo.backgroundImageUrl}")`,backgroundSize:'cover',backgroundPosition:'center'}:undefined}>
                     {aadhaarIntroVideo.thumbnailUrl ? <img src={aadhaarIntroVideo.thumbnailUrl} alt={aadhaarIntroVideo.title || 'Digital Skills thumbnail'} className="h-full w-full object-cover"/> : <div className="grid h-full place-items-center text-white"><GraduationCap className="h-12 w-12"/></div>}
@@ -273,7 +273,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
                   <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200/70 bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 px-5 py-2 text-xs font-extrabold text-white shadow-lg"><Play className="h-3.5 w-3.5 fill-current"/> Watch Free</span>
                 </div>
               </div>
-              )}
+              )
             )}
           </div>
 
