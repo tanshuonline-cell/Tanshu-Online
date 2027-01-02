@@ -114,7 +114,7 @@ export const LiveWebsiteVisualEditor: React.FC<{ onOpenManager?: (tab: ExistingM
         const backgroundValue = isCardBackground
           ? (target.style.backgroundImage || doc.defaultView?.getComputedStyle(target).backgroundImage || '')
           : '';
-        const backgroundMatch = backgroundValue.match(/url\\((["']?)(.*?)\\1\\)/);
+        const backgroundMatch = backgroundValue.match(/url\((["']?)(.*?)\1\)/);
         const image = target instanceof HTMLImageElement ? target : target.querySelector('img');
         const imageUrl = isCardBackground ? (backgroundMatch?.[2] || '') : (image?.currentSrc || image?.src || '');
         setSelected(key);
