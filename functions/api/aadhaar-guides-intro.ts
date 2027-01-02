@@ -4,4 +4,49 @@ async function auth(req:Request,env:Env){const secret=env.ADMIN_SECRET_TOKEN;if(
 const headers={'Content-Type':'application/json','Cache-Control':'no-store'};
 async function ensure(db:any){await db.prepare('CREATE TABLE IF NOT EXISTS aadhaar_guides_intro_settings (id INTEGER PRIMARY KEY CHECK (id = 1), settings_json TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)').run();}
 export async function onRequestGet({request,env}:{request:Request;env:Env}){if(!env.DB)return new Response(JSON.stringify({success:false,error:'Video database is not connected.'}),{status:503,headers});try{await ensure(env.DB);const row=await env.DB.prepare('SELECT settings_json FROM aadhaar_guides_intro_settings WHERE id = 1').first();const stored=row?JSON.parse(row.settings_json):{};const isAdmin=await auth(request,env);const host=new URL(request.url).hostname.toLowerCase();const isPagesPreview=host.endsWith('.tanshu-online.pages.dev')&&host!=='tanshu-online.pages.dev';const isPreview=isPagesPreview||(Boolean(env.CF_PAGES_BRANCH)&&env.CF_PAGES_BRANCH!=='main');const publicVideo=isPreview?(stored.draft?{...stored.draft,isActive:Boolean(stored.draft.youtubeUrl)}:(stored.published||null)):(stored.published||null);return new Response(JSON.stringify({success:true,video:isAdmin?(stored.draft||stored.published||null):publicVideo}),{headers});}catch(e){return new Response(JSON.stringify({success:false,error:e instanceof Error?e.message:'Could not load Aadhaar intro.'}),{status:500,headers});}}
-export async function onRequestPost({request,env}:{request:Request;env:Env}){if(!await auth(request,env))return new Response(JSON.stringify({success:false,error:'Unauthorized admin access.'}),{status:401,headers});if(!env.DB)return new Response(JSON.stringify({success:false,error:'Video database is not connected.'}),{status:503,headers});try{const b:any=await request.json();const title=String(b.title||'').trim();const youtubeUrl=String(b.youtubeUrl||'').trim();let id='';try{const u=new URL(youtubeUrl);const host=u.hostname.toLowerCase().replace(/^www\./,'');id=host==='youtu.be'?u.pathname.split('/').filter(Boolean)[0]||'':u.searchParams.get('v')||u.pathname.match(/\/(?:embed|shorts|live)\/([\w-]{11})/)?.[1]||'';if(!['youtube.com','youtube-nocookie.com','youtu.be'].includes(host)||! /^[\w-]{11}$/.test(id))id='';}catch{id='';}if(!title||!id)return new Response(JSON.stringify({success:false,error:'A title and valid YouTube URL are required.'}),{status:400,headers});const video={title,hindiTitle:String(b.hindiTitle||''),youtubeUrl,thumbnailUrl:String(b.thumbnailUrl||('https://img.youtube.com/vi/'+id+'/hqdefault.jpg')),backgroundImageUrl:String(b.backgroundImageUrl||''),thumbnailAspectRatio:b.thumbnailAspectRatio==='16:9'?'16:9':'9:16',duration:String(b.duration||''),description:String(b.description||''),aboutHi:String(b.aboutHi||''),aboutEn:String(b.aboutEn||''),tags:Array.isArray(b.tags)?b.tags.map((x:any)=>String(x).trim()).filter(Boolean):[],isActive:Boolean(b.isActive)};await ensure(env.DB);const existing=await env.DB.prepare('SELECT settings_json FROM aadhaar_guides_intro_settings WHERE id = 1').first();const stored=existing?JSON.parse(existing.settings_json):{};if(video.isActive){stored.published=video;stored.draft=video;}else{stored.draft=video;}await env.DB.prepare('INSERT INTO aadhaar_guides_intro_settings (id,settings_json,updated_at) VALUES (1,?,CURRENT_TIMESTAMP) ON CONFLICT(id) DO UPDATE SET settings_json=excluded.settings_json,updated_at=CURRENT_TIMESTAMP').bind(JSON.stringify(stored)).run();return new Response(JSON.stringify({success:true,video}),{headers});}catch(e){return new Response(JSON.stringify({success:false,error:e instanceof Error?e.message:'Could not save Aadhaar intro.'}),{status:500,headers});}}
+export async function onRequestPost({request,env}:{request:Request;env:Env}) {
+  if(!await auth(request,env)) return new Response(JSON.stringify({success:false,error:'Unauthorized admin access.'}),{status:401,headers});
+  if(!env.DB) return new Response(JSON.stringify({success:false,error:'Video database is not connected.'}),{status:503,headers});
+  try {
+    const b:any=await request.json();
+    await ensure(env.DB);
+    const existing=await env.DB.prepare('SELECT settings_json FROM aadhaar_guides_intro_settings WHERE id = 1').first();
+    const stored=existing?JSON.parse(existing.settings_json):{};
+    const previous=stored.draft||stored.published||{};
+    const title=String(b.title??previous.title??'').trim();
+    const youtubeUrl=String(b.youtubeUrl??previous.youtubeUrl??'').trim();
+    let id='';
+    try {
+      const u=new URL(youtubeUrl);
+      const host=u.hostname.toLowerCase().replace(/^www\./,'');
+      const parts=u.pathname.split('/').filter(Boolean);
+      id=host==='youtu.be'?(parts[0]||''):(u.searchParams.get('v')||((['embed','shorts','live'].includes(parts[0]||''))?(parts[1]||''):''));
+      if(!['youtube.com','youtube-nocookie.com','youtu.be'].includes(host)||! /^[A-Za-z0-9_-]{11}$/.test(id)) id='';
+    } catch { id=''; }
+    const isActive=Boolean(b.isActive);
+    const thumbnailUrl=String(b.thumbnailUrl??previous.thumbnailUrl??'');
+    const backgroundImageUrl=String(b.backgroundImageUrl??previous.backgroundImageUrl??'');
+    if(isActive&&(!title||!id)) return new Response(JSON.stringify({success:false,error:'Go Live करने के लिए Video Title और valid YouTube URL आवश्यक हैं।'}),{status:400,headers});
+    if(!isActive&&!title&&!id&&!thumbnailUrl&&!backgroundImageUrl) return new Response(JSON.stringify({success:false,error:'पहले Thumbnail या Background फोटो अपलोड करें।'}),{status:400,headers});
+    const video={
+      ...previous,
+      title,
+      hindiTitle:String(b.hindiTitle??previous.hindiTitle??''),
+      youtubeUrl,
+      thumbnailUrl:thumbnailUrl||(id?'https://img.youtube.com/vi/'+id+'/hqdefault.jpg':''),
+      backgroundImageUrl,
+      thumbnailAspectRatio:b.thumbnailAspectRatio==='16:9'?'16:9':b.thumbnailAspectRatio==='9:16'?'9:16':(previous.thumbnailAspectRatio||'16:9'),
+      duration:String(b.duration??previous.duration??''),
+      description:String(b.description??previous.description??''),
+      aboutHi:String(b.aboutHi??previous.aboutHi??''),
+      aboutEn:String(b.aboutEn??previous.aboutEn??''),
+      tags:Array.isArray(b.tags)?b.tags.map((x:any)=>String(x).trim()).filter(Boolean):(Array.isArray(previous.tags)?previous.tags:[]),
+      isActive
+    };
+    if(video.isActive){stored.published=video;stored.draft=video;} else {stored.draft=video;}
+    await env.DB.prepare('INSERT INTO aadhaar_guides_intro_settings (id,settings_json,updated_at) VALUES (1,?,CURRENT_TIMESTAMP) ON CONFLICT(id) DO UPDATE SET settings_json=excluded.settings_json,updated_at=CURRENT_TIMESTAMP').bind(JSON.stringify(stored)).run();
+    return new Response(JSON.stringify({success:true,video}),{headers});
+  } catch(e) {
+    return new Response(JSON.stringify({success:false,error:e instanceof Error?e.message:'Could not save Aadhaar intro.'}),{status:500,headers});
+  }
+}
