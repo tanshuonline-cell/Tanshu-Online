@@ -20,7 +20,7 @@ export const FreeIntroVideoManager:React.FC=()=>{
  const thumbnailInputRef=useRef<HTMLInputElement>(null);
  const backgroundInputRef=useRef<HTMLInputElement>(null);
  const set=(key:keyof FormState,value:string|boolean)=>setForm(old=>({...old,[key]:value}));
- const load=async()=>{setBusy(true);try{const r=await fetch('/api/admin/video-intro',{credentials:'include',cache:'no-store'});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||'Could not load settings.');const v=d.video as SavedVideo|null;setSavedVideo(v?{...v,tags:Array.isArray(v.tags)?v.tags:[]}:null);if(v)setForm(toForm(v));else setForm(blank);setEditing(false);setNotice(null);}catch(e){setNotice({ok:false,text:e instanceof Error?e.message:'Load failed'});}finally{setBusy(false);}};
+ const load=async()=>{setBusy(true);try{const r=await fetch('/api/admin/video-intro',{credentials:'include',cache:'no-store'});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.error||'Could not load settings.');const v=d.video as SavedVideo|null;const normalized=v?toForm(v):null;setSavedVideo(normalized?{...v,...normalized,tags:normalized.tags.split(',').map(x=>x.trim()).filter(Boolean)}:null);if(v)setForm(normalized!);else setForm(blank);setEditing(false);setNotice(null);}catch(e){setNotice({ok:false,text:e instanceof Error?e.message:'Load failed'});}finally{setBusy(false);}};
  useEffect(()=>{void load();},[]);
  const id=getId(form.youtubeUrl);
  const thumbnail=form.thumbnailUrl.trim()||(id?'https://img.youtube.com/vi/'+id+'/hqdefault.jpg':'');
