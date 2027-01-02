@@ -20,7 +20,7 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}) {
     let validVideoUrl=false;
     try {
       const u=new URL(youtubeUrl);
-      const host=u.hostname.toLowerCase().replace(/^www\\./,'');
+      const host=u.hostname.toLowerCase().replace(/^www\./,'');
       const parts=u.pathname.split('/').filter(Boolean);
       if(['youtube.com','youtube-nocookie.com','m.youtube.com','music.youtube.com','youtu.be'].includes(host)){
         id=host==='youtu.be'?(parts[0]||''):(u.searchParams.get('v')||((['embed','shorts','live'].includes(parts[0]||''))?(parts[1]||''):''));
