@@ -179,7 +179,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
   const { t, isHindi } = useLanguage();
   const { media } = useSiteMedia();
   const [aadhaarIntroVideo, setAadhaarIntroVideo] = useState<any>(null);
-  useEffect(() => { let active = true; fetch('/api/aadhaar-guides-intro', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (active && d?.success && d.video?.isActive && d.video?.youtubeUrl) setAadhaarIntroVideo(d.video); }).catch(() => {}); return () => { active = false; }; }, []);
+  useEffect(() => { let active = true; fetch('/api/aadhaar-guides-intro', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (active && d?.success && d.video?.youtubeUrl) setAadhaarIntroVideo(d.video); }).catch(() => {}); return () => { active = false; }; }, []);
 
   const openDocumentLibrary = (action:'guide'|'pay'|'questions') => {
     const url = new URL('/document-library', window.location.origin);
