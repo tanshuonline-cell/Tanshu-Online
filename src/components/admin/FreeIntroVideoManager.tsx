@@ -5,7 +5,9 @@ type FormState = { title:string; hindiTitle:string; youtubeUrl:string; thumbnail
 type SavedVideo = Omit<FormState, 'tags'> & { tags:string[]; isPublished?:boolean };
 const blank:FormState={title:'',hindiTitle:'',youtubeUrl:'',thumbnailUrl:'',backgroundImageUrl:'',thumbnailAspectRatio:'16:9',duration:'',description:'',aboutHi:'',aboutEn:'',tags:'',isActive:false};
 const getId=(url:string)=>{try{const u=new URL(url);const h=u.hostname.toLowerCase().replace(/^www\./,'');const id=h==='youtu.be'?u.pathname.split('/').filter(Boolean)[0]:u.searchParams.get('v')||u.pathname.match(/\/(?:embed|shorts|live)\/([\w-]{11})/)?.[1];return ['youtube.com','youtube-nocookie.com','youtu.be'].includes(h)&&id&&/^[\w-]{11}$/.test(id)?id:'';}catch{return '';}}; 
-const toForm=(video:any):FormState=>({...blank,...video,tags:Array.isArray(video?.tags)?video.tags.join(', '):String(video?.tags||'')});
+const VIDEO_LEARNING_TAGS=['Video Learning Center','Learn & Grow','Aadhaar Father Name Change','Aadhaar C/O & Father Name Update','Aadhaar C/O Update','Aadhaar Step-by-Step Guide','Free Intro Video'];
+const VIDEO_LEARNING_DESCRIPTION='✓ Aadhaar Father Name Change – complete document list and live-proof guide · ✓ Aadhaar C/O & Father Name Update – step-by-step process · ✓ Aadhaar C/O and Without C/O – complete A-to-Z guide · ✓ Quick Aadhaar guide – practical steps and important checks';
+const toForm=(video:any):FormState=>{const existingTags=Array.isArray(video?.tags)?video.tags:[];return {...blank,...video,tags:[...new Set([...existingTags,...VIDEO_LEARNING_TAGS])].join(', '),description:video?.description||VIDEO_LEARNING_DESCRIPTION,aboutEn:video?.aboutEn||VIDEO_LEARNING_DESCRIPTION,aboutHi:video?.aboutHi||'✓ आधार पिता का नाम बदलें – पूरे दस्तावेज़ और लाइव प्रूफ · ✓ आधार C/O और पिता का नाम अपडेट – स्टेप-बाय-स्टेप प्रक्रिया · ✓ C/O और बिना C/O – पूरी A-to-Z गाइड · ✓ त्वरित आधार गाइड – जरूरी स्टेप्स और जाँच'};};
 export const FreeIntroVideoManager:React.FC=()=>{
  const [form,setForm]=useState<FormState>(blank);
  const [savedVideo,setSavedVideo]=useState<SavedVideo|null>(null);
