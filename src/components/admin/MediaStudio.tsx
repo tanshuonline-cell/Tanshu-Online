@@ -593,13 +593,14 @@ export const MediaStudio: React.FC<{ initialSection?: string; initialCategory?: 
           <input className={field} value={topic.hindiTitle || ''} onChange={e=>patch(topic.id,{hindiTitle:e.target.value})} placeholder="विषय का नाम (Hindi)"/>
           <textarea className={field} rows={3} value={topic.description || ''} onChange={e=>patch(topic.id,{description:e.target.value})} placeholder="Short description (English)"/>
           <textarea className={field} rows={3} value={topic.hindiDescription || ''} onChange={e=>patch(topic.id,{hindiDescription:e.target.value})} placeholder="संक्षिप्त विवरण (Hindi)"/>
+          <div className="flex flex-wrap gap-1.5 border-t border-slate-700 pt-3">
+            <button type="button" disabled={Boolean(busyKey)} onClick={()=>save(key,'draft')} className="rounded-lg bg-blue-700 px-2.5 py-2 text-[10px] font-bold text-white disabled:opacity-40">{savedActions[key]==='draft'?'✓ Preview Saved':'Save Preview'}</button>
+            <button type="button" disabled={Boolean(busyKey)} onClick={()=>save(key,'publish')} className="rounded-lg bg-emerald-700 px-2.5 py-2 text-[10px] font-bold text-white disabled:opacity-40">{savedActions[key]==='publish'?'✓ Live Published':'Go Live'}</button>
+            <button type="button" onClick={()=>openWebsitePreview('/document-library?topic='+encodeURIComponent(topic.id))} className="rounded-lg border border-amber-400 px-2.5 py-2 text-[10px] font-bold text-amber-200">Preview on Website ↗</button>
+          </div>
         </article>)}
       </div>
-      <div className="flex flex-wrap gap-2 border-t border-slate-700 pt-4">
-        <button type="button" disabled={Boolean(busyKey)} onClick={()=>save(key,'draft')} className="rounded-lg bg-blue-700 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40">{savedActions[key]==='draft'?'✓ Preview Saved':'Save Preview'}</button>
-        <button type="button" disabled={Boolean(busyKey)} onClick={()=>save(key,'publish')} className="rounded-lg bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-40">{savedActions[key]==='publish'?'✓ Live Published':'Go Live'}</button>
-        <button type="button" onClick={openWebsitePreview} className="rounded-lg border border-amber-400 px-4 py-2.5 text-xs font-bold text-amber-200">Preview on Website ↗</button>
-      </div>
+      <p className="text-[9px] leading-4 text-slate-500">हर कार्ड का Preview उसी topic पर खुलेगा। Save Preview और Go Live इस साझा 3-card media set के सभी वर्तमान बदलाव सेव/प्रकाशित करते हैं; paid guide content, pricing और access rules अलग रहेंगे।</p>
       <p className="text-[9px] leading-4 text-slate-500">केवल इसी नए card-media key को publish किया जाएगा। मौजूदा Document Library के paid content, guide pricing, Cashfree, access expiry, restore और A4 document samples अपरिवर्तित रहेंगे।</p>
     </section>;
   };
