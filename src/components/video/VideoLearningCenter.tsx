@@ -179,7 +179,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
   const { t, isHindi } = useLanguage();
   const { media } = useSiteMedia();
   const [aadhaarIntroVideo, setAadhaarIntroVideo] = useState<any>(null);
-  useEffect(() => { let active = true; fetch('/api/aadhaar-guides-intro', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (active && d?.success && (d.video?.youtubeUrl || d.video?.thumbnailUrl || d.video?.backgroundImageUrl)) setAadhaarIntroVideo(d.video); }).catch(() => {}); return () => { active = false; }; }, []);
+  useEffect(() => { let active = true; fetch('/api/aadhaar-guides-intro', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (active && d?.success && (d.video?.videoUrl || d.video?.youtubeUrl || d.video?.thumbnailUrl || d.video?.backgroundImageUrl)) setAadhaarIntroVideo(d.video); }).catch(() => {}); return () => { active = false; }; }, []);
 
   const openDocumentLibrary = (action:'guide'|'pay'|'questions') => {
     const url = new URL('/document-library', window.location.origin);
@@ -218,7 +218,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
     }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
     targets.forEach((target, index) => { if (target.classList.contains('vlc-guide-card')) target.style.transitionDelay = `${index * 140}ms`; observer.observe(target); });
     return () => observer.disconnect();
-  }, [introVideo?.isActive, introVideo?.youtubeUrl, aadhaarIntroVideo?.isActive, aadhaarIntroVideo?.youtubeUrl, paidVideoRevealKey]);
+  }, [introVideo?.isActive, introVideo?.youtubeUrl, aadhaarIntroVideo?.isActive, aadhaarIntroVideo?.youtubeUrl, aadhaarIntroVideo?.videoUrl, paidVideoRevealKey]);
 
   return (
     <section id="video-learning-center" className="relative isolate overflow-hidden border-y border-rose-300/25 bg-gradient-to-br from-[#09090d] via-[#17121b] to-[#21131b] py-10 sm:py-14">
@@ -239,7 +239,7 @@ export const VideoLearningCenter: React.FC<Props> = ({
             </div>
           </div>
           <div className="mb-6 flex justify-center">
-            {aadhaarIntroVideo?.youtubeUrl ? (
+            {(aadhaarIntroVideo?.videoUrl || aadhaarIntroVideo?.youtubeUrl) ? (
               <div data-vlc-video-reveal className="vlc-video-reveal vlc-digital-skills-intro flex w-full justify-center">
                 <FreeIntroVideoCard video={{...aadhaarIntroVideo,title:(!aadhaarIntroVideo.title||aadhaarIntroVideo.title.trim().toLowerCase().startsWith('welcome to tanshu online'))?(isHindi?'Digital Skills · CSC एवं सरकारी सेवा गाइड':'Digital Skills · CSC & Government Service Guides'):aadhaarIntroVideo.title,hindiTitle:(!aadhaarIntroVideo.hindiTitle||aadhaarIntroVideo.hindiTitle.trim().toLowerCase().startsWith('welcome to tanshu online')||aadhaarIntroVideo.hindiTitle.trim()==='आधार कार्ड अपडेट और करेक्शन की पूरी जानकारी')?'डिजिटल स्किल्स · CSC एवं सरकारी सेवा गाइड':aadhaarIntroVideo.hindiTitle,description:aadhaarIntroVideo.description?.includes('✓')?aadhaarIntroVideo.description:(isHindi?'✓ आधार पिता का नाम बदलें · ✓ आधार जन्मतिथि (DOB) बदलें · ✓ आधार नाम बदलें':'✓ Aadhaar Father Name Change · ✓ Aadhaar Date of Birth (DOB) Change · ✓ Aadhaar Name Change'),aboutHi:aadhaarIntroVideo.aboutHi || '✓ आधार पिता का नाम बदलें · ✓ आधार जन्मतिथि (DOB) बदलें · ✓ आधार नाम बदलें',aboutEn:aadhaarIntroVideo.aboutEn || '✓ Aadhaar Father Name Change · ✓ Aadhaar Date of Birth (DOB) Change · ✓ Aadhaar Name Change'}} variant="poster-overlay" />
               </div>
