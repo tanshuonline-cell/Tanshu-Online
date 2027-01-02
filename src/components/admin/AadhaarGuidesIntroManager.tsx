@@ -2,10 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { RefreshCw, Save, Upload, CheckCircle2, AlertCircle } from 'lucide-react';
 
 type IntroForm = { title:string; hindiTitle:string; youtubeUrl:string; thumbnailUrl:string; backgroundImageUrl:string; thumbnailAspectRatio:'9:16'|'16:9'; duration:string; description:string; aboutHi:string; aboutEn:string; tags:string; isActive:boolean };
-const empty:IntroForm={title:'',hindiTitle:'',youtubeUrl:'',thumbnailUrl:'',backgroundImageUrl:'',thumbnailAspectRatio:'16:9',duration:'',description:'',aboutHi:'',aboutEn:'',tags:'',isActive:false};
 const DIGITAL_SKILLS_TITLE='Digital Skills · CSC & Government Service Guides';
+const DIGITAL_SKILLS_HINDI_TITLE='डिजिटल स्किल्स · CSC एवं सरकारी सेवा गाइड';
 const DIGITAL_SKILLS_TAGS=['Digital Skills','CSC','Government Service Guides','Aadhaar Father Name Change','Aadhaar DOB Change','Aadhaar Name Change','Free Intro Video'];
 const DIGITAL_SKILLS_DESCRIPTION='✓ Aadhaar Father Name Change – document-based guide · ✓ Aadhaar Date of Birth (DOB) Change – step-by-step guide · ✓ Aadhaar Name Change – available guide options';
+const DIGITAL_SKILLS_DESCRIPTION_HI='✓ आधार पिता का नाम बदलें – दस्तावेज़ आधारित गाइड · ✓ आधार जन्मतिथि (DOB) बदलें – स्टेप-बाय-स्टेप गाइड · ✓ आधार नाम बदलें – उपलब्ध गाइड विकल्प';
+const empty:IntroForm={title:DIGITAL_SKILLS_TITLE,hindiTitle:DIGITAL_SKILLS_HINDI_TITLE,youtubeUrl:'',thumbnailUrl:'',backgroundImageUrl:'',thumbnailAspectRatio:'16:9',duration:'',description:DIGITAL_SKILLS_DESCRIPTION,aboutHi:DIGITAL_SKILLS_DESCRIPTION_HI,aboutEn:DIGITAL_SKILLS_DESCRIPTION,tags:DIGITAL_SKILLS_TAGS.join(', '),isActive:false};
 const toForm=(v:any):IntroForm=>{const legacyTitle=!v?.title||v.title.trim().toLowerCase()==='welcome to tanshu online';const existingTags=Array.isArray(v?.tags)?v.tags:[];return {...empty,...v,title:legacyTitle?DIGITAL_SKILLS_TITLE:v.title,tags:[...new Set([...existingTags,...DIGITAL_SKILLS_TAGS])].join(', '),description:!v?.description||!v.description.includes('✓')?DIGITAL_SKILLS_DESCRIPTION:v.description,aboutEn:!v?.aboutEn||!v.aboutEn.includes('✓')?DIGITAL_SKILLS_DESCRIPTION:v.aboutEn,aboutHi:!v?.aboutHi||!v.aboutHi.includes('✓')?'✓ आधार पिता का नाम बदलें – दस्तावेज़ आधारित गाइड · ✓ आधार जन्मतिथि (DOB) बदलें – स्टेप-बाय-स्टेप गाइड · ✓ आधार नाम बदलें – उपलब्ध गाइड विकल्प':v.aboutHi};};
 export const AadhaarGuidesIntroManager:React.FC=()=>{
  const [form,setForm]=useState<IntroForm>(empty); const [busy,setBusy]=useState(false); const [notice,setNotice]=useState<{ok:boolean;text:string}|null>(null); const thumbnailInputRef=useRef<HTMLInputElement>(null); const backgroundInputRef=useRef<HTMLInputElement>(null);
