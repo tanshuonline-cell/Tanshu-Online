@@ -36,7 +36,8 @@ export async function onRequestPost({request,env}:{request:Request;env:Env}) {
     const isActive=Boolean(b.isActive);
     const thumbnailUrl=String(b.thumbnailUrl??previous.thumbnailUrl??'');
     const backgroundImageUrl=String(b.backgroundImageUrl??previous.backgroundImageUrl??'');
-    if(isActive&&!title) return new Response(JSON.stringify({success:false,error:'Go Live करने के लिए Video Title आवश्यक है।'}),{status:400,headers});\n    if(youtubeUrl&&!validVideoUrl) return new Response(JSON.stringify({success:false,error:'Video URL सही नहीं है। YouTube, Google Drive file link या Cloudflare Stream embed URL डालें।'}),{status:400,headers});
+    if(isActive&&!title) return new Response(JSON.stringify({success:false,error:'Go Live करने के लिए Video Title आवश्यक है।'}),{status:400,headers});
+    if(youtubeUrl&&!validVideoUrl) return new Response(JSON.stringify({success:false,error:'Video URL सही नहीं है। YouTube, Google Drive file link या Cloudflare Stream embed URL डालें।'}),{status:400,headers});
     if(!isActive&&!title&&!id&&!thumbnailUrl&&!backgroundImageUrl) return new Response(JSON.stringify({success:false,error:'पहले Thumbnail या Background फोटो अपलोड करें।'}),{status:400,headers});
     const video={
       ...previous,
